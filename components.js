@@ -1,0 +1,202 @@
+import React from 'react';
+import { View, Text, TextInput, TouchableOpacity } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { C, ROW, CurCtx, useCur, TYPE_META, txInfo, faDate } from './constants';
+import { S } from './styles';
+import { useLanguage, translate } from './i18n';
+
+const T = ({ style, children, ...p }) => {
+  const language = useLanguage();
+  const content = React.Children.map(children, (child) => typeof child === 'string' ? translate(child, language) : child);
+  return (
+    <Text {...p} style={[{ color: C.text, textAlign: language === 'en' ? 'left' : 'right', writingDirection: language === 'en' ? 'ltr' : 'rtl', fontSize: 14 }, style]}>
+      {content}
+    </Text>
+  );
+};
+const Card = ({ style, children }) => <View style={[S.card, style]}>{children}</View>;
+
+function Btn({ label, onPress, icon, color = C.primary, outline, small, disabled, style }) {
+  return (
+    <TouchableOpacity
+      activeOpacity={0.8}
+      disabled={disabled}
+      onPress={onPress}
+      style={[
+        S.btn,
+        small && { paddingVertical: 8, paddingHorizontal: 12 },
+        outline ? { backgroundColor: '#fff', borderWidth: 1.5, borderColor: color } : { backgroundColor: color },
+        disabled && { opacity: 0.5 },
+        style,
+      ]}
+    >
+      {icon ? <Ionicons name={icon} size={small ? 16 : 19} color={outline ? color : '#fff'} /> : null}
+      <T style={{ color: outline ? color : '#fff', fontWeight: '700', fontSize: small ? 12 : 14 }}>{label}</T>
+    </TouchableOpacity>
+  );
+}
+
+function Chips({ options, value, onChange, color = C.primary }) {
+  return (
+    <View style={{ flexDirection: ROW, flexWrap: 'wrap', gap: 8 }}>
+      {options.map((o) => {
+        const on = o.v === value;
+        return (
+          <TouchableOpacity
+            key={String(o.v)}
+            onPress={() => onChange(o.v)}
+            activeOpacity={0.8}
+            style={[S.chip, on && { backgroundColor: color, borderColor: color }]}
+          >
+            <T style={{ color: on ? '#fff' : C.text, fontSize: 13, fontWeight: on ? '700' : '500' }}>{o.l}</T>
+          </TouchableOpacity>
+        );
+      })}
+    </View>
+  );
+}
+
+function Field({ label, children, hint }) {
+  return (
+    <View style={{ marginBottom: 14 }}>
+      {label ? <T style={{ color: C.muted, fontSize: 12, marginBottom: 6, fontWeight: '600' }}>{label}</T> : null}
+      {children}
+      {hint ? <T style={{ color: C.primary, fontSize: 12, marginTop: 4 }}>{hint}</T> : null}
+    </View>
+  );
+}
+const Input = (props) => (
+  <TextInput
+    placeholderTextColor="#94A3B8"
+    {...props}
+    style={[S.input, props.multiline && { minHeight: 70, textAlignVertical: 'top' }, props.style]}
+  />
+);
+
+function Empty({ icon = 'document-text-outline', text }) {
+  return (
+    <View style={{ alignItems: 'center', paddingVertical: 36, gap: 10 }}>
+      <Ionicons name={icon} size={46} color="#B6C4DA" />
+      <T style={{ color: C.muted, textAlign: 'center' }}>{text}</T>
+    </View>
+  );
+}
+
+function SectionTitle({ title, action, onAction }) {
+  return (
+    <View style={{ flexDirection: ROW, justifyContent: 'space-between', alignItems: 'center', marginTop: 8, marginBottom: 10 }}>
+      <T style={{ fontSize: 16, fontWeight: '800', color: C.primaryDark }}>{title}</T>
+      {action ? (
+        <TouchableOpacity onPress={onAction}>
+          <T style={{ color: C.primary, fontWeight: '700', fontSize: 13 }}>{action}</T>
+        </TouchableOpacity>
+      ) : null}
+    </View>
+  );
+}
+
+function ConfirmOverlay({ dlg, onClose }) {
+  if (!dlg) return null;
+  return (
+    <View style={S.overlay}>
+      <View style={S.dialog}>
+        <T style={{ fontSize: 17, fontWeight: '800', marginBottom: 8 }}>{dlg.title || 'تأیید'}</T>
+        <T style={{ color: C.muted, lineHeight: 24, marginBottom: 18 }}>{dlg.message}</T>
+        <View style={{ flexDirection: ROW, gap: 10 }}>
+          <Btn
+            label={dlg.confirmText || 'تأیید'}
+            color={dlg.danger ? C.red : C.primary}
+            style={{ flex: 1 }}
+            onPress={() => {
+              onClose();
+              dlg.onConfirm && dlg.onConfirm();
+            }}
+          />
+          <Btn label="لغو" outline color={C.muted} style={{ flex: 1 }} onPress={onClose} />
+        </View>
+      </View>
+    </View>
+  );
+}
+
+// ------------------------------- آیتم معامله --------------------------------
+function TxItem({ t, onEdit, onDelete }) {
+  const cn = useCur();
+  const meta = TYPE_META[t.type] || TYPE_META.income;
+  const info = txInfo(t, cn);
+  return (
+    <TouchableOpacity activeOpacity={0.85} onPress={() => { if (t.type !== 'opening') onEdit(t); }} style={S.txItem}>
+      <View style={{ flexDirection: ROW, alignItems: 'center', gap: 10 }}>
+        <View style={[S.txIcon, { backgroundColor: meta.soft }]}>
+          <Ionicons name={meta.icon} size={22} color={meta.color} />
+        </View>
+        <View style={{ flex: 1 }}>
+          <T style={{ fontWeight: '700', fontSize: 14 }} numberOfLines={1}>
+            {info.title}
+          </T>
+          <T style={{ color: C.muted, fontSize: 11.5, marginTop: 2 }} numberOfLines={1}>
+            {faDate(t.date)} • {info.acc}
+          </T>
+          {info.extra ? <T style={{ color: C.violet, fontSize: 11.5, marginTop: 1 }}>{info.extra}</T> : null}
+          {t.note ? (
+            <T style={{ color: C.muted, fontSize: 11.5, marginTop: 1 }} numberOfLines={1}>
+              {t.note}
+            </T>
+          ) : null}
+        </View>
+        <View style={{ alignItems: 'flex-start', maxWidth: 130 }}>
+          {info.lines.map((l, i) => (
+            <T key={i} style={{ color: l.c, fontWeight: '800', fontSize: 13, textAlign: 'left' }}>
+              {l.t}
+            </T>
+          ))}
+        </View>
+      </View>
+      <View style={S.txActions}>
+        {t.type !== 'opening' ? <TouchableOpacity style={S.miniBtn} onPress={() => onEdit(t)}>
+          <Ionicons name="create-outline" size={16} color={C.primary} />
+          <T style={{ color: C.primary, fontSize: 12, fontWeight: '700' }}>ویرایش</T>
+        </TouchableOpacity> : null}
+        <TouchableOpacity style={S.miniBtn} onPress={() => onDelete(t)}>
+          <Ionicons name="trash-outline" size={16} color={C.red} />
+          <T style={{ color: C.red, fontSize: 12, fontWeight: '700' }}>حذف</T>
+        </TouchableOpacity>
+      </View>
+    </TouchableOpacity>
+  );
+}
+
+
+function TabBar({ tab, setTab, onPlus }) {
+  const insets = useSafeAreaInsets();
+  const language = useLanguage();
+  const items = [
+    { k: 'home', l: 'خانه', i: 'home' },
+    { k: 'tx', l: 'معاملات', i: 'list' },
+    { k: 'plus' },
+    { k: 'rep', l: 'گزارش', i: 'bar-chart' },
+    { k: 'set', l: 'تنظیمات', i: 'settings' },
+  ];
+  return (
+    <View style={[S.tabBar, { paddingBottom: Math.max(insets.bottom, 8) + 10 }]}>
+      {items.map((it) =>
+        it.k === 'plus' ? (
+          <View key="plus" style={{ flex: 1, alignItems: 'center' }}>
+            <TouchableOpacity activeOpacity={0.85} onPress={onPlus} style={S.fab}>
+              <Ionicons name="add" size={32} color="#fff" />
+            </TouchableOpacity>
+          </View>
+        ) : (
+          <TouchableOpacity key={it.k} style={{ flex: 1, alignItems: 'center', paddingVertical: 4 }} onPress={() => setTab(it.k)}>
+            <Ionicons name={tab === it.k ? it.i : it.i + '-outline'} size={22} color={tab === it.k ? C.primary : '#94A3B8'} />
+            <T style={{ fontSize: 10.5, textAlign: 'center', marginTop: 2, color: tab === it.k ? C.primary : '#94A3B8', fontWeight: tab === it.k ? '800' : '500' }}>{it.l}</T>
+          </TouchableOpacity>
+        )
+      )}
+    </View>
+  );
+}
+
+
+export { T, Card, Btn, Chips, Field, Input, Empty, SectionTitle, ConfirmOverlay, TxItem, TabBar };
