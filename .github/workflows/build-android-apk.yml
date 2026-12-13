@@ -38,9 +38,12 @@ jobs:
       - name: Generate native Android project
         run: npx expo prebuild --platform android --non-interactive --clean
 
+      - name: Inspect native module configuration
+        run: npx expo-modules-autolinking resolve --platform android --json
+
       - name: Build debug APK
         working-directory: android
-        run: ./gradlew assembleDebug
+        run: ./gradlew assembleDebug --stacktrace
 
       - name: Upload installable APK
         uses: actions/upload-artifact@v4
