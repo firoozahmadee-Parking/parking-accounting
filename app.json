@@ -1,0 +1,16 @@
+{
+  "expo": {
+    "name": "حسابداری پارکینگ",
+    "slug": "parking-accounting",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "newArchEnabled": true,
+    "android": {
+      "package": "com.firoozahmadee.parkingaccounting",
+      "versionCode": 1,
+      "edgeToEdgeEnabled": true
+    },
+    "plugins": ["expo-print"]
+  }
+}
