@@ -32,11 +32,14 @@ jobs:
       - name: Install dependencies
         run: npm install
 
+      - name: Align Expo packages with SDK
+        run: npx expo install --fix
+
       - name: Validate Expo configuration
         run: npx expo config --json
 
       - name: Generate native Android project
-        run: npx expo prebuild --platform android --non-interactive --clean
+        run: CI=1 npx expo prebuild --platform android --clean
 
       - name: Inspect native module configuration
         run: npx expo-modules-autolinking resolve --platform android --json
