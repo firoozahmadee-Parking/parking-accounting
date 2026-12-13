@@ -1,6 +1,8 @@
 name: Build Android APK
 
 on:
+  push:
+    branches: [main]
   workflow_dispatch:
 
 jobs:
@@ -21,6 +23,9 @@ jobs:
 
       - name: Install EAS CLI
         run: npm install --global eas-cli
+
+      - name: Validate Expo configuration
+        run: npx expo config --json
 
       - name: Build Android APK
         run: eas build --platform android --profile preview --non-interactive
