@@ -35,6 +35,9 @@ jobs:
       - name: Align Expo packages with SDK
         run: npx expo install --fix
 
+      - name: Pin Expo Font to SDK-compatible version
+        run: npx expo install expo-font
+
       - name: Validate Expo configuration
         run: npx expo config --json
 
