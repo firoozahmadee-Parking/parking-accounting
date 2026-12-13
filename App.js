@@ -1,0 +1,165 @@
+import React, { useState, useEffect, useMemo, useRef } from 'react';
+import { View, StatusBar, ActivityIndicator, TouchableOpacity, StyleSheet } from 'react-native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { Ionicons } from '@expo/vector-icons';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { LanguageContext } from './i18n';
+import { C, ROW, TYPE_META, KEY, normalize, uid, sortTx, calcBalances, txInfo, faDate, CurCtx } from './constants';
+import { S } from './styles';
+import { T, ConfirmOverlay, TabBar } from './components';
+import { Home } from './Screens/HomeScreen';
+import { Transactions } from './Screens/TransactionsScreen';
+import { TxForm } from './Screens/TransactionForm';
+import { Reports } from './Screens/ReportsScreen';
+import { Settings } from './Screens/SettingsScreen';
+
+function Main() {
+  const [data, setData] = useState(null);
+  const [language, setLanguage] = useState('fa');
+  const [tab, setTab] = useState('home');
+  const [form, setForm] = useState(null);
+  const [sheet, setSheet] = useState(false);
+  const [dlg, setDlg] = useState(null);
+  const [toast, setToast] = useState(null);
+  const toastTimer = useRef(null);
+
+  useEffect(() => {
+    (async () => {
+      try {
+        const raw = await AsyncStorage.getItem(KEY);
+        const savedLanguage = await AsyncStorage.getItem('parking_accounting_language');
+        if (savedLanguage && ['fa', 'en', 'ar'].includes(savedLanguage)) setLanguage(savedLanguage);
+        setData(normalize(raw ? JSON.parse(raw) : null));
+      } catch (e) {
+        console.warn('خطا در خواندن اطلاعات ذخیره‌شده:', e);
+        setData(normalize(null));
+      }
+    })();
+  }, []);
+  const notify = (msg, kind = 'ok') => {
+    setToast({ msg, kind });
+    if (toastTimer.current) clearTimeout(toastTimer.current);
+    toastTimer.current = setTimeout(() => setToast(null), 2600);
+  };
+
+  useEffect(() => {
+    if (!data) return;
+    AsyncStorage.setItem(KEY, JSON.stringify(data)).catch((e) => {
+      console.warn('خطا در ذخیره اطلاعات:', e);
+      notify('ذخیره اطلاعات در حافظه گوشی ناموفق بود. لطفاً فوراً پشتیبان بگیرید.', 'error');
+    });
+  }, [data]);
+
+  useEffect(() => () => {
+    if (toastTimer.current) clearTimeout(toastTimer.current);
+  }, []);
+
+  const cn = useMemo(() => {
+    const map = {};
+    (data ? data.currencies : []).forEach((c) => (map[c.code] = c.name));
+    return (code) => map[code] || code;
+  }, [data]);
+
+  const sorted = useMemo(() => (data ? sortTx(data.transactions) : []), [data]);
+  const balances = useMemo(() => calcBalances(data ? data.transactions : []), [data]);
+
+  if (!data) {
+    return (
+      <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: C.bg }}>
+        <ActivityIndicator size="large" color={C.primary} />
+      </View>
+    );
+  }
+
+  const saveTx = (tx) => {
+    const exists = data.transactions.some((t) => t.id === tx.id);
+    setData((d) => ({
+      ...d,
+      transactions: exists ? d.transactions.map((t) => (t.id === tx.id ? tx : t)) : [tx, ...d.transactions],
+    }));
+    // پس از ثبت درآمد یا مصرف، فورم در همان صفحه باز می‌ماند و برای ثبت بعدی خالی می‌شود.
+    if (!exists && (tx.type === 'income' || tx.type === 'expense')) {
+      setForm({ type: tx.type, editing: null, key: uid() });
+    } else {
+      setForm(null);
+    }
+    notify(exists ? 'تغییرات ذخیره شد.' : `${TYPE_META[tx.type].label} با موفقیت ثبت شد.`);
+  };
+  const askDelete = (t) => {
+    const info = txInfo(t, cn);
+    setDlg({
+      title: 'حذف معامله',
+      message: `«${info.title}» مورخ ${faDate(t.date)} حذف شود؟ این کار قابل بازگشت نیست.`,
+      confirmText: 'حذف',
+      danger: true,
+      onConfirm: () => {
+        setData((d) => ({ ...d, transactions: d.transactions.filter((x) => x.id !== t.id) }));
+        notify('معامله حذف شد.');
+      },
+    });
+  };
+  const openAdd = (type) => {
+    setSheet(false);
+    setForm({ type, editing: null, key: uid() });
+  };
+  const openEdit = (t) => setForm({ type: t.type, editing: t, key: t.id });
+
+  return (
+    <LanguageContext.Provider value={language}>
+    <CurCtx.Provider value={cn}>
+      <View style={{ flex: 1, backgroundColor: C.bg }}>
+        <StatusBar barStyle="light-content" backgroundColor={C.primaryDark} />
+        <View style={{ flex: 1 }}>
+          {tab === 'home' && <Home data={data} balances={balances} sorted={sorted} onAdd={openAdd} onEdit={openEdit} onDelete={askDelete} setTab={setTab} language={language} onLanguageChange={(next) => { setLanguage(next); AsyncStorage.setItem('parking_accounting_language', next).catch(() => {}); }} />}
+          {tab === 'tx' && <Transactions data={data} sorted={sorted} onEdit={openEdit} onDelete={askDelete} />}
+          {tab === 'rep' && <Reports data={data} balances={balances} notify={notify} />}
+          {tab === 'set' && <Settings data={data} setData={setData} notify={notify} confirm={setDlg} />}
+        </View>
+        <TabBar tab={tab} setTab={setTab} onPlus={() => setSheet(true)} />
+
+        {sheet ? (
+          <View style={[S.overlay, { justifyContent: 'flex-end', padding: 0 }]}>
+            <TouchableOpacity style={StyleSheet.absoluteFill} activeOpacity={1} onPress={() => setSheet(false)} />
+            <View style={S.sheet}>
+              <View style={{ alignSelf: 'center', width: 44, height: 4, borderRadius: 2, backgroundColor: C.border, marginBottom: 14 }} />
+              <T style={{ fontSize: 16, fontWeight: '800', marginBottom: 14 }}>چه چیزی ثبت می‌کنید؟</T>
+              <View style={{ flexDirection: ROW, flexWrap: 'wrap', gap: 10 }}>
+                {[
+                  ['income', 'ثبت درآمد', 'عواید روزانه پارکینگ'],
+                  ['expense', 'ثبت مصارف', 'مصارف و هزینه‌ها'],
+                  ['transfer', 'ثبت صرافی', 'پرداخت یا دریافت از صرافی'],
+                ].map(([k, l, d]) => (
+                  <TouchableOpacity key={k} activeOpacity={0.85} onPress={() => openAdd(k)} style={[S.sheetItem, { backgroundColor: TYPE_META[k].soft }]}>
+                    <Ionicons name={TYPE_META[k].icon} size={28} color={TYPE_META[k].color} />
+                    <T style={{ color: TYPE_META[k].color, fontWeight: '800', marginTop: 6 }}>{l}</T>
+                    <T style={{ color: C.muted, fontSize: 11, marginTop: 2 }}>{d}</T>
+                  </TouchableOpacity>
+                ))}
+              </View>
+            </View>
+          </View>
+        ) : null}
+
+        {form ? <TxForm key={form.key} initialType={form.type} editing={form.editing} data={data} onSave={saveTx} onClose={() => setForm(null)} /> : null}
+
+        <ConfirmOverlay dlg={dlg} onClose={() => setDlg(null)} />
+        {toast ? (
+          <View pointerEvents="none" style={[S.toast, { backgroundColor: toast.kind === 'error' ? C.red : C.primaryDark }]}>
+            <Ionicons name={toast.kind === 'error' ? 'alert-circle' : 'checkmark-circle'} size={20} color="#fff" />
+            <T style={{ color: '#fff', flex: 1, fontSize: 13 }}>{toast.msg}</T>
+          </View>
+        ) : null}
+      </View>
+    </CurCtx.Provider>
+    </LanguageContext.Provider>
+  );
+}
+
+export default function App() {
+  return (
+    <SafeAreaProvider>
+      <Main />
+    </SafeAreaProvider>
+  );
+}
+
