@@ -1,0 +1,210 @@
+import React, { useMemo, useState } from 'react';
+import { View, ScrollView, TextInput, TouchableOpacity, ActivityIndicator, Platform } from 'react-native';
+import * as Print from 'expo-print';
+import * as Sharing from 'expo-sharing';
+import { Ionicons } from '@expo/vector-icons';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { C, ROW, PERIODS, rangeFor, parseJ, todayJ, addDaysJ, displayJ, toFa, toEn, fmt, faDate, longDate, txInfo, TYPE_META, buildReport, buildHtml, useCur } from '../constants';
+import { S } from '../styles';
+import { T, Card, Btn, Chips, Field, Input, SectionTitle } from '../components';
+
+function Bars({ obj, color, total }) {
+  const entries = Object.entries(obj).sort((a, b) => b[1] - a[1]);
+  if (!entries.length) return <T style={{ color: C.muted, fontSize: 12.5 }}>در این بازه موردی ثبت نشده است.</T>;
+  return entries.map(([k, v]) => (
+    <View key={k} style={{ marginBottom: 10 }}>
+      <View style={{ flexDirection: ROW, justifyContent: 'space-between' }}>
+        <T style={{ fontSize: 13 }}>{k}</T>
+        <T style={{ fontWeight: '800', fontSize: 13 }}>
+          {fmt(v)} <T style={{ color: C.muted, fontSize: 11 }}>({toFa(Math.round((v / (total || 1)) * 100))}٪)</T>
+        </T>
+      </View>
+      <View style={S.barBg}>
+        <View style={{ height: 8, borderRadius: 4, backgroundColor: color, width: `${Math.max(3, (v / (total || 1)) * 100)}%`, alignSelf: ROW === 'row' ? 'flex-start' : 'flex-end' }} />
+      </View>
+    </View>
+  ));
+}
+
+function Reports({ data, balances, notify }) {
+  const cn = useCur();
+  const insets = useSafeAreaInsets();
+  const t = todayJ();
+  const [period, setPeriod] = useState('month');
+  const [cf, setCf] = useState(displayJ(`${t.slice(0, 7)}/01`));
+  const [ct, setCt] = useState(displayJ(t));
+  const [searchText, setSearchText] = useState('');
+  const cur = 'AFN';
+  const [busy, setBusy] = useState(false);
+
+  const curValid = 'AFN';
+  const [from, to] = rangeFor(period, cf, ct);
+  const customErr = period === 'custom' && (!parseJ(cf) || !parseJ(ct) || parseJ(cf) > parseJ(ct));
+  // جستجو در تمام متن‌های ثبت‌شده: جزئیات، دسته، نوع معامله، تاریخ و حساب.
+  const reportTransactions = useMemo(() => {
+    const q = toEn(searchText).trim().toLowerCase();
+    const inPeriod = data.transactions.filter((tx) => tx.date >= from && tx.date <= to);
+    if (!q) return inPeriod;
+    return inPeriod.filter((tx) => {
+      const info = txInfo(tx, cn);
+      const text = [tx.note, tx.category, tx.date, faDate(tx.date), info.title, info.acc,
+        TYPE_META[tx.type] ? TYPE_META[tx.type].label : 'معامله', tx.amount, tx.giveAmount,
+        tx.getAmount, tx.currency, tx.giveCurrency, tx.getCurrency]
+        .filter((v) => v !== null && v !== undefined && v !== '')
+        .join(' ').toLowerCase();
+      return toEn(text).includes(q);
+    });
+  }, [data.transactions, from, to, searchText, cn]);
+  const report = useMemo(() => buildReport(reportTransactions, from, to, curValid), [reportTransactions, from, to, curValid]);
+  const periodLabel =
+    customErr ? 'بازه تاریخ نادرست' : period === 'all' ? 'همه معاملات' : from === to ? longDate(from) : `${from === '0000/00/00' ? 'ابتدا' : faDate(from)} تا ${to === '9999/99/99' ? 'اکنون' : faDate(to)}`;
+  const label = searchText.trim() ? `${periodLabel} | جستجو: ${searchText.trim()}` : periodLabel;
+
+  const exportPdf = async () => {
+    setBusy(true);
+    try {
+      const html = buildHtml({ data, report, label, cur: curValid, balances, cn });
+      if (Platform.OS === 'web') {
+        await Print.printAsync({ html });
+      } else {
+        const { uri } = await Print.printToFileAsync({ html });
+        if (await Sharing.isAvailableAsync()) {
+          await Sharing.shareAsync(uri, { mimeType: 'application/pdf', dialogTitle: 'گزارش حسابداری پارکینگ', UTI: 'com.adobe.pdf' });
+        } else notify('اشتراک‌گذاری روی این دستگاه ممکن نیست. فایل: ' + uri, 'error');
+      }
+    } catch (err) {
+      notify('خطا در ساخت PDF: ' + (err && err.message ? err.message : 'نامشخص'), 'error');
+    }
+    setBusy(false);
+  };
+
+  return (
+    <View style={{ flex: 1 }}>
+      <View style={[S.pageHead, { paddingTop: insets.top + 10 }]}>
+        <T style={S.bismillah}>بسم الله الرحمن الرحیم</T>
+        <T style={S.pageTitle}>گزارش‌گیری</T>
+        <T style={{ color: '#BFD3FF', fontSize: 12 }}>{label}</T>
+      </View>
+      <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 30 }} keyboardShouldPersistTaps="handled">
+        <Card style={{ padding: 14 }}>
+          <Field label="بازه زمانی">
+            <Chips options={PERIODS} value={period} onChange={setPeriod} />
+          </Field>
+          {period === 'custom' ? (
+            <View style={{ flexDirection: ROW, gap: 10 }}>
+              <View style={{ flex: 1 }}>
+                <Field label="از تاریخ">
+                  <Input value={toFa(cf)} onChangeText={(x) => setCf(toEn(x))} placeholder="۰۱/۰۱/۱۴۰۵" keyboardType="numbers-and-punctuation" style={{ textAlign: 'center' }} />
+                </Field>
+              </View>
+              <View style={{ flex: 1 }}>
+                <Field label="تا تاریخ">
+                  <Input value={toFa(ct)} onChangeText={(x) => setCt(toEn(x))} placeholder="۲۹/۱۲/۱۴۰۵" keyboardType="numbers-and-punctuation" style={{ textAlign: 'center' }} />
+                </Field>
+              </View>
+            </View>
+          ) : null}
+          {customErr ? <T style={{ color: C.red, fontSize: 12, marginBottom: 8 }}>تاریخ‌ها را به قالب روز/ماه/سال وارد کنید و تاریخ شروع نباید بعد از تاریخ پایان باشد.</T> : null}
+          <Field label="جستجو در گزارش (نام مصرف‌کننده یا هر متن ذخیره‌شده)">
+            <View style={S.searchBox}>
+              <Ionicons name="search" size={18} color={C.muted} />
+              <TextInput
+                value={toFa(searchText)}
+                onChangeText={(v) => setSearchText(toEn(v))}
+                placeholder="مثلاً گلاب شاه برنا"
+                placeholderTextColor="#94A3B8"
+                style={{ flex: 1, textAlign: 'right', color: C.text, paddingVertical: 8, fontSize: 13.5 }}
+              />
+              {searchText ? <TouchableOpacity onPress={() => setSearchText('')}><Ionicons name="close-circle" size={18} color={C.muted} /></TouchableOpacity> : null}
+            </View>
+            <T style={{ color: C.muted, fontSize: 11, marginTop: 5 }}>نام مصرف‌کننده باید در بخش «جزئیات» همان معامله ثبت شده باشد تا در جستجو پیدا شود.</T>
+          </Field>
+          <Field label="پول گزارش">
+            <T style={{ color: C.primary, fontWeight: '800' }}>افغانی (AFN)</T>
+          </Field>
+        </Card>
+
+        <View style={{ flexDirection: ROW, gap: 10, marginTop: 12 }}>
+          <Card style={{ flex: 1, padding: 12 }}>
+            <T style={{ color: C.muted, fontSize: 12 }}>مجموع درآمد</T>
+            <T style={{ color: C.green, fontWeight: '800', fontSize: 15, marginTop: 4 }}>{fmt(report.income.total)}</T>
+          </Card>
+          <Card style={{ flex: 1, padding: 12 }}>
+            <T style={{ color: C.muted, fontSize: 12 }}>مجموع مصارف</T>
+            <T style={{ color: C.red, fontWeight: '800', fontSize: 15, marginTop: 4 }}>{fmt(report.expense.total)}</T>
+          </Card>
+          <Card style={{ flex: 1, padding: 12 }}>
+            <T style={{ color: C.muted, fontSize: 12 }}>فایده خالص</T>
+            <T style={{ color: report.net < 0 ? C.red : C.primary, fontWeight: '800', fontSize: 15, marginTop: 4 }}>{fmt(report.net)}</T>
+          </Card>
+        </View>
+
+        <SectionTitle title="درآمد به تفکیک بخش" />
+        <Card style={{ padding: 14 }}>
+          <Bars obj={report.income.cats} color={C.green} total={report.income.total} />
+        </Card>
+        <SectionTitle title="مصارف به تفکیک بخش" />
+        <Card style={{ padding: 14 }}>
+          <Bars obj={report.expense.cats} color={C.red} total={report.expense.total} />
+        </Card>
+
+        <SectionTitle title="گردش صندوق و صرافی" />
+        <Card style={{ padding: 14 }}>
+          <View style={{ flexDirection: ROW, justifyContent: 'space-between', marginBottom: 8 }}>
+            <T style={{ color: C.muted, fontSize: 12 }}>پرداخت از صندوق به صرافی</T>
+            <T style={{ color: C.red, fontWeight: '800' }}>{fmt(report.transfers.toSarafi)} افغانی</T>
+          </View>
+          <View style={{ flexDirection: ROW, justifyContent: 'space-between', marginBottom: 8 }}>
+            <T style={{ color: C.muted, fontSize: 12 }}>دریافت از صرافی به صندوق</T>
+            <T style={{ color: C.green, fontWeight: '800' }}>{fmt(report.transfers.fromSarafi)} افغانی</T>
+          </View>
+          <T style={{ color: C.muted, fontSize: 11.5 }}>تعداد انتقال‌ها: {toFa(report.transfers.count)}</T>
+          <View style={{ marginTop: 12, paddingTop: 10, borderTopWidth: 1, borderColor: C.border }}>
+            <T style={{ fontWeight: '800', marginBottom: 8 }}>صرافی به تفکیک نوع معامله</T>
+            <Bars obj={report.transfers.cats} color={C.violet} total={report.transfers.toSarafi + report.transfers.fromSarafi} />
+          </View>
+        </Card>
+        {report.exchanges.length ? (
+          <>
+            <SectionTitle title="سوابق تبدیل ارز در نسخه قبلی" />
+            <Card style={{ padding: 14 }}>
+              {report.exchanges.map((x, i) => (
+                <View key={i} style={{ paddingVertical: 8, borderBottomWidth: i < report.exchanges.length - 1 ? 1 : 0, borderColor: C.border }}>
+                  <T style={{ fontWeight: '800', color: C.violet }}>{cn(x.give)} ← {cn(x.get)} ({toFa(x.count)} معامله)</T>
+                  <T style={{ fontSize: 12.5, marginTop: 3 }}>پرداخت: {fmt(x.giveSum)} {cn(x.give)} • دریافت: {fmt(x.getSum)} {cn(x.get)}</T>
+                </View>
+              ))}
+            </Card>
+          </>
+        ) : null}
+
+        <SectionTitle title="موجودی فعلی" />
+        <Card style={{ padding: 14 }}>
+          <View style={{ flexDirection: ROW, paddingBottom: 6, borderBottomWidth: 1, borderColor: C.border }}>
+            <T style={{ flex: 1, color: C.muted, fontSize: 12 }}>ارز</T>
+            <T style={{ flex: 1.2, color: C.muted, fontSize: 12 }}>صندوق</T>
+            <T style={{ flex: 1.2, color: C.muted, fontSize: 12 }}>صرافی</T>
+          </View>
+          {data.currencies.filter((c) => c.code === 'AFN').map((c) => (
+            <View key={c.code} style={{ flexDirection: ROW, paddingVertical: 7 }}>
+              <T style={{ flex: 1, fontSize: 13 }}>{c.name}</T>
+              <T style={{ flex: 1.2, fontWeight: '700', fontSize: 13 }}>{fmt(balances.cash[c.code] || 0)}</T>
+              <T style={{ flex: 1.2, fontWeight: '700', fontSize: 13 }}>{fmt(balances.exchange[c.code] || 0)}</T>
+            </View>
+          ))}
+        </Card>
+
+        <View style={{ marginTop: 18 }}>
+          {busy ? (
+            <ActivityIndicator color={C.primary} size="large" />
+          ) : (
+            <Btn label={`خروجی PDF (${toFa(report.list.length)} معامله)`} icon="document-text" onPress={exportPdf} disabled={customErr} style={{ paddingVertical: 14 }} />
+          )}
+        </View>
+      </ScrollView>
+    </View>
+  );
+}
+
+
+export { Reports };
