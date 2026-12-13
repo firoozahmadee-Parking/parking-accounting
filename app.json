@@ -11,7 +11,6 @@
       "versionCode": 1,
       "edgeToEdgeEnabled": true
     },
-    "plugins": ["expo-print"],
     "extra": {
       "eas": {
         "projectId": "baf3f1e8-8be3-4f92-a600-8dc8fd10558d"
