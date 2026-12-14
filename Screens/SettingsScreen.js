@@ -47,7 +47,7 @@ function Settings({ data, setData, notify, confirm }) {
       notify('این دسته قبلاً وجود دارد.', 'error');
       return false;
     }
-    setData((d) => ({ ...d, [key]: [...d[key], clean] }));
+    setData((d) => ({ ...d, [key]: [...d[key], clean].sort((a, b) => a.localeCompare(b, 'fa')) }));
     return true;
   };
   const removeCat = (key) => (val) => setData((d) => ({ ...d, [key]: d[key].filter((x) => x !== val) }));
