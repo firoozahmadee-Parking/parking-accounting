@@ -36,7 +36,7 @@ function ListEditor({ title, items, onAdd, onRemove, placeholder }) {
   );
 }
 
-function Settings({ data, setData, notify, confirm, onBack, language = 'fa', onLanguageChange, theme = 'blue', onThemeChange, iconStyle = 'classic', onIconStyleChange, profile = { name: 'مدیر پارکینگ', photo: '', note: '' }, onProfileChange }) {
+function Settings({ data, setData, notify, confirm, onBack, language = 'fa', onLanguageChange, theme = 'blue', onThemeChange, isDark = false, onAppearanceChange, iconStyle = 'classic', onIconStyleChange, profile = { name: 'مدیر پارکینگ', photo: '', note: '' }, onProfileChange }) {
   const insets = useSafeAreaInsets();
   const [restoreOpen, setRestoreOpen] = useState(false);
   const [restoreText, setRestoreText] = useState('');
@@ -111,6 +111,22 @@ function Settings({ data, setData, notify, confirm, onBack, language = 'fa', onL
       <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 30 }} keyboardShouldPersistTaps="handled">
 
         <Card style={{ padding: 14, marginBottom: 12 }}>
+          <T style={{ fontWeight: '900', fontSize: 15, marginBottom: 10 }}>حالت نمایش</T>
+          <View style={{ flexDirection: ROW, gap: 10 }}>
+            {[
+              { value: false, label: 'حالت روز', icon: 'sunny', color: '#D97706', bg: '#FFF7E6' },
+              { value: true, label: 'حالت شب', icon: 'moon', color: '#6477D8', bg: '#E9EDFF' },
+            ].map((item) => (
+              <TouchableOpacity key={item.label} onPress={() => onAppearanceChange && onAppearanceChange(item.value)} style={{ flex: 1, padding: 13, borderRadius: 15, borderWidth: 2, borderColor: isDark === item.value ? item.color : C.border, backgroundColor: item.bg, flexDirection: ROW, alignItems: 'center', justifyContent: 'center', gap: 8 }}>
+                <Ionicons name={item.icon} size={22} color={item.color} />
+                <T style={{ color: item.color, fontWeight: '900' }}>{item.label}</T>
+                {isDark === item.value ? <Ionicons name="checkmark-circle" size={17} color={item.color} /> : null}
+              </TouchableOpacity>
+            ))}
+          </View>
+        </Card>
+
+        <Card style={{ padding: 14, marginBottom: 12 }}>
           <T style={{ fontWeight: '900', fontSize: 15, marginBottom: 12 }}>پروفایل استفاده‌کننده</T>
           <View style={{ flexDirection: ROW, alignItems: 'center', gap: 13, marginBottom: 14 }}>
             {profile.photo ? <Image source={{ uri: profile.photo }} style={{ width: 76, height: 76, borderRadius: 40, borderWidth: 2, borderColor: C.primary }} /> : <View style={{ width: 76, height: 76, borderRadius: 40, backgroundColor: C.primarySoft, alignItems: 'center', justifyContent: 'center' }}><Ionicons name="person" size={36} color={C.primary} /></View>}
@@ -152,15 +168,15 @@ function Settings({ data, setData, notify, confirm, onBack, language = 'fa', onL
           <T style={{ color: C.muted, fontSize: 11.5, marginBottom: 12 }}>هر تم را انتخاب کنید تا ظاهر صفحه اصلی و رنگ‌های اصلی برنامه تغییر کند.</T>
           <View style={{ flexDirection: ROW, flexWrap: 'wrap', gap: 9 }}>
             {[
-              { id: 'blue', label: 'تم آبی کلاسیک', color: '#1D4ED8', bg: '#EAF1FF' },
-              { id: 'green', label: 'تم سبز زمردی', color: '#07865B', bg: '#E4F7EF' },
-              { id: 'purple', label: 'تم بنفش سلطنتی', color: '#7042C5', bg: '#F0EAFE' },
-              { id: 'dark', label: 'تم تیره مدرن', color: '#172554', bg: '#DCE7F8' },
-              { id: 'light', label: 'تم روشن مینیمال', color: '#0F766E', bg: '#E6FFFB' },
+              { id: 'blue', label: 'آبی اقیانوسی', color: '#1D4ED8', bg: '#EAF1FF', icon: 'water' },
+              { id: 'green', label: 'سبز زمردی', color: '#07865B', bg: '#E4F7EF', icon: 'leaf' },
+              { id: 'purple', label: 'بنفش سلطنتی', color: '#7042C5', bg: '#F0EAFE', icon: 'diamond' },
+              { id: 'dark', label: 'سرمه‌ای رسمی', color: '#172554', bg: '#DCE7F8', icon: 'moon' },
+              { id: 'light', label: 'فیروزه‌ای آرام', color: '#0F766E', bg: '#E6FFFB', icon: 'flower' },
             ].map((item) => (
               <TouchableOpacity key={item.id} onPress={() => onThemeChange && onThemeChange(item.id)} style={{ width: '48%', padding: 10, borderRadius: 13, borderWidth: 2, borderColor: theme === item.id ? item.color : C.border, backgroundColor: item.bg }}>
                 <View style={{ flexDirection: ROW, alignItems: 'center', justifyContent: 'space-between' }}>
-                  <View style={{ width: 28, height: 28, borderRadius: 9, backgroundColor: item.color }} />
+                  <View style={{ width: 34, height: 34, borderRadius: item.id === 'purple' ? 17 : item.id === 'dark' ? 8 : 12, backgroundColor: item.color, alignItems: 'center', justifyContent: 'center', transform: item.id === 'purple' ? [{ rotate: '45deg' }] : [] }}><Ionicons name={item.icon} size={18} color="#fff" /></View>
                   {theme === item.id ? <Ionicons name="checkmark-circle" color={item.color} size={19} /> : null}
                 </View>
                 <T style={{ color: item.color, fontWeight: '800', fontSize: 11.5, marginTop: 8 }}>{item.label}</T>
@@ -174,14 +190,14 @@ function Settings({ data, setData, notify, confirm, onBack, language = 'fa', onL
           <T style={{ color: C.muted, fontSize: 11.5, marginBottom: 12 }}>سبک دلخواه آیکون‌ها را برای دکمه‌های صفحه اصلی انتخاب کنید.</T>
           <View style={{ flexDirection: ROW, flexWrap: 'wrap', gap: 9 }}>
             {[
-              { id: 'classic', label: 'آیکون کلاسیک', icon: 'wallet' },
-              { id: 'outline', label: 'آیکون خطی', icon: 'wallet-outline' },
-              { id: 'rounded', label: 'آیکون گرد', icon: 'apps' },
-              { id: 'colorful', label: 'آیکون رنگی', icon: 'color-palette' },
-              { id: 'minimal', label: 'آیکون مینیمال', icon: 'ellipse-outline' },
+              { id: 'classic', label: 'کلاسیک', icon: 'wallet', bg: '#EAF1FF', shape: 10 },
+              { id: 'outline', label: 'خطی', icon: 'wallet-outline', bg: '#E8F7FF', shape: 18 },
+              { id: 'rounded', label: 'گرد و نرم', icon: 'apps', bg: '#F0EAFE', shape: 24 },
+              { id: 'colorful', label: 'رنگارنگ', icon: 'color-palette', bg: '#FFF0E6', shape: 7 },
+              { id: 'minimal', label: 'مینیمال', icon: 'ellipse-outline', bg: '#E8F5EF', shape: 4 },
             ].map((item) => (
               <TouchableOpacity key={item.id} onPress={() => onIconStyleChange && onIconStyleChange(item.id)} style={{ width: '48%', padding: 11, borderRadius: 13, borderWidth: 2, borderColor: iconStyle === item.id ? C.primary : C.border, backgroundColor: iconStyle === item.id ? C.primarySoft : '#fff', flexDirection: ROW, alignItems: 'center', gap: 8 }}>
-                <Ionicons name={item.icon} size={23} color={C.primary} />
+                <View style={{ width: 42, height: 42, borderRadius: item.shape, backgroundColor: item.bg, alignItems: 'center', justifyContent: 'center' }}><Ionicons name={item.icon} size={item.id === 'minimal' ? 19 : item.id === 'colorful' ? 27 : 23} color={item.id === 'colorful' ? '#E87932' : C.primary} /></View>
                 <View style={{ flex: 1 }}>
                   <T style={{ fontSize: 11.5, fontWeight: '800' }}>{item.label}</T>
                   {iconStyle === item.id ? <T style={{ color: C.primary, fontSize: 10 }}>انتخاب شده</T> : null}
