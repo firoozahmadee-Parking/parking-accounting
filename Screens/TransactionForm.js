@@ -138,6 +138,7 @@ function TxForm({ initialType, editing, data, sessionRecords = [], onSave, onClo
                 {rate ? <View style={S.rateBox}><Ionicons name="trending-up" size={18} color={C.violet} /><T style={{ color: C.violet, fontWeight: '800' }}>{rate}</T></View> : null}
               </>
             ) : (
+              <>
               <Field label="واحد پول معامله">
                 <Chips options={data.currencies.map((item) => ({ v: item.code, l: item.name }))} value={currency} onChange={setCurrency} color={meta.color} />
               </Field>
@@ -145,6 +146,7 @@ function TxForm({ initialType, editing, data, sessionRecords = [], onSave, onClo
                 <Input ref={amountRef} autoFocus={!e} value={toFa(amount)} onChangeText={(v) => setAmount(toEn(v))} keyboardType="decimal-pad" placeholder="مثلاً ۵۰۰۰۰۰" />
                 {a > 0 ? <T style={S.preview}>{fmt(a)} {cn(currency)}</T> : null}
               </Field>
+              </>
             )}
 
             {type === 'income' || type === 'expense' ? (
