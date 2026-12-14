@@ -1,4 +1,5 @@
 name: Build Web Preview
+# Re-run deployment after enabling GitHub Pages with GitHub Actions.
 
 on:
   push:
