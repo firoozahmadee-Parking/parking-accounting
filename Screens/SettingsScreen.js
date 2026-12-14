@@ -35,7 +35,7 @@ function ListEditor({ title, items, onAdd, onRemove, placeholder }) {
   );
 }
 
-function Settings({ data, setData, notify, confirm, onBack }) {
+function Settings({ data, setData, notify, confirm, onBack, language = 'fa', onLanguageChange, theme = 'blue', onThemeChange, iconStyle = 'classic', onIconStyleChange }) {
   const insets = useSafeAreaInsets();
   const [restoreOpen, setRestoreOpen] = useState(false);
   const [restoreText, setRestoreText] = useState('');
@@ -88,6 +88,68 @@ function Settings({ data, setData, notify, confirm, onBack }) {
         <T style={S.pageTitle}>تنظیمات</T>
       </View>
       <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 30 }} keyboardShouldPersistTaps="handled">
+
+        <Card style={{ padding: 14, marginBottom: 12 }}>
+          <T style={{ fontWeight: '900', fontSize: 15, marginBottom: 12 }}>زبان برنامه</T>
+          <View style={{ flexDirection: ROW, flexWrap: 'wrap', gap: 8 }}>
+            {[
+              { id: 'fa', label: 'فارسی', sample: 'فارسی' },
+              { id: 'ps', label: 'پشتو', sample: 'پښتو' },
+              { id: 'ar', label: 'عربی', sample: 'العربية' },
+              { id: 'en', label: 'انگلیسی', sample: 'English' },
+            ].map((item) => (
+              <TouchableOpacity key={item.id} onPress={() => onLanguageChange && onLanguageChange(item.id)} style={{ minWidth: '47%', padding: 12, borderRadius: 12, borderWidth: 2, borderColor: language === item.id ? C.primary : C.border, backgroundColor: language === item.id ? C.primarySoft : '#fff', alignItems: 'center' }}>
+                <T style={{ fontWeight: '800', color: language === item.id ? C.primary : C.text }}>{item.label}</T>
+                <T style={{ fontSize: 11, color: C.muted, marginTop: 3 }}>{item.sample}</T>
+                {language === item.id ? <Ionicons name="checkmark-circle" color={C.primary} size={18} style={{ marginTop: 4 }} /> : null}
+              </TouchableOpacity>
+            ))}
+          </View>
+        </Card>
+
+        <Card style={{ padding: 14, marginBottom: 12 }}>
+          <T style={{ fontWeight: '900', fontSize: 15, marginBottom: 4 }}>پنج طرح رنگی برنامه</T>
+          <T style={{ color: C.muted, fontSize: 11.5, marginBottom: 12 }}>هر تم را انتخاب کنید تا ظاهر صفحه اصلی و رنگ‌های اصلی برنامه تغییر کند.</T>
+          <View style={{ flexDirection: ROW, flexWrap: 'wrap', gap: 9 }}>
+            {[
+              { id: 'blue', label: 'تم آبی کلاسیک', color: '#1D4ED8', bg: '#EAF1FF' },
+              { id: 'green', label: 'تم سبز زمردی', color: '#07865B', bg: '#E4F7EF' },
+              { id: 'purple', label: 'تم بنفش سلطنتی', color: '#7042C5', bg: '#F0EAFE' },
+              { id: 'dark', label: 'تم تیره مدرن', color: '#172554', bg: '#DCE7F8' },
+              { id: 'light', label: 'تم روشن مینیمال', color: '#0F766E', bg: '#E6FFFB' },
+            ].map((item) => (
+              <TouchableOpacity key={item.id} onPress={() => onThemeChange && onThemeChange(item.id)} style={{ width: '48%', padding: 10, borderRadius: 13, borderWidth: 2, borderColor: theme === item.id ? item.color : C.border, backgroundColor: item.bg }}>
+                <View style={{ flexDirection: ROW, alignItems: 'center', justifyContent: 'space-between' }}>
+                  <View style={{ width: 28, height: 28, borderRadius: 9, backgroundColor: item.color }} />
+                  {theme === item.id ? <Ionicons name="checkmark-circle" color={item.color} size={19} /> : null}
+                </View>
+                <T style={{ color: item.color, fontWeight: '800', fontSize: 11.5, marginTop: 8 }}>{item.label}</T>
+              </TouchableOpacity>
+            ))}
+          </View>
+        </Card>
+
+        <Card style={{ padding: 14, marginBottom: 12 }}>
+          <T style={{ fontWeight: '900', fontSize: 15, marginBottom: 4 }}>پنج سبک آیکون</T>
+          <T style={{ color: C.muted, fontSize: 11.5, marginBottom: 12 }}>سبک دلخواه آیکون‌ها را برای دکمه‌های صفحه اصلی انتخاب کنید.</T>
+          <View style={{ flexDirection: ROW, flexWrap: 'wrap', gap: 9 }}>
+            {[
+              { id: 'classic', label: 'آیکون کلاسیک', icon: 'wallet' },
+              { id: 'outline', label: 'آیکون خطی', icon: 'wallet-outline' },
+              { id: 'rounded', label: 'آیکون گرد', icon: 'apps' },
+              { id: 'colorful', label: 'آیکون رنگی', icon: 'color-palette' },
+              { id: 'minimal', label: 'آیکون مینیمال', icon: 'ellipse-outline' },
+            ].map((item) => (
+              <TouchableOpacity key={item.id} onPress={() => onIconStyleChange && onIconStyleChange(item.id)} style={{ width: '48%', padding: 11, borderRadius: 13, borderWidth: 2, borderColor: iconStyle === item.id ? C.primary : C.border, backgroundColor: iconStyle === item.id ? C.primarySoft : '#fff', flexDirection: ROW, alignItems: 'center', gap: 8 }}>
+                <Ionicons name={item.icon} size={23} color={C.primary} />
+                <View style={{ flex: 1 }}>
+                  <T style={{ fontSize: 11.5, fontWeight: '800' }}>{item.label}</T>
+                  {iconStyle === item.id ? <T style={{ color: C.primary, fontSize: 10 }}>انتخاب شده</T> : null}
+                </View>
+              </TouchableOpacity>
+            ))}
+          </View>
+        </Card>
         <Card style={{ padding: 14, marginBottom: 12 }}>
           <T style={{ fontWeight: '800', marginBottom: 4 }}>واحد پول حسابداری</T>
           <T style={{ color: C.primary, fontSize: 15, fontWeight: '800' }}>افغانی (AFN)</T>
