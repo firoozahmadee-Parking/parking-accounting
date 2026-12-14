@@ -172,7 +172,7 @@ function TxForm({ initialType, editing, data, onSave, onClose, onEdit, onDelete 
             </View>
           </View>
           {sectionRecords.length ? sectionRecords.map((item) => (
-            <TxItem key={item.id} t={item} onEdit={onEdit} onDelete={onDelete} />
+            <TxItem key={item.id} t={item} onEdit={onEdit} onDelete={(target) => setDlg({ title: 'حذف رکارد', message: 'این رکارد حذف شود؟ این کار قابل بازگشت نیست.', confirmText: 'حذف', danger: true, onConfirm: () => onDelete(target) })} />
           )) : <Empty icon="document-text-outline" text="هنوز در این بخش رکاردی ثبت نشده است." />}
         </ScrollView>
         <ConfirmOverlay dlg={dlg} onClose={() => setDlg(null)} />
