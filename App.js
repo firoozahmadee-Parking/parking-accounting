@@ -17,6 +17,7 @@ function Main() {
   const [data, setData] = useState(null);
   const [language, setLanguage] = useState('fa');
   const [tab, setTab] = useState('home');
+  const [transactionFilter, setTransactionFilter] = useState('all');
   const [form, setForm] = useState(null);
   const [sheet, setSheet] = useState(false);
   const [dlg, setDlg] = useState(null);
@@ -110,8 +111,8 @@ function Main() {
       <View style={{ flex: 1, backgroundColor: C.bg }}>
         <StatusBar barStyle="light-content" backgroundColor={C.primaryDark} />
         <View style={{ flex: 1 }}>
-          {tab === 'home' && <Home data={data} balances={balances} sorted={sorted} onAdd={openAdd} onEdit={openEdit} onDelete={askDelete} setTab={setTab} language={language} onLanguageChange={(next) => { setLanguage(next); AsyncStorage.setItem('parking_accounting_language', next).catch(() => {}); }} />}
-          {tab === 'tx' && <Transactions data={data} sorted={sorted} onEdit={openEdit} onDelete={askDelete} />}
+          {tab === 'home' && <Home data={data} balances={balances} sorted={sorted} onAdd={openAdd} onEdit={openEdit} onDelete={askDelete} setTab={setTab} onMenuSelect={(next) => { if (['income','expense','transfer'].includes(next)) { setTransactionFilter(next); setTab('tx'); } else setTab(next); }} language={language} onLanguageChange={(next) => { setLanguage(next); AsyncStorage.setItem('parking_accounting_language', next).catch(() => {}); }} />}
+          {tab === 'tx' && <Transactions data={data} sorted={sorted} onEdit={openEdit} onDelete={askDelete} initialFilter={transactionFilter} />}
           {tab === 'rep' && <Reports data={data} balances={balances} notify={notify} />}
           {tab === 'set' && <Settings data={data} setData={setData} notify={notify} confirm={setDlg} />}
         </View>
