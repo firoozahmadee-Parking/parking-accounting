@@ -7,12 +7,12 @@ import { S } from '../styles';
 import { T, Empty, TxItem } from '../components';
 import { useLanguage, translate } from '../i18n';
 
-function Transactions({ data, sorted, onEdit, onDelete }) {
+function Transactions({ data, sorted, onEdit, onDelete, initialFilter = 'all' }) {
   const cn = useCur();
   const language = useLanguage();
   const insets = useSafeAreaInsets();
   const [q, setQ] = useState('');
-  const [typeF, setTypeF] = useState('all');
+  const [typeF, setTypeF] = useState(initialFilter);
   const [accF, setAccF] = useState('all');
 
   const filtered = useMemo(() => {
