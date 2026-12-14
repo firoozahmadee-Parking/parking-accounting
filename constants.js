@@ -362,7 +362,7 @@ function buildHtml({ data, report, label, cur, balances, cn }) {
       .sort((a, b) => b[1] - a[1])
       .map(([k, v]) => `<tr><td>${esc(k)}</td><td class="n">${fmt(v)} ${esc(cn(cur))}</td></tr>`)
       .join('') || '<tr><td colspan="2" class="m">در این بازه موردی ثبت نشده است.</td></tr>';
-  const balRows = data.currencies.filter((c) => c.code === 'AFN')
+  const balRows = data.currencies
     .map((c) => `<tr><td>${esc(c.name)}</td><td class="n">${fmt(balances.cash[c.code] || 0)}</td><td class="n">${fmt(balances.exchange[c.code] || 0)}</td><td class="n">${fmt((balances.cash[c.code] || 0) + (balances.exchange[c.code] || 0))}</td></tr>`)
     .join('');
   const txRows = report.list.map((t, i) => {
@@ -400,13 +400,13 @@ function buildHtml({ data, report, label, cur, balances, cn }) {
  .total{background:#eaf1ff;font-weight:bold}
  @media print{body{padding:10px}.head{break-inside:avoid}table{page-break-inside:auto}tr{page-break-inside:avoid}}
 </style></head><body>
-<div class="head"><div class="bism">بسم الله الرحمن الرحیم</div><h1>${esc(reportTitle)}</h1><div class="date">تاریخ ترتیب: ${faDate(todayJ())} &nbsp; | &nbsp; پول گزارش: افغانی</div></div>
+<div class="head"><div class="bism">بسم الله الرحمن الرحیم</div><h1>${esc(reportTitle)}</h1><div class="date">تاریخ ترتیب: ${faDate(todayJ())} &nbsp; | &nbsp; پول گزارش: ${esc(cn(cur))}</div></div>
 <div class="sub">بازه انتخاب‌شده در گزارش‌گیری: <b>${esc(label)}</b><br/>تعداد معاملات در این بازه: <b>${toFa(totalTransactions)}</b></div>
 <div class="cards">
- <div class="c">مجموع درآمد<b class="g">${fmt(report.income.total)} افغانی</b></div>
- <div class="c">مجموع مصارف<b class="r">${fmt(report.expense.total)} افغانی</b></div>
- <div class="c">فایده خالص<b class="${report.net < 0 ? 'r' : 'b'}">${fmt(report.net)} افغانی</b></div>
- <div class="c">مجموع گردش صرافی<b class="b">${fmt(transferTotal)} افغانی</b></div>
+ <div class="c">مجموع درآمد<b class="g">${fmt(report.income.total)} ${esc(cn(cur))}</b></div>
+ <div class="c">مجموع مصارف<b class="r">${fmt(report.expense.total)} ${esc(cn(cur))}</b></div>
+ <div class="c">فایده خالص<b class="${report.net < 0 ? 'r' : 'b'}">${fmt(report.net)} ${esc(cn(cur))}</b></div>
+ <div class="c">مجموع گردش صرافی<b class="b">${fmt(transferTotal)} ${esc(cn(cur))}</b></div>
 </div>
 <h2>درآمد به تفکیک بخش</h2><table><tr><th>دسته درآمد</th><th>مجموع</th></tr>${catRows(report.income.cats)}</table>
 <h2>مصارف به تفکیک بخش</h2><table><tr><th>دسته مصارف</th><th>مجموع</th></tr>${catRows(report.expense.cats)}</table>
@@ -414,7 +414,7 @@ function buildHtml({ data, report, label, cur, balances, cn }) {
 <h2>موجودی فعلی حساب‌ها</h2><table><tr><th>پول</th><th>صندوق نقدی</th><th>موجودی نزد صرافی</th><th>مجموع موجودی</th></tr>${balRows}</table>
 <h2>فهرست تمام معاملات این گزارش</h2>
 <table><colgroup><col style="width:5%"/><col style="width:12%"/><col style="width:9%"/><col style="width:19%"/><col style="width:14%"/><col style="width:15%"/><col style="width:26%"/></colgroup><thead><tr><th>شماره</th><th>تاریخ</th><th>نوع</th><th>عنوان درآمد / مصرف</th><th>حساب</th><th>مبلغ</th><th>توضیحات</th></tr></thead><tbody>${txRows}</tbody></table>
-<h2>مجموع معاملات این بازه</h2><table><tr><th>شرح</th><th>مجموع افغانی</th></tr>
+<h2>مجموع معاملات این بازه</h2><table><tr><th>شرح</th><th>مجموع ${esc(cn(cur))}</th></tr>
 <tr><td>درآمد</td><td class="n">${fmt(report.income.total)}</td></tr><tr><td>مصارف</td><td class="n">${fmt(report.expense.total)}</td></tr><tr><td>پرداخت به صرافی</td><td class="n">${fmt(report.transfers.toSarafi)}</td></tr><tr><td>دریافت از صرافی</td><td class="n">${fmt(report.transfers.fromSarafi)}</td></tr><tr class="total"><td>مجموع گردش معاملات و انتقالات</td><td class="n">${fmt(totalTurnover)}</td></tr>
 </table>
 </body></html>`;
