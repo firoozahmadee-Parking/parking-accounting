@@ -115,7 +115,7 @@ function Home({ data, balances, sorted, onAdd, onEdit, onDelete, setTab, onMenuS
           ) : sorted.slice(0, 5).map((tx) => <TxItem key={tx.id} t={tx} onEdit={onEdit} onDelete={onDelete} />)}
           {profile.note ? (
             <View style={{ marginTop: 15, marginBottom: 8, padding: 14, borderRadius: 16, backgroundColor: palette.card, borderWidth: 1, borderColor: palette.border, borderRightWidth: 4, borderRightColor: palette.hero }}>
-              <View style={{ flexDirection: ROW, alignItems: 'center', gap: 7, marginBottom: 5 }}><Ionicons name="chatbox-ellipses-outline" size={17} color={palette.hero} /><T style={{ color: palette.hero, fontWeight: '900', fontSize: 12 }}>پیام مدیر</T></View>
+              <View style={{ flexDirection: ROW, alignItems: 'center', gap: 7, marginBottom: 5 }}><Ionicons name="chatbox-ellipses-outline" size={17} color={palette.hero} /><T style={{ color: palette.hero, fontWeight: '900', fontSize: 12 }}>گزارش سریع استفاده‌کننده</T></View>
               <T style={{ color: palette.text, fontSize: 13, lineHeight: 22 }}>{profile.note}</T>
             </View>
           ) : null}
