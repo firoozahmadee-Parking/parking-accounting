@@ -96,8 +96,8 @@ function Home({ data, balances, sorted, onAdd, onEdit, onDelete, setTab, onMenuS
             </View>
           </View>
           <View style={{ flexDirection: ROW, flexWrap: 'wrap', justifyContent: 'space-between', rowGap: 11 }}>
-            {tile('موجودی صندوق', balances.cash[main] || 0, 'wallet', '#13A34A', 'افغانی')}
-            {tile('موجودی صرافی', balances.exchange[main] || 0, 'swap-horizontal', '#6039C8', 'افغانی')}
+            {tile('موجودی صندوق', balances.cash[main] || 0, 'wallet', '#13A34A', cn(main))}
+            {tile('موجودی صرافی', balances.exchange[main] || 0, 'swap-horizontal', '#6039C8', cn(main))}
             {tile('تمام درآمدها', sum.inc, 'download', '#0875D1', 'از آغاز ثبت اطلاعات')}
             {tile('تمام مصارف', sum.exp, 'receipt', '#E3343F', 'از آغاز ثبت اطلاعات')}
           </View>
