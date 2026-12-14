@@ -37,7 +37,7 @@ function Reports({ data, balances, notify, onBack }) {
   const cur = 'AFN';
   const [busy, setBusy] = useState(false);
 
-  const curValid = 'AFN';
+  const curValid = data.mainCurrency || 'AFN';
   const [from, to] = rangeFor(period, cf, ct);
   const customErr = period === 'custom' && (!parseJ(cf) || !parseJ(ct) || parseJ(cf) > parseJ(ct));
   // جستجو در تمام متن‌های ثبت‌شده: جزئیات، دسته، نوع معامله، تاریخ و حساب.
@@ -132,7 +132,7 @@ function Reports({ data, balances, notify, onBack }) {
             <T style={{ color: C.muted, fontSize: 11, marginTop: 5 }}>نام مصرف‌کننده باید در بخش «جزئیات» همان معامله ثبت شده باشد تا در جستجو پیدا شود.</T>
           </Field>
           <Field label="پول گزارش">
-            <T style={{ color: C.primary, fontWeight: '800' }}>افغانی (AFN)</T>
+            <T style={{ color: C.primary, fontWeight: '800' }}>{cn(curValid)} ({curValid})</T>
           </Field>
         </Card>
 
@@ -164,11 +164,11 @@ function Reports({ data, balances, notify, onBack }) {
         <Card style={{ padding: 14 }}>
           <View style={{ flexDirection: ROW, justifyContent: 'space-between', marginBottom: 8 }}>
             <T style={{ color: C.muted, fontSize: 12 }}>پرداخت از صندوق به صرافی</T>
-            <T style={{ color: C.red, fontWeight: '800' }}>{fmt(report.transfers.toSarafi)} افغانی</T>
+            <T style={{ color: C.red, fontWeight: '800' }}>{fmt(report.transfers.toSarafi)} {cn(curValid)}</T>
           </View>
           <View style={{ flexDirection: ROW, justifyContent: 'space-between', marginBottom: 8 }}>
             <T style={{ color: C.muted, fontSize: 12 }}>دریافت از صرافی به صندوق</T>
-            <T style={{ color: C.green, fontWeight: '800' }}>{fmt(report.transfers.fromSarafi)} افغانی</T>
+            <T style={{ color: C.green, fontWeight: '800' }}>{fmt(report.transfers.fromSarafi)} {cn(curValid)}</T>
           </View>
           <T style={{ color: C.muted, fontSize: 11.5 }}>تعداد انتقال‌ها: {toFa(report.transfers.count)}</T>
           <View style={{ marginTop: 12, paddingTop: 10, borderTopWidth: 1, borderColor: C.border }}>
