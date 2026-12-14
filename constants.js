@@ -54,7 +54,7 @@ const TRANSFER_OPTS = [
 const KEY = 'parking_accounting_v1';
 const DEFAULT_DATA = {
   transactions: [],
-  currencies: [{ code: 'AFN', name: 'افغانی' }],
+  currencies: [{ code: 'AFN', name: 'افغانی' }, { code: 'IRR', name: 'ریال' }, { code: 'USD', name: 'دالر' }, { code: 'PKR', name: 'کلدار' }],
   incomeCats: ['عواید روزانه پارکینگ', 'اشتراک ماهانه', 'پارکینگ شبانه', 'جریمه تأخیر', 'خدمات جانبی', 'سایر'],
   expenseCats: ['مصارف عمومی', 'حقوق کارکنان', 'برق و آب', 'اجاره', 'تعمیر و نگهداری', 'مالیات و عوارض', 'تجهیزات', 'سایر'],
   mainCurrency: 'AFN',
@@ -72,13 +72,15 @@ function normalize(raw) {
       })
     : [];
   d.currencies = Array.isArray(d.currencies) ? d.currencies.filter((c) => c && c.code && c.name) : [];
-  if (!d.currencies.some((c) => c.code === 'AFN')) d.currencies.unshift({ code: 'AFN', name: 'افغانی' });
-  if (!d.currencies.length) d.currencies = [{ code: 'AFN', name: 'افغانی' }];
+  const standardCurrencies = [{ code: 'AFN', name: 'افغانی' }, { code: 'IRR', name: 'ریال' }, { code: 'USD', name: 'دالر' }, { code: 'PKR', name: 'کلدار' }];
+  standardCurrencies.forEach((currency) => {
+    if (!d.currencies.some((item) => item.code === currency.code)) d.currencies.push(currency);
+  });
+  if (!d.currencies.length) d.currencies = [...standardCurrencies];
   if (!Array.isArray(d.incomeCats)) d.incomeCats = DEFAULT_DATA.incomeCats;
   d.incomeCats = d.incomeCats.filter((c) => c !== 'موجودی اول دوره');
   if (!Array.isArray(d.expenseCats)) d.expenseCats = DEFAULT_DATA.expenseCats;
-  // واحد پول اصلی پارکینگ افغانی است؛ ارزهای قدیمی تنها برای نمایش سوابق حفظ می‌شوند.
-  d.mainCurrency = 'AFN';
+  if (!d.currencies.some((currency) => currency.code === d.mainCurrency)) d.mainCurrency = 'AFN';
   return d;
 }
 
