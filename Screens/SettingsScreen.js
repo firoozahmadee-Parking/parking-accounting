@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { View, ScrollView, Modal, TouchableOpacity, Share } from 'react-native';
+import { View, ScrollView, Modal, TouchableOpacity, Share, Image } from 'react-native';
+import * as ImagePicker from 'expo-image-picker';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { C, ROW, toFa, normalize, parseJ } from '../constants';
@@ -35,10 +36,24 @@ function ListEditor({ title, items, onAdd, onRemove, placeholder }) {
   );
 }
 
-function Settings({ data, setData, notify, confirm, onBack, language = 'fa', onLanguageChange, theme = 'blue', onThemeChange, iconStyle = 'classic', onIconStyleChange }) {
+function Settings({ data, setData, notify, confirm, onBack, language = 'fa', onLanguageChange, theme = 'blue', onThemeChange, iconStyle = 'classic', onIconStyleChange, profile = { name: 'مدیر پارکینگ', photo: '', note: '' }, onProfileChange }) {
   const insets = useSafeAreaInsets();
   const [restoreOpen, setRestoreOpen] = useState(false);
   const [restoreText, setRestoreText] = useState('');
+  const updateProfile = (patch) => onProfileChange && onProfileChange({ ...profile, ...patch });
+  const chooseProfilePhoto = async () => {
+    try {
+      const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
+      if (!permission.granted) { notify('برای انتخاب عکس، اجازه دسترسی به گالری را فعال کنید.', 'error'); return; }
+      const result = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], allowsEditing: true, aspect: [1, 1], quality: 0.8 });
+      if (!result.canceled && result.assets && result.assets[0]) updateProfile({ photo: result.assets[0].uri });
+    } catch (e) { notify('انتخاب تصویر انجام نشد.', 'error'); }
+  };
+  const updateNote = (value) => {
+    const words = String(value || '').trim().split(/\\s+/).filter(Boolean).slice(0, 10);
+    updateProfile({ note: words.join(' ') });
+  };
+
 
   const addCat = (key) => (val) => {
     const clean = String(val || '').trim();
@@ -88,6 +103,25 @@ function Settings({ data, setData, notify, confirm, onBack, language = 'fa', onL
         <T style={S.pageTitle}>تنظیمات</T>
       </View>
       <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 30 }} keyboardShouldPersistTaps="handled">
+
+        <Card style={{ padding: 14, marginBottom: 12 }}>
+          <T style={{ fontWeight: '900', fontSize: 15, marginBottom: 12 }}>پروفایل استفاده‌کننده</T>
+          <View style={{ flexDirection: ROW, alignItems: 'center', gap: 13, marginBottom: 14 }}>
+            {profile.photo ? <Image source={{ uri: profile.photo }} style={{ width: 76, height: 76, borderRadius: 40, borderWidth: 2, borderColor: C.primary }} /> : <View style={{ width: 76, height: 76, borderRadius: 40, backgroundColor: C.primarySoft, alignItems: 'center', justifyContent: 'center' }}><Ionicons name="person" size={36} color={C.primary} /></View>}
+            <View style={{ flex: 1 }}>
+              <Btn label={profile.photo ? 'تغییر تصویر' : 'انتخاب تصویر'} icon="image-outline" small onPress={chooseProfilePhoto} />
+              {profile.photo ? <TouchableOpacity onPress={() => updateProfile({ photo: '' })} style={{ padding: 7, alignSelf: 'flex-start' }}><T style={{ color: C.red, fontSize: 11, fontWeight: '700' }}>حذف تصویر</T></TouchableOpacity> : null}
+            </View>
+          </View>
+          <T style={{ fontWeight: '700', fontSize: 12, marginBottom: 6 }}>نام استفاده‌کننده</T>
+          <Input value={profile.name} onChangeText={(v) => updateProfile({ name: v.slice(0, 24) })} maxLength={24} placeholder="نام خود را بنویسید" />
+          <View style={{ flexDirection: ROW, justifyContent: 'space-between', alignItems: 'center', marginTop: 12, marginBottom: 6 }}>
+            <T style={{ fontWeight: '700', fontSize: 12 }}>پیام دلخواه در صفحه اصلی</T>
+            <T style={{ color: C.muted, fontSize: 10 }}>{(profile.note || '').trim() ? (profile.note || '').trim().split(/\s+/).length : 0} از ۱۰ کلمه</T>
+          </View>
+          <Input value={profile.note} onChangeText={updateNote} multiline maxLength={90} placeholder="یک پیام کوتاه برای نمایش همیشگی در صفحه اصلی..." style={{ minHeight: 66, textAlignVertical: 'top' }} />
+          <T style={{ color: C.muted, fontSize: 10.5, marginTop: 5 }}>این پیام حداکثر ۱۰ کلمه دارد تا در صفحه اصلی مرتب و خوانا نمایش داده شود.</T>
+        </Card>
 
         <Card style={{ padding: 14, marginBottom: 12 }}>
           <T style={{ fontWeight: '900', fontSize: 15, marginBottom: 12 }}>زبان برنامه</T>
