@@ -112,18 +112,22 @@ function Home({ data, balances, sorted, onAdd, onEdit, onDelete, setTab, onMenuS
         </View>
 
         <View style={{ paddingHorizontal: 15, marginTop: 14 }}>
-          <SectionTitle title="ثبت سریع معامله" />
-          <View style={{ flexDirection: ROW, flexWrap: 'wrap', gap: 10 }}>
+          <SectionTitle title="عملیات اصلی" />
+          <View style={{ flexDirection: ROW, flexWrap: 'wrap', justifyContent: 'space-between', rowGap: 11 }}>
             {[
-              { k: 'expense', label: 'مصارف', icon: 'trending-down', color: C.red, bg: '#FFF1F2' },
-              { k: 'income', label: 'درآمد', icon: 'trending-up', color: C.green, bg: '#ECFDF5' },
-              { k: 'transfer', label: 'صرافی', icon: 'swap-horizontal', color: C.violet, bg: '#F5F3FF' },
+              { k: 'income', label: 'ثبت درآمد', icon: 'wallet', color: '#16A34A' },
+              { k: 'expense', label: 'ثبت مصارف', icon: 'receipt', color: '#DC2626' },
+              { k: 'transfer', label: 'ثبت معامله صرافی', icon: 'cash', color: '#6D3CC8' },
+              { k: 'list', label: 'لیست معاملات', icon: 'search', color: '#0875D1' },
             ].map((item) => (
-              <TouchableOpacity key={item.k} activeOpacity={0.78} onPress={() => onAdd(item.k)} style={{ width: '48%', minHeight: 76, borderRadius: 17, paddingVertical: 11, paddingHorizontal: 6, flexDirection: ROW, alignItems: 'center', justifyContent: 'center', gap: 9, backgroundColor: item.bg, borderWidth: 1, borderColor: item.color + '30', elevation: 2 }}>
-                <View style={{ width: 36, height: 36, borderRadius: 12, backgroundColor: '#fff', alignItems: 'center', justifyContent: 'center' }}>
-                  <Ionicons name={item.icon} size={22} color={item.color} />
-                </View>
-                <T style={{ color: item.color, fontSize: 13, fontWeight: '900' }}>{item.label}</T>
+              <TouchableOpacity
+                key={item.k}
+                activeOpacity={0.82}
+                onPress={() => item.k === 'list' ? go('tx') : onAdd(item.k)}
+                style={{ width: '48.5%', minHeight: 78, borderRadius: 17, paddingVertical: 12, paddingHorizontal: 10, flexDirection: ROW, alignItems: 'center', justifyContent: 'center', gap: 9, backgroundColor: item.color, elevation: 3, shadowColor: item.color, shadowOpacity: 0.2, shadowRadius: 5, shadowOffset: { width: 0, height: 3 } }}
+              >
+                <Ionicons name={item.icon} size={27} color="#fff" />
+                <T style={{ color: '#fff', fontSize: 13, fontWeight: '900', flexShrink: 1 }}>{item.label}</T>
               </TouchableOpacity>
             ))}
           </View>
