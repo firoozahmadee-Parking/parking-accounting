@@ -1,19 +1,31 @@
 import React, { useMemo, useState } from 'react';
+import * as Print from 'expo-print';
+import * as Sharing from 'expo-sharing';
+import { Platform } from 'react-native';
 import { View, TextInput, TouchableOpacity, ScrollView, FlatList } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { C, ROW, TYPE_META, ACC_OPTS, toEn, toFa, txInfo, faDate, useCur } from '../constants';
+import { C, ROW, TYPE_META, ACC_OPTS, toEn, toFa, txInfo, faDate, todayJ, longDate, fmt, esc, useCur } from '../constants';
 import { S } from '../styles';
 import { T, Empty, TxItem } from '../components';
 import { useLanguage, translate } from '../i18n';
 
-function Transactions({ data, sorted, onEdit, onDelete, initialFilter = 'all', onBack }) {
+function Transactions({ data, sorted, onEdit, onDelete, initialFilter = 'all', onBack, notify }) {
   const cn = useCur();
   const language = useLanguage();
   const insets = useSafeAreaInsets();
   const [q, setQ] = useState('');
   const [typeF, setTypeF] = useState(initialFilter);
   const [accF, setAccF] = useState('all');
+  const exportPdf = async () => {
+    try {
+      const rows = filtered.map((tx) => { const info = txInfo(tx, cn); return '<tr><td>' + faDate(tx.date) + '</td><td>' + fmt(tx.amount) + ' افغانی</td><td>' + esc(tx.category || info.title) + '</td><td class="details">' + esc(tx.note || '—') + '</td></tr>'; }).join('');
+      const title = typeF === 'income' ? 'لیست کامل درآمد پارکینگ' : typeF === 'expense' ? 'لیست کامل مصارف پارکینگ' : typeF === 'transfer' ? 'لیست کامل صرافی پارکینگ' : 'لیست کامل معاملات پارکینگ';
+      const html = '<html lang="fa" dir="rtl"><meta charset="utf-8"><style>body{font-family:Tahoma;padding:20px}header{background:#174b98;color:white;text-align:center;padding:22px;border-radius:12px}table{width:100%;border-collapse:collapse;margin-top:20px;table-layout:fixed}th{background:#1d4ed8;color:white}td,th{border:1px solid #ccd5e1;padding:9px;text-align:right;vertical-align:top;line-height:1.8}.details{white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word;width:40%}tr:nth-child(even){background:#f1f6fc}</style><header><div>بسم الله الرحمن الرحیم</div><h2>' + title + '</h2><div>تاریخ تهیه: ' + longDate(todayJ()) + '</div></header><p>تعداد رکاردها: ' + toFa(filtered.length) + '</p><table><tr><th>تاریخ</th><th>مقدار پول</th><th>نوع مصرف / مصرف‌کننده</th><th>توضیحات</th></tr>' + rows + '</table></html>';
+      if (Platform.OS === 'web') await Print.printAsync({ html: html }); else { const file = await Print.printToFileAsync({ html: html }); if (await Sharing.isAvailableAsync()) await Sharing.shareAsync(file.uri, { mimeType: 'application/pdf', dialogTitle: title }); }
+    } catch (e) { if (notify) notify('ساخت PDF ناموفق بود: ' + (e.message || 'خطا'), 'error'); }
+  };
+
 
   const filtered = useMemo(() => {
     const s = toEn(q).trim().toLowerCase();
@@ -36,7 +48,7 @@ function Transactions({ data, sorted, onEdit, onDelete, initialFilter = 'all', o
       <View style={[S.pageHead, { paddingTop: insets.top + 10 }]}>
         <TouchableOpacity onPress={onBack} style={{ alignSelf: 'flex-start', padding: 9, backgroundColor: '#EAF1FF', borderRadius: 10, marginBottom: 8 }}><T style={{ color: C.primary, fontWeight: '800' }}>↩ برگشت به خانه</T></TouchableOpacity>
         <T style={S.bismillah}>بسم الله الرحمن الرحیم</T>
-        <T style={S.pageTitle}>معاملات</T>
+        <View style={{ flexDirection: ROW, alignItems: 'center', justifyContent: 'space-between' }}><T style={S.pageTitle}>معاملات</T><TouchableOpacity onPress={exportPdf} style={{ padding: 9, backgroundColor: C.primary, borderRadius: 9 }}><T style={{ color: '#fff', fontWeight: '800' }}>دانلود PDF</T></TouchableOpacity></View>
         <View style={S.searchBox}>
           <Ionicons name="search" size={18} color={C.muted} />
           <TextInput
