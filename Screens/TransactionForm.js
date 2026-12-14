@@ -1,14 +1,15 @@
-import React, { useState } from 'react';
+import React, { useState, useRef } from 'react';
 import { View, Modal, KeyboardAvoidingView, Platform, ScrollView, TouchableOpacity } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { C, ROW, TYPE_META, TRANSFER_OPTS, parseNum, parseJ, displayJ, todayJ, addDaysJ, toFa, toEn, fmt, longDate, rateText, calcBalances, negativeWarning, uid, useCur } from '../constants';
 import { S } from '../styles';
-import { T, Card, Btn, Chips, Field, Input, ConfirmOverlay } from '../components';
+import { T, Card, Btn, Chips, Field, Input, ConfirmOverlay, TxItem, Empty } from '../components';
 
-function TxForm({ initialType, editing, data, onSave, onClose }) {
+function TxForm({ initialType, editing, data, onSave, onClose, onEdit, onDelete }) {
   const cn = useCur();
   const insets = useSafeAreaInsets();
+  const amountRef = useRef(null);
   const e = editing;
   const [type, setType] = useState(e ? e.type : initialType);
   const [date, setDate] = useState(e ? displayJ(e.date) : displayJ(todayJ()));
@@ -26,7 +27,7 @@ function TxForm({ initialType, editing, data, onSave, onClose }) {
   const [dlg, setDlg] = useState(null);
 
   const cats = type === 'income' ? data.incomeCats : data.expenseCats;
-  const catList = category && !cats.includes(category) ? [category, ...cats] : cats;
+  const catList = [...(category && !cats.includes(category) ? [category, ...cats] : cats)].sort((a, b) => a.localeCompare(b, 'fa'));
   const catValue = category || cats[0] || '';
   const meta = TYPE_META[type] || TYPE_META.income;
   const toAccount = account === 'cash' ? 'exchange' : 'cash';
@@ -64,6 +65,8 @@ function TxForm({ initialType, editing, data, onSave, onClose }) {
 
   const typeBtns = ['income', 'expense', 'transfer'];
   const isLegacyExchange = type === 'exchange';
+  const sectionRecords = [...data.transactions].filter((t) => t.type === type).sort((x, y) => (x.date < y.date ? 1 : x.date > y.date ? -1 : (y.createdAt || 0) - (x.createdAt || 0)));
+  const sectionTotal = sectionRecords.reduce((sum, item) => sum + (Number(item.amount) || 0), 0);
 
   return (
     <Modal visible animationType="slide" onRequestClose={onClose}>
@@ -154,6 +157,23 @@ function TxForm({ initialType, editing, data, onSave, onClose }) {
 
           {err ? <View style={S.errBox}><Ionicons name="alert-circle" size={18} color={C.red} /><T style={{ color: C.red, flex: 1, fontSize: 13 }}>{err}</T></View> : null}
           <Btn label={e ? 'ذخیره تغییرات' : `ثبت ${meta.label}`} icon="checkmark-circle" color={meta.color} onPress={submit} style={{ marginTop: 14, paddingVertical: 14 }} />
+
+          <View style={{ marginTop: 22, marginBottom: 8 }}>
+            <T style={{ fontSize: 16, fontWeight: '800', color: C.primaryDark }}>سوابق {meta.label} همین بخش</T>
+            <View style={{ flexDirection: ROW, gap: 8, marginTop: 10 }}>
+              <View style={{ flex: 1, backgroundColor: '#EFF6FF', borderRadius: 10, padding: 12 }}>
+                <T style={{ color: C.muted, fontSize: 11 }}>تعداد رکاردها</T>
+                <T style={{ color: C.primaryDark, fontWeight: '900', fontSize: 18 }}>{toFa(sectionRecords.length)}</T>
+              </View>
+              <View style={{ flex: 1, backgroundColor: '#EFF6FF', borderRadius: 10, padding: 12 }}>
+                <T style={{ color: C.muted, fontSize: 11 }}>مجموع مبلغ</T>
+                <T style={{ color: C.primaryDark, fontWeight: '900', fontSize: 16 }}>{fmt(sectionTotal)} افغانی</T>
+              </View>
+            </View>
+          </View>
+          {sectionRecords.length ? sectionRecords.map((item) => (
+            <TxItem key={item.id} t={item} onEdit={onEdit} onDelete={onDelete} />
+          )) : <Empty icon="document-text-outline" text="هنوز در این بخش رکاردی ثبت نشده است." />}
         </ScrollView>
         <ConfirmOverlay dlg={dlg} onClose={() => setDlg(null)} />
       </KeyboardAvoidingView>
