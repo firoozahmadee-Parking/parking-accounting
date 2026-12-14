@@ -18,6 +18,7 @@ function Main() {
   const [language, setLanguage] = useState('fa');
   const [theme, setTheme] = useState('blue');
   const [iconStyle, setIconStyle] = useState('classic');
+  const [profile, setProfile] = useState({ name: 'مدیر پارکینگ', photo: '', note: '' });
   const [tab, setTab] = useState('home');
   const [transactionFilter, setTransactionFilter] = useState('all');
   const [form, setForm] = useState(null);
@@ -34,9 +35,11 @@ function Main() {
         const savedLanguage = await AsyncStorage.getItem('parking_accounting_language');
         const savedTheme = await AsyncStorage.getItem('parking_accounting_theme');
         const savedIcons = await AsyncStorage.getItem('parking_accounting_icons');
+        const savedProfile = await AsyncStorage.getItem('parking_accounting_profile');
         if (savedLanguage && ['fa', 'ps', 'en', 'ar'].includes(savedLanguage)) setLanguage(savedLanguage);
         if (savedTheme && ['blue','green','purple','dark','light'].includes(savedTheme)) setTheme(savedTheme);
         if (savedIcons && ['classic','outline','rounded','colorful','minimal'].includes(savedIcons)) setIconStyle(savedIcons);
+        if (savedProfile) { try { const parsedProfile = JSON.parse(savedProfile); setProfile({ name: String(parsedProfile.name || 'مدیر پارکینگ'), photo: String(parsedProfile.photo || ''), note: String(parsedProfile.note || '') }); } catch (_) {} }
         setData(normalize(raw ? JSON.parse(raw) : null));
       } catch (e) {
         console.warn('خطا در خواندن اطلاعات ذخیره‌شده:', e);
@@ -127,10 +130,10 @@ function Main() {
       <View style={{ flex: 1, backgroundColor: C.bg }}>
         <StatusBar barStyle="light-content" backgroundColor={C.primaryDark} />
         <View style={{ flex: 1 }}>
-          {tab === 'home' && <Home data={data} balances={balances} sorted={sorted} onAdd={openAdd} onEdit={openEdit} onDelete={askDelete} setTab={setTab} theme={theme} iconStyle={iconStyle} onMenuSelect={(next) => { if (['income','expense','transfer'].includes(next)) { setTransactionFilter(next); setTab('tx'); } else setTab(next); }} language={language} onLanguageChange={(next) => { setLanguage(next); AsyncStorage.setItem('parking_accounting_language', next).catch(() => {}); }} />}
+          {tab === 'home' && <Home data={data} balances={balances} sorted={sorted} onAdd={openAdd} onEdit={openEdit} onDelete={askDelete} setTab={setTab} theme={theme} iconStyle={iconStyle} profile={profile} onMenuSelect={(next) => { if (['income','expense','transfer'].includes(next)) { setTransactionFilter(next); setTab('tx'); } else setTab(next); }} language={language} onLanguageChange={(next) => { setLanguage(next); AsyncStorage.setItem('parking_accounting_language', next).catch(() => {}); }} />}
           {tab === 'tx' && <Transactions data={data} sorted={sorted} onEdit={openEdit} onDelete={askDelete} initialFilter={transactionFilter} onBack={() => setTab('home')} notify={notify} />}
           {tab === 'rep' && <Reports data={data} balances={balances} notify={notify} onBack={() => setTab('home')} />}
-          {tab === 'set' && <Settings data={data} setData={setData} notify={notify} confirm={setDlg} onBack={() => setTab('home')} language={language} onLanguageChange={(next) => { setLanguage(next); AsyncStorage.setItem('parking_accounting_language', next).catch(() => {}); }} theme={theme} onThemeChange={(next) => { setTheme(next); AsyncStorage.setItem('parking_accounting_theme', next).catch(() => {}); }} iconStyle={iconStyle} onIconStyleChange={(next) => { setIconStyle(next); AsyncStorage.setItem('parking_accounting_icons', next).catch(() => {}); }} />}
+          {tab === 'set' && <Settings data={data} setData={setData} notify={notify} confirm={setDlg} onBack={() => setTab('home')} language={language} onLanguageChange={(next) => { setLanguage(next); AsyncStorage.setItem('parking_accounting_language', next).catch(() => {}); }} theme={theme} onThemeChange={(next) => { setTheme(next); AsyncStorage.setItem('parking_accounting_theme', next).catch(() => {}); }} iconStyle={iconStyle} onIconStyleChange={(next) => { setIconStyle(next); AsyncStorage.setItem('parking_accounting_icons', next).catch(() => {}); }} profile={profile} onProfileChange={(next) => { setProfile(next); AsyncStorage.setItem('parking_accounting_profile', JSON.stringify(next)).catch(() => {}); }} />}
         </View>
         <TabBar tab={tab} setTab={setTab} onPlus={() => setSheet(true)} />
 
