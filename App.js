@@ -26,7 +26,19 @@ function Main() {
   const [sessionRecords, setSessionRecords] = useState([]);
   const [sheet, setSheet] = useState(false);
   const [managementMenuSignal, setManagementMenuSignal] = useState(0);
+  const [settingsFromMenu, setSettingsFromMenu] = useState(false);
   const backToManagement = () => { setTab('home'); setManagementMenuSignal((n) => n + 1); };
+  const backToHome = () => { setManagementMenuSignal(0); setTab('home'); };
+  const handleTabChange = (next) => {
+    if (next === 'home') setManagementMenuSignal(0);
+    if (next === 'set') setSettingsFromMenu(false);
+    setTab(next);
+  };
+  const handleMenuSelect = (next) => {
+    if (next === 'set') setSettingsFromMenu(true);
+    if (['income','expense','transfer'].includes(next)) { setTransactionFilter(next); setTab('tx'); }
+    else setTab(next);
+  };
   const [dlg, setDlg] = useState(null);
   const [toast, setToast] = useState(null);
   const toastTimer = useRef(null);
@@ -135,12 +147,12 @@ function Main() {
       <View style={{ flex: 1, backgroundColor: C.bg }}>
         <StatusBar barStyle="light-content" backgroundColor={C.primaryDark} />
         <View style={{ flex: 1 }}>
-          {tab === 'home' && <Home data={data} balances={balances} sorted={sorted} onAdd={openAdd} onEdit={openEdit} onDelete={askDelete} setTab={setTab} theme={theme} isDark={isDark} iconStyle={iconStyle} profile={profile} managementMenuSignal={managementMenuSignal} onMenuSelect={(next) => { if (['income','expense','transfer'].includes(next)) { setTransactionFilter(next); setTab('tx'); } else setTab(next); }} language={language} onLanguageChange={(next) => { setLanguage(next); AsyncStorage.setItem('parking_accounting_language', next).catch(() => {}); }} />}
+          {tab === 'home' && <Home data={data} balances={balances} sorted={sorted} onAdd={openAdd} onEdit={openEdit} onDelete={askDelete} setTab={setTab} theme={theme} isDark={isDark} iconStyle={iconStyle} profile={profile} managementMenuSignal={managementMenuSignal} onMenuSelect={handleMenuSelect} onManagementMenuOpened={() => setManagementMenuSignal(0)} language={language} onLanguageChange={(next) => { setLanguage(next); AsyncStorage.setItem('parking_accounting_language', next).catch(() => {}); }} />}
           {tab === 'tx' && <Transactions data={data} sorted={sorted} onEdit={openEdit} onDelete={askDelete} initialFilter={transactionFilter} onBack={backToManagement} notify={notify} />}
           {tab === 'rep' && <Reports data={data} balances={balances} notify={notify} onBack={backToManagement} />}
-          {tab === 'set' && <Settings data={data} setData={setData} notify={notify} confirm={setDlg} onBack={backToManagement} language={language} onLanguageChange={(next) => { setLanguage(next); AsyncStorage.setItem('parking_accounting_language', next).catch(() => {}); }} theme={theme} onThemeChange={(next) => { setTheme(next); AsyncStorage.setItem('parking_accounting_theme', next).catch(() => {}); }} isDark={isDark} onAppearanceChange={(next) => { setIsDark(next); AsyncStorage.setItem('parking_accounting_appearance', next ? 'dark' : 'day').catch(() => {}); }} iconStyle={iconStyle} onIconStyleChange={(next) => { setIconStyle(next); AsyncStorage.setItem('parking_accounting_icons', next).catch(() => {}); }} profile={profile} onProfileChange={(next) => { setProfile(next); AsyncStorage.setItem('parking_accounting_profile', JSON.stringify(next)).catch(() => {}); }} />}
+          {tab === 'set' && <Settings data={data} setData={setData} notify={notify} confirm={setDlg} onBack={settingsFromMenu ? backToManagement : backToHome} backLabel={settingsFromMenu ? '↩ برگشت به منوی مدیریت' : '↩ برگشت به صفحه اصلی'} language={language} onLanguageChange={(next) => { setLanguage(next); AsyncStorage.setItem('parking_accounting_language', next).catch(() => {}); }} theme={theme} onThemeChange={(next) => { setTheme(next); AsyncStorage.setItem('parking_accounting_theme', next).catch(() => {}); }} isDark={isDark} onAppearanceChange={(next) => { setIsDark(next); AsyncStorage.setItem('parking_accounting_appearance', next ? 'dark' : 'day').catch(() => {}); }} iconStyle={iconStyle} onIconStyleChange={(next) => { setIconStyle(next); AsyncStorage.setItem('parking_accounting_icons', next).catch(() => {}); }} profile={profile} onProfileChange={(next) => { setProfile(next); AsyncStorage.setItem('parking_accounting_profile', JSON.stringify(next)).catch(() => {}); }} />}
         </View>
-        <TabBar tab={tab} setTab={setTab} onPlus={() => setSheet(true)} />
+        <TabBar tab={tab} setTab={handleTabChange} onPlus={() => setSheet(true)} />
 
         {sheet ? (
           <View style={[S.overlay, { justifyContent: 'flex-end', padding: 0 }]}>
