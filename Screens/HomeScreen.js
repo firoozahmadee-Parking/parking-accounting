@@ -31,6 +31,7 @@ function Home({ data, balances, sorted, onAdd, onEdit, onDelete, setTab, onMenuS
   const insets = useSafeAreaInsets();
   const [menuOpen, setMenuOpen] = useState(false);
   const main = data.mainCurrency;
+  const t = todayJ();
   const sum = useMemo(() => {
     let inc = 0, exp = 0, transfer = 0;
     data.transactions.forEach((x) => {
@@ -59,8 +60,8 @@ function Home({ data, balances, sorted, onAdd, onEdit, onDelete, setTab, onMenuS
 
   return (
     <>
-      <ScrollView contentContainerStyle={{ paddingBottom: 28 }} showsVerticalScrollIndicator={false}>
-        <View style={[S.hero, { paddingTop: insets.top + 12 }]}>
+      <ScrollView contentContainerStyle={{ paddingTop: 10, paddingBottom: 24 }} showsVerticalScrollIndicator={false}>
+        <View style={[S.hero, { marginHorizontal: 10, borderRadius: 26, paddingTop: Math.max(insets.top, 8) + 8, paddingBottom: 22 }]}>
           <View style={{ flexDirection: ROW, alignItems: 'center', justifyContent: 'space-between', marginBottom: 12 }}>
             <T style={S.bismillah}>بسم الله الرحمن الرحیم</T>
             <View style={{ flexDirection: 'row', gap: 5, alignItems: 'center' }}>
@@ -110,16 +111,16 @@ function Home({ data, balances, sorted, onAdd, onEdit, onDelete, setTab, onMenuS
           </View>
         </View>
 
-        <View style={{ paddingHorizontal: 15, marginTop: 15 }}>
+        <View style={{ paddingHorizontal: 15, marginTop: 14 }}>
           <SectionTitle title="ثبت سریع معامله" />
-          <View style={{ flexDirection: ROW, gap: 10 }}>
+          <View style={{ flexDirection: ROW, flexWrap: 'wrap', gap: 10 }}>
             {[
               { k: 'expense', label: 'مصارف', icon: 'trending-down', color: C.red, bg: '#FFF1F2' },
               { k: 'income', label: 'درآمد', icon: 'trending-up', color: C.green, bg: '#ECFDF5' },
               { k: 'transfer', label: 'صرافی', icon: 'swap-horizontal', color: C.violet, bg: '#F5F3FF' },
             ].map((item) => (
-              <TouchableOpacity key={item.k} activeOpacity={0.78} onPress={() => onAdd(item.k)} style={{ flex: 1, minHeight: 88, borderRadius: 17, paddingVertical: 13, paddingHorizontal: 6, alignItems: 'center', justifyContent: 'center', gap: 8, backgroundColor: item.bg, borderWidth: 1, borderColor: item.color + '30', elevation: 2 }}>
-                <View style={{ width: 38, height: 38, borderRadius: 13, backgroundColor: '#fff', alignItems: 'center', justifyContent: 'center' }}>
+              <TouchableOpacity key={item.k} activeOpacity={0.78} onPress={() => onAdd(item.k)} style={{ width: '48%', minHeight: 76, borderRadius: 17, paddingVertical: 11, paddingHorizontal: 6, flexDirection: ROW, alignItems: 'center', justifyContent: 'center', gap: 9, backgroundColor: item.bg, borderWidth: 1, borderColor: item.color + '30', elevation: 2 }}>
+                <View style={{ width: 36, height: 36, borderRadius: 12, backgroundColor: '#fff', alignItems: 'center', justifyContent: 'center' }}>
                   <Ionicons name={item.icon} size={22} color={item.color} />
                 </View>
                 <T style={{ color: item.color, fontSize: 13, fontWeight: '900' }}>{item.label}</T>
@@ -127,7 +128,7 @@ function Home({ data, balances, sorted, onAdd, onEdit, onDelete, setTab, onMenuS
             ))}
           </View>
 
-          <SectionTitle title="موجودی حساب‌ها" />
+          <SectionTitle title="موجودی فعلی" />
           <View style={{ flexDirection: ROW, gap: 10 }}>
             <BalanceCard title="صندوق نقدی" icon="wallet-outline" color={C.primary} soft={C.primarySoft} bal={balances.cash} currencies={data.currencies.filter((c) => c.code === 'AFN')} />
             <BalanceCard title="موجودی نزد صرافی" icon="swap-horizontal" color={C.violet} soft={C.violetSoft} bal={balances.exchange} currencies={data.currencies.filter((c) => c.code === 'AFN')} />
@@ -141,7 +142,7 @@ function Home({ data, balances, sorted, onAdd, onEdit, onDelete, setTab, onMenuS
                 <T style={{ color: C.muted, fontSize: 11 }}>تمام درآمد</T>
               </View>
               <T style={{ color: C.green, fontWeight: '900', fontSize: 16, marginTop: 7 }}>{fmt(sum.inc)}</T>
-              <T style={{ color: C.muted, fontSize: 10, marginTop: 3 }}>از آغاز ثبت اطلاعات</T>
+              <T style={{ color: C.muted, fontSize: 10, marginTop: 3 }}>از آغاز ثبت</T>
             </Card>
             <Card style={{ flex: 1, padding: 12 }}>
               <View style={{ flexDirection: ROW, alignItems: 'center', gap: 5 }}>
