@@ -81,7 +81,7 @@ function Reports({ data, balances, notify, onBack }) {
   return (
     <View style={{ flex: 1 }}>
       <View style={[S.pageHead, { paddingTop: insets.top + 10 }]}>
-        <View style={{ flexDirection: ROW, justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}><TouchableOpacity onPress={onBack} style={{ padding: 9, backgroundColor: '#EAF1FF', borderRadius: 10 }}><T style={{ color: C.primary, fontWeight: '800' }}>↩ برگشت به خانه</T></TouchableOpacity><T style={{ color: '#fff', fontSize: 12 }}>خروجی PDF از گزارش</T></View>
+        <View style={{ flexDirection: ROW, justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}><TouchableOpacity onPress={onBack} style={{ padding: 9, backgroundColor: '#EAF1FF', borderRadius: 10 }}><T style={{ color: C.primary, fontWeight: '800' }}>↩ برگشت به منوی مدیریت</T></TouchableOpacity><T style={{ color: '#fff', fontSize: 12 }}>خروجی PDF از گزارش</T></View>
         <T style={S.bismillah}>بسم الله الرحمن الرحیم</T>
         <T style={S.pageTitle}>گزارش‌گیری</T>
         <T style={{ color: '#BFD3FF', fontSize: 12 }}>{label}</T>
