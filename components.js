@@ -179,7 +179,7 @@ function TabBar({ tab, setTab, onPlus }) {
   return (
     <View style={[S.tabBar, { paddingBottom: Math.max(insets.bottom, 8) + 10, paddingTop: 9 }]}>
       {items.map((it) => {
-        const active = tab === it.k || (it.k === 'backup' && tab === 'set');
+        const active = tab === it.k;
         return (
           <TouchableOpacity key={it.k} style={{ flex: 1, alignItems: 'center', paddingVertical: 4 }} onPress={() => setTab(it.k === 'backup' ? 'set' : it.k)}>
             <Ionicons name={active ? it.i : it.i + '-outline'} size={23} color={active ? C.primary : '#94A3B8'} />
