@@ -5,17 +5,18 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { C, ROW, fmt, todayJ, longDate, useCur } from '../constants';
 import { T, Card, Empty, SectionTitle, TxItem } from '../components';
 
-function Home({ data, balances, sorted, onAdd, onEdit, onDelete, setTab, onMenuSelect, language, onLanguageChange }) {
+function Home({ data, balances, sorted, onAdd, onEdit, onDelete, setTab, onMenuSelect, language, onLanguageChange, theme = 'blue', iconStyle = 'classic' }) {
   const cn = useCur();
   const insets = useSafeAreaInsets();
   const [menuOpen, setMenuOpen] = useState(false);
   const [darkMode, setDarkMode] = useState(false);
   const main = data.mainCurrency;
   const t = todayJ();
-  const weekday = new Intl.DateTimeFormat('fa-AF', { weekday: 'long' }).format(new Date());
-  const palette = darkMode
-    ? { page: '#101827', card: '#1D293B', text: '#F1F5F9', muted: '#A8B4C5', border: '#334155' }
-    : { page: '#F3F6FC', card: '#FFFFFF', text: '#172033', muted: '#64748B', border: '#E5EAF2' };
+  const locale = language === 'en' ? 'en-US' : language === 'ar' ? 'ar' : language === 'ps' ? 'ps-AF' : 'fa-AF';
+  const weekday = new Intl.DateTimeFormat(locale, { weekday: 'long' }).format(new Date());
+  const themePalettes = { blue: { page:'#F3F7FE',card:'#FFFFFF',text:'#0F172A',muted:'#64748B',border:'#E2E8F0',hero:'#0752B8' }, green:{page:'#F0FAF5',card:'#FFFFFF',text:'#123329',muted:'#5D756B',border:'#D7E9DF',hero:'#07865B'}, purple:{page:'#F7F4FD',card:'#FFFFFF',text:'#24183B',muted:'#716681',border:'#E5DDF0',hero:'#7042C5'}, dark:{page:'#0B1220',card:'#172033',text:'#F1F5F9',muted:'#A8B4C5',border:'#334155',hero:'#172554'}, light:{page:'#FAFFFE',card:'#FFFFFF',text:'#18312F',muted:'#647B78',border:'#DDEBE8',hero:'#0F766E'} };
+  const palette = darkMode ? themePalettes.dark : (themePalettes[theme] || themePalettes.blue);
+  const iconName = (name) => iconStyle === 'outline' ? (name.endsWith('-outline') ? name : name + '-outline') : iconStyle === 'rounded' ? name.replace('-outline','') : iconStyle === 'minimal' ? name.replace('-outline','') : name;
   const sum = useMemo(() => {
     let inc = 0, exp = 0, transfer = 0;
     data.transactions.forEach((x) => {
@@ -45,7 +46,7 @@ function Home({ data, balances, sorted, onAdd, onEdit, onDelete, setTab, onMenuS
     <View style={{ width: '48.5%', minHeight: 112, borderRadius: 19, padding: 13, backgroundColor: palette.card, borderWidth: 1, borderColor: palette.border, elevation: 2, shadowColor: '#1D3F8F', shadowOpacity: 0.06, shadowRadius: 6, shadowOffset: { width: 0, height: 2 } }}>
       <View style={{ flexDirection: ROW, alignItems: 'center', justifyContent: 'space-between' }}>
         <T style={{ color: palette.text, fontSize: 13, fontWeight: '800' }}>{label}</T>
-        <Ionicons name={icon} size={24} color={color} />
+        <Ionicons name={iconName(icon)} size={iconStyle === 'minimal' ? 21 : 24} color={color} />
       </View>
       <T style={{ color, fontSize: 19, fontWeight: '900', marginTop: 9 }}>{fmt(amount)}</T>
       <T style={{ color: palette.muted, fontSize: 11, marginTop: 3 }}>{caption}</T>
@@ -53,7 +54,7 @@ function Home({ data, balances, sorted, onAdd, onEdit, onDelete, setTab, onMenuS
   );
   const action = (key, label, icon, color, onPress) => (
     <TouchableOpacity key={key} activeOpacity={0.82} onPress={onPress} style={{ width: '48.5%', minHeight: 76, borderRadius: 17, paddingHorizontal: 10, paddingVertical: 12, flexDirection: ROW, alignItems: 'center', justifyContent: 'center', gap: 9, backgroundColor: color, elevation: 3, shadowColor: color, shadowOpacity: 0.2, shadowRadius: 5, shadowOffset: { width: 0, height: 3 } }}>
-      <Ionicons name={icon} size={27} color="#fff" />
+      <Ionicons name={iconName(icon)} size={iconStyle === 'minimal' ? 23 : 27} color="#fff" />
       <T style={{ color: '#fff', fontSize: 13, fontWeight: '900', flexShrink: 1 }}>{label}</T>
     </TouchableOpacity>
   );
@@ -61,17 +62,18 @@ function Home({ data, balances, sorted, onAdd, onEdit, onDelete, setTab, onMenuS
   return (
     <>
       <ScrollView style={{ flex: 1, backgroundColor: palette.page }} contentContainerStyle={{ paddingTop: 10, paddingBottom: 18 }} showsVerticalScrollIndicator={false}>
-        <View style={{ marginHorizontal: 10, marginTop: 4, borderRadius: 25, backgroundColor: '#0752B8', paddingHorizontal: 18, paddingTop: Math.max(insets.top, 8) + 8, paddingBottom: 20, elevation: 8, shadowColor: '#0B3478', shadowOpacity: 0.2, shadowRadius: 12, shadowOffset: { width: 0, height: 5 } }}>
+        <View style={{ marginHorizontal: 10, marginTop: 4, borderRadius: 25, backgroundColor: palette.hero, paddingHorizontal: 18, paddingTop: Math.max(insets.top, 8) + 8, paddingBottom: 20, elevation: 8, shadowColor: '#0B3478', shadowOpacity: 0.2, shadowRadius: 12, shadowOffset: { width: 0, height: 5 } }}>
+          <T style={{ color: '#FFFFFF', fontSize: 25, fontWeight: '900', textAlign: 'center', marginBottom: 13, letterSpacing: 0.2 }}>بسم الله الرحمن الرحیم</T>
           <View style={{ flexDirection: ROW, alignItems: 'center', justifyContent: 'space-between' }}>
             <TouchableOpacity onPress={() => setMenuOpen(true)} accessibilityRole="button" accessibilityLabel="منوی اصلی" style={{ width: 42, height: 42, borderRadius: 13, backgroundColor: 'rgba(255,255,255,0.15)', alignItems: 'center', justifyContent: 'center' }}>
-              <Ionicons name="menu" size={29} color="#fff" />
+              <Ionicons name={iconName('menu')} size={29} color="#fff" />
             </TouchableOpacity>
             <View style={{ flex: 1, alignItems: 'center', paddingHorizontal: 6 }}>
               <T style={{ color: '#fff', fontSize: 20, fontWeight: '900', textAlign: 'center' }}>سیستم حسابداری پارکینگ</T>
               <T style={{ color: '#DCEAFF', fontSize: 12, marginTop: 4 }}>مدیریت هوشمند و مطمئن</T>
             </View>
             <TouchableOpacity onPress={() => setDarkMode((v) => !v)} accessibilityRole="button" accessibilityLabel={darkMode ? 'فعال‌کردن حالت روز' : 'فعال‌کردن حالت شب'} style={{ width: 42, height: 42, borderRadius: 13, backgroundColor: 'rgba(255,255,255,0.17)', alignItems: 'center', justifyContent: 'center' }}>
-              <Ionicons name={darkMode ? 'sunny' : 'moon'} size={23} color="#fff" />
+              <Ionicons name={iconName(darkMode ? 'sunny' : 'moon')} size={23} color="#fff" />
             </TouchableOpacity>
           </View>
         </View>
