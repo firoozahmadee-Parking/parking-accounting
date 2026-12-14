@@ -30,20 +30,18 @@ function Home({ data, balances, sorted, onAdd, onEdit, onDelete, setTab, onMenuS
   const cn = useCur();
   const insets = useSafeAreaInsets();
   const [menuOpen, setMenuOpen] = useState(false);
-  const t = todayJ();
-  const [y, m] = t.split('/');
-  const from = `${y}/${m}/01`;
-  const to = `${y}/${m}/31`;
   const main = data.mainCurrency;
   const sum = useMemo(() => {
-    let inc = 0, exp = 0;
+    let inc = 0, exp = 0, transfer = 0;
     data.transactions.forEach((x) => {
-      if (x.date < from || x.date > to || x.currency !== main) return;
-      if (x.type === 'income') inc += x.amount;
-      if (x.type === 'expense') exp += x.amount;
+      if (x.currency && x.currency !== main) return;
+      const amount = Number(x.amount) || 0;
+      if (x.type === 'income') inc += amount;
+      if (x.type === 'expense') exp += amount;
+      if (x.type === 'transfer') transfer += amount;
     });
-    return { inc, exp };
-  }, [data.transactions, main, from, to]);
+    return { inc, exp, transfer };
+  }, [data.transactions, main]);
   const totalMain = (balances.cash[main] || 0) + (balances.exchange[main] || 0);
   const menuItems = [
     { title: 'تمام معاملات', sub: 'فهرست کامل درآمد، مصارف و صرافی', icon: 'list-outline', action: 'tx' },
@@ -135,28 +133,31 @@ function Home({ data, balances, sorted, onAdd, onEdit, onDelete, setTab, onMenuS
             <BalanceCard title="موجودی نزد صرافی" icon="swap-horizontal" color={C.violet} soft={C.violetSoft} bal={balances.exchange} currencies={data.currencies.filter((c) => c.code === 'AFN')} />
           </View>
 
-          <SectionTitle title="خلاصه عملکرد این ماه" />
+          <SectionTitle title="عملکرد ها" />
           <View style={{ flexDirection: ROW, gap: 9 }}>
             <Card style={{ flex: 1, padding: 12 }}>
               <View style={{ flexDirection: ROW, alignItems: 'center', gap: 5 }}>
                 <Ionicons name="arrow-down-circle" size={17} color={C.green} />
-                <T style={{ color: C.muted, fontSize: 11 }}>درآمد</T>
+                <T style={{ color: C.muted, fontSize: 11 }}>تمام درآمد</T>
               </View>
               <T style={{ color: C.green, fontWeight: '900', fontSize: 16, marginTop: 7 }}>{fmt(sum.inc)}</T>
+              <T style={{ color: C.muted, fontSize: 10, marginTop: 3 }}>از آغاز ثبت اطلاعات</T>
             </Card>
             <Card style={{ flex: 1, padding: 12 }}>
               <View style={{ flexDirection: ROW, alignItems: 'center', gap: 5 }}>
                 <Ionicons name="arrow-up-circle" size={17} color={C.red} />
-                <T style={{ color: C.muted, fontSize: 11 }}>مصارف</T>
+                <T style={{ color: C.muted, fontSize: 11 }}>تمام مصارف</T>
               </View>
               <T style={{ color: C.red, fontWeight: '900', fontSize: 16, marginTop: 7 }}>{fmt(sum.exp)}</T>
+              <T style={{ color: C.muted, fontSize: 10, marginTop: 3 }}>از آغاز ثبت اطلاعات</T>
             </Card>
             <Card style={{ flex: 1, padding: 12 }}>
               <View style={{ flexDirection: ROW, alignItems: 'center', gap: 5 }}>
-                <Ionicons name="wallet" size={17} color={C.primary} />
-                <T style={{ color: C.muted, fontSize: 11 }}>خالص</T>
+                <Ionicons name="swap-horizontal" size={17} color={C.violet} />
+                <T style={{ color: C.muted, fontSize: 11 }}>تمام صرافی</T>
               </View>
-              <T style={{ color: sum.inc - sum.exp < 0 ? C.red : C.primary, fontWeight: '900', fontSize: 16, marginTop: 7 }}>{fmt(sum.inc - sum.exp)}</T>
+              <T style={{ color: C.violet, fontWeight: '900', fontSize: 16, marginTop: 7 }}>{fmt(sum.transfer)}</T>
+              <T style={{ color: C.muted, fontSize: 10, marginTop: 3 }}>مجموع انتقال‌ها</T>
             </Card>
           </View>
 
