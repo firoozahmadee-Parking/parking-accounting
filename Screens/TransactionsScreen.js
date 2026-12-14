@@ -7,7 +7,7 @@ import { S } from '../styles';
 import { T, Empty, TxItem } from '../components';
 import { useLanguage, translate } from '../i18n';
 
-function Transactions({ data, sorted, onEdit, onDelete, initialFilter = 'all' }) {
+function Transactions({ data, sorted, onEdit, onDelete, initialFilter = 'all', onBack }) {
   const cn = useCur();
   const language = useLanguage();
   const insets = useSafeAreaInsets();
@@ -34,6 +34,7 @@ function Transactions({ data, sorted, onEdit, onDelete, initialFilter = 'all' })
   return (
     <View style={{ flex: 1 }}>
       <View style={[S.pageHead, { paddingTop: insets.top + 10 }]}>
+        <TouchableOpacity onPress={onBack} style={{ alignSelf: 'flex-start', padding: 9, backgroundColor: '#EAF1FF', borderRadius: 10, marginBottom: 8 }}><T style={{ color: C.primary, fontWeight: '800' }}>↩ برگشت به خانه</T></TouchableOpacity>
         <T style={S.bismillah}>بسم الله الرحمن الرحیم</T>
         <T style={S.pageTitle}>معاملات</T>
         <View style={S.searchBox}>
