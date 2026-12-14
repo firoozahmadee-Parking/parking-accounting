@@ -83,46 +83,23 @@ function Home({ data, balances, sorted, onAdd, onEdit, onDelete, setTab, onMenuS
 
         <View style={{ paddingHorizontal: 15 }}>
           <View style={{ flexDirection: ROW, flexWrap: 'wrap', justifyContent: 'space-between', rowGap: 11 }}>
-            {tile('موجودی صندوق', balances.cash[main] || 0, 'wallet', '#159447', 'افغانی')}
-            {tile('موجودی صرافی', balances.exchange[main] || 0, 'swap-horizontal', '#1264CF', 'افغانی')}
-            {tile('جمع درآمدها', sum.inc, 'download', '#079B8B', 'تمام درآمدها')}
-            {tile('جمع مصارف', sum.exp, 'upload', '#D93445', 'تمام مصارف')}
+            {tile('موجودی صندوق', balances.cash[main] || 0, 'wallet', '#13A34A', 'افغانی')}
+            {tile('موجودی صرافی', balances.exchange[main] || 0, 'swap-horizontal', '#6039C8', 'افغانی')}
+            {tile('تمام درآمدها', sum.inc, 'download', '#0875D1', 'از آغاز ثبت اطلاعات')}
+            {tile('تمام مصارف', sum.exp, 'receipt', '#E3343F', 'از آغاز ثبت اطلاعات')}
           </View>
 
           <View style={{ marginTop: 18 }}>
             <SectionTitle title="عملیات اصلی" />
             <View style={{ flexDirection: ROW, flexWrap: 'wrap', justifyContent: 'space-between', rowGap: 11 }}>
               {action('income', 'ثبت درآمد', 'wallet', '#13A34A', () => onAdd('income'))}
+              {action('transfer', 'ثبت صرافی', 'swap-horizontal', '#6039C8', () => onAdd('transfer'))}
+              {action('list', 'لیست درآمدها', 'download', '#0875D1', () => go('income'))}
               {action('expense', 'ثبت مصارف', 'receipt', '#E3343F', () => onAdd('expense'))}
-              {action('transfer', 'ثبت معامله صرافی', 'cash', '#6039C8', () => onAdd('transfer'))}
-              {action('list', 'لیست معاملات', 'search', '#0875D1', () => go('tx'))}
             </View>
           </View>
 
-          <View style={{ marginTop: 17, padding: 15, borderRadius: 19, backgroundColor: palette.card, borderWidth: 1, borderColor: palette.border, elevation: 2 }}>
-            <View style={{ flexDirection: ROW, justifyContent: 'space-between', alignItems: 'center', marginBottom: 13 }}>
-              <T style={{ color: palette.text, fontSize: 15, fontWeight: '900' }}>گزارشات سریع</T>
-              <TouchableOpacity onPress={() => go('rep')} style={{ flexDirection: ROW, alignItems: 'center', gap: 5 }}>
-                <Ionicons name="bar-chart" size={17} color={C.primary} />
-                <T style={{ color: C.primary, fontSize: 12, fontWeight: '800' }}>مشاهده همه</T>
-              </TouchableOpacity>
-            </View>
-            <View style={{ flexDirection: ROW, justifyContent: 'space-between' }}>
-              {[
-                ['calendar', 'گزارش روزانه'],
-                ['stats-chart', 'گزارش شرکا'],
-                ['people', 'گزارش ماهانه'],
-                ['star', 'گزارش صرافی'],
-              ].map(([icon, label], i) => (
-                <TouchableOpacity key={label} onPress={() => go('rep')} style={{ flex: 1, alignItems: 'center', gap: 6 }}>
-                  <View style={{ width: 48, height: 48, borderRadius: 24, backgroundColor: i === 3 ? '#FFF5D9' : '#E6F0FF', alignItems: 'center', justifyContent: 'center' }}>
-                    <Ionicons name={icon} size={23} color={i === 3 ? '#E7A900' : C.primary} />
-                  </View>
-                  <T style={{ color: palette.text, fontSize: 10, fontWeight: '700', textAlign: 'center' }}>{label}</T>
-                </TouchableOpacity>
-              ))}
-            </View>
-          </View>
+
 
           <SectionTitle title="آخرین معاملات" action="مشاهده همه" onAction={() => go('tx')} />
           {sorted.length === 0 ? (
