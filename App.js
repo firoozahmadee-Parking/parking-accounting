@@ -19,6 +19,7 @@ function Main() {
   const [tab, setTab] = useState('home');
   const [transactionFilter, setTransactionFilter] = useState('all');
   const [form, setForm] = useState(null);
+  const [sessionRecords, setSessionRecords] = useState([]);
   const [sheet, setSheet] = useState(false);
   const [dlg, setDlg] = useState(null);
   const [toast, setToast] = useState(null);
@@ -74,6 +75,11 @@ function Main() {
 
   const saveTx = (tx) => {
     const exists = data.transactions.some((t) => t.id === tx.id);
+    setSessionRecords((items) => {
+      const prior = items.find((item) => item.id === tx.id);
+      if (prior) return items.map((item) => item.id === tx.id ? { ...item, type: tx.type, amount: Number(tx.amount) || 0 } : item);
+      return exists ? items : [...items, { id: tx.id, type: tx.type, amount: Number(tx.amount) || 0 }];
+    });
     setData((d) => ({
       ...d,
       transactions: exists ? d.transactions.map((t) => (t.id === tx.id ? tx : t)) : [tx, ...d.transactions],
@@ -98,9 +104,11 @@ function Main() {
   };
   const openAdd = (type) => {
     setSheet(false);
+    setSessionRecords([]);
     setForm({ type, editing: null, key: uid() });
   };
-  const openEdit = (t) => setForm({ type: t.type, editing: t, key: t.id });
+  const openEdit = (t) => { setSessionRecords([]); setForm({ type: t.type, editing: t, key: t.id }); };
+  const closeForm = () => { setForm(null); setSessionRecords([]); };
 
   return (
     <LanguageContext.Provider value={language}>
@@ -138,7 +146,7 @@ function Main() {
           </View>
         ) : null}
 
-        {form ? <TxForm key={form.key} initialType={form.type} editing={form.editing} data={data} onSave={saveTx} onClose={() => setForm(null)} onEdit={openEdit} onDelete={deleteTx} /> : null}
+        {form ? <TxForm key={form.key} initialType={form.type} editing={form.editing} data={data} sessionRecords={sessionRecords} onSave={saveTx} onClose={closeForm} onEdit={openEdit} onDelete={deleteTx} /> : null}
 
         <ConfirmOverlay dlg={dlg} onClose={() => setDlg(null)} />
         {toast ? (
