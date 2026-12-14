@@ -65,7 +65,12 @@ function Reports({ data, balances, notify, onBack }) {
     try {
       const html = buildHtml({ data, report, label, cur: curValid, balances, cn });
       if (Platform.OS === 'web') {
-        await Print.printAsync({ html });
+        const printWindow = window.open('', '_blank');
+        if (!printWindow) throw new Error('مرورگر پنجرهٔ چاپ را مسدود کرد؛ اجازهٔ بازشدن پنجرهٔ جدید را فعال کنید.');
+        printWindow.onload = () => { printWindow.focus(); printWindow.print(); };
+        printWindow.document.open();
+        printWindow.document.write(html);
+        printWindow.document.close();
       } else {
         const { uri } = await Print.printToFileAsync({ html });
         if (await Sharing.isAvailableAsync()) {
@@ -81,7 +86,13 @@ function Reports({ data, balances, notify, onBack }) {
   return (
     <View style={{ flex: 1 }}>
       <View style={[S.pageHead, { paddingTop: insets.top + 10 }]}>
-        <View style={{ flexDirection: ROW, justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}><TouchableOpacity onPress={onBack} style={{ padding: 9, backgroundColor: '#EAF1FF', borderRadius: 10 }}><T style={{ color: C.primary, fontWeight: '800' }}>↩ برگشت به منوی مدیریت</T></TouchableOpacity><T style={{ color: '#fff', fontSize: 12 }}>خروجی PDF از گزارش</T></View>
+        <View style={{ flexDirection: ROW, justifyContent: 'space-between', alignItems: 'center', marginBottom: 8, gap: 8 }}>
+          <TouchableOpacity onPress={onBack} style={{ padding: 9, backgroundColor: '#EAF1FF', borderRadius: 10 }}><T style={{ color: C.primary, fontWeight: '800' }}>↩ برگشت به منوی مدیریت</T></TouchableOpacity>
+          <TouchableOpacity onPress={exportPdf} disabled={busy || customErr} style={{ flexDirection: ROW, alignItems: 'center', gap: 6, paddingHorizontal: 12, paddingVertical: 10, backgroundColor: '#FFFFFF', borderRadius: 11, opacity: busy || customErr ? 0.55 : 1 }}>
+            <Ionicons name="download-outline" size={18} color={C.primary} />
+            <T style={{ color: C.primary, fontSize: 12, fontWeight: '900' }}>{busy ? 'در حال آماده‌سازی...' : 'دانلود PDF'}</T>
+          </TouchableOpacity>
+        </View>
         <T style={S.bismillah}>بسم الله الرحمن الرحیم</T>
         <T style={S.pageTitle}>گزارش‌گیری</T>
         <T style={{ color: '#BFD3FF', fontSize: 12 }}>{label}</T>
