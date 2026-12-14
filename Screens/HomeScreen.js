@@ -1,11 +1,11 @@
 import React, { useMemo, useState } from 'react';
-import { View, ScrollView, TouchableOpacity, Modal } from 'react-native';
+import { View, ScrollView, TouchableOpacity, Modal, Image } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { C, ROW, fmt, todayJ, longDate, useCur } from '../constants';
 import { T, Card, Empty, SectionTitle, TxItem } from '../components';
 
-function Home({ data, balances, sorted, onAdd, onEdit, onDelete, setTab, onMenuSelect, language, onLanguageChange, theme = 'blue', iconStyle = 'classic' }) {
+function Home({ data, balances, sorted, onAdd, onEdit, onDelete, setTab, onMenuSelect, language, onLanguageChange, theme = 'blue', iconStyle = 'classic', profile = { name: 'مدیر پارکینگ', photo: '', note: '' } }) {
   const cn = useCur();
   const insets = useSafeAreaInsets();
   const [menuOpen, setMenuOpen] = useState(false);
@@ -65,9 +65,15 @@ function Home({ data, balances, sorted, onAdd, onEdit, onDelete, setTab, onMenuS
         <View style={{ marginHorizontal: 10, marginTop: 4, borderRadius: 25, backgroundColor: palette.hero, paddingHorizontal: 18, paddingTop: Math.max(insets.top, 8) + 8, paddingBottom: 20, elevation: 8, shadowColor: '#0B3478', shadowOpacity: 0.2, shadowRadius: 12, shadowOffset: { width: 0, height: 5 } }}>
           <T style={{ color: '#FFFFFF', fontSize: 25, fontWeight: '900', textAlign: 'center', marginBottom: 13, letterSpacing: 0.2 }}>بسم الله الرحمن الرحیم</T>
           <View style={{ flexDirection: ROW, alignItems: 'center', justifyContent: 'space-between' }}>
-            <TouchableOpacity onPress={() => setMenuOpen(true)} accessibilityRole="button" accessibilityLabel="منوی اصلی" style={{ width: 42, height: 42, borderRadius: 13, backgroundColor: 'rgba(255,255,255,0.15)', alignItems: 'center', justifyContent: 'center' }}>
-              <Ionicons name={iconName('menu')} size={29} color="#fff" />
-            </TouchableOpacity>
+            <View style={{ flexDirection: ROW, alignItems: 'center', gap: 7, maxWidth: '34%' }}>
+              <TouchableOpacity onPress={() => setMenuOpen(true)} accessibilityRole="button" accessibilityLabel="منوی مدیریت" style={{ width: 40, height: 42, borderRadius: 13, backgroundColor: 'rgba(255,255,255,0.15)', alignItems: 'center', justifyContent: 'center' }}>
+                <Ionicons name={iconName('menu')} size={27} color="#fff" />
+              </TouchableOpacity>
+              <View style={{ alignItems: 'center', maxWidth: 75 }}>
+                {profile.photo ? <Image source={{ uri: profile.photo }} style={{ width: 31, height: 31, borderRadius: 16, borderWidth: 1.5, borderColor: '#FFFFFF' }} /> : <View style={{ width: 31, height: 31, borderRadius: 16, backgroundColor: 'rgba(255,255,255,0.2)', alignItems: 'center', justifyContent: 'center' }}><Ionicons name="person" size={18} color="#fff" /></View>}
+                <T numberOfLines={1} style={{ color: '#fff', fontSize: 9.5, fontWeight: '800', marginTop: 2, textAlign: 'center' }}>{profile.name || 'مدیر پارکینگ'}</T>
+              </View>
+            </View>
             <View style={{ flex: 1, alignItems: 'center', paddingHorizontal: 6 }}>
               <T style={{ color: '#fff', fontSize: 20, fontWeight: '900', textAlign: 'center' }}>سیستم حسابداری پارکینگ</T>
               <T style={{ color: '#DCEAFF', fontSize: 12, marginTop: 4 }}>مدیریت هوشمند و مطمئن</T>
@@ -107,6 +113,12 @@ function Home({ data, balances, sorted, onAdd, onEdit, onDelete, setTab, onMenuS
           {sorted.length === 0 ? (
             <View style={{ backgroundColor: palette.card, borderRadius: 16, borderWidth: 1, borderColor: palette.border }}><Empty icon="receipt-outline" text={'هنوز معامله‌ای ثبت نشده است.\nاز دکمه‌های ثبت سریع شروع کنید.'} /></View>
           ) : sorted.slice(0, 5).map((tx) => <TxItem key={tx.id} t={tx} onEdit={onEdit} onDelete={onDelete} />)}
+          {profile.note ? (
+            <View style={{ marginTop: 15, marginBottom: 8, padding: 14, borderRadius: 16, backgroundColor: palette.card, borderWidth: 1, borderColor: palette.border, borderRightWidth: 4, borderRightColor: palette.hero }}>
+              <View style={{ flexDirection: ROW, alignItems: 'center', gap: 7, marginBottom: 5 }}><Ionicons name="chatbox-ellipses-outline" size={17} color={palette.hero} /><T style={{ color: palette.hero, fontWeight: '900', fontSize: 12 }}>پیام مدیر</T></View>
+              <T style={{ color: palette.text, fontSize: 13, lineHeight: 22 }}>{profile.note}</T>
+            </View>
+          ) : null}
         </View>
       </ScrollView>
 
