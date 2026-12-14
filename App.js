@@ -16,6 +16,8 @@ import { Settings } from './Screens/SettingsScreen';
 function Main() {
   const [data, setData] = useState(null);
   const [language, setLanguage] = useState('fa');
+  const [theme, setTheme] = useState('blue');
+  const [iconStyle, setIconStyle] = useState('classic');
   const [tab, setTab] = useState('home');
   const [transactionFilter, setTransactionFilter] = useState('all');
   const [form, setForm] = useState(null);
@@ -30,7 +32,11 @@ function Main() {
       try {
         const raw = await AsyncStorage.getItem(KEY);
         const savedLanguage = await AsyncStorage.getItem('parking_accounting_language');
-        if (savedLanguage && ['fa', 'en', 'ar'].includes(savedLanguage)) setLanguage(savedLanguage);
+        const savedTheme = await AsyncStorage.getItem('parking_accounting_theme');
+        const savedIcons = await AsyncStorage.getItem('parking_accounting_icons');
+        if (savedLanguage && ['fa', 'ps', 'en', 'ar'].includes(savedLanguage)) setLanguage(savedLanguage);
+        if (savedTheme && ['blue','green','purple','dark','light'].includes(savedTheme)) setTheme(savedTheme);
+        if (savedIcons && ['classic','outline','rounded','colorful','minimal'].includes(savedIcons)) setIconStyle(savedIcons);
         setData(normalize(raw ? JSON.parse(raw) : null));
       } catch (e) {
         console.warn('خطا در خواندن اطلاعات ذخیره‌شده:', e);
@@ -38,6 +44,10 @@ function Main() {
       }
     })();
   }, []);
+  const palettes = { blue: ['#1D4ED8','#1E3A8A','#EAF1FF','#F3F7FE','#FFFFFF','#0F172A','#64748B','#E2E8F0'], green: ['#07865B','#075B43','#E4F7EF','#F0FAF5','#FFFFFF','#123329','#5D756B','#D7E9DF'], purple: ['#7042C5','#48258C','#F0EAFE','#F7F4FD','#FFFFFF','#24183B','#716681','#E5DDF0'], dark: ['#3B82F6','#172554','#1E293B','#0B1220','#172033','#F1F5F9','#A8B4C5','#334155'], light: ['#0F766E','#134E4A','#E6FFFB','#FAFFFE','#FFFFFF','#18312F','#647B78','#DDEBE8'] };
+  const colors = palettes[theme] || palettes.blue;
+  C.primary=colors[0]; C.primaryDark=colors[1]; C.primarySoft=colors[2]; C.bg=colors[3]; C.card=colors[4]; C.text=colors[5]; C.muted=colors[6]; C.border=colors[7];
+
   const notify = (msg, kind = 'ok') => {
     setToast({ msg, kind });
     if (toastTimer.current) clearTimeout(toastTimer.current);
@@ -117,10 +127,10 @@ function Main() {
       <View style={{ flex: 1, backgroundColor: C.bg }}>
         <StatusBar barStyle="light-content" backgroundColor={C.primaryDark} />
         <View style={{ flex: 1 }}>
-          {tab === 'home' && <Home data={data} balances={balances} sorted={sorted} onAdd={openAdd} onEdit={openEdit} onDelete={askDelete} setTab={setTab} onMenuSelect={(next) => { if (['income','expense','transfer'].includes(next)) { setTransactionFilter(next); setTab('tx'); } else setTab(next); }} language={language} onLanguageChange={(next) => { setLanguage(next); AsyncStorage.setItem('parking_accounting_language', next).catch(() => {}); }} />}
+          {tab === 'home' && <Home data={data} balances={balances} sorted={sorted} onAdd={openAdd} onEdit={openEdit} onDelete={askDelete} setTab={setTab} theme={theme} iconStyle={iconStyle} onMenuSelect={(next) => { if (['income','expense','transfer'].includes(next)) { setTransactionFilter(next); setTab('tx'); } else setTab(next); }} language={language} onLanguageChange={(next) => { setLanguage(next); AsyncStorage.setItem('parking_accounting_language', next).catch(() => {}); }} />}
           {tab === 'tx' && <Transactions data={data} sorted={sorted} onEdit={openEdit} onDelete={askDelete} initialFilter={transactionFilter} onBack={() => setTab('home')} notify={notify} />}
           {tab === 'rep' && <Reports data={data} balances={balances} notify={notify} onBack={() => setTab('home')} />}
-          {tab === 'set' && <Settings data={data} setData={setData} notify={notify} confirm={setDlg} onBack={() => setTab('home')} />}
+          {tab === 'set' && <Settings data={data} setData={setData} notify={notify} confirm={setDlg} onBack={() => setTab('home')} language={language} onLanguageChange={(next) => { setLanguage(next); AsyncStorage.setItem('parking_accounting_language', next).catch(() => {}); }} theme={theme} onThemeChange={(next) => { setTheme(next); AsyncStorage.setItem('parking_accounting_theme', next).catch(() => {}); }} iconStyle={iconStyle} onIconStyleChange={(next) => { setIconStyle(next); AsyncStorage.setItem('parking_accounting_icons', next).catch(() => {}); }} />}
         </View>
         <TabBar tab={tab} setTab={setTab} onPlus={() => setSheet(true)} />
 
