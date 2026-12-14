@@ -77,8 +77,8 @@ function Main() {
     const exists = data.transactions.some((t) => t.id === tx.id);
     setSessionRecords((items) => {
       const prior = items.find((item) => item.id === tx.id);
-      if (prior) return items.map((item) => item.id === tx.id ? { ...item, type: tx.type, amount: Number(tx.amount) || 0 } : item);
-      return exists ? items : [...items, { id: tx.id, type: tx.type, amount: Number(tx.amount) || 0 }];
+      if (prior) return items.map((item) => item.id === tx.id ? { ...tx } : item);
+      return exists ? items : [...items, { ...tx }];
     });
     setData((d) => ({
       ...d,
@@ -89,6 +89,7 @@ function Main() {
     notify(exists ? 'تغییرات ذخیره شد.' : `${TYPE_META[tx.type].label} با موفقیت ثبت شد.`);
   };
   const deleteTx = (t) => {
+    setSessionRecords((items) => items.filter((item) => item.id !== t.id));
     setData((d) => ({ ...d, transactions: d.transactions.filter((x) => x.id !== t.id) }));
     notify('معامله حذف شد.');
   };
