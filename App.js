@@ -78,12 +78,8 @@ function Main() {
       ...d,
       transactions: exists ? d.transactions.map((t) => (t.id === tx.id ? tx : t)) : [tx, ...d.transactions],
     }));
-    // پس از ثبت درآمد یا مصرف، فورم در همان صفحه باز می‌ماند و برای ثبت بعدی خالی می‌شود.
-    if (!exists && (tx.type === 'income' || tx.type === 'expense')) {
-      setForm({ type: tx.type, editing: null, key: uid() });
-    } else {
-      setForm(null);
-    }
+    // پس از ذخیره هر نوع معامله، فورم همان بخش خالی می‌شود و برای ثبت بعدی آماده می‌ماند.
+    setForm({ type: tx.type, editing: null, key: uid() });
     notify(exists ? 'تغییرات ذخیره شد.' : `${TYPE_META[tx.type].label} با موفقیت ثبت شد.`);
   };
   const askDelete = (t) => {
@@ -141,7 +137,7 @@ function Main() {
           </View>
         ) : null}
 
-        {form ? <TxForm key={form.key} initialType={form.type} editing={form.editing} data={data} onSave={saveTx} onClose={() => setForm(null)} /> : null}
+        {form ? <TxForm key={form.key} initialType={form.type} editing={form.editing} data={data} onSave={saveTx} onClose={() => setForm(null)} onEdit={openEdit} onDelete={askDelete} /> : null}
 
         <ConfirmOverlay dlg={dlg} onClose={() => setDlg(null)} />
         {toast ? (
