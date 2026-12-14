@@ -28,11 +28,10 @@ function Transactions({ data, sorted, onEdit, onDelete, initialFilter = 'all', o
         // پنجره را مستقیماً در کلیک کاربر باز می‌کنیم تا مسدودکنندهٔ popup مانع خروجی نشود.
         const printWindow = window.open('', '_blank');
         if (!printWindow) throw new Error('مرورگر پنجرهٔ چاپ را مسدود کرد. اجازهٔ بازشدن پنجرهٔ جدید را فعال کنید.');
+        printWindow.onload = () => { printWindow.focus(); printWindow.print(); };
         printWindow.document.open();
         printWindow.document.write(html);
         printWindow.document.close();
-        printWindow.focus();
-        printWindow.onload = () => printWindow.print();
       } else {
         const file = await Print.printToFileAsync({ html });
         if (await Sharing.isAvailableAsync()) await Sharing.shareAsync(file.uri, { mimeType: 'application/pdf', dialogTitle: title });
