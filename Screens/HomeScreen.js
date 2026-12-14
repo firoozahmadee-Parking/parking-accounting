@@ -66,13 +66,13 @@ function Home({ data, balances, sorted, onAdd, onEdit, onDelete, setTab, onMenuS
         <View style={{ marginHorizontal: 10, marginTop: 4, borderRadius: 25, backgroundColor: palette.hero, paddingHorizontal: 18, paddingTop: Math.max(insets.top, 8) + 8, paddingBottom: 20, elevation: 8, shadowColor: '#0B3478', shadowOpacity: 0.2, shadowRadius: 12, shadowOffset: { width: 0, height: 5 } }}>
           <T style={{ color: '#FFFFFF', fontSize: 25, fontWeight: '900', textAlign: 'center', marginBottom: 13, letterSpacing: 0.2 }}>بسم الله الرحمن الرحیم</T>
           <View style={{ flexDirection: ROW, alignItems: 'center', justifyContent: 'space-between' }}>
-            <View style={{ flexDirection: ROW, alignItems: 'center', gap: 7, maxWidth: '34%' }}>
-              <TouchableOpacity onPress={() => setMenuOpen(true)} accessibilityRole="button" accessibilityLabel="منوی مدیریت" style={{ width: 40, height: 42, borderRadius: 13, backgroundColor: 'rgba(255,255,255,0.15)', alignItems: 'center', justifyContent: 'center' }}>
-                <Ionicons name={iconName('menu')} size={27} color="#fff" />
+            <View style={{ flexDirection: ROW, alignItems: 'center', gap: 10, width: '39%' }}>
+              <TouchableOpacity onPress={() => setMenuOpen(true)} accessibilityRole="button" accessibilityLabel="منوی مدیریت" style={{ width: 44, height: 46, borderRadius: 14, backgroundColor: 'rgba(255,255,255,0.16)', alignItems: 'center', justifyContent: 'center' }}>
+                <Ionicons name={iconName('menu')} size={29} color="#fff" />
               </TouchableOpacity>
-              <View style={{ alignItems: 'center', maxWidth: 75 }}>
-                {profile.photo ? <Image source={{ uri: profile.photo }} style={{ width: 31, height: 31, borderRadius: 16, borderWidth: 1.5, borderColor: '#FFFFFF' }} /> : <View style={{ width: 31, height: 31, borderRadius: 16, backgroundColor: 'rgba(255,255,255,0.2)', alignItems: 'center', justifyContent: 'center' }}><Ionicons name="person" size={18} color="#fff" /></View>}
-                <T numberOfLines={1} style={{ color: '#fff', fontSize: 9.5, fontWeight: '800', marginTop: 2, textAlign: 'center' }}>{profile.name || 'مدیر پارکینگ'}</T>
+              <View style={{ alignItems: 'center', flex: 1, minWidth: 0 }}>
+                {profile.photo ? <Image source={{ uri: profile.photo }} style={{ width: 54, height: 54, borderRadius: 27, borderWidth: 2, borderColor: '#FFFFFF' }} /> : <View style={{ width: 54, height: 54, borderRadius: 27, backgroundColor: 'rgba(255,255,255,0.22)', alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: 'rgba(255,255,255,0.8)' }}><Ionicons name="person" size={30} color="#fff" /></View>}
+                <T numberOfLines={1} style={{ color: '#fff', fontSize: 11.5, fontWeight: '900', marginTop: 4, textAlign: 'center', maxWidth: '100%' }}>{profile.name || 'مدیر پارکینگ'}</T>
               </View>
             </View>
             <View style={{ flex: 1, alignItems: 'center', paddingHorizontal: 6 }}>
