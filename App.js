@@ -17,6 +17,7 @@ function Main() {
   const [data, setData] = useState(null);
   const [language, setLanguage] = useState('fa');
   const [theme, setTheme] = useState('blue');
+  const [isDark, setIsDark] = useState(false);
   const [iconStyle, setIconStyle] = useState('classic');
   const [profile, setProfile] = useState({ name: 'مدیر پارکینگ', photo: '', note: '' });
   const [tab, setTab] = useState('home');
@@ -36,10 +37,12 @@ function Main() {
         const raw = await AsyncStorage.getItem(KEY);
         const savedLanguage = await AsyncStorage.getItem('parking_accounting_language');
         const savedTheme = await AsyncStorage.getItem('parking_accounting_theme');
+        const savedAppearance = await AsyncStorage.getItem('parking_accounting_appearance');
         const savedIcons = await AsyncStorage.getItem('parking_accounting_icons');
         const savedProfile = await AsyncStorage.getItem('parking_accounting_profile');
         if (savedLanguage && ['fa', 'ps', 'en', 'ar'].includes(savedLanguage)) setLanguage(savedLanguage);
         if (savedTheme && ['blue','green','purple','dark','light'].includes(savedTheme)) setTheme(savedTheme);
+        if (savedAppearance === 'dark') setIsDark(true);
         if (savedIcons && ['classic','outline','rounded','colorful','minimal'].includes(savedIcons)) setIconStyle(savedIcons);
         if (savedProfile) { try { const parsedProfile = JSON.parse(savedProfile); setProfile({ name: String(parsedProfile.name || 'مدیر پارکینگ'), photo: String(parsedProfile.photo || ''), note: String(parsedProfile.note || '') }); } catch (_) {} }
         setData(normalize(raw ? JSON.parse(raw) : null));
@@ -50,7 +53,7 @@ function Main() {
     })();
   }, []);
   const palettes = { blue: ['#1D4ED8','#1E3A8A','#EAF1FF','#F3F7FE','#FFFFFF','#0F172A','#64748B','#E2E8F0'], green: ['#07865B','#075B43','#E4F7EF','#F0FAF5','#FFFFFF','#123329','#5D756B','#D7E9DF'], purple: ['#7042C5','#48258C','#F0EAFE','#F7F4FD','#FFFFFF','#24183B','#716681','#E5DDF0'], dark: ['#3B82F6','#172554','#1E293B','#0B1220','#172033','#F1F5F9','#A8B4C5','#334155'], light: ['#0F766E','#134E4A','#E6FFFB','#FAFFFE','#FFFFFF','#18312F','#647B78','#DDEBE8'] };
-  const colors = palettes[theme] || palettes.blue;
+  const colors = isDark ? palettes.dark : (palettes[theme] || palettes.blue);
   C.primary=colors[0]; C.primaryDark=colors[1]; C.primarySoft=colors[2]; C.bg=colors[3]; C.card=colors[4]; C.text=colors[5]; C.muted=colors[6]; C.border=colors[7];
 
   const notify = (msg, kind = 'ok') => {
@@ -132,10 +135,10 @@ function Main() {
       <View style={{ flex: 1, backgroundColor: C.bg }}>
         <StatusBar barStyle="light-content" backgroundColor={C.primaryDark} />
         <View style={{ flex: 1 }}>
-          {tab === 'home' && <Home data={data} balances={balances} sorted={sorted} onAdd={openAdd} onEdit={openEdit} onDelete={askDelete} setTab={setTab} theme={theme} iconStyle={iconStyle} profile={profile} managementMenuSignal={managementMenuSignal} onMenuSelect={(next) => { if (['income','expense','transfer'].includes(next)) { setTransactionFilter(next); setTab('tx'); } else setTab(next); }} language={language} onLanguageChange={(next) => { setLanguage(next); AsyncStorage.setItem('parking_accounting_language', next).catch(() => {}); }} />}
+          {tab === 'home' && <Home data={data} balances={balances} sorted={sorted} onAdd={openAdd} onEdit={openEdit} onDelete={askDelete} setTab={setTab} theme={theme} isDark={isDark} iconStyle={iconStyle} profile={profile} managementMenuSignal={managementMenuSignal} onMenuSelect={(next) => { if (['income','expense','transfer'].includes(next)) { setTransactionFilter(next); setTab('tx'); } else setTab(next); }} language={language} onLanguageChange={(next) => { setLanguage(next); AsyncStorage.setItem('parking_accounting_language', next).catch(() => {}); }} />}
           {tab === 'tx' && <Transactions data={data} sorted={sorted} onEdit={openEdit} onDelete={askDelete} initialFilter={transactionFilter} onBack={backToManagement} notify={notify} />}
           {tab === 'rep' && <Reports data={data} balances={balances} notify={notify} onBack={backToManagement} />}
-          {tab === 'set' && <Settings data={data} setData={setData} notify={notify} confirm={setDlg} onBack={backToManagement} language={language} onLanguageChange={(next) => { setLanguage(next); AsyncStorage.setItem('parking_accounting_language', next).catch(() => {}); }} theme={theme} onThemeChange={(next) => { setTheme(next); AsyncStorage.setItem('parking_accounting_theme', next).catch(() => {}); }} iconStyle={iconStyle} onIconStyleChange={(next) => { setIconStyle(next); AsyncStorage.setItem('parking_accounting_icons', next).catch(() => {}); }} profile={profile} onProfileChange={(next) => { setProfile(next); AsyncStorage.setItem('parking_accounting_profile', JSON.stringify(next)).catch(() => {}); }} />}
+          {tab === 'set' && <Settings data={data} setData={setData} notify={notify} confirm={setDlg} onBack={backToManagement} language={language} onLanguageChange={(next) => { setLanguage(next); AsyncStorage.setItem('parking_accounting_language', next).catch(() => {}); }} theme={theme} onThemeChange={(next) => { setTheme(next); AsyncStorage.setItem('parking_accounting_theme', next).catch(() => {}); }} isDark={isDark} onAppearanceChange={(next) => { setIsDark(next); AsyncStorage.setItem('parking_accounting_appearance', next ? 'dark' : 'day').catch(() => {}); }} iconStyle={iconStyle} onIconStyleChange={(next) => { setIconStyle(next); AsyncStorage.setItem('parking_accounting_icons', next).catch(() => {}); }} profile={profile} onProfileChange={(next) => { setProfile(next); AsyncStorage.setItem('parking_accounting_profile', JSON.stringify(next)).catch(() => {}); }} />}
         </View>
         <TabBar tab={tab} setTab={setTab} onPlus={() => setSheet(true)} />
 
