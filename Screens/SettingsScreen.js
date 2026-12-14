@@ -171,12 +171,12 @@ function Settings({ data, setData, notify, confirm, onBack, language = 'fa', onL
               { id: 'blue', label: 'آبی اقیانوسی', color: '#1D4ED8', bg: '#EAF1FF', icon: 'water' },
               { id: 'green', label: 'سبز زمردی', color: '#07865B', bg: '#E4F7EF', icon: 'leaf' },
               { id: 'purple', label: 'بنفش سلطنتی', color: '#7042C5', bg: '#F0EAFE', icon: 'diamond' },
-              { id: 'dark', label: 'سرمه‌ای رسمی', color: '#172554', bg: '#DCE7F8', icon: 'moon' },
+              { id: 'amber', label: 'کهربایی گرم', color: '#C56A12', bg: '#FFF0D9', icon: 'sunny' },
               { id: 'light', label: 'فیروزه‌ای آرام', color: '#0F766E', bg: '#E6FFFB', icon: 'flower' },
             ].map((item) => (
               <TouchableOpacity key={item.id} onPress={() => onThemeChange && onThemeChange(item.id)} style={{ width: '48%', padding: 10, borderRadius: 13, borderWidth: 2, borderColor: theme === item.id ? item.color : C.border, backgroundColor: item.bg }}>
                 <View style={{ flexDirection: ROW, alignItems: 'center', justifyContent: 'space-between' }}>
-                  <View style={{ width: 34, height: 34, borderRadius: item.id === 'purple' ? 17 : item.id === 'dark' ? 8 : 12, backgroundColor: item.color, alignItems: 'center', justifyContent: 'center', transform: item.id === 'purple' ? [{ rotate: '45deg' }] : [] }}><Ionicons name={item.icon} size={18} color="#fff" /></View>
+                  <View style={{ width: 34, height: 34, borderRadius: item.id === 'purple' ? 17 : item.id === 'amber' ? 8 : 12, backgroundColor: item.color, alignItems: 'center', justifyContent: 'center', transform: item.id === 'purple' ? [{ rotate: '45deg' }] : [] }}><Ionicons name={item.icon} size={18} color="#fff" /></View>
                   {theme === item.id ? <Ionicons name="checkmark-circle" color={item.color} size={19} /> : null}
                 </View>
                 <T style={{ color: item.color, fontWeight: '800', fontSize: 11.5, marginTop: 8 }}>{item.label}</T>
