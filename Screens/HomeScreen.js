@@ -5,11 +5,12 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { C, ROW, fmt, todayJ, longDate, useCur } from '../constants';
 import { T, Card, Empty, SectionTitle, TxItem } from '../components';
 
-function Home({ data, balances, sorted, onAdd, onEdit, onDelete, setTab, onMenuSelect, language, onLanguageChange, theme = 'blue', isDark = false, iconStyle = 'classic', profile = { name: 'مدیر پارکینگ', photo: '', note: '' }, managementMenuSignal = 0, onManagementMenuOpened }) {
+function Home({ data, balances, sorted, onAdd, onEdit, onDelete, setTab, onMenuSelect, language, onLanguageChange, theme = 'blue', isDark = false, iconStyle = 'classic', profile = { name: 'مدیر پارکینگ', photo: '', note: '' }, managementMenuSignal = 0, homeTabSignal = 0, onManagementMenuOpened }) {
   const cn = useCur();
   const insets = useSafeAreaInsets();
   const [menuOpen, setMenuOpen] = useState(false);
   useEffect(() => { if (managementMenuSignal > 0) { setMenuOpen(true); if (onManagementMenuOpened) onManagementMenuOpened(); } }, [managementMenuSignal]);
+  useEffect(() => { if (homeTabSignal > 0) setMenuOpen(false); }, [homeTabSignal]);
   const main = data.mainCurrency;
   const t = todayJ();
   const locale = language === 'en' ? 'en-US' : language === 'ar' ? 'ar' : language === 'ps' ? 'ps-AF' : 'fa-AF';
