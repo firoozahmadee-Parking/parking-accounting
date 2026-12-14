@@ -366,7 +366,9 @@ function buildHtml({ data, report, label, cur, balances, cn }) {
   const txRows = report.list.map((t, i) => {
     const info = txInfo(t, cn);
     const kind = t.type === 'opening' ? 'ثبت قبلی' : (TYPE_META[t.type] ? TYPE_META[t.type].label : 'معامله');
-    return `<tr><td>${toFa(i + 1)}</td><td>${faDate(t.date)}</td><td>${kind}</td><td>${esc(info.title)}${info.extra ? '<br/><small>' + esc(info.extra) + '</small>' : ''}</td><td>${esc(info.acc)}</td><td class="n">${info.lines.map((l) => esc(l.t)).join('<br/>')}</td><td>${esc(t.note || '')}</td></tr>`;
+    const titleLabel = t.type === 'income' ? 'عنوان درآمد' : t.type === 'expense' ? 'عنوان مصرف' : t.type === 'transfer' ? 'نوع صرافی' : 'عنوان معامله';
+    const details = [t.note || '', info.extra || ''].filter(Boolean).join(' | ');
+    return `<tr><td class="num">${toFa(i + 1)}</td><td class="date-cell">${faDate(t.date)}</td><td>${kind}</td><td><span class="field-label">${titleLabel}:</span> ${esc(info.title)}</td><td>${esc(info.acc)}</td><td class="n">${info.lines.map((l) => esc(l.t)).join('<br/>')}</td><td class="details">${esc(details)}</td></tr>`;
   }).join('') || '<tr><td colspan="7" class="m">در این بازه معامله‌ای ثبت نشده است.</td></tr>';
   const totalTransactions = report.list.length;
   const transferTotal = report.transfers.toSarafi + report.transfers.fromSarafi;
@@ -380,11 +382,16 @@ function buildHtml({ data, report, label, cur, balances, cn }) {
  h1{color:#fff;margin:0;font-size:23px} .date{color:#dbeafe;margin-top:8px;font-size:12px}
  h2{color:#1e3a8a;font-size:15px;margin:20px 0 6px;border-right:4px solid #1d4ed8;padding-right:8px}
  .sub{color:#64748b;margin-bottom:14px;line-height:2}
- table{width:100%;border-collapse:collapse;margin-bottom:8px}
+ table{width:100%;border-collapse:collapse;margin-bottom:8px;table-layout:fixed;direction:rtl}
  th{background:#1d4ed8;color:#fff;font-weight:700}
- td,th{border:1px solid #cbd5e1;padding:7px;text-align:right;vertical-align:top}
+ td,th{border:1px solid #cbd5e1;padding:7px;text-align:right;vertical-align:top;overflow-wrap:anywhere;line-height:1.8}
  tr:nth-child(even) td{background:#f4f8ff}
- .n{white-space:nowrap;direction:rtl;text-align:right} .m{text-align:center;color:#94a3b8}
+ .n{white-space:nowrap;direction:rtl;unicode-bidi:plaintext;text-align:right}
+ .date-cell{direction:rtl;unicode-bidi:isolate;text-align:right;white-space:nowrap}
+ .num{direction:rtl;unicode-bidi:isolate;text-align:right}
+ .details{white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word}
+ .field-label{font-weight:bold;color:#1e3a8a}
+ .m{text-align:center;color:#94a3b8}
  .cards{display:flex;gap:10px;margin:10px 0;flex-wrap:wrap} .c{flex:1;min-width:28%;border:1px solid #cbd5e1;border-radius:10px;padding:10px;background:#f8fbff}
  .c b{display:block;font-size:16px;margin-top:4px} .g{color:#059669}.r{color:#dc2626}.b{color:#1d4ed8}
  small{color:#7c3aed}
@@ -404,7 +411,7 @@ function buildHtml({ data, report, label, cur, balances, cn }) {
 <h2>صرافی به تفکیک نوع معامله</h2><table><tr><th>نوع معامله صرافی</th><th>مجموع</th></tr>${catRows(report.transfers.cats)}</table>
 <h2>موجودی فعلی حساب‌ها</h2><table><tr><th>پول</th><th>صندوق نقدی</th><th>موجودی نزد صرافی</th><th>مجموع موجودی</th></tr>${balRows}</table>
 <h2>فهرست تمام معاملات این گزارش</h2>
-<table><tr><th>شماره</th><th>تاریخ</th><th>نوع</th><th>عنوان معامله</th><th>حساب</th><th>مبلغ</th><th>جزئیات</th></tr>${txRows}</table>
+<table><colgroup><col style="width:5%"/><col style="width:12%"/><col style="width:9%"/><col style="width:19%"/><col style="width:14%"/><col style="width:15%"/><col style="width:26%"/></colgroup><thead><tr><th>شماره</th><th>تاریخ</th><th>نوع</th><th>عنوان درآمد / مصرف</th><th>حساب</th><th>مبلغ</th><th>توضیحات</th></tr></thead><tbody>${txRows}</tbody></table>
 <h2>مجموع معاملات این بازه</h2><table><tr><th>شرح</th><th>مجموع افغانی</th></tr>
 <tr><td>درآمد</td><td class="n">${fmt(report.income.total)}</td></tr><tr><td>مصارف</td><td class="n">${fmt(report.expense.total)}</td></tr><tr><td>پرداخت به صرافی</td><td class="n">${fmt(report.transfers.toSarafi)}</td></tr><tr><td>دریافت از صرافی</td><td class="n">${fmt(report.transfers.fromSarafi)}</td></tr><tr class="total"><td>مجموع گردش معاملات و انتقالات</td><td class="n">${fmt(totalTurnover)}</td></tr>
 </table>
