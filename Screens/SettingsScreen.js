@@ -36,7 +36,7 @@ function ListEditor({ title, items, onAdd, onRemove, placeholder }) {
   );
 }
 
-function Settings({ data, setData, notify, confirm, onBack, language = 'fa', onLanguageChange, theme = 'blue', onThemeChange, isDark = false, onAppearanceChange, iconStyle = 'classic', onIconStyleChange, profile = { name: 'مدیر پارکینگ', photo: '', note: '' }, onProfileChange }) {
+function Settings({ data, setData, notify, confirm, onBack, backLabel = '↩ برگشت به صفحه اصلی', language = 'fa', onLanguageChange, theme = 'blue', onThemeChange, isDark = false, onAppearanceChange, iconStyle = 'classic', onIconStyleChange, profile = { name: 'مدیر پارکینگ', photo: '', note: '' }, onProfileChange }) {
   const insets = useSafeAreaInsets();
   const [restoreOpen, setRestoreOpen] = useState(false);
   const [restoreText, setRestoreText] = useState('');
@@ -104,7 +104,7 @@ function Settings({ data, setData, notify, confirm, onBack, language = 'fa', onL
   return (
     <View style={{ flex: 1 }}>
       <View style={[S.pageHead, { paddingTop: insets.top + 10 }]}>
-        <TouchableOpacity onPress={onBack} style={{ alignSelf: 'flex-start', padding: 9, backgroundColor: '#EAF1FF', borderRadius: 10, marginBottom: 8 }}><T style={{ color: C.primary, fontWeight: '800' }}>↩ برگشت به منوی مدیریت</T></TouchableOpacity>
+        <TouchableOpacity onPress={onBack} style={{ alignSelf: 'flex-start', padding: 9, backgroundColor: '#EAF1FF', borderRadius: 10, marginBottom: 8 }}><T style={{ color: C.primary, fontWeight: '800' }}>{backLabel}</T></TouchableOpacity>
         <T style={S.bismillah}>بسم الله الرحمن الرحیم</T>
         <T style={S.pageTitle}>تنظیمات</T>
       </View>
