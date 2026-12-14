@@ -6,7 +6,7 @@ import { C, ROW, TYPE_META, TRANSFER_OPTS, parseNum, parseJ, displayJ, todayJ, a
 import { S } from '../styles';
 import { T, Card, Btn, Chips, Field, Input, ConfirmOverlay, TxItem, Empty } from '../components';
 
-function TxForm({ initialType, editing, data, onSave, onClose, onEdit, onDelete }) {
+function TxForm({ initialType, editing, data, sessionRecords = [], onSave, onClose, onEdit, onDelete }) {
   const cn = useCur();
   const insets = useSafeAreaInsets();
   const amountRef = useRef(null);
@@ -66,7 +66,8 @@ function TxForm({ initialType, editing, data, onSave, onClose, onEdit, onDelete 
   const typeBtns = ['income', 'expense', 'transfer'];
   const isLegacyExchange = type === 'exchange';
   const sectionRecords = [...data.transactions].filter((t) => t.type === type).sort((x, y) => (x.date < y.date ? 1 : x.date > y.date ? -1 : (y.createdAt || 0) - (x.createdAt || 0)));
-  const sectionTotal = sectionRecords.reduce((sum, item) => sum + (Number(item.amount) || 0), 0);
+  const currentSession = sessionRecords.filter((item) => item.type === type);
+  const sectionTotal = currentSession.reduce((sum, item) => sum + (Number(item.amount) || 0), 0);
 
   return (
     <Modal visible animationType="slide" onRequestClose={onClose}>
@@ -163,11 +164,12 @@ function TxForm({ initialType, editing, data, onSave, onClose, onEdit, onDelete 
             <View style={{ flexDirection: ROW, gap: 8, marginTop: 10 }}>
               <View style={{ flex: 1, backgroundColor: '#EFF6FF', borderRadius: 10, padding: 12 }}>
                 <T style={{ color: C.muted, fontSize: 11 }}>تعداد رکاردها</T>
-                <T style={{ color: C.primaryDark, fontWeight: '900', fontSize: 18 }}>{toFa(sectionRecords.length)}</T>
+                <T style={{ color: C.primaryDark, fontWeight: '900', fontSize: 18 }}>{toFa(currentSession.length)}</T>
               </View>
               <View style={{ flex: 1, backgroundColor: '#EFF6FF', borderRadius: 10, padding: 12 }}>
                 <T style={{ color: C.muted, fontSize: 11 }}>مجموع مبلغ</T>
                 <T style={{ color: C.primaryDark, fontWeight: '900', fontSize: 16 }}>{fmt(sectionTotal)} افغانی</T>
+                <T style={{ color: C.muted, fontSize: 10, marginTop: 3 }}>فقط ثبت‌های همین نوبت حضور</T>
               </View>
             </View>
           </View>
