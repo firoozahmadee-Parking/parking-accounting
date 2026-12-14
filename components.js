@@ -170,30 +170,23 @@ function TxItem({ t, onEdit, onDelete }) {
 
 function TabBar({ tab, setTab, onPlus }) {
   const insets = useSafeAreaInsets();
-  const language = useLanguage();
   const items = [
     { k: 'home', l: 'خانه', i: 'home' },
-    { k: 'tx', l: 'معاملات', i: 'list' },
-    { k: 'plus' },
-    { k: 'rep', l: 'گزارش', i: 'bar-chart' },
+    { k: 'rep', l: 'گزارشات', i: 'bar-chart' },
+    { k: 'backup', l: 'پشتیبان', i: 'cloud-upload' },
     { k: 'set', l: 'تنظیمات', i: 'settings' },
   ];
   return (
-    <View style={[S.tabBar, { paddingBottom: Math.max(insets.bottom, 8) + 10 }]}>
-      {items.map((it) =>
-        it.k === 'plus' ? (
-          <View key="plus" style={{ flex: 1, alignItems: 'center' }}>
-            <TouchableOpacity activeOpacity={0.85} onPress={onPlus} style={S.fab}>
-              <Ionicons name="add" size={32} color="#fff" />
-            </TouchableOpacity>
-          </View>
-        ) : (
-          <TouchableOpacity key={it.k} style={{ flex: 1, alignItems: 'center', paddingVertical: 4 }} onPress={() => setTab(it.k)}>
-            <Ionicons name={tab === it.k ? it.i : it.i + '-outline'} size={22} color={tab === it.k ? C.primary : '#94A3B8'} />
-            <T style={{ fontSize: 10.5, textAlign: 'center', marginTop: 2, color: tab === it.k ? C.primary : '#94A3B8', fontWeight: tab === it.k ? '800' : '500' }}>{it.l}</T>
+    <View style={[S.tabBar, { paddingBottom: Math.max(insets.bottom, 8) + 10, paddingTop: 9 }]}>
+      {items.map((it) => {
+        const active = tab === it.k || (it.k === 'backup' && tab === 'set');
+        return (
+          <TouchableOpacity key={it.k} style={{ flex: 1, alignItems: 'center', paddingVertical: 4 }} onPress={() => setTab(it.k === 'backup' ? 'set' : it.k)}>
+            <Ionicons name={active ? it.i : it.i + '-outline'} size={23} color={active ? C.primary : '#94A3B8'} />
+            <T style={{ fontSize: 10.5, textAlign: 'center', marginTop: 3, color: active ? C.primary : '#94A3B8', fontWeight: active ? '800' : '500' }}>{it.l}</T>
           </TouchableOpacity>
-        )
-      )}
+        );
+      })}
     </View>
   );
 }
