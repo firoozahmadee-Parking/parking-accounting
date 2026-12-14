@@ -50,8 +50,14 @@ function Settings({ data, setData, notify, confirm, onBack, language = 'fa', onL
     } catch (e) { notify('انتخاب تصویر انجام نشد.', 'error'); }
   };
   const updateNote = (value) => {
-    const words = String(value || '').trim().split(/\\s+/).filter(Boolean).slice(0, 10);
-    updateProfile({ note: words.join(' ') });
+    const raw = String(value || '').slice(0, 90);
+    const words = raw.trim().split(/\\s+/).filter(Boolean);
+    // فاصلهٔ انتهای متن را هنگام تایپ حفظ می‌کنیم تا کاربر بتواند کلمهٔ بعدی را بنویسد.
+    if (words.length > 10) {
+      updateProfile({ note: words.slice(0, 10).join(' ') });
+      return;
+    }
+    updateProfile({ note: raw });
   };
 
 
