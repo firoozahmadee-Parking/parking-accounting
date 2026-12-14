@@ -15,6 +15,12 @@
       "eas": {
         "projectId": "baf3f1e8-8be3-4f92-a600-8dc8fd10558d"
       }
+    },
+    "web": {
+      "bundler": "metro"
+    },
+    "experiments": {
+      "baseUrl": "/parking-accounting"
     }
   }
 }
