@@ -1,19 +1,9 @@
 name: Build Web Preview
-# Re-run deployment after enabling GitHub Pages with GitHub Actions.
 
-on:
+'on':
   push:
-    branches: [main]
-    paths:
-      - 'App.js'
-      - 'Screens/**'
-      - 'components.js'
-      - 'constants.js'
-      - 'styles.js'
-      - 'i18n.js'
-      - 'app.json'
-      - 'package.json'
-      - '.github/workflows/web-preview.yml'
+    branches:
+      - main
   workflow_dispatch:
 
 permissions:
@@ -22,45 +12,45 @@ permissions:
   id-token: write
 
 concurrency:
-  group: pages
+  group: github-pages
   cancel-in-progress: true
 
 jobs:
   build-and-deploy:
+    name: Build and publish Expo web preview
     runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - name: Check out repository
+      - name: Checkout source
         uses: actions/checkout@v4
 
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
           node-version: 22
-          cache: npm
 
-      - name: Install project dependencies
+      - name: Install dependencies
         run: npm install
 
       - name: Install Expo web dependencies
         run: npx expo install react-dom react-native-web @expo/metro-runtime
 
-      - name: Validate Expo configuration
+      - name: Check Expo configuration
         run: npx expo config --json
 
-      - name: Export web preview
+      - name: Export web application
         run: npx expo export --platform web
 
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
 
-      - name: Upload web preview
+      - name: Upload web build
         uses: actions/upload-pages-artifact@v3
         with:
           path: dist
 
-      - name: Publish web preview
+      - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
-
-      - name: Show preview address
-        run: echo "Preview URL: ${{ steps.deployment.outputs.page_url }}"
