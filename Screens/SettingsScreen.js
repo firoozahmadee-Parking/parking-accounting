@@ -208,7 +208,7 @@ function Settings({ data, setData, notify, confirm, onBack, backLabel = '↩ ب�
         </Card>
         <Card style={{ padding: 14, marginBottom: 12 }}>
           <T style={{ fontWeight: '800', marginBottom: 8 }}>واحد پول اصلی</T>
-          <T style={{ color: C.muted, fontSize: 12, marginBottom: 10, lineHeight: 20 }}>واحد پول مورد استفاده برای نمایش خلاصه موجودی و گزارشات را انتخاب کنید. هنگام ثبت هر معامله نیز می‌توانید واحد پول همان معامله را جداگانه تعیین کنید.</T>
+          <T style={{ color: C.muted, fontSize: 12, marginBottom: 10, lineHeight: 20 }}>واحد پول اصلی را انتخاب کنید. از این پس هنگام ثبت درآمد، مصارف و انتقال صرافی، همین واحد پول به‌صورت خودکار استفاده می‌شود و گزینه‌های دیگر در صفحه ثبت نمایش داده نمی‌شوند.</T>
           <Chips options={data.currencies.map((item) => ({ v: item.code, l: item.name + ' (' + item.code + ')' }))} value={data.mainCurrency} onChange={(value) => setData((d) => ({ ...d, mainCurrency: value }))} />
           <View style={{ marginTop: 12, padding: 10, borderRadius: 12, backgroundColor: C.primarySoft }}>
             <T style={{ color: C.primary, fontSize: 11.5, lineHeight: 19 }}>توجه: مبالغ ارزهای مختلف با هم جمع یا تبدیل نمی‌شوند؛ موجودی هر ارز جداگانه نگهداری می‌شود.</T>
