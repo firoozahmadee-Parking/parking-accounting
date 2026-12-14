@@ -68,20 +68,19 @@ function Home({ data, balances, sorted, onAdd, onEdit, onDelete, setTab, onMenuS
   return (
     <>
       <ScrollView style={{ flex: 1, backgroundColor: palette.page }} contentContainerStyle={{ paddingTop: 10, paddingBottom: 18 }} showsVerticalScrollIndicator={false}>
-        <ImageBackground source={require('../assets/parking-header-bg.jpg')} imageStyle={{ borderRadius: 25, opacity: 0.88 }} resizeMode="cover" style={{ marginHorizontal: 10, marginTop: 4, borderRadius: 25, overflow: 'hidden', backgroundColor: palette.hero, paddingHorizontal: 18, paddingTop: Math.max(insets.top, 8) + 8, paddingBottom: 20, elevation: 8, shadowColor: '#0B3478', shadowOpacity: 0.2, shadowRadius: 12, shadowOffset: { width: 0, height: 5 } }}>
-          <View pointerEvents="none" style={{ position: 'absolute', top: 0, bottom: 0, left: 0, right: 0, backgroundColor: 'rgba(3,14,31,0.46)' }} />
-          <T style={{ color: '#FFFFFF', fontSize: 25, fontWeight: '900', textAlign: 'center', marginBottom: 13, letterSpacing: 0.2, textShadowColor: 'rgba(0,0,0,0.75)', textShadowRadius: 7 }}>بسم الله الرحمن الرحیم</T>
+        <ImageBackground source={require('../assets/parking-header-bg.jpg')} imageStyle={{ borderRadius: 25, opacity: 1 }} resizeMode="cover" style={{ marginHorizontal: 10, marginTop: 4, borderRadius: 25, overflow: 'hidden', backgroundColor: palette.hero, paddingHorizontal: 18, paddingTop: Math.max(insets.top, 8) + 8, paddingBottom: 20, elevation: 8, shadowColor: '#0B3478', shadowOpacity: 0.2, shadowRadius: 12, shadowOffset: { width: 0, height: 5 } }}>
+          <View pointerEvents="none" style={{ position: 'absolute', top: 0, bottom: 0, left: 0, right: 0, backgroundColor: 'rgba(255,255,255,0.24)' }} />
+          <T style={{ color: '#17324D', fontSize: 25, fontWeight: '900', textAlign: 'center', marginBottom: 13, letterSpacing: 0.2 }}>بسم الله الرحمن الرحیم</T>
           <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-            <TouchableOpacity onPress={() => setMenuOpen(true)} accessibilityRole="button" accessibilityLabel="منوی مدیریت" style={{ width: 44, height: 46, borderRadius: 14, backgroundColor: 'rgba(255,255,255,0.16)', alignItems: 'center', justifyContent: 'center' }}>
-              <Ionicons name={iconName('menu')} size={29} color="#fff" />
+            <TouchableOpacity onPress={() => setMenuOpen(true)} accessibilityRole="button" accessibilityLabel="منوی مدیریت" style={{ width: 44, height: 46, borderRadius: 14, backgroundColor: 'rgba(255,255,255,0.72)', alignItems: 'center', justifyContent: 'center' }}>
+              <Ionicons name={iconName('menu')} size={29} color="#17324D" />
             </TouchableOpacity>
             <View style={{ flex: 1, alignItems: 'center', paddingHorizontal: 5, minWidth: 0 }}>
-              <T numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.72} style={{ color: '#fff', fontSize: 17, fontWeight: '900', textAlign: 'center', width: '100%' }}>سیستم حسابداری پارکینگ</T>
-              <T numberOfLines={1} style={{ color: '#DCEAFF', fontSize: 11, marginTop: 4 }}>مدیریت هوشمند و مطمئن</T>
+              <T numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.72} style={{ color: '#17324D', fontSize: 17, fontWeight: '900', textAlign: 'center', width: '100%' }}>سیستم حسابداری پارکینگ</T>
             </View>
             <View style={{ alignItems: 'center', width: 76 }}>
-              {profile.photo ? <Image source={{ uri: profile.photo }} style={{ width: 54, height: 54, borderRadius: 27, borderWidth: 2, borderColor: '#FFFFFF' }} /> : <View style={{ width: 54, height: 54, borderRadius: 27, backgroundColor: 'rgba(255,255,255,0.22)', alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: 'rgba(255,255,255,0.8)' }}><Ionicons name="person" size={30} color="#fff" /></View>}
-              <T numberOfLines={1} style={{ color: '#fff', fontSize: 11.5, fontWeight: '900', marginTop: 4, textAlign: 'center', maxWidth: '100%' }}>{profile.name || 'مدیر پارکینگ'}</T>
+              {profile.photo ? <Image source={{ uri: profile.photo }} style={{ width: 54, height: 54, borderRadius: 27, borderWidth: 2, borderColor: '#FFFFFF' }} /> : <View style={{ width: 54, height: 54, borderRadius: 27, backgroundColor: 'rgba(255,255,255,0.72)', alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: '#FFFFFF' }}><Ionicons name="person" size={30} color="#17324D" /></View>}
+              <T numberOfLines={1} style={{ color: '#17324D', fontSize: 11.5, fontWeight: '900', marginTop: 4, textAlign: 'center', maxWidth: '100%' }}>{profile.name || 'مدیر پارکینگ'}</T>
             </View>
           </View>
         </ImageBackground>
