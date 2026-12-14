@@ -118,9 +118,9 @@ function Main() {
         <StatusBar barStyle="light-content" backgroundColor={C.primaryDark} />
         <View style={{ flex: 1 }}>
           {tab === 'home' && <Home data={data} balances={balances} sorted={sorted} onAdd={openAdd} onEdit={openEdit} onDelete={askDelete} setTab={setTab} onMenuSelect={(next) => { if (['income','expense','transfer'].includes(next)) { setTransactionFilter(next); setTab('tx'); } else setTab(next); }} language={language} onLanguageChange={(next) => { setLanguage(next); AsyncStorage.setItem('parking_accounting_language', next).catch(() => {}); }} />}
-          {tab === 'tx' && <Transactions data={data} sorted={sorted} onEdit={openEdit} onDelete={askDelete} initialFilter={transactionFilter} />}
-          {tab === 'rep' && <Reports data={data} balances={balances} notify={notify} />}
-          {tab === 'set' && <Settings data={data} setData={setData} notify={notify} confirm={setDlg} />}
+          {tab === 'tx' && <Transactions data={data} sorted={sorted} onEdit={openEdit} onDelete={askDelete} initialFilter={transactionFilter} onBack={() => setTab('home')} notify={notify} />}
+          {tab === 'rep' && <Reports data={data} balances={balances} notify={notify} onBack={() => setTab('home')} />}
+          {tab === 'set' && <Settings data={data} setData={setData} notify={notify} confirm={setDlg} onBack={() => setTab('home')} />}
         </View>
         <TabBar tab={tab} setTab={setTab} onPlus={() => setSheet(true)} />
 
