@@ -139,7 +139,7 @@ function TxForm({ initialType, editing, data, sessionRecords = [], onSave, onClo
               </>
             ) : (
               <Field label={e && e.currency && e.currency !== 'AFN' ? `مبلغ به ${cn(e.currency)} (سابق)` : 'مبلغ به افغانی'}>
-                <Input value={toFa(amount)} onChangeText={(v) => setAmount(toEn(v))} keyboardType="decimal-pad" placeholder="مثلاً ۵۰۰۰۰۰" />
+                <Input ref={amountRef} autoFocus={!e} value={toFa(amount)} onChangeText={(v) => setAmount(toEn(v))} keyboardType="decimal-pad" placeholder="مثلاً ۵۰۰۰۰۰" />
                 {a > 0 ? <T style={S.preview}>{fmt(a)} {cn(e && e.currency ? e.currency : 'AFN')}</T> : null}
               </Field>
             )}
