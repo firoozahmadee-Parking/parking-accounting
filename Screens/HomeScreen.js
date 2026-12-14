@@ -56,7 +56,7 @@ function Home({ data, balances, sorted, onAdd, onEdit, onDelete, setTab, onMenuS
   const action = (key, label, icon, color, onPress) => {
     const soft = { '#13A34A': '#E8F6EE', '#6039C8': '#F0EBFC', '#E3343F': '#FCECEE', '#0875D1': '#EAF3FC' }[color] || palette.card;
     return (
-      <TouchableOpacity key={key} activeOpacity={0.82} onPress={onPress} style={{ width: '48.5%', minHeight: 88, borderRadius: 19, paddingHorizontal: 12, paddingVertical: 12, flexDirection: ROW, alignItems: 'center', justifyContent: 'center', gap: 11, backgroundColor: palette.card, borderWidth: 1, borderColor: palette.border, borderRightWidth: 4, borderRightColor: color, elevation: 2, shadowColor: '#17365F', shadowOpacity: 0.07, shadowRadius: 6, shadowOffset: { width: 0, height: 2 } }}>
+      <TouchableOpacity key={key} activeOpacity={0.82} onPress={onPress} style={{ width: '48.5%', minHeight: 88, borderRadius: 19, paddingHorizontal: 12, paddingVertical: 12, flexDirection: ROW, alignItems: 'center', justifyContent: 'center', gap: 11, backgroundColor: soft, borderWidth: 1, borderColor: soft, borderRightWidth: 4, borderRightColor: color, elevation: 2, shadowColor: '#17365F', shadowOpacity: 0.07, shadowRadius: 6, shadowOffset: { width: 0, height: 2 } }}>
         <View style={{ width: 44, height: 44, borderRadius: 14, backgroundColor: soft, alignItems: 'center', justifyContent: 'center' }}>
           <Ionicons name={iconName(icon)} size={iconStyle === 'minimal' ? 23 : 26} color={color} />
         </View>
