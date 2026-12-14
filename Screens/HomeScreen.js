@@ -1,5 +1,5 @@
 import React, { useMemo, useState, useEffect } from 'react';
-import { View, ScrollView, TouchableOpacity, Modal, Image } from 'react-native';
+import { View, ScrollView, TouchableOpacity, Modal, Image, ImageBackground } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { C, ROW, fmt, todayJ, longDate, useCur } from '../constants';
@@ -53,18 +53,24 @@ function Home({ data, balances, sorted, onAdd, onEdit, onDelete, setTab, onMenuS
       <T style={{ color: palette.muted, fontSize: 11, marginTop: 3 }}>{caption}</T>
     </View>
   );
-  const action = (key, label, icon, color, onPress) => (
-    <TouchableOpacity key={key} activeOpacity={0.82} onPress={onPress} style={{ width: '48.5%', minHeight: 76, borderRadius: 17, paddingHorizontal: 10, paddingVertical: 12, flexDirection: ROW, alignItems: 'center', justifyContent: 'center', gap: 9, backgroundColor: color, elevation: 3, shadowColor: color, shadowOpacity: 0.2, shadowRadius: 5, shadowOffset: { width: 0, height: 3 } }}>
-      <Ionicons name={iconName(icon)} size={iconStyle === 'minimal' ? 23 : 27} color="#fff" />
-      <T style={{ color: '#fff', fontSize: 13, fontWeight: '900', flexShrink: 1 }}>{label}</T>
-    </TouchableOpacity>
-  );
+  const action = (key, label, icon, color, onPress) => {
+    const soft = { '#13A34A': '#E8F6EE', '#6039C8': '#F0EBFC', '#E3343F': '#FCECEE', '#0875D1': '#EAF3FC' }[color] || palette.card;
+    return (
+      <TouchableOpacity key={key} activeOpacity={0.82} onPress={onPress} style={{ width: '48.5%', minHeight: 88, borderRadius: 19, paddingHorizontal: 12, paddingVertical: 12, flexDirection: ROW, alignItems: 'center', justifyContent: 'center', gap: 11, backgroundColor: palette.card, borderWidth: 1, borderColor: palette.border, borderRightWidth: 4, borderRightColor: color, elevation: 2, shadowColor: '#17365F', shadowOpacity: 0.07, shadowRadius: 6, shadowOffset: { width: 0, height: 2 } }}>
+        <View style={{ width: 44, height: 44, borderRadius: 14, backgroundColor: soft, alignItems: 'center', justifyContent: 'center' }}>
+          <Ionicons name={iconName(icon)} size={iconStyle === 'minimal' ? 23 : 26} color={color} />
+        </View>
+        <T style={{ color: palette.text, fontSize: 13, fontWeight: '900', flexShrink: 1 }}>{label}</T>
+      </TouchableOpacity>
+    );
+  };
 
   return (
     <>
       <ScrollView style={{ flex: 1, backgroundColor: palette.page }} contentContainerStyle={{ paddingTop: 10, paddingBottom: 18 }} showsVerticalScrollIndicator={false}>
-        <View style={{ marginHorizontal: 10, marginTop: 4, borderRadius: 25, backgroundColor: palette.hero, paddingHorizontal: 18, paddingTop: Math.max(insets.top, 8) + 8, paddingBottom: 20, elevation: 8, shadowColor: '#0B3478', shadowOpacity: 0.2, shadowRadius: 12, shadowOffset: { width: 0, height: 5 } }}>
-          <T style={{ color: '#FFFFFF', fontSize: 25, fontWeight: '900', textAlign: 'center', marginBottom: 13, letterSpacing: 0.2 }}>بسم الله الرحمن الرحیم</T>
+        <ImageBackground source={require('../assets/parking-header-bg.jpg')} imageStyle={{ borderRadius: 25, opacity: 0.88 }} resizeMode="cover" style={{ marginHorizontal: 10, marginTop: 4, borderRadius: 25, overflow: 'hidden', backgroundColor: palette.hero, paddingHorizontal: 18, paddingTop: Math.max(insets.top, 8) + 8, paddingBottom: 20, elevation: 8, shadowColor: '#0B3478', shadowOpacity: 0.2, shadowRadius: 12, shadowOffset: { width: 0, height: 5 } }}>
+          <View pointerEvents="none" style={{ position: 'absolute', top: 0, bottom: 0, left: 0, right: 0, backgroundColor: 'rgba(3,14,31,0.46)' }} />
+          <T style={{ color: '#FFFFFF', fontSize: 25, fontWeight: '900', textAlign: 'center', marginBottom: 13, letterSpacing: 0.2, textShadowColor: 'rgba(0,0,0,0.75)', textShadowRadius: 7 }}>بسم الله الرحمن الرحیم</T>
           <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
             <TouchableOpacity onPress={() => setMenuOpen(true)} accessibilityRole="button" accessibilityLabel="منوی مدیریت" style={{ width: 44, height: 46, borderRadius: 14, backgroundColor: 'rgba(255,255,255,0.16)', alignItems: 'center', justifyContent: 'center' }}>
               <Ionicons name={iconName('menu')} size={29} color="#fff" />
@@ -78,7 +84,7 @@ function Home({ data, balances, sorted, onAdd, onEdit, onDelete, setTab, onMenuS
               <T numberOfLines={1} style={{ color: '#fff', fontSize: 11.5, fontWeight: '900', marginTop: 4, textAlign: 'center', maxWidth: '100%' }}>{profile.name || 'مدیر پارکینگ'}</T>
             </View>
           </View>
-        </View>
+        </ImageBackground>
 
         <View style={{ marginHorizontal: 17, marginTop: -1, marginBottom: 14, paddingVertical: 15, paddingHorizontal: 14, borderRadius: 17, backgroundColor: palette.card, borderWidth: 1, borderColor: palette.border, flexDirection: ROW, alignItems: 'center', justifyContent: 'center', gap: 10, elevation: 2 }}>
           <Ionicons name="calendar" size={21} color={C.primary} />
@@ -103,8 +109,7 @@ function Home({ data, balances, sorted, onAdd, onEdit, onDelete, setTab, onMenuS
           </View>
           {profile.note ? (
             <View style={{ marginTop: 17, marginBottom: 16, padding: 16, borderRadius: 19, backgroundColor: palette.card, borderWidth: 1, borderColor: palette.border, borderRightWidth: 4, borderRightColor: palette.hero, elevation: 3, shadowColor: '#12345A', shadowOpacity: 0.08, shadowRadius: 8, shadowOffset: { width: 0, height: 3 } }}>
-              <View style={{ flexDirection: ROW, alignItems: 'center', gap: 7, marginBottom: 7 }}><Ionicons name="chatbox-ellipses-outline" size={18} color={palette.hero} /><T style={{ color: palette.hero, fontWeight: '900', fontSize: 12 }}>پیام دلخواه</T></View>
-              <T style={{ color: palette.text, fontSize: 13.5, lineHeight: 23 }}>{profile.note}</T>
+              <T style={{ color: palette.text, fontSize: 13.5, lineHeight: 23, textAlign: 'center' }}>{profile.note}</T>
             </View>
           ) : null}
           <SectionTitle title="آخرین معاملات" action="مشاهده همه" onAction={() => go('tx')} />
