@@ -65,8 +65,7 @@ function TxForm({ initialType, editing, data, sessionRecords = [], onSave, onClo
 
   const typeBtns = ['income', 'expense', 'transfer'];
   const isLegacyExchange = type === 'exchange';
-  const sectionRecords = [...data.transactions].filter((t) => t.type === type).sort((x, y) => (x.date < y.date ? 1 : x.date > y.date ? -1 : (y.createdAt || 0) - (x.createdAt || 0)));
-  const currentSession = sessionRecords.filter((item) => item.type === type);
+  const currentSession = sessionRecords.filter((item) => item.type === type).sort((x, y) => (y.createdAt || 0) - (x.createdAt || 0));
   const sectionTotal = currentSession.reduce((sum, item) => sum + (Number(item.amount) || 0), 0);
 
   return (
@@ -173,9 +172,11 @@ function TxForm({ initialType, editing, data, sessionRecords = [], onSave, onClo
               </View>
             </View>
           </View>
-          {sectionRecords.length ? sectionRecords.map((item) => (
+          <T style={{ fontSize: 14, fontWeight: '800', color: C.primaryDark, marginTop: 12, marginBottom: 8 }}>رکاردهای ثبت‌شده در همین نوبت</T>
+          {currentSession.length ? currentSession.map((item) => (
             <TxItem key={item.id} t={item} onEdit={onEdit} onDelete={(target) => setDlg({ title: 'حذف رکارد', message: 'این رکارد حذف شود؟ این کار قابل بازگشت نیست.', confirmText: 'حذف', danger: true, onConfirm: () => onDelete(target) })} />
-          )) : <Empty icon="document-text-outline" text="هنوز در این بخش رکاردی ثبت نشده است." />}
+          )) : <Empty icon="document-text-outline" text="در این نوبت هنوز رکاردی ثبت نشده است." />}
+          <T style={{ color: C.muted, fontSize: 11, textAlign: 'center', marginTop: 8 }}>سوابق کلی همه معاملات در بخش «تمام معاملات» و فهرست‌های جداگانه قابل مشاهده است.</T>
         </ScrollView>
         <ConfirmOverlay dlg={dlg} onClose={() => setDlg(null)} />
       </KeyboardAvoidingView>
