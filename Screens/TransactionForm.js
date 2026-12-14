@@ -139,9 +139,6 @@ function TxForm({ initialType, editing, data, sessionRecords = [], onSave, onClo
               </>
             ) : (
               <>
-              <Field label="واحد پول معامله">
-                <Chips options={data.currencies.map((item) => ({ v: item.code, l: item.name }))} value={currency} onChange={setCurrency} color={meta.color} />
-              </Field>
               <Field label={`مبلغ به ${cn(currency)}`}>
                 <Input ref={amountRef} autoFocus={!e} value={toFa(amount)} onChangeText={(v) => setAmount(toEn(v))} keyboardType="decimal-pad" placeholder="مثلاً ۵۰۰۰۰۰" />
                 {a > 0 ? <T style={S.preview}>{fmt(a)} {cn(currency)}</T> : null}
