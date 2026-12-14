@@ -15,7 +15,7 @@ function TxForm({ initialType, editing, data, sessionRecords = [], onSave, onClo
   const [date, setDate] = useState(e ? displayJ(e.date) : displayJ(todayJ()));
   const [account, setAccount] = useState(e ? (e.account || 'cash') : (initialType === 'transfer' ? 'cash' : 'cash'));
   const [amount, setAmount] = useState(e && e.amount != null ? String(e.amount) : '');
-  const [currency, setCurrency] = useState((e && e.currency) || 'AFN');
+  const [currency, setCurrency] = useState((e && e.currency) || data.mainCurrency || 'AFN');
   const [category, setCategory] = useState((e && e.category) || '');
   const [note, setNote] = useState((e && e.note) || '');
   // فقط برای ویرایش سوابق تبدیل ارز نسخه قبلی نگه داشته شده است.
@@ -44,12 +44,12 @@ function TxForm({ initialType, editing, data, sessionRecords = [], onSave, onClo
     const transactionAccount = type === 'transfer' ? account : (e && e.account ? e.account : 'cash');
     let tx = { id: e ? e.id : uid(), createdAt: e ? e.createdAt : Date.now(), type, date: d, account: transactionAccount, note: note.trim() };
     if (type === 'income' || type === 'expense') {
-      if (!(a > 0) || !Number.isFinite(a) || !Number.isInteger(a)) return setErr('مبلغ را به افغانی کامل، بزرگ‌تر از صفر و بدون اعشار وارد کنید.');
-      tx = { ...tx, amount: a, currency: e && e.currency ? e.currency : 'AFN' };
+      if (!(a > 0) || !Number.isFinite(a) || !Number.isInteger(a)) return setErr('مبلغ را به واحد پول انتخاب‌شده، بزرگ‌تر از صفر و بدون اعشار وارد کنید.');
+      tx = { ...tx, amount: a, currency };
       if (type === 'income' || type === 'expense') tx.category = catValue;
     } else if (type === 'transfer') {
-      if (!(a > 0) || !Number.isFinite(a) || !Number.isInteger(a)) return setErr('مبلغ انتقال را به افغانی کامل و بدون اعشار وارد کنید.');
-      tx = { ...tx, amount: a, currency: e && e.currency ? e.currency : 'AFN', toAccount };
+      if (!(a > 0) || !Number.isFinite(a) || !Number.isInteger(a)) return setErr('مبلغ انتقال را به واحد پول انتخاب‌شده و بدون اعشار وارد کنید.');
+      tx = { ...tx, amount: a, currency, toAccount };
     } else if (type === 'exchange') {
       if (!(ga > 0) || !(ra > 0)) return setErr('مبالغ سوابق تبدیل ارز باید معتبر باشند.');
       if (giveCur === getCur) return setErr('ارز پرداختی و دریافتی نباید یکسان باشند.');
@@ -138,9 +138,12 @@ function TxForm({ initialType, editing, data, sessionRecords = [], onSave, onClo
                 {rate ? <View style={S.rateBox}><Ionicons name="trending-up" size={18} color={C.violet} /><T style={{ color: C.violet, fontWeight: '800' }}>{rate}</T></View> : null}
               </>
             ) : (
-              <Field label={e && e.currency && e.currency !== 'AFN' ? `مبلغ به ${cn(e.currency)} (سابق)` : 'مبلغ به افغانی'}>
+              <Field label="واحد پول معامله">
+                <Chips options={data.currencies.map((item) => ({ v: item.code, l: item.name }))} value={currency} onChange={setCurrency} color={meta.color} />
+              </Field>
+              <Field label={`مبلغ به ${cn(currency)}`}>
                 <Input ref={amountRef} autoFocus={!e} value={toFa(amount)} onChangeText={(v) => setAmount(toEn(v))} keyboardType="decimal-pad" placeholder="مثلاً ۵۰۰۰۰۰" />
-                {a > 0 ? <T style={S.preview}>{fmt(a)} {cn(e && e.currency ? e.currency : 'AFN')}</T> : null}
+                {a > 0 ? <T style={S.preview}>{fmt(a)} {cn(currency)}</T> : null}
               </Field>
             )}
 
@@ -149,7 +152,7 @@ function TxForm({ initialType, editing, data, sessionRecords = [], onSave, onClo
                 <Chips options={catList.map((c) => ({ v: c, l: c }))} value={catValue} onChange={setCategory} color={meta.color} />
               </Field>
             ) : null}
-            {!isLegacyExchange ? <T style={{ color: C.muted, fontSize: 12, marginBottom: 12 }}>پول این معامله: {e && e.currency && e.currency !== 'AFN' ? cn(e.currency) + ' (سابق)' : 'افغانی'}</T> : null}
+            {!isLegacyExchange ? <T style={{ color: C.muted, fontSize: 12, marginBottom: 12 }}>پول این معامله: {cn(currency)}</T> : null}
             <Field label="جزئیات (اختیاری)">
               <Input value={note} onChangeText={setNote} placeholder="مثلاً شماره پلیت، نام طرف حساب، ..." multiline />
             </Field>
