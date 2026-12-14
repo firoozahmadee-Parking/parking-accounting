@@ -82,6 +82,10 @@ function Main() {
     setForm({ type: tx.type, editing: null, key: uid() });
     notify(exists ? 'تغییرات ذخیره شد.' : `${TYPE_META[tx.type].label} با موفقیت ثبت شد.`);
   };
+  const deleteTx = (t) => {
+    setData((d) => ({ ...d, transactions: d.transactions.filter((x) => x.id !== t.id) }));
+    notify('معامله حذف شد.');
+  };
   const askDelete = (t) => {
     const info = txInfo(t, cn);
     setDlg({
@@ -89,10 +93,7 @@ function Main() {
       message: `«${info.title}» مورخ ${faDate(t.date)} حذف شود؟ این کار قابل بازگشت نیست.`,
       confirmText: 'حذف',
       danger: true,
-      onConfirm: () => {
-        setData((d) => ({ ...d, transactions: d.transactions.filter((x) => x.id !== t.id) }));
-        notify('معامله حذف شد.');
-      },
+      onConfirm: () => deleteTx(t),
     });
   };
   const openAdd = (type) => {
@@ -137,7 +138,7 @@ function Main() {
           </View>
         ) : null}
 
-        {form ? <TxForm key={form.key} initialType={form.type} editing={form.editing} data={data} onSave={saveTx} onClose={() => setForm(null)} onEdit={openEdit} onDelete={askDelete} /> : null}
+        {form ? <TxForm key={form.key} initialType={form.type} editing={form.editing} data={data} onSave={saveTx} onClose={() => setForm(null)} onEdit={openEdit} onDelete={deleteTx} /> : null}
 
         <ConfirmOverlay dlg={dlg} onClose={() => setDlg(null)} />
         {toast ? (
