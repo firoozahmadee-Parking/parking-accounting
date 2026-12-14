@@ -5,19 +5,18 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { C, ROW, fmt, todayJ, longDate, useCur } from '../constants';
 import { T, Card, Empty, SectionTitle, TxItem } from '../components';
 
-function Home({ data, balances, sorted, onAdd, onEdit, onDelete, setTab, onMenuSelect, language, onLanguageChange, theme = 'blue', iconStyle = 'classic', profile = { name: 'مدیر پارکینگ', photo: '', note: '' }, managementMenuSignal = 0 }) {
+function Home({ data, balances, sorted, onAdd, onEdit, onDelete, setTab, onMenuSelect, language, onLanguageChange, theme = 'blue', isDark = false, iconStyle = 'classic', profile = { name: 'مدیر پارکینگ', photo: '', note: '' }, managementMenuSignal = 0 }) {
   const cn = useCur();
   const insets = useSafeAreaInsets();
   const [menuOpen, setMenuOpen] = useState(false);
-  const [darkMode, setDarkMode] = useState(false);
   useEffect(() => { if (managementMenuSignal > 0) setMenuOpen(true); }, [managementMenuSignal]);
   const main = data.mainCurrency;
   const t = todayJ();
   const locale = language === 'en' ? 'en-US' : language === 'ar' ? 'ar' : language === 'ps' ? 'ps-AF' : 'fa-AF';
   const weekday = new Intl.DateTimeFormat(locale, { weekday: 'long' }).format(new Date());
   const themePalettes = { blue: { page:'#F3F7FE',card:'#FFFFFF',text:'#0F172A',muted:'#64748B',border:'#E2E8F0',hero:'#0752B8' }, green:{page:'#F0FAF5',card:'#FFFFFF',text:'#123329',muted:'#5D756B',border:'#D7E9DF',hero:'#07865B'}, purple:{page:'#F7F4FD',card:'#FFFFFF',text:'#24183B',muted:'#716681',border:'#E5DDF0',hero:'#7042C5'}, dark:{page:'#0B1220',card:'#172033',text:'#F1F5F9',muted:'#A8B4C5',border:'#334155',hero:'#172554'}, light:{page:'#FAFFFE',card:'#FFFFFF',text:'#18312F',muted:'#647B78',border:'#DDEBE8',hero:'#0F766E'} };
-  const palette = darkMode ? themePalettes.dark : (themePalettes[theme] || themePalettes.blue);
-  const iconName = (name) => iconStyle === 'outline' ? (name.endsWith('-outline') ? name : name + '-outline') : iconStyle === 'rounded' ? name.replace('-outline','') : iconStyle === 'minimal' ? name.replace('-outline','') : name;
+  const palette = isDark ? themePalettes.dark : (themePalettes[theme] || themePalettes.blue);
+  const iconName = (name) => iconStyle === 'outline' ? (name.endsWith('-outline') ? name : name + '-outline') : iconStyle === 'rounded' ? name.replace('-outline','') : iconStyle === 'minimal' || iconStyle === 'colorful' ? name.replace('-outline','') : name;
   const sum = useMemo(() => {
     let inc = 0, exp = 0, transfer = 0;
     data.transactions.forEach((x) => {
@@ -65,23 +64,18 @@ function Home({ data, balances, sorted, onAdd, onEdit, onDelete, setTab, onMenuS
       <ScrollView style={{ flex: 1, backgroundColor: palette.page }} contentContainerStyle={{ paddingTop: 10, paddingBottom: 18 }} showsVerticalScrollIndicator={false}>
         <View style={{ marginHorizontal: 10, marginTop: 4, borderRadius: 25, backgroundColor: palette.hero, paddingHorizontal: 18, paddingTop: Math.max(insets.top, 8) + 8, paddingBottom: 20, elevation: 8, shadowColor: '#0B3478', shadowOpacity: 0.2, shadowRadius: 12, shadowOffset: { width: 0, height: 5 } }}>
           <T style={{ color: '#FFFFFF', fontSize: 25, fontWeight: '900', textAlign: 'center', marginBottom: 13, letterSpacing: 0.2 }}>بسم الله الرحمن الرحیم</T>
-          <View style={{ flexDirection: ROW, alignItems: 'center', justifyContent: 'space-between' }}>
-            <View style={{ flexDirection: ROW, alignItems: 'center', gap: 10, width: '39%' }}>
-              <TouchableOpacity onPress={() => setMenuOpen(true)} accessibilityRole="button" accessibilityLabel="منوی مدیریت" style={{ width: 44, height: 46, borderRadius: 14, backgroundColor: 'rgba(255,255,255,0.16)', alignItems: 'center', justifyContent: 'center' }}>
-                <Ionicons name={iconName('menu')} size={29} color="#fff" />
-              </TouchableOpacity>
-              <View style={{ alignItems: 'center', flex: 1, minWidth: 0 }}>
-                {profile.photo ? <Image source={{ uri: profile.photo }} style={{ width: 54, height: 54, borderRadius: 27, borderWidth: 2, borderColor: '#FFFFFF' }} /> : <View style={{ width: 54, height: 54, borderRadius: 27, backgroundColor: 'rgba(255,255,255,0.22)', alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: 'rgba(255,255,255,0.8)' }}><Ionicons name="person" size={30} color="#fff" /></View>}
-                <T numberOfLines={1} style={{ color: '#fff', fontSize: 11.5, fontWeight: '900', marginTop: 4, textAlign: 'center', maxWidth: '100%' }}>{profile.name || 'مدیر پارکینگ'}</T>
-              </View>
-            </View>
-            <View style={{ flex: 1, alignItems: 'center', paddingHorizontal: 6 }}>
-              <T style={{ color: '#fff', fontSize: 20, fontWeight: '900', textAlign: 'center' }}>سیستم حسابداری پارکینگ</T>
-              <T style={{ color: '#DCEAFF', fontSize: 12, marginTop: 4 }}>مدیریت هوشمند و مطمئن</T>
-            </View>
-            <TouchableOpacity onPress={() => setDarkMode((v) => !v)} accessibilityRole="button" accessibilityLabel={darkMode ? 'فعال‌کردن حالت روز' : 'فعال‌کردن حالت شب'} style={{ width: 42, height: 42, borderRadius: 13, backgroundColor: 'rgba(255,255,255,0.17)', alignItems: 'center', justifyContent: 'center' }}>
-              <Ionicons name={iconName(darkMode ? 'sunny' : 'moon')} size={23} color="#fff" />
+          <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+            <TouchableOpacity onPress={() => setMenuOpen(true)} accessibilityRole="button" accessibilityLabel="منوی مدیریت" style={{ width: 44, height: 46, borderRadius: 14, backgroundColor: 'rgba(255,255,255,0.16)', alignItems: 'center', justifyContent: 'center' }}>
+              <Ionicons name={iconName('menu')} size={29} color="#fff" />
             </TouchableOpacity>
+            <View style={{ flex: 1, alignItems: 'center', paddingHorizontal: 5, minWidth: 0 }}>
+              <T numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.72} style={{ color: '#fff', fontSize: 17, fontWeight: '900', textAlign: 'center', width: '100%' }}>سیستم حسابداری پارکینگ</T>
+              <T numberOfLines={1} style={{ color: '#DCEAFF', fontSize: 11, marginTop: 4 }}>مدیریت هوشمند و مطمئن</T>
+            </View>
+            <View style={{ alignItems: 'center', width: 76 }}>
+              {profile.photo ? <Image source={{ uri: profile.photo }} style={{ width: 54, height: 54, borderRadius: 27, borderWidth: 2, borderColor: '#FFFFFF' }} /> : <View style={{ width: 54, height: 54, borderRadius: 27, backgroundColor: 'rgba(255,255,255,0.22)', alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: 'rgba(255,255,255,0.8)' }}><Ionicons name="person" size={30} color="#fff" /></View>}
+              <T numberOfLines={1} style={{ color: '#fff', fontSize: 11.5, fontWeight: '900', marginTop: 4, textAlign: 'center', maxWidth: '100%' }}>{profile.name || 'مدیر پارکینگ'}</T>
+            </View>
           </View>
         </View>
 
@@ -91,35 +85,32 @@ function Home({ data, balances, sorted, onAdd, onEdit, onDelete, setTab, onMenuS
         </View>
 
         <View style={{ paddingHorizontal: 15 }}>
+          <View style={{ marginTop: 4, marginBottom: 18 }}>
+            <SectionTitle title="عملیات اصلی" />
+            <View style={{ flexDirection: ROW, flexWrap: 'wrap', justifyContent: 'space-between', rowGap: 11 }}>
+              {action('income', 'ثبت درآمد', 'wallet', '#13A34A', () => onAdd('income'))}
+              {action('transfer', 'ثبت صرافی', 'swap-horizontal', '#6039C8', () => onAdd('transfer'))}
+              {action('expense', 'ثبت مصارف', 'receipt', '#E3343F', () => onAdd('expense'))}
+              {action('list', 'لیست درآمدها', 'list', '#0875D1', () => go('income'))}
+            </View>
+          </View>
           <View style={{ flexDirection: ROW, flexWrap: 'wrap', justifyContent: 'space-between', rowGap: 11 }}>
             {tile('موجودی صندوق', balances.cash[main] || 0, 'wallet', '#13A34A', 'افغانی')}
             {tile('موجودی صرافی', balances.exchange[main] || 0, 'swap-horizontal', '#6039C8', 'افغانی')}
             {tile('تمام درآمدها', sum.inc, 'download', '#0875D1', 'از آغاز ثبت اطلاعات')}
             {tile('تمام مصارف', sum.exp, 'receipt', '#E3343F', 'از آغاز ثبت اطلاعات')}
           </View>
-
-          <View style={{ marginTop: 18 }}>
-            <SectionTitle title="عملیات اصلی" />
-            <View style={{ flexDirection: ROW, flexWrap: 'wrap', justifyContent: 'space-between', rowGap: 11 }}>
-              {action('income', 'ثبت درآمد', 'wallet', '#13A34A', () => onAdd('income'))}
-              {action('transfer', 'ثبت صرافی', 'swap-horizontal', '#6039C8', () => onAdd('transfer'))}
-              {action('list', 'لیست درآمدها', 'download', '#0875D1', () => go('income'))}
-              {action('expense', 'ثبت مصارف', 'receipt', '#E3343F', () => onAdd('expense'))}
+          {profile.note ? (
+            <View style={{ marginTop: 17, marginBottom: 16, padding: 16, borderRadius: 19, backgroundColor: palette.card, borderWidth: 1, borderColor: palette.border, borderRightWidth: 4, borderRightColor: palette.hero, elevation: 3, shadowColor: '#12345A', shadowOpacity: 0.08, shadowRadius: 8, shadowOffset: { width: 0, height: 3 } }}>
+              <View style={{ flexDirection: ROW, alignItems: 'center', gap: 7, marginBottom: 7 }}><Ionicons name="chatbox-ellipses-outline" size={18} color={palette.hero} /><T style={{ color: palette.hero, fontWeight: '900', fontSize: 12 }}>پیام دلخواه</T></View>
+              <T style={{ color: palette.text, fontSize: 13.5, lineHeight: 23 }}>{profile.note}</T>
             </View>
-          </View>
-
-
-
+          ) : null}
           <SectionTitle title="آخرین معاملات" action="مشاهده همه" onAction={() => go('tx')} />
           {sorted.length === 0 ? (
             <View style={{ backgroundColor: palette.card, borderRadius: 16, borderWidth: 1, borderColor: palette.border }}><Empty icon="receipt-outline" text={'هنوز معامله‌ای ثبت نشده است.\nاز دکمه‌های ثبت سریع شروع کنید.'} /></View>
           ) : sorted.slice(0, 5).map((tx) => <TxItem key={tx.id} t={tx} onEdit={onEdit} onDelete={onDelete} />)}
-          {profile.note ? (
-            <View style={{ marginTop: 15, marginBottom: 8, padding: 14, borderRadius: 16, backgroundColor: palette.card, borderWidth: 1, borderColor: palette.border, borderRightWidth: 4, borderRightColor: palette.hero }}>
-              <View style={{ flexDirection: ROW, alignItems: 'center', gap: 7, marginBottom: 5 }}><Ionicons name="chatbox-ellipses-outline" size={17} color={palette.hero} /><T style={{ color: palette.hero, fontWeight: '900', fontSize: 12 }}>گزارش سریع استفاده‌کننده</T></View>
-              <T style={{ color: palette.text, fontSize: 13, lineHeight: 22 }}>{profile.note}</T>
-            </View>
-          ) : null}
+
         </View>
       </ScrollView>
 
