@@ -108,8 +108,12 @@ function Settings({ data, setData, notify, confirm, onBack, backLabel = '↩ ب�
   return (
     <View style={{ flex: 1 }}>
       <View style={[S.pageHead, { paddingTop: insets.top + 10 }]}>
-        <TouchableOpacity onPress={onBack} style={{ alignSelf: 'flex-start', padding: 9, backgroundColor: '#EAF1FF', borderRadius: 10, marginBottom: 8 }}><T style={{ color: C.primary, fontWeight: '800' }}>{backLabel}</T></TouchableOpacity>
-        <T style={S.bismillah}>بسم الله الرحمن الرحیم</T>
+        <View style={{ flexDirection: ROW, alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 }}>
+          <T style={S.bismillah}>بسم الله الرحمن الرحیم</T>
+          <TouchableOpacity onPress={onBack} activeOpacity={0.65} accessibilityRole="button" accessibilityLabel={backLabel} style={{ width: 38, height: 38, alignItems: 'center', justifyContent: 'center', backgroundColor: 'transparent' }}>
+            <Ionicons name="arrow-forward" size={23} color="#FFFFFF" />
+          </TouchableOpacity>
+        </View>
         <T style={S.pageTitle}>تنظیمات</T>
       </View>
       <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 30 }} keyboardShouldPersistTaps="handled">
