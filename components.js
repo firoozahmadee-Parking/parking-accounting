@@ -148,7 +148,7 @@ function TxItem({ t, onEdit, onDelete, hideSigns = false }) {
         <View style={{ alignItems: 'flex-start', maxWidth: 130 }}>
           {info.lines.map((l, i) => (
             <T key={i} style={{ color: l.c, fontWeight: '800', fontSize: 13, textAlign: 'left' }}>
-              {hideSigns ? l.t.replace(/^[\\u200E]*[+-]/, '') : l.t}
+              {hideSigns ? l.t.replace(/^\u200E?[+-]/, '') : l.t}
             </T>
           ))}
         </View>
