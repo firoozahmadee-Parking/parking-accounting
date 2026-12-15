@@ -31,12 +31,14 @@ function Home({ data, balances, sorted, onAdd, onEdit, onDelete, setTab, onMenuS
   }, [data.transactions, main]);
   const totalMain = (balances.cash[main] || 0) + (balances.exchange[main] || 0);
   const menuItems = [
-    { title: 'تمام معاملات', sub: 'فهرست کامل درآمد، مصارف و صرافی', icon: 'list-outline', action: 'tx' },
-    { title: 'لیست کامل درآمد', sub: 'مشاهده و ویرایش درآمدها', icon: 'trending-up-outline', action: 'income' },
-    { title: 'لیست کامل مصارف', sub: 'مشاهده و ویرایش مصارف', icon: 'trending-down-outline', action: 'expense' },
-    { title: 'لیست کامل صرافی', sub: 'پرداخت و دریافت از صرافی', icon: 'swap-horizontal-outline', action: 'transfer' },
-    { title: 'گزارشات و جستجو', sub: 'گزارش‌گیری و جستجوی معاملات', icon: 'bar-chart-outline', action: 'rep' },
-    { title: 'تنظیمات و پشتیبان', sub: 'زبان، دسته‌بندی و نسخه پشتیبان', icon: 'settings-outline', action: 'set' },
+    { title: 'لیست کامل درآمد', sub: 'مشاهده و ویرایش تمام درآمدها', icon: 'trending-up-outline', color: '#16A36A', soft: '#E8F7EF', action: 'income' },
+    { title: 'لیست کامل مصارف', sub: 'مشاهده و ویرایش تمام مصارف', icon: 'wallet-outline', color: '#E05A54', soft: '#FCEFED', action: 'expense' },
+    { title: 'لیست معاملات صرافی', sub: 'مشاهده پرداخت‌ها و دریافت‌های صرافی', icon: 'swap-horizontal-outline', color: '#7042C5', soft: '#F1ECFC', action: 'transfer' },
+    { title: 'لیست کامل معاملات', sub: 'فهرست یک‌جای تمام معاملات', icon: 'receipt-outline', color: '#2878C8', soft: '#EAF3FC', action: 'tx' },
+    { title: 'گزارشات', sub: 'گزارش‌گیری و بررسی عملکرد حساب‌ها', icon: 'bar-chart-outline', color: '#0F8B8D', soft: '#E7F7F6', action: 'rep' },
+    { title: 'تغییر رمز', sub: 'تغییر رمز ورود به برنامه', icon: 'lock-closed-outline', color: '#B7791F', soft: '#FFF5E5', action: 'password' },
+    { title: 'تنظیمات', sub: 'تنظیم زبان، ظاهر و مشخصات کاربر', icon: 'settings-outline', color: '#536579', soft: '#EEF2F6', action: 'set' },
+    { title: 'خروج از حساب کاربری', sub: 'خروج امن از حساب کاربری', icon: 'log-out-outline', color: '#C24141', soft: '#FCEEEF', action: 'logout' },
   ];
   const go = (action) => {
     setMenuOpen(false);
@@ -129,8 +131,8 @@ function Home({ data, balances, sorted, onAdd, onEdit, onDelete, setTab, onMenuS
             </View>
             {menuItems.map((item, index) => (
               <TouchableOpacity key={item.action} activeOpacity={0.7} onPress={() => go(item.action)} style={{ flexDirection: ROW, alignItems: 'center', paddingVertical: 12, paddingHorizontal: 9, borderTopWidth: index === 0 ? 0 : 1, borderColor: palette.border, gap: 12 }}>
-                <View style={{ width: 39, height: 39, borderRadius: 12, backgroundColor: '#E6F0FF', alignItems: 'center', justifyContent: 'center' }}>
-                  <Ionicons name={item.icon} size={20} color={C.primary} />
+                <View style={{ width: 39, height: 39, borderRadius: 12, backgroundColor: item.soft, alignItems: 'center', justifyContent: 'center' }}>
+                  <Ionicons name={item.icon} size={20} color={item.color} />
                 </View>
                 <View style={{ flex: 1 }}>
                   <T style={{ color: palette.text, fontWeight: '800', fontSize: 13.5 }}>{item.title}</T>
