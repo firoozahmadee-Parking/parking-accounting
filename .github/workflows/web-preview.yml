@@ -54,3 +54,4 @@ jobs:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
+# Trigger a clean Pages deployment run; do not retry only the deploy job because it can duplicate the artifact.
