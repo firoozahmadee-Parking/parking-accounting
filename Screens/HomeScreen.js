@@ -2,7 +2,7 @@ import React, { useMemo, useState, useEffect } from 'react';
 import { View, ScrollView, TouchableOpacity, Modal, Image, ImageBackground } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { C, ROW, fmt, todayJ, longDate, useCur } from '../constants';
+import { C, ROW, fmt, toFa, todayJ, longDate, useCur } from '../constants';
 import { T, Card, Empty, SectionTitle, TxItem } from '../components';
 
 function Home({ data, balances, sorted, onAdd, onEdit, onDelete, setTab, onMenuSelect, language, onLanguageChange, theme = 'blue', isDark = false, iconStyle = 'classic', profile = { name: 'مدیر پارکینگ', photo: '', note: '' }, managementMenuSignal = 0, homeTabSignal = 0, onManagementMenuOpened }) {
@@ -30,6 +30,9 @@ function Home({ data, balances, sorted, onAdd, onEdit, onDelete, setTab, onMenuS
     return { inc, exp, transfer };
   }, [data.transactions, main]);
   const totalMain = (balances.cash[main] || 0) + (balances.exchange[main] || 0);
+  const dailyRecords = sorted.filter((item) => item.date === t && (item.type === 'income' || item.type === 'expense'));
+  const dailyIncome = dailyRecords.filter((item) => item.type === 'income').reduce((sum, item) => sum + (Number(item.amount) || 0), 0);
+  const dailyExpense = dailyRecords.filter((item) => item.type === 'expense').reduce((sum, item) => sum + (Number(item.amount) || 0), 0);
   const menuItems = [
     { title: 'لیست کامل درآمد', sub: 'مشاهده و ویرایش تمام درآمدها', icon: 'trending-up-outline', color: '#16A36A', soft: '#E8F7EF', action: 'income' },
     { title: 'لیست کامل مصارف', sub: 'مشاهده و ویرایش تمام مصارف', icon: 'wallet-outline', color: '#E05A54', soft: '#FCEFED', action: 'expense' },
@@ -99,6 +102,20 @@ function Home({ data, balances, sorted, onAdd, onEdit, onDelete, setTab, onMenuS
               {action('expense', 'ثبت مصارف', 'receipt', '#E3343F', () => onAdd('expense'))}
               {action('list', 'لیست درآمدها', 'list', '#0875D1', () => go('income'))}
             </View>
+          </View>
+          <View style={{ marginBottom: 16 }}>
+            <SectionTitle title="سوابق روزانه" />
+            <View style={{ flexDirection: ROW, gap: 8, marginBottom: 9 }}>
+              <View style={{ flex: 1, backgroundColor: '#E8F6EE', borderRadius: 11, padding: 10 }}>
+                <T style={{ color: '#16834B', fontSize: 11 }}>درآمد امروز ({fmt(dailyIncome)})</T>
+                <T style={{ color: '#16834B', fontSize: 12, fontWeight: '800' }}>{toFa(dailyRecords.filter((item) => item.type === 'income').length)} رکارد</T>
+              </View>
+              <View style={{ flex: 1, backgroundColor: '#FCECEE', borderRadius: 11, padding: 10 }}>
+                <T style={{ color: '#D33D48', fontSize: 11 }}>مصارف امروز ({fmt(dailyExpense)})</T>
+                <T style={{ color: '#D33D48', fontSize: 12, fontWeight: '800' }}>{toFa(dailyRecords.filter((item) => item.type === 'expense').length)} رکارد</T>
+              </View>
+            </View>
+            {dailyRecords.length ? dailyRecords.map((tx) => <TxItem key={tx.id} t={tx} onEdit={onEdit} onDelete={onDelete} />) : <View style={{ backgroundColor: palette.card, borderRadius: 14, borderWidth: 1, borderColor: palette.border }}><Empty icon="calendar-outline" text="امروز هنوز درآمد یا مصرفی ثبت نشده است." /></View>}
           </View>
           <View style={{ flexDirection: ROW, flexWrap: 'wrap', justifyContent: 'space-between', rowGap: 11 }}>
             {tile('موجودی صندوق', balances.cash[main] || 0, 'wallet', '#13A34A', cn(main))}
