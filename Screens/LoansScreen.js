@@ -56,6 +56,7 @@ function Loans({ data, setData, balances, notify, onBack }) {
     if (!Number.isFinite(a) || a <= 0 || Math.floor(a) !== a) { notify('مبلغ معتبر و بدون اعشار وارد کنید.', 'error'); return; }
     if (!d) { notify('تاریخ را به قالب روز/ماه/سال وارد کنید.', 'error'); return; }
     const old = editing && editing.id ? editing : null;
+    if (old && a < (old.payments || []).reduce((s, p) => s + (Number(p.amount) || 0), 0)) { notify('مبلغ قرض نمی‌تواند از مجموع بازپرداخت‌های قبلی کمتر باشد.', 'error'); return; }
     const item = { id: old ? old.id : uid(), kind: editing.kind || old.kind, name:n, amount:a, date:d, account, note:note.trim(), currency:old ? old.currency : currency, payments:old ? (old.payments || []) : [], createdAt:old ? old.createdAt : Date.now() };
     setData((prev) => ({...prev, loans: old ? (prev.loans || []).map((x) => x.id === old.id ? item : x) : [item, ...(prev.loans || [])]}));
     notify(old ? 'اطلاعات قرض ویرایش شد.' : (item.kind === 'given' ? 'قرض پرداخت‌شده ثبت شد.' : 'قرض دریافت‌شده ثبت شد.'));
@@ -76,18 +77,18 @@ function Loans({ data, setData, balances, notify, onBack }) {
   const removeLoan = (loan) => Alert.alert('حذف قرض', 'این رکارد و تاریخچه بازپرداخت‌های آن حذف شود؟', [{text:'لغو',style:'cancel'},{text:'حذف',style:'destructive',onPress:()=>setData((prev)=>({...prev,loans:(prev.loans||[]).filter((x)=>x.id!==loan.id)}))}]);
   const [from,to] = rangeFor(period,cf,ct);
   const customErr = period === 'custom' && (!parseJ(cf) || !parseJ(ct) || parseJ(cf)>parseJ(ct));
-  const reportRows = (data.loans || []).filter((x) => x.date >= from && x.date <= to);
+  const reportRows = (data.loans || []).filter((x) => (x.date >= from && x.date <= to) || (x.payments || []).some((p) => p.date >= from && p.date <= to));
   const reportStats = reportRows.reduce((s,x) => {
     const paid = (x.payments || []).filter((p) => p.date >= from && p.date <= to).reduce((a,p)=>a+p.amount,0);
-    if (x.kind === 'given') { s.given += x.amount; s.givenPaid += paid; }
-    else { s.taken += x.amount; s.takenPaid += paid; }
+    if (x.date >= from && x.date <= to) { if (x.kind === 'given') s.given += x.amount; else s.taken += x.amount; }
+    if (x.kind === 'given') s.givenPaid += paid; else s.takenPaid += paid;
     return s;
   }, {given:0,taken:0,givenPaid:0,takenPaid:0});
   const exportPdf = async () => {
     setBusy(true);
     try {
       const rows = (data.loans || []).filter((x) => x.date >= from && x.date <= to).map((x) => {
-        const paid = (x.payments || []).reduce((s,p)=>s+p.amount,0);
+        const paid = (x.payments || []).filter((p) => p.date >= from && p.date <= to).reduce((s,p)=>s+p.amount,0);
         return '<tr><td>'+esc(x.name)+'</td><td>'+(x.kind==='given'?'قرض داده‌شده':'قرض گرفته‌شده')+'</td><td>'+faDate(x.date)+'</td><td>'+fmt(x.amount)+' '+esc(cn(x.currency||'AFN'))+'</td><td>'+fmt(paid)+'</td><td>'+fmt(remaining(x))+'</td><td>'+esc(accountLabel(x.account))+'</td><td>'+esc(x.note||'—')+'</td></tr>';
       }).join('');
       const html = '<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><style>body{font-family:Tahoma,Arial;padding:18px;color:#172033}header{background:#174b98;color:#fff;text-align:center;padding:18px;border-radius:12px}h2{margin:8px 0}table{width:100%;border-collapse:collapse;margin-top:18px}td,th{border:1px solid #cbd5e1;padding:8px;text-align:right;font-size:11px;line-height:1.7}th{background:#1d4ed8;color:#fff}tr:nth-child(even){background:#f1f6fc}.sum{font-weight:bold;margin:14px 0}</style></head><body><header>بسم الله الرحمن الرحیم<h2>گزارش قرض و طلب</h2><div>از '+faDate(from)+' تا '+faDate(to)+'</div></header><p class="sum">قرض داده‌شده: '+fmt(reportStats.given)+' | بازپرداخت دریافتی: '+fmt(reportStats.givenPaid)+' | قرض گرفته‌شده: '+fmt(reportStats.taken)+' | بازپرداخت پرداختی: '+fmt(reportStats.takenPaid)+'</p><table><thead><tr><th>نام شخص</th><th>نوع</th><th>تاریخ</th><th>اصل مبلغ</th><th>بازپرداخت</th><th>مانده فعلی</th><th>حساب</th><th>توضیحات</th></tr></thead><tbody>'+ (rows || '<tr><td colspan="8">در این بازه موردی ثبت نشده است.</td></tr>') +'</tbody></table></body></html>';
