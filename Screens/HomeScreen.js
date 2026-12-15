@@ -114,7 +114,7 @@ function Home({ data, balances, sorted, onAdd, onEdit, onDelete, setTab, onMenuS
           <SectionTitle title="آخرین معاملات" action="مشاهده همه" onAction={() => go('tx')} />
           {sorted.length === 0 ? (
             <View style={{ backgroundColor: palette.card, borderRadius: 16, borderWidth: 1, borderColor: palette.border }}><Empty icon="receipt-outline" text={'هنوز معامله‌ای ثبت نشده است.\nاز دکمه‌های ثبت سریع شروع کنید.'} /></View>
-          ) : sorted.slice(0, 5).map((tx) => <TxItem key={tx.id} t={tx} onEdit={onEdit} onDelete={onDelete} />)}
+          ) : sorted.slice(0, 5).map((tx) => <TxItem key={tx.id} t={tx} onEdit={onEdit} onDelete={onDelete} hideSigns />)}
 
         </View>
       </ScrollView>
