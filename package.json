@@ -22,5 +22,8 @@
   },
   "devDependencies": {
     "expo-doctor": "^1.17.0"
+  },
+  "overrides": {
+    "@babel/helpers": "7.28.4"
   }
 }
