@@ -29,6 +29,7 @@ function Main() {
   const [homeTabSignal, setHomeTabSignal] = useState(0);
   const [settingsFromMenu, setSettingsFromMenu] = useState(false);
   const backToManagement = () => { setTab('home'); setManagementMenuSignal((n) => n + 1); };
+  const openManagementMenu = () => { setTab('home'); setManagementMenuSignal((n) => n + 1); };
   const backToHome = () => { setManagementMenuSignal(0); setTab('home'); };
   const handleTabChange = (next) => {
     if (next === 'home') { setManagementMenuSignal(0); setHomeTabSignal((n) => n + 1); }
@@ -155,7 +156,7 @@ function Main() {
           {tab === 'rep' && <Reports data={data} balances={balances} notify={notify} onBack={backToManagement} />}
           {tab === 'set' && <Settings data={data} setData={setData} notify={notify} confirm={setDlg} onBack={settingsFromMenu ? backToManagement : backToHome} backLabel={settingsFromMenu ? '↩ برگشت به منوی مدیریت' : '↩ برگشت به صفحه اصلی'} language={language} onLanguageChange={(next) => { setLanguage(next); AsyncStorage.setItem('parking_accounting_language', next).catch(() => {}); }} theme={theme} onThemeChange={(next) => { setTheme(next); AsyncStorage.setItem('parking_accounting_theme', next).catch(() => {}); }} isDark={isDark} onAppearanceChange={(next) => { setIsDark(next); AsyncStorage.setItem('parking_accounting_appearance', next ? 'dark' : 'day').catch(() => {}); }} iconStyle={iconStyle} onIconStyleChange={(next) => { setIconStyle(next); AsyncStorage.setItem('parking_accounting_icons', next).catch(() => {}); }} profile={profile} onProfileChange={(next) => { setProfile(next); AsyncStorage.setItem('parking_accounting_profile', JSON.stringify(next)).catch(() => {}); }} />}
         </View>
-        <TabBar tab={tab} setTab={handleTabChange} onPlus={() => setSheet(true)} />
+        <TabBar tab={tab} setTab={handleTabChange} onPlus={() => setSheet(true)} onManagement={openManagementMenu} />
 
         {sheet ? (
           <View style={[S.overlay, { justifyContent: 'flex-end', padding: 0 }]}>
