@@ -87,7 +87,9 @@ function Reports({ data, balances, notify, onBack }) {
     <View style={{ flex: 1 }}>
       <View style={[S.pageHead, { paddingTop: insets.top + 10 }]}>
         <View style={{ flexDirection: ROW, justifyContent: 'space-between', alignItems: 'center', marginBottom: 8, gap: 8 }}>
-          <TouchableOpacity onPress={onBack} style={{ padding: 9, backgroundColor: '#EAF1FF', borderRadius: 10 }}><T style={{ color: C.primary, fontWeight: '800' }}>↩ برگشت به منوی مدیریت</T></TouchableOpacity>
+          <TouchableOpacity onPress={onBack} activeOpacity={0.65} accessibilityRole="button" accessibilityLabel="برگشت به منوی مدیریت" style={{ width: 38, height: 38, alignItems: 'center', justifyContent: 'center', backgroundColor: 'transparent' }}>
+            <Ionicons name="arrow-forward" size={23} color="#FFFFFF" />
+          </TouchableOpacity>
           <TouchableOpacity onPress={exportPdf} disabled={busy || customErr} style={{ flexDirection: ROW, alignItems: 'center', gap: 6, paddingHorizontal: 12, paddingVertical: 10, backgroundColor: '#FFFFFF', borderRadius: 11, opacity: busy || customErr ? 0.55 : 1 }}>
             <Ionicons name="download-outline" size={18} color={C.primary} />
             <T style={{ color: C.primary, fontSize: 12, fontWeight: '900' }}>{busy ? 'در حال آماده‌سازی...' : 'دانلود PDF'}</T>
