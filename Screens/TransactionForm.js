@@ -181,20 +181,20 @@ function TxForm({ initialType, editing, data, sessionRecords = [], onSave, onClo
           <Btn label={e ? 'ذخیره تغییرات' : `ثبت ${meta.label}`} icon="checkmark-circle" color={meta.color} onPress={submit} style={{ marginTop: 14, paddingVertical: 14 }} />
 
           <View style={{ marginTop: 22, marginBottom: 8 }}>
-            <T style={{ fontSize: 16, fontWeight: '800', color: C.primaryDark }}>سوابق {meta.label} همین بخش</T>
+            <T style={{ fontSize: 16, fontWeight: '800', color: C.text }}>سوابق {meta.label} همین بخش</T>
             <View style={{ flexDirection: ROW, gap: 8, marginTop: 10 }}>
               <View style={{ flex: 1, backgroundColor: C.primarySoft, borderRadius: 10, padding: 12 }}>
                 <T style={{ color: C.muted, fontSize: 11 }}>تعداد رکاردها</T>
-                <T style={{ color: C.primaryDark, fontWeight: '900', fontSize: 18 }}>{toFa(currentSession.length)}</T>
+                <T style={{ color: C.text, fontWeight: '900', fontSize: 18 }}>{toFa(currentSession.length)}</T>
               </View>
               <View style={{ flex: 1, backgroundColor: C.primarySoft, borderRadius: 10, padding: 12 }}>
                 <T style={{ color: C.muted, fontSize: 11 }}>مجموع مبلغ</T>
-                <T style={{ color: C.primaryDark, fontWeight: '900', fontSize: 16 }}>{fmt(sectionTotal)} افغانی</T>
+                <T style={{ color: C.text, fontWeight: '900', fontSize: 16 }}>{fmt(sectionTotal)} افغانی</T>
                 <T style={{ color: C.muted, fontSize: 10, marginTop: 3 }}>فقط ثبت‌های همین نوبت حضور</T>
               </View>
             </View>
           </View>
-          <T style={{ fontSize: 14, fontWeight: '800', color: C.primaryDark, marginTop: 12, marginBottom: 8 }}>رکاردهای ثبت‌شده در همین نوبت</T>
+          <T style={{ fontSize: 14, fontWeight: '800', color: C.text, marginTop: 12, marginBottom: 8 }}>رکاردهای ثبت‌شده در همین نوبت</T>
           {currentSession.length ? currentSession.map((item) => (
             <TxItem key={item.id} t={item} onEdit={onEdit} onDelete={(target) => setDlg({ title: 'حذف رکارد', message: 'این رکارد حذف شود؟ این کار قابل بازگشت نیست.', confirmText: 'حذف', danger: true, onConfirm: () => onDelete(target) })} />
           )) : <Empty icon="document-text-outline" text="در این نوبت هنوز رکاردی ثبت نشده است." />}
@@ -208,7 +208,7 @@ function TxForm({ initialType, editing, data, sessionRecords = [], onSave, onClo
                   <Ionicons name="chevron-forward" size={22} color={C.primary} />
                 </TouchableOpacity>
                 <View style={{ alignItems: 'center' }}>
-                  <T style={{ fontSize: 17, color: C.primaryDark, fontWeight: '900' }}>{MONTHS[calMonth - 1]} {toFa(calYear)}</T>
+                  <T style={{ fontSize: 17, color: C.text, fontWeight: '900' }}>{MONTHS[calMonth - 1]} {toFa(calYear)}</T>
                   <T style={{ color: C.muted, fontSize: 11, marginTop: 2 }}>انتخاب روز</T>
                 </View>
                 <TouchableOpacity onPress={() => shiftCalendarMonth(1)} style={{ width: 38, height: 38, borderRadius: 10, backgroundColor: C.primarySoft, alignItems: 'center', justifyContent: 'center' }}>
