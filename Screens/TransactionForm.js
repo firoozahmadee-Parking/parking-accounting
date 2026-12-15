@@ -59,7 +59,7 @@ function TxForm({ initialType, editing, data, sessionRecords = [], onSave, onClo
       tx = { ...tx, giveCurrency: giveCur, giveAmount: ga, getCurrency: getCur, getAmount: ra };
     }
 
-    const base = calcBalances(data.transactions, e ? e.id : null);
+    const base = calcBalances(data.transactions, e ? e.id : null, data.loans);
     const warn = type === 'income' ? null : negativeWarning(base, tx, cn);
     // موجودی منفی در حسابداری پارکینگ پذیرفته نمی‌شود؛ هشدار قابل دور زدن نیست.
     if (warn) return setErr(warn);

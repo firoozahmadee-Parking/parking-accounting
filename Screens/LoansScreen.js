@@ -57,6 +57,12 @@ function Loans({ data, setData, balances, notify, onBack }) {
     if (!d) { notify('تاریخ را به قالب روز/ماه/سال وارد کنید.', 'error'); return; }
     const old = editing && editing.id ? editing : null;
     if (old && a < (old.payments || []).reduce((s, p) => s + (Number(p.amount) || 0), 0)) { notify('مبلغ قرض نمی‌تواند از مجموع بازپرداخت‌های قبلی کمتر باشد.', 'error'); return; }
+    if (old && (old.payments || []).length && (a !== Number(old.amount) || account !== old.account)) { notify('پس از ثبت بازپرداخت، مبلغ و حساب اصلی قرض قابل تغییر نیست؛ فقط نام، تاریخ و توضیحات را ویرایش کنید.', 'error'); return; }
+    if (editing.kind === 'given') {
+      const current = (balances[account] && balances[account][currency]) || 0;
+      const available = old && old.kind === 'given' && old.account === account && old.currency === currency ? current + Number(old.amount) : current;
+      if (a > available) { notify('موجودی حساب برای پرداخت این قرض کافی نیست.', 'error'); return; }
+    }
     const item = { id: old ? old.id : uid(), kind: editing.kind || old.kind, name:n, amount:a, date:d, account, note:note.trim(), currency:old ? old.currency : currency, payments:old ? (old.payments || []) : [], createdAt:old ? old.createdAt : Date.now() };
     setData((prev) => ({...prev, loans: old ? (prev.loans || []).map((x) => x.id === old.id ? item : x) : [item, ...(prev.loans || [])]}));
     notify(old ? 'اطلاعات قرض ویرایش شد.' : (item.kind === 'given' ? 'قرض پرداخت‌شده ثبت شد.' : 'قرض دریافت‌شده ثبت شد.'));
@@ -69,6 +75,7 @@ function Loans({ data, setData, balances, notify, onBack }) {
     if (!Number.isFinite(a) || a <= 0 || Math.floor(a) !== a) { notify('مبلغ پرداخت معتبر وارد کنید.', 'error'); return; }
     if (!d) { notify('تاریخ پرداخت را به قالب روز/ماه/سال وارد کنید.', 'error'); return; }
     if (a > remaining(paying)) { notify('مبلغ پرداخت از باقی‌مانده قرض بیشتر است.', 'error'); return; }
+    if (paying.kind === 'taken' && a > ((balances[payAccount] && balances[payAccount][paying.currency || currency]) || 0)) { notify('موجودی حساب برای بازپرداخت این قرض کافی نیست.', 'error'); return; }
     const payment = { id:uid(), amount:a, date:d, account:payAccount, note:payNote.trim(), createdAt:Date.now() };
     setData((prev) => ({...prev, loans:(prev.loans || []).map((x) => x.id === paying.id ? {...x, payments:[...(x.payments || []), payment]} : x)}));
     notify('بازپرداخت ثبت شد.');
