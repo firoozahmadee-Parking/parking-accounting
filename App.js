@@ -12,6 +12,7 @@ import { Transactions } from './Screens/TransactionsScreen';
 import { TxForm } from './Screens/TransactionForm';
 import { Reports } from './Screens/ReportsScreen';
 import { Settings } from './Screens/SettingsScreen';
+import { Loans } from './Screens/LoansScreen';
 
 function Main() {
   const [data, setData] = useState(null);
@@ -39,7 +40,7 @@ function Main() {
   const handleMenuSelect = (next) => {
     if (next === 'set') { setSettingsFromMenu(true); setTab('set'); return; }
     if (['income','expense','transfer'].includes(next)) { setTransactionFilter(next); setTab('tx'); return; }
-    if (next === 'tx' || next === 'rep') { setTab(next); return; }
+    if (next === 'tx' || next === 'rep' || next === 'loans') { setTab(next); return; }
     if (next === 'password') { notify('بخش تغییر رمز در مرحله بعد فعال می‌شود.'); return; }
     if (next === 'logout') { notify('ورود و خروج کاربری هنوز در برنامه پیاده‌سازی نشده است.'); return; }
   };
@@ -98,7 +99,7 @@ function Main() {
   }, [data]);
 
   const sorted = useMemo(() => (data ? sortTx(data.transactions) : []), [data]);
-  const balances = useMemo(() => calcBalances(data ? data.transactions : []), [data]);
+  const balances = useMemo(() => calcBalances(data ? data.transactions : [], undefined, data ? data.loans : []), [data]);
 
   if (!data) {
     return (
@@ -155,6 +156,7 @@ function Main() {
           {tab === 'home' && <Home data={data} balances={balances} sorted={sorted} onAdd={openAdd} onEdit={openEdit} onDelete={askDelete} setTab={setTab} theme={theme} isDark={isDark} iconStyle={iconStyle} profile={profile} managementMenuSignal={managementMenuSignal} homeTabSignal={homeTabSignal} onMenuSelect={handleMenuSelect} onManagementMenuOpened={() => setManagementMenuSignal(0)} language={language} onLanguageChange={(next) => { setLanguage(next); AsyncStorage.setItem('parking_accounting_language', next).catch(() => {}); }} />}
           {tab === 'tx' && <Transactions data={data} sorted={sorted} onEdit={openEdit} onDelete={askDelete} initialFilter={transactionFilter} onBack={backToHome} notify={notify} />}
           {tab === 'rep' && <Reports data={data} balances={balances} notify={notify} onBack={backToHome} />}
+          {tab === 'loans' && <Loans data={data} setData={setData} balances={balances} notify={notify} onBack={backToHome} />}
           {tab === 'set' && <Settings data={data} setData={setData} notify={notify} confirm={setDlg} onBack={backToHome} backLabel='برگشت به صفحه اصلی' language={language} onLanguageChange={(next) => { setLanguage(next); AsyncStorage.setItem('parking_accounting_language', next).catch(() => {}); }} theme={theme} onThemeChange={(next) => { setTheme(next); AsyncStorage.setItem('parking_accounting_theme', next).catch(() => {}); }} isDark={isDark} onAppearanceChange={(next) => { setIsDark(next); AsyncStorage.setItem('parking_accounting_appearance', next ? 'dark' : 'day').catch(() => {}); }} iconStyle={iconStyle} onIconStyleChange={(next) => { setIconStyle(next); AsyncStorage.setItem('parking_accounting_icons', next).catch(() => {}); }} profile={profile} onProfileChange={(next) => { setProfile(next); AsyncStorage.setItem('parking_accounting_profile', JSON.stringify(next)).catch(() => {}); }} />}
         </View>
         <TabBar tab={tab} setTab={handleTabChange} onPlus={() => setSheet(true)} onManagement={openManagementMenu} />

@@ -41,6 +41,7 @@ function Home({ data, balances, sorted, onAdd, onEdit, onDelete, setTab, onMenuS
     { title: 'لیست معاملات صرافی', sub: 'مشاهده پرداخت‌ها و دریافت‌های صرافی', icon: 'swap-horizontal-outline', color: '#7042C5', soft: '#F1ECFC', action: 'transfer' },
     { title: 'لیست کامل معاملات', sub: 'فهرست یک‌جای تمام معاملات', icon: 'receipt-outline', color: '#2878C8', soft: '#EAF3FC', action: 'tx' },
     { title: 'گزارشات', sub: 'گزارش‌گیری و بررسی عملکرد حساب‌ها', icon: 'bar-chart-outline', color: '#0F8B8D', soft: '#E7F7F6', action: 'rep' },
+    { title: 'قرض و طلب', sub: 'ثبت قرض دادن، قرض گرفتن و بازپرداخت‌ها', icon: 'hand-left-outline', color: '#0875D1', soft: '#EAF3FC', action: 'loans' },
     { title: 'تغییر رمز', sub: 'تغییر رمز ورود به برنامه', icon: 'lock-closed-outline', color: '#B7791F', soft: '#FFF5E5', action: 'password' },
     { title: 'تنظیمات', sub: 'تنظیم زبان، ظاهر و مشخصات کاربر', icon: 'settings-outline', color: '#536579', soft: '#EEF2F6', action: 'set' },
     { title: 'خروج از حساب کاربری', sub: 'خروج امن از حساب کاربری', icon: 'log-out-outline', color: '#C24141', soft: '#FCEEEF', action: 'logout' },
@@ -100,7 +101,7 @@ function Home({ data, balances, sorted, onAdd, onEdit, onDelete, setTab, onMenuS
               {action('income', 'ثبت درآمد', 'wallet', '#13A34A', () => onAdd('income'))}
               {action('expense', 'ثبت مصارف', 'receipt', '#E3343F', () => onAdd('expense'))}
               {action('transfer', 'ثبت صرافی', 'swap-horizontal', '#6039C8', () => onAdd('transfer'))}
-              {action('list', 'لیست درآمدها', 'list', '#0875D1', () => go('income'))}
+              {action('loans', 'قرض و طلب', 'hand-left', '#0875D1', () => go('loans'))}
             </View>
           </View>
           <View style={{ flexDirection: ROW, flexWrap: 'wrap', justifyContent: 'space-between', rowGap: 11 }}>

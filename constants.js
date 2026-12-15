@@ -54,6 +54,7 @@ const TRANSFER_OPTS = [
 const KEY = 'parking_accounting_v1';
 const DEFAULT_DATA = {
   transactions: [],
+  loans: [],
   currencies: [{ code: 'AFN', name: 'افغانی' }, { code: 'IRR', name: 'ریال' }, { code: 'USD', name: 'دالر' }, { code: 'PKR', name: 'کلدار' }],
   incomeCats: ['عواید روزانه پارکینگ', 'اشتراک ماهانه', 'پارکینگ شبانه', 'جریمه تأخیر', 'خدمات جانبی', 'سایر'],
   expenseCats: ['مصارف عمومی', 'حقوق کارکنان', 'برق و آب', 'اجاره', 'تعمیر و نگهداری', 'مالیات و عوارض', 'تجهیزات', 'سایر'],
@@ -71,6 +72,7 @@ function normalize(raw) {
         return { ...t, date: parseJ(t.date), currency: t.currency || 'AFN' };
       })
     : [];
+  d.loans = Array.isArray(d.loans) ? d.loans.filter((x) => x && typeof x.id === 'string' && ['given', 'taken'].includes(x.kind) && Number(x.amount) > 0 && !!parseJ(x.date)).map((x) => ({ ...x, date: parseJ(x.date), amount: Number(x.amount), currency: x.currency || 'AFN', account: x.account === 'exchange' ? 'exchange' : 'cash', payments: Array.isArray(x.payments) ? x.payments.filter((p) => p && typeof p.id === 'string' && Number(p.amount) > 0 && !!parseJ(p.date)).map((p) => ({ ...p, date: parseJ(p.date), amount: Number(p.amount), account: p.account === 'exchange' ? 'exchange' : 'cash' })) : [] })) : [];
   d.currencies = Array.isArray(d.currencies) ? d.currencies.filter((c) => c && c.code && c.name) : [];
   const standardCurrencies = [{ code: 'AFN', name: 'افغانی' }, { code: 'IRR', name: 'ریال' }, { code: 'USD', name: 'دالر' }, { code: 'PKR', name: 'کلدار' }];
   standardCurrencies.forEach((currency) => {
@@ -227,7 +229,7 @@ function effects(t) {
       return [];
   }
 }
-function calcBalances(txs, excludeId) {
+function calcBalances(txs, excludeId, loans = []) {
   const b = { cash: {}, exchange: {} };
   for (const t of txs) {
     if (excludeId && t.id === excludeId) continue;
@@ -235,6 +237,19 @@ function calcBalances(txs, excludeId) {
       if (!b[acc]) b[acc] = {};
       if (cur) b[acc][cur] = (b[acc][cur] || 0) + v;
     }
+  }
+  for (const loan of (Array.isArray(loans) ? loans : [])) {
+    const account = loan.account || 'cash';
+    const currency = loan.currency || 'AFN';
+    const sign = loan.kind === 'given' ? -1 : 1;
+    if (!b[account]) b[account] = {};
+    b[account][currency] = (b[account][currency] || 0) + sign * (Number(loan.amount) || 0);
+    (loan.payments || []).forEach((payment) => {
+      const paymentAccount = payment.account || account;
+      if (!b[paymentAccount]) b[paymentAccount] = {};
+      const paymentSign = loan.kind === 'given' ? 1 : -1;
+      b[paymentAccount][currency] = (b[paymentAccount][currency] || 0) + paymentSign * (Number(payment.amount) || 0);
+    });
   }
   return b;
 }
