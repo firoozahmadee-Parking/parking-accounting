@@ -91,7 +91,7 @@ function Reports({ data, balances, notify, onBack }) {
   <Ionicons name="arrow-forward" size={17} color={C.primary} />
   <T style={{ color: C.primary, fontWeight: '800', fontSize: 11.5 }}>برگشت به صفحه اصلی</T>
 </TouchableOpacity>
-          <TouchableOpacity onPress={exportPdf} disabled={busy || customErr} style={{ flexDirection: ROW, alignItems: 'center', gap: 6, paddingHorizontal: 12, paddingVertical: 10, backgroundColor: '#FFFFFF', borderRadius: 11, opacity: busy || customErr ? 0.55 : 1 }}>
+          <TouchableOpacity onPress={exportPdf} disabled={busy || customErr} style={{ flexDirection: ROW, alignItems: 'center', gap: 6, paddingHorizontal: 12, paddingVertical: 10, backgroundColor: C.card, borderRadius: 11, opacity: busy || customErr ? 0.55 : 1 }}>
             <Ionicons name="download-outline" size={18} color={C.primary} />
             <T style={{ color: C.primary, fontSize: 12, fontWeight: '900' }}>{busy ? 'در حال آماده‌سازی...' : 'دانلود PDF'}</T>
           </TouchableOpacity>
