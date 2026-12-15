@@ -73,16 +73,14 @@ function Home({ data, balances, sorted, onAdd, onEdit, onDelete, setTab, onMenuS
         <ImageBackground source={require('../assets/parking-header-bg.jpg')} imageStyle={{ borderRadius: 25, opacity: 1 }} resizeMode="cover" style={{ marginHorizontal: 10, marginTop: 4, borderRadius: 25, overflow: 'hidden', backgroundColor: palette.hero, paddingHorizontal: 15, paddingTop: Math.max(insets.top, 8) + 7, paddingBottom: 15, elevation: 8, shadowColor: '#0B3478', shadowOpacity: 0.2, shadowRadius: 12, shadowOffset: { width: 0, height: 5 } }}>
           <View pointerEvents="none" style={{ position: 'absolute', top: 0, bottom: 0, left: 0, right: 0, backgroundColor: 'rgba(255,255,255,0.24)' }} />
           <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 10 }}>
-            <TouchableOpacity onPress={() => setMenuOpen(true)} accessibilityRole="button" accessibilityLabel="منوی مدیریت" style={{ width: 34, height: 34, borderRadius: 11, backgroundColor: 'rgba(255,255,255,0.82)', alignItems: 'center', justifyContent: 'center' }}>
-              <Ionicons name={iconName('menu')} size={22} color="#17324D" />
+            <TouchableOpacity onPress={() => setTab('set')} activeOpacity={0.8} accessibilityRole="button" accessibilityLabel="پروفایل استفاده‌کننده" style={{ flexDirection: 'row', alignItems: 'center', gap: 7, maxWidth: '52%', backgroundColor: 'rgba(255,255,255,0.84)', borderRadius: 22, paddingVertical: 5, paddingHorizontal: 8 }}>
+              {profile.photo ? <Image source={{ uri: profile.photo }} style={{ width: 34, height: 34, borderRadius: 17, borderWidth: 1.5, borderColor: '#FFFFFF' }} /> : <View style={{ width: 34, height: 34, borderRadius: 17, backgroundColor: 'rgba(255,255,255,0.95)', alignItems: 'center', justifyContent: 'center' }}><Ionicons name="person" size={19} color="#17324D" /></View>}
+              <T numberOfLines={1} style={{ color: '#17324D', fontSize: 11.5, fontWeight: '800', maxWidth: 105 }}>{profile.name || 'مدیر پارکینگ'}</T>
             </TouchableOpacity>
             <T style={{ color: '#17324D', fontSize: 15, fontWeight: '900', textAlign: 'right' }}>بسم الله الرحمن الرحیم</T>
           </View>
           <T numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.72} style={{ color: '#17324D', fontSize: 18, fontWeight: '900', textAlign: 'center', width: '100%', marginBottom: 12 }}>سیستم حسابداری پارکینگ</T>
-          <View style={{ alignSelf: 'flex-end', alignItems: 'center', backgroundColor: 'rgba(255,255,255,0.78)', borderRadius: 16, paddingVertical: 7, paddingHorizontal: 10, minWidth: 66, maxWidth: '42%', borderWidth: 1, borderColor: 'rgba(255,255,255,0.9)' }}>
-            {profile.photo ? <Image source={{ uri: profile.photo }} style={{ width: 36, height: 36, borderRadius: 18, borderWidth: 1.5, borderColor: '#FFFFFF' }} /> : <View style={{ width: 36, height: 36, borderRadius: 18, backgroundColor: 'rgba(255,255,255,0.9)', alignItems: 'center', justifyContent: 'center' }}><Ionicons name="person" size={20} color="#17324D" /></View>}
-            <T numberOfLines={1} style={{ color: '#17324D', fontSize: 11.5, fontWeight: '800', marginTop: 4, maxWidth: 120, textAlign: 'center' }}>{profile.name || 'مدیر پارکینگ'}</T>
-          </View>
+
         </ImageBackground>
 
         <View style={{ marginHorizontal: 17, marginTop: -1, marginBottom: 14, paddingVertical: 15, paddingHorizontal: 14, borderRadius: 17, backgroundColor: palette.card, borderWidth: 1, borderColor: palette.border, flexDirection: ROW, alignItems: 'center', justifyContent: 'center', gap: 10, elevation: 2 }}>
@@ -95,8 +93,8 @@ function Home({ data, balances, sorted, onAdd, onEdit, onDelete, setTab, onMenuS
             <SectionTitle title="عملیات اصلی" />
             <View style={{ flexDirection: ROW, flexWrap: 'wrap', justifyContent: 'space-between', rowGap: 11 }}>
               {action('income', 'ثبت درآمد', 'wallet', '#13A34A', () => onAdd('income'))}
-              {action('transfer', 'ثبت صرافی', 'swap-horizontal', '#6039C8', () => onAdd('transfer'))}
               {action('expense', 'ثبت مصارف', 'receipt', '#E3343F', () => onAdd('expense'))}
+              {action('transfer', 'ثبت صرافی', 'swap-horizontal', '#6039C8', () => onAdd('transfer'))}
               {action('list', 'لیست درآمدها', 'list', '#0875D1', () => go('income'))}
             </View>
           </View>
