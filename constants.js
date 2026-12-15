@@ -55,6 +55,7 @@ const KEY = 'parking_accounting_v1';
 const DEFAULT_DATA = {
   transactions: [],
   loans: [],
+  managerEntries: [],
   currencies: [{ code: 'AFN', name: 'افغانی' }, { code: 'IRR', name: 'ریال' }, { code: 'USD', name: 'دالر' }, { code: 'PKR', name: 'کلدار' }],
   incomeCats: ['عواید روزانه پارکینگ', 'اشتراک ماهانه', 'پارکینگ شبانه', 'جریمه تأخیر', 'خدمات جانبی', 'سایر'],
   expenseCats: ['مصارف عمومی', 'حقوق کارکنان', 'برق و آب', 'اجاره', 'تعمیر و نگهداری', 'مالیات و عوارض', 'تجهیزات', 'سایر'],
@@ -73,6 +74,7 @@ function normalize(raw) {
       })
     : [];
   d.loans = Array.isArray(d.loans) ? d.loans.filter((x) => x && typeof x.id === 'string' && ['given', 'taken'].includes(x.kind) && Number(x.amount) > 0 && !!parseJ(x.date)).map((x) => ({ ...x, date: parseJ(x.date), amount: Number(x.amount), currency: x.currency || 'AFN', account: x.account === 'exchange' ? 'exchange' : 'cash', payments: Array.isArray(x.payments) ? x.payments.filter((p) => p && typeof p.id === 'string' && Number(p.amount) > 0 && !!parseJ(p.date)).map((p) => ({ ...p, date: parseJ(p.date), amount: Number(p.amount), account: p.account === 'exchange' ? 'exchange' : 'cash' })) : [] })) : [];
+  d.managerEntries = Array.isArray(d.managerEntries) ? d.managerEntries.filter((x) => x && typeof x.id === 'string' && ['income','expense'].includes(x.type) && Number(x.amount) > 0 && !!parseJ(x.date)).map((x) => ({ ...x, amount: Number(x.amount), date: parseJ(x.date), note: String(x.note || '') })) : [];
   d.currencies = Array.isArray(d.currencies) ? d.currencies.filter((c) => c && c.code && c.name) : [];
   const standardCurrencies = [{ code: 'AFN', name: 'افغانی' }, { code: 'IRR', name: 'ریال' }, { code: 'USD', name: 'دالر' }, { code: 'PKR', name: 'کلدار' }];
   standardCurrencies.forEach((currency) => {
