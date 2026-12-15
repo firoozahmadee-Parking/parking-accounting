@@ -178,7 +178,7 @@ function TabBar({ tab, setTab, onPlus, onManagement }) {
     { k: 'set', l: 'تنظیمات', i: 'settings' },
   ];
   return (
-    <View style={[S.tabBar, { paddingBottom: Math.max(insets.bottom, 8) + 10, paddingTop: 9 }]}>
+    <View style={[S.tabBar, { paddingBottom: Math.max(insets.bottom, 8) + 10, paddingTop: 9, marginBottom: 38 }]}>
       {items.map((it) => {
         const active = it.k === 'management' ? false : tab === it.k;
         return (
