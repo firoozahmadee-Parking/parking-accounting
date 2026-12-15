@@ -79,9 +79,9 @@ function Home({ data, balances, sorted, onAdd, onEdit, onDelete, setTab, onMenuS
             <T style={{ color: '#17324D', fontSize: 15, fontWeight: '900', textAlign: 'right' }}>بسم الله الرحمن الرحیم</T>
           </View>
           <T numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.72} style={{ color: '#17324D', fontSize: 18, fontWeight: '900', textAlign: 'center', width: '100%', marginBottom: 12 }}>سیستم حسابداری پارکینگ</T>
-          <View style={{ alignSelf: 'center', flexDirection: 'row', alignItems: 'center', backgroundColor: 'rgba(255,255,255,0.78)', borderRadius: 22, paddingVertical: 4, paddingLeft: 10, paddingRight: 5, maxWidth: '78%', borderWidth: 1, borderColor: 'rgba(255,255,255,0.9)' }}>
-            <T numberOfLines={1} style={{ color: '#17324D', fontSize: 11.5, fontWeight: '800', maxWidth: 145, marginRight: 7 }}>{profile.name || 'مدیر پارکینگ'}</T>
-            {profile.photo ? <Image source={{ uri: profile.photo }} style={{ width: 29, height: 29, borderRadius: 15, borderWidth: 1.5, borderColor: '#FFFFFF' }} /> : <View style={{ width: 29, height: 29, borderRadius: 15, backgroundColor: 'rgba(255,255,255,0.9)', alignItems: 'center', justifyContent: 'center' }}><Ionicons name="person" size={17} color="#17324D" /></View>}
+          <View style={{ alignSelf: 'flex-end', alignItems: 'center', backgroundColor: 'rgba(255,255,255,0.78)', borderRadius: 16, paddingVertical: 7, paddingHorizontal: 10, minWidth: 66, maxWidth: '42%', borderWidth: 1, borderColor: 'rgba(255,255,255,0.9)' }}>
+            {profile.photo ? <Image source={{ uri: profile.photo }} style={{ width: 36, height: 36, borderRadius: 18, borderWidth: 1.5, borderColor: '#FFFFFF' }} /> : <View style={{ width: 36, height: 36, borderRadius: 18, backgroundColor: 'rgba(255,255,255,0.9)', alignItems: 'center', justifyContent: 'center' }}><Ionicons name="person" size={20} color="#17324D" /></View>}
+            <T numberOfLines={1} style={{ color: '#17324D', fontSize: 11.5, fontWeight: '800', marginTop: 4, maxWidth: 120, textAlign: 'center' }}>{profile.name || 'مدیر پارکینگ'}</T>
           </View>
         </ImageBackground>
 
