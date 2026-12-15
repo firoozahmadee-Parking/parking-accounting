@@ -149,7 +149,7 @@ function TxForm({ initialType, editing, data, sessionRecords = [], onSave, onClo
               </Field>
             ) : null}
             <Field label="جزئیات (اختیاری)">
-              <Input ref={noteRef} value={note} onChangeText={setNote} placeholder={type === 'income' ? "مثلاً دریافتی بابت پارچه‌های امروز" : type === 'expense' ? "مثلاً پرداخت معاش" : "مثلاً نام طرف حساب یا توضیحات معامله"} multiline />
+              <Input ref={noteRef} value={note} onChangeText={setNote} placeholder={type === 'income' ? "مثلاً دریافتی بابت پارچه‌های امروز" : type === 'expense' ? "مثلاً پرداخت معاش" : type === 'transfer' ? (account === 'cash' ? "مثلاً پرداخت پول به صرافی جهت ذخیره" : "مثلاً دریافت پول جهت مصرف پارکینگ") : "مثلاً نام طرف حساب یا توضیحات معامله"} multiline />
             </Field>
           </Card>
 
