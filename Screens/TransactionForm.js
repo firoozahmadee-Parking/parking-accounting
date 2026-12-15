@@ -17,7 +17,7 @@ function TxForm({ initialType, editing, data, sessionRecords = [], onSave, onClo
   const [calendarVisible, setCalendarVisible] = useState(false);
   const [calendarMonth, setCalendarMonth] = useState(() => { const p = parseJ(e ? e.date : todayJ()); return p ? p.slice(0, 7) : todayJ().slice(0, 7); });
   const [account, setAccount] = useState(e ? (e.account || 'cash') : (initialType === 'transfer' ? 'cash' : 'cash'));
-  const [amount, setAmount] = useState(e && e.amount != null ? String(e.amount) : '');
+  const [amount, setAmount] = useState(e && e.amount != null ? String(e.amount) : '0');
   const [currency, setCurrency] = useState((e && e.currency) || data.mainCurrency || 'AFN');
   const [category, setCategory] = useState((e && e.category) || '');
   const [note, setNote] = useState((e && e.note) || '');
@@ -107,7 +107,7 @@ function TxForm({ initialType, editing, data, sessionRecords = [], onSave, onClo
               {typeBtns.map((k) => {
                 const on = k === type;
                 return (
-                  <TouchableOpacity key={k} onPress={() => { if (k !== type && onSessionTypeChange) onSessionTypeChange(); setType(k); setCategory(''); setErr(''); }} style={[S.seg, on && { backgroundColor: TYPE_META[k].color, borderColor: TYPE_META[k].color }]}>
+                  <TouchableOpacity key={k} onPress={() => { if (k !== type && onSessionTypeChange) onSessionTypeChange(); setType(k); setCategory(''); setAmount('0'); setErr(''); setTimeout(() => amountRef.current && amountRef.current.focus(), 150); }} style={[S.seg, on && { backgroundColor: TYPE_META[k].color, borderColor: TYPE_META[k].color }]}>
                     <Ionicons name={TYPE_META[k].icon} size={18} color={on ? '#fff' : TYPE_META[k].color} />
                     <T style={{ color: on ? '#fff' : C.text, fontSize: 12, fontWeight: '700' }}>{TYPE_META[k].label}</T>
                   </TouchableOpacity>
@@ -161,7 +161,7 @@ function TxForm({ initialType, editing, data, sessionRecords = [], onSave, onClo
             ) : (
               <>
               <Field label={`مبلغ به ${cn(currency)}`}>
-                <Input ref={amountRef} autoFocus={!e} value={toFa(amount)} onChangeText={(v) => setAmount(toEn(v))} keyboardType="decimal-pad" placeholder="مثلاً ۲۵۰۰" />
+                <Input ref={amountRef} autoFocus={!e} selectTextOnFocus={!e} value={toFa(amount)} onChangeText={(v) => setAmount(toEn(v))} keyboardType="decimal-pad" placeholder="مثلاً ۲۵۰۰" />
                 {a > 0 ? <T style={S.preview}>{fmt(a)} {cn(currency)}</T> : null}
               </Field>
               </>
@@ -173,7 +173,7 @@ function TxForm({ initialType, editing, data, sessionRecords = [], onSave, onClo
               </Field>
             ) : null}
             <Field label="جزئیات (اختیاری)">
-              <Input ref={noteRef} value={note} onChangeText={setNote} placeholder={type === 'income' ? "مثلاً دریافتی بابت پارچه‌های امروز" : type === 'expense' ? "مثلاً پرداخت معاش" : type === 'transfer' ? (account === 'cash' ? "مثلاً پرداخت پول به صرافی جهت ذخیره" : "مثلاً دریافت پول جهت مصرف پارکینگ") : "مثلاً نام طرف حساب یا توضیحات معامله"} multiline />
+              <Input ref={noteRef} value={note} onChangeText={setNote} onFocus={() => { const end = note.length; setTimeout(() => noteRef.current && noteRef.current.setNativeProps({ selection: { start: end, end } }), 0); }} placeholder={type === 'income' ? "مثلاً دریافتی بابت پارچه‌های امروز" : type === 'expense' ? "مثلاً پرداخت معاش" : type === 'transfer' ? (account === 'cash' ? "مثلاً پرداخت پول به صرافی جهت ذخیره" : "مثلاً دریافت پول جهت مصرف پارکینگ") : "مثلاً نام طرف حساب یا توضیحات معامله"} multiline />
             </Field>
           </Card>
 
