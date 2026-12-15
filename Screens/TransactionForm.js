@@ -148,7 +148,6 @@ function TxForm({ initialType, editing, data, sessionRecords = [], onSave, onClo
                 <Chips options={catList.map((c) => ({ v: c, l: c }))} value={catValue} onChange={(v) => { setCategory(v); setTimeout(() => noteRef.current && noteRef.current.focus(), 120); }} color={meta.color} />
               </Field>
             ) : null}
-            {!isLegacyExchange ? <T style={{ color: C.muted, fontSize: 12, marginBottom: 12 }}>پول این معامله: {cn(currency)}</T> : null}
             <Field label="جزئیات (اختیاری)">
               <Input ref={noteRef} value={note} onChangeText={setNote} placeholder={type === 'income' ? "مثلاً دریافتی بابت پارچه‌های امروز" : type === 'expense' ? "مثلاً پرداخت معاش" : "مثلاً نام طرف حساب یا توضیحات معامله"} multiline />
             </Field>
