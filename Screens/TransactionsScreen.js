@@ -62,9 +62,10 @@ function Transactions({ data, sorted, onEdit, onDelete, initialFilter = 'all', o
       <View style={[S.pageHead, { paddingTop: insets.top + 10 }]}>
         <View style={{ flexDirection: ROW, alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 }}>
           <T style={S.bismillah}>بسم الله الرحمن الرحیم</T>
-          <TouchableOpacity onPress={onBack} activeOpacity={0.65} accessibilityRole="button" accessibilityLabel="برگشت به منوی مدیریت" style={{ width: 38, height: 38, alignItems: 'center', justifyContent: 'center', backgroundColor: 'transparent' }}>
-            <Ionicons name="arrow-forward" size={23} color="#FFFFFF" />
-          </TouchableOpacity>
+          <TouchableOpacity onPress={onBack} activeOpacity={0.82} accessibilityRole="button" accessibilityLabel="برگشت به صفحه اصلی" style={{ flexDirection: ROW, alignItems: 'center', justifyContent: 'center', gap: 7, minHeight: 38, paddingHorizontal: 13, borderRadius: 20, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: 'rgba(255,255,255,0.85)', shadowColor: '#102B55', shadowOpacity: 0.16, shadowRadius: 7, shadowOffset: { width: 0, height: 3 }, elevation: 4 }}>
+  <Ionicons name="arrow-forward" size={17} color={C.primary} />
+  <T style={{ color: C.primary, fontWeight: '800', fontSize: 11.5 }}>برگشت به صفحه اصلی</T>
+</TouchableOpacity>
         </View>
         <View style={{ flexDirection: ROW, alignItems: 'center', justifyContent: 'space-between' }}><T style={S.pageTitle}>معاملات</T><TouchableOpacity onPress={exportPdf} style={{ padding: 9, backgroundColor: C.primary, borderRadius: 9 }}><T style={{ color: '#fff', fontWeight: '800' }}>دانلود PDF</T></TouchableOpacity></View>
         <View style={S.searchBox}>
