@@ -36,9 +36,11 @@ function Main() {
     setTab(next);
   };
   const handleMenuSelect = (next) => {
-    if (next === 'set') setSettingsFromMenu(true);
-    if (['income','expense','transfer'].includes(next)) { setTransactionFilter(next); setTab('tx'); }
-    else setTab(next);
+    if (next === 'set') { setSettingsFromMenu(true); setTab('set'); return; }
+    if (['income','expense','transfer'].includes(next)) { setTransactionFilter(next); setTab('tx'); return; }
+    if (next === 'tx' || next === 'rep') { setTab(next); return; }
+    if (next === 'password') { notify('بخش تغییر رمز در مرحله بعد فعال می‌شود.'); return; }
+    if (next === 'logout') { notify('ورود و خروج کاربری هنوز در برنامه پیاده‌سازی نشده است.'); return; }
   };
   const [dlg, setDlg] = useState(null);
   const [toast, setToast] = useState(null);
