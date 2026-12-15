@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useRef } from 'react';
 import { View, ScrollView, Modal, TouchableOpacity, Share, Image } from 'react-native';
 import * as ImagePicker from 'expo-image-picker';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -9,6 +9,7 @@ import { T, Card, Btn, Chips, Input } from '../components';
 
 function ListEditor({ title, items, onAdd, onRemove, placeholder }) {
   const [v, setV] = useState('');
+  const inputRef = useRef(null);
   return (
     <Card style={{ padding: 14, marginBottom: 12 }}>
       <T style={{ fontWeight: '800', marginBottom: 10 }}>{title}</T>
@@ -23,12 +24,15 @@ function ListEditor({ title, items, onAdd, onRemove, placeholder }) {
         ))}
       </View>
       <View style={{ flexDirection: ROW, gap: 8 }}>
-        <Input value={v} onChangeText={setV} placeholder={placeholder} style={{ flex: 1 }} />
+        <Input ref={inputRef} value={v} onChangeText={setV} placeholder={placeholder} style={{ flex: 1 }} />
         <Btn
           label="اضافه کردن"
           small
           onPress={() => {
-            if (onAdd(v.trim())) setV('');
+            if (onAdd(v.trim())) {
+              setV('');
+              setTimeout(() => inputRef.current && inputRef.current.focus(), 120);
+            }
           }}
         />
       </View>
