@@ -126,7 +126,7 @@ function TxForm({ initialType, editing, data, sessionRecords = [], onSave, onClo
                 <TouchableOpacity style={S.stepBtn} onPress={() => setDate(displayJ(addDaysJ(date, 1)))}>
                   <Ionicons name="chevron-up" size={18} color={C.primary} />
                 </TouchableOpacity>
-                <TouchableOpacity onPress={() => { const p = parseJ(date); setCalendarMonth(p ? p.slice(0, 7) : todayJ().slice(0, 7)); setCalendarVisible(true); }} style={{ flex: 1, minHeight: 46, justifyContent: 'center', alignItems: 'center', borderWidth: 1, borderColor: C.border, borderRadius: 10, backgroundColor: '#fff' }}>
+                <TouchableOpacity onPress={() => { const p = parseJ(date); setCalendarMonth(p ? p.slice(0, 7) : todayJ().slice(0, 7)); setCalendarVisible(true); }} style={{ flex: 1, minHeight: 46, justifyContent: 'center', alignItems: 'center', borderWidth: 1, borderColor: C.border, borderRadius: 10, backgroundColor: C.card }}>
                   <T style={{ color: C.text, fontSize: 15, fontWeight: '700' }}>{toFa(date)}</T>
                 </TouchableOpacity>
                 <TouchableOpacity style={S.stepBtn} onPress={() => setDate(displayJ(addDaysJ(date, -1)))}>
@@ -183,11 +183,11 @@ function TxForm({ initialType, editing, data, sessionRecords = [], onSave, onClo
           <View style={{ marginTop: 22, marginBottom: 8 }}>
             <T style={{ fontSize: 16, fontWeight: '800', color: C.primaryDark }}>سوابق {meta.label} همین بخش</T>
             <View style={{ flexDirection: ROW, gap: 8, marginTop: 10 }}>
-              <View style={{ flex: 1, backgroundColor: '#EFF6FF', borderRadius: 10, padding: 12 }}>
+              <View style={{ flex: 1, backgroundColor: C.primarySoft, borderRadius: 10, padding: 12 }}>
                 <T style={{ color: C.muted, fontSize: 11 }}>تعداد رکاردها</T>
                 <T style={{ color: C.primaryDark, fontWeight: '900', fontSize: 18 }}>{toFa(currentSession.length)}</T>
               </View>
-              <View style={{ flex: 1, backgroundColor: '#EFF6FF', borderRadius: 10, padding: 12 }}>
+              <View style={{ flex: 1, backgroundColor: C.primarySoft, borderRadius: 10, padding: 12 }}>
                 <T style={{ color: C.muted, fontSize: 11 }}>مجموع مبلغ</T>
                 <T style={{ color: C.primaryDark, fontWeight: '900', fontSize: 16 }}>{fmt(sectionTotal)} افغانی</T>
                 <T style={{ color: C.muted, fontSize: 10, marginTop: 3 }}>فقط ثبت‌های همین نوبت حضور</T>
@@ -202,7 +202,7 @@ function TxForm({ initialType, editing, data, sessionRecords = [], onSave, onClo
         </ScrollView>
         <Modal visible={calendarVisible} transparent animationType="fade" onRequestClose={() => setCalendarVisible(false)}>
           <View style={{ flex: 1, backgroundColor: 'rgba(15,23,42,0.42)', justifyContent: 'center', padding: 18 }}>
-            <View style={{ backgroundColor: '#fff', borderRadius: 18, padding: 16 }}>
+            <View style={{ backgroundColor: C.card, borderRadius: 18, padding: 16 }}>
               <View style={{ flexDirection: ROW, alignItems: 'center', justifyContent: 'space-between', marginBottom: 14 }}>
                 <TouchableOpacity onPress={() => shiftCalendarMonth(-1)} style={{ width: 38, height: 38, borderRadius: 10, backgroundColor: C.primarySoft, alignItems: 'center', justifyContent: 'center' }}>
                   <Ionicons name="chevron-forward" size={22} color={C.primary} />
