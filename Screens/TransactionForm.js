@@ -2,7 +2,7 @@ import React, { useState, useRef } from 'react';
 import { View, Modal, KeyboardAvoidingView, Platform, ScrollView, TouchableOpacity } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { C, ROW, TYPE_META, TRANSFER_OPTS, parseNum, parseJ, displayJ, todayJ, addDaysJ, toFa, toEn, fmt, longDate, rateText, calcBalances, negativeWarning, uid, useCur } from '../constants';
+import { C, ROW, TYPE_META, TRANSFER_OPTS, parseNum, parseJ, displayJ, todayJ, addDaysJ, toFa, toEn, fmt, longDate, rateText, calcBalances, negativeWarning, uid, useCur, MONTHS, j2g } from '../constants';
 import { S } from '../styles';
 import { T, Card, Btn, Chips, Field, Input, ConfirmOverlay, TxItem, Empty } from '../components';
 
@@ -14,6 +14,8 @@ function TxForm({ initialType, editing, data, sessionRecords = [], onSave, onClo
   const e = editing;
   const [type, setType] = useState(e ? e.type : initialType);
   const [date, setDate] = useState(e ? displayJ(e.date) : displayJ(todayJ()));
+  const [calendarVisible, setCalendarVisible] = useState(false);
+  const [calendarMonth, setCalendarMonth] = useState(() => { const p = parseJ(e ? e.date : todayJ()); return p ? p.slice(0, 7) : todayJ().slice(0, 7); });
   const [account, setAccount] = useState(e ? (e.account || 'cash') : (initialType === 'transfer' ? 'cash' : 'cash'));
   const [amount, setAmount] = useState(e && e.amount != null ? String(e.amount) : '');
   const [currency, setCurrency] = useState((e && e.currency) || data.mainCurrency || 'AFN');
@@ -69,6 +71,22 @@ function TxForm({ initialType, editing, data, sessionRecords = [], onSave, onClo
   const currentSession = sessionRecords.filter((item) => item.type === type).sort((x, y) => (y.createdAt || 0) - (x.createdAt || 0));
   const sectionTotal = currentSession.reduce((sum, item) => sum + (Number(item.amount) || 0), 0);
 
+  const monthParts = calendarMonth.split('/').map(Number);
+  const calYear = monthParts[0], calMonth = monthParts[1];
+  const shiftCalendarMonth = (delta) => {
+    let y = calYear, m = calMonth + delta;
+    if (m < 1) { m = 12; y -= 1; }
+    if (m > 12) { m = 1; y += 1; }
+    setCalendarMonth(`${y}/${String(m).padStart(2, '0')}`);
+  };
+  const daysInCalendarMonth = Array.from({ length: 31 }, (_, i) => i + 1)
+    .filter((day) => !!parseJ(`${calYear}/${String(calMonth).padStart(2, '0')}/${String(day).padStart(2, '0')}`));
+  const firstGregorian = j2g(calYear, calMonth, 1);
+  const firstWeekday = (new Date(firstGregorian[0], firstGregorian[1] - 1, firstGregorian[2]).getDay() + 1) % 7;
+  const selectedParts = parseJ(date)?.split('/').map(Number) || [];
+  const todayParts = parseJ(todayJ()).split('/').map(Number);
+  const weekDays = ['شنبه', 'یکشنبه', 'دوشنبه', 'سه‌شنبه', 'چهارشنبه', 'پنجشنبه', 'جمعه'];
+
   return (
     <Modal visible animationType="slide" onRequestClose={onClose}>
       <KeyboardAvoidingView style={{ flex: 1, backgroundColor: C.bg }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
@@ -104,7 +122,9 @@ function TxForm({ initialType, editing, data, sessionRecords = [], onSave, onClo
                 <TouchableOpacity style={S.stepBtn} onPress={() => setDate(displayJ(addDaysJ(date, 1)))}>
                   <Ionicons name="chevron-up" size={18} color={C.primary} />
                 </TouchableOpacity>
-                <Input value={toFa(date)} onChangeText={(v) => setDate(toEn(v))} placeholder="۰۱/۰۱/۱۴۰۵" keyboardType="numbers-and-punctuation" style={{ flex: 1, textAlign: 'center' }} />
+                <TouchableOpacity onPress={() => { const p = parseJ(date); setCalendarMonth(p ? p.slice(0, 7) : todayJ().slice(0, 7)); setCalendarVisible(true); }} style={{ flex: 1, minHeight: 46, justifyContent: 'center', alignItems: 'center', borderWidth: 1, borderColor: C.border, borderRadius: 10, backgroundColor: '#fff' }}>
+                  <T style={{ color: C.text, fontSize: 15, fontWeight: '700' }}>{toFa(date)}</T>
+                </TouchableOpacity>
                 <TouchableOpacity style={S.stepBtn} onPress={() => setDate(displayJ(addDaysJ(date, -1)))}>
                   <Ionicons name="chevron-down" size={18} color={C.primary} />
                 </TouchableOpacity>
@@ -176,6 +196,43 @@ function TxForm({ initialType, editing, data, sessionRecords = [], onSave, onClo
           )) : <Empty icon="document-text-outline" text="در این نوبت هنوز رکاردی ثبت نشده است." />}
           <T style={{ color: C.muted, fontSize: 11, textAlign: 'center', marginTop: 8 }}>سوابق کلی همه معاملات در بخش «تمام معاملات» و فهرست‌های جداگانه قابل مشاهده است.</T>
         </ScrollView>
+        <Modal visible={calendarVisible} transparent animationType="fade" onRequestClose={() => setCalendarVisible(false)}>
+          <View style={{ flex: 1, backgroundColor: 'rgba(15,23,42,0.42)', justifyContent: 'center', padding: 18 }}>
+            <View style={{ backgroundColor: '#fff', borderRadius: 18, padding: 16 }}>
+              <View style={{ flexDirection: ROW, alignItems: 'center', justifyContent: 'space-between', marginBottom: 14 }}>
+                <TouchableOpacity onPress={() => shiftCalendarMonth(-1)} style={{ width: 38, height: 38, borderRadius: 10, backgroundColor: C.primarySoft, alignItems: 'center', justifyContent: 'center' }}>
+                  <Ionicons name="chevron-forward" size={22} color={C.primary} />
+                </TouchableOpacity>
+                <View style={{ alignItems: 'center' }}>
+                  <T style={{ fontSize: 17, color: C.primaryDark, fontWeight: '900' }}>{MONTHS[calMonth - 1]} {toFa(calYear)}</T>
+                  <T style={{ color: C.muted, fontSize: 11, marginTop: 2 }}>انتخاب روز</T>
+                </View>
+                <TouchableOpacity onPress={() => shiftCalendarMonth(1)} style={{ width: 38, height: 38, borderRadius: 10, backgroundColor: C.primarySoft, alignItems: 'center', justifyContent: 'center' }}>
+                  <Ionicons name="chevron-back" size={22} color={C.primary} />
+                </TouchableOpacity>
+              </View>
+              <View style={{ flexDirection: ROW, marginBottom: 6 }}>
+                {weekDays.map((day) => <View key={day} style={{ flex: 1, alignItems: 'center', paddingVertical: 7 }}><T style={{ color: C.muted, fontSize: 10, fontWeight: '700' }}>{day}</T></View>)}
+              </View>
+              <View style={{ flexDirection: ROW, flexWrap: 'wrap' }}>
+                {Array.from({ length: firstWeekday }, (_, i) => <View key={`empty-${i}`} style={{ width: '14.2857%', height: 43 }} />)}
+                {daysInCalendarMonth.map((day) => {
+                  const chosen = selectedParts[0] === calYear && selectedParts[1] === calMonth && selectedParts[2] === day;
+                  const today = todayParts[0] === calYear && todayParts[1] === calMonth && todayParts[2] === day;
+                  return <TouchableOpacity key={day} onPress={() => { setDate(displayJ(`${calYear}/${String(calMonth).padStart(2, '0')}/${String(day).padStart(2, '0')}`)); setCalendarVisible(false); }} style={{ width: '14.2857%', height: 43, alignItems: 'center', justifyContent: 'center' }}>
+                    <View style={{ width: 34, height: 34, borderRadius: 17, alignItems: 'center', justifyContent: 'center', backgroundColor: chosen ? C.primary : today ? C.primarySoft : 'transparent', borderWidth: today && !chosen ? 1 : 0, borderColor: C.primary }}>
+                      <T style={{ color: chosen ? '#fff' : C.text, fontSize: 13, fontWeight: chosen || today ? '900' : '600' }}>{toFa(day)}</T>
+                    </View>
+                  </TouchableOpacity>;
+                })}
+              </View>
+              <View style={{ flexDirection: ROW, justifyContent: 'space-between', alignItems: 'center', marginTop: 14 }}>
+                <TouchableOpacity onPress={() => { setDate(displayJ(todayJ())); setCalendarMonth(todayJ().slice(0, 7)); setCalendarVisible(false); }}><T style={{ color: C.primary, fontWeight: '800' }}>امروز</T></TouchableOpacity>
+                <TouchableOpacity onPress={() => setCalendarVisible(false)}><T style={{ color: C.muted, fontWeight: '700' }}>بستن</T></TouchableOpacity>
+              </View>
+            </View>
+          </View>
+        </Modal>
         <ConfirmOverlay dlg={dlg} onClose={() => setDlg(null)} />
       </KeyboardAvoidingView>
     </Modal>
