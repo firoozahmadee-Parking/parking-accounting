@@ -70,7 +70,8 @@ function Main() {
   }, []);
   const palettes = { blue: ['#1D4ED8','#1E3A8A','#EAF1FF','#F3F7FE','#FFFFFF','#0F172A','#64748B','#E2E8F0'], green: ['#07865B','#075B43','#E4F7EF','#F0FAF5','#FFFFFF','#123329','#5D756B','#D7E9DF'], purple: ['#7042C5','#48258C','#F0EAFE','#F7F4FD','#FFFFFF','#24183B','#716681','#E5DDF0'], amber: ['#C56A12','#85420C','#FFF0D9','#FFFAF1','#FFFFFF','#3B2818','#806B55','#F0DEC6'], light: ['#0F766E','#134E4A','#E6FFFB','#FAFFFE','#FFFFFF','#18312F','#647B78','#DDEBE8'], dark: ['#3B82F6','#172554','#1E293B','#0B1220','#172033','#F1F5F9','#A8B4C5','#334155'] };
   const colors = isDark ? palettes.dark : (palettes[theme] || palettes.blue);
-  C.primary=colors[0]; C.primaryDark=colors[1]; C.primarySoft=colors[2]; C.bg=colors[3]; C.card=colors[4]; C.text=colors[5]; C.muted=colors[6]; C.border=colors[7]; C.isDark=isDark;\n  C.green = isDark ? '#34D399' : '#059669'; C.greenSoft = isDark ? '#123B32' : '#E7F8F1'; C.red = isDark ? '#F87171' : '#DC2626'; C.redSoft = isDark ? '#3B2028' : '#FDECEC'; C.violet = isDark ? '#B69CFF' : '#7C3AED'; C.violetSoft = isDark ? '#2A2142' : '#F1EAFE'; C.sky = isDark ? '#38BDF8' : '#0284C7'; C.skySoft = isDark ? '#123047' : '#E0F2FE';\n  refreshStyles();
+  C.primary=colors[0]; C.primaryDark=colors[1]; C.primarySoft=colors[2]; C.bg=colors[3]; C.card=colors[4]; C.text=colors[5]; C.muted=colors[6]; C.border=colors[7]; C.isDark=isDark;
+  C.green = isDark ? '#34D399' : '#059669'; C.greenSoft = isDark ? '#123B32' : '#E7F8F1'; C.red = isDark ? '#F87171' : '#DC2626'; C.redSoft = isDark ? '#3B2028' : '#FDECEC'; C.violet = isDark ? '#B69CFF' : '#7C3AED'; C.violetSoft = isDark ? '#2A2142' : '#F1EAFE'; C.sky = isDark ? '#38BDF8' : '#0284C7'; C.skySoft = isDark ? '#123047' : '#E0F2FE';\n  refreshStyles();
 
   const notify = (msg, kind = 'ok') => {
     setToast({ msg, kind });
