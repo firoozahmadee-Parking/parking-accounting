@@ -121,7 +121,7 @@ function ConfirmOverlay({ dlg, onClose }) {
 }
 
 // ------------------------------- آیتم معامله --------------------------------
-function TxItem({ t, onEdit, onDelete }) {
+function TxItem({ t, onEdit, onDelete, hideSigns = false }) {
   const cn = useCur();
   const meta = TYPE_META[t.type] || TYPE_META.income;
   const info = txInfo(t, cn);
@@ -148,7 +148,7 @@ function TxItem({ t, onEdit, onDelete }) {
         <View style={{ alignItems: 'flex-start', maxWidth: 130 }}>
           {info.lines.map((l, i) => (
             <T key={i} style={{ color: l.c, fontWeight: '800', fontSize: 13, textAlign: 'left' }}>
-              {l.t}
+              {hideSigns ? l.t.replace(/^[\\u200E]*[+-]/, '') : l.t}
             </T>
           ))}
         </View>
