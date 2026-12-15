@@ -117,7 +117,11 @@ function TxForm({ initialType, editing, data, sessionRecords = [], onSave, onClo
           ) : null}
 
           <Card style={{ padding: 14 }}>
-            <Field label="تاریخ شمسی (روز/ماه/سال)" hint={parseJ(date) ? longDate(date) : undefined}>
+            <View style={{ marginBottom: 14 }}>
+              <View style={{ flexDirection: ROW, justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 }}>
+                <T style={{ color: C.muted, fontSize: 12, fontWeight: '600' }}>تاریخ شمسی (روز/ماه/سال)</T>
+                {parseJ(date) ? <T style={{ color: C.primary, fontSize: 12, fontWeight: '600' }}>{longDate(date)}</T> : null}
+              </View>
               <View style={{ flexDirection: ROW, gap: 8, alignItems: 'center' }}>
                 <TouchableOpacity style={S.stepBtn} onPress={() => setDate(displayJ(addDaysJ(date, 1)))}>
                   <Ionicons name="chevron-up" size={18} color={C.primary} />
@@ -132,7 +136,7 @@ function TxForm({ initialType, editing, data, sessionRecords = [], onSave, onClo
                   <T style={{ color: C.primary, fontWeight: '700', fontSize: 12 }}>امروز</T>
                 </TouchableOpacity>
               </View>
-            </Field>
+            </View>
 
             {type === 'transfer' ? (
               <Field label="نوع انتقال صرافی" hint={account === 'cash' ? 'پول از صندوق نقدی به صرافی می‌رود.' : 'پول از صرافی به صندوق نقدی می‌آید.'}>
