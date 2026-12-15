@@ -6,10 +6,11 @@ import { C, ROW, TYPE_META, TRANSFER_OPTS, parseNum, parseJ, displayJ, todayJ, a
 import { S } from '../styles';
 import { T, Card, Btn, Chips, Field, Input, ConfirmOverlay, TxItem, Empty } from '../components';
 
-function TxForm({ initialType, editing, data, sessionRecords = [], onSave, onClose, onEdit, onDelete }) {
+function TxForm({ initialType, editing, data, sessionRecords = [], onSave, onClose, onEdit, onDelete, onSessionTypeChange }) {
   const cn = useCur();
   const insets = useSafeAreaInsets();
   const amountRef = useRef(null);
+  const noteRef = useRef(null);
   const e = editing;
   const [type, setType] = useState(e ? e.type : initialType);
   const [date, setDate] = useState(e ? displayJ(e.date) : displayJ(todayJ()));
@@ -88,7 +89,7 @@ function TxForm({ initialType, editing, data, sessionRecords = [], onSave, onClo
               {typeBtns.map((k) => {
                 const on = k === type;
                 return (
-                  <TouchableOpacity key={k} onPress={() => { setType(k); setCategory(''); setErr(''); }} style={[S.seg, on && { backgroundColor: TYPE_META[k].color, borderColor: TYPE_META[k].color }]}>
+                  <TouchableOpacity key={k} onPress={() => { if (k !== type && onSessionTypeChange) onSessionTypeChange(); setType(k); setCategory(''); setErr(''); }} style={[S.seg, on && { backgroundColor: TYPE_META[k].color, borderColor: TYPE_META[k].color }]}>
                     <Ionicons name={TYPE_META[k].icon} size={18} color={on ? '#fff' : TYPE_META[k].color} />
                     <T style={{ color: on ? '#fff' : C.text, fontSize: 12, fontWeight: '700' }}>{TYPE_META[k].label}</T>
                   </TouchableOpacity>
@@ -117,10 +118,6 @@ function TxForm({ initialType, editing, data, sessionRecords = [], onSave, onClo
               <Field label="نوع انتقال صرافی" hint={account === 'cash' ? 'پول از صندوق نقدی به صرافی می‌رود.' : 'پول از صرافی به صندوق نقدی می‌آید.'}>
                 <Chips options={TRANSFER_OPTS} value={account} onChange={setAccount} color={meta.color} />
               </Field>
-            ) : type === 'income' || type === 'expense' ? (
-              <Field label={type === 'income' ? 'واریز درآمد به' : 'پرداخت مصارف از'}>
-                <T style={{ color: C.primary, fontWeight: '800' }}>صندوق نقدی</T>
-              </Field>
             ) : null}
 
             {isLegacyExchange ? (
@@ -140,7 +137,7 @@ function TxForm({ initialType, editing, data, sessionRecords = [], onSave, onClo
             ) : (
               <>
               <Field label={`مبلغ به ${cn(currency)}`}>
-                <Input ref={amountRef} autoFocus={!e} value={toFa(amount)} onChangeText={(v) => setAmount(toEn(v))} keyboardType="decimal-pad" placeholder="مثلاً ۵۰۰۰۰۰" />
+                <Input ref={amountRef} autoFocus={!e} value={toFa(amount)} onChangeText={(v) => setAmount(toEn(v))} keyboardType="decimal-pad" placeholder="مثلاً ۲۵۰۰" />
                 {a > 0 ? <T style={S.preview}>{fmt(a)} {cn(currency)}</T> : null}
               </Field>
               </>
@@ -148,12 +145,12 @@ function TxForm({ initialType, editing, data, sessionRecords = [], onSave, onClo
 
             {type === 'income' || type === 'expense' ? (
               <Field label="دسته‌بندی">
-                <Chips options={catList.map((c) => ({ v: c, l: c }))} value={catValue} onChange={setCategory} color={meta.color} />
+                <Chips options={catList.map((c) => ({ v: c, l: c }))} value={catValue} onChange={(v) => { setCategory(v); setTimeout(() => noteRef.current && noteRef.current.focus(), 120); }} color={meta.color} />
               </Field>
             ) : null}
             {!isLegacyExchange ? <T style={{ color: C.muted, fontSize: 12, marginBottom: 12 }}>پول این معامله: {cn(currency)}</T> : null}
             <Field label="جزئیات (اختیاری)">
-              <Input value={note} onChangeText={setNote} placeholder="مثلاً شماره پلیت، نام طرف حساب، ..." multiline />
+              <Input ref={noteRef} value={note} onChangeText={setNote} placeholder={type === 'income' ? "مثلاً دریافتی بابت پارچه‌های امروز" : type === 'expense' ? "مثلاً پرداخت معاش" : "مثلاً نام طرف حساب یا توضیحات معامله"} multiline />
             </Field>
           </Card>
 
