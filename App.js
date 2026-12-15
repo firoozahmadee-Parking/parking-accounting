@@ -180,7 +180,7 @@ function Main() {
           </View>
         ) : null}
 
-        {form ? <TxForm key={form.key} initialType={form.type} editing={form.editing} data={data} sessionRecords={sessionRecords} onSave={saveTx} onClose={closeForm} onEdit={openEdit} onDelete={deleteTx} /> : null}
+        {form ? <TxForm key={form.key} initialType={form.type} editing={form.editing} data={data} sessionRecords={sessionRecords} onSave={saveTx} onClose={closeForm} onEdit={openEdit} onDelete={deleteTx} onSessionTypeChange={() => setSessionRecords([])} /> : null}
 
         <ConfirmOverlay dlg={dlg} onClose={() => setDlg(null)} />
         {toast ? (
