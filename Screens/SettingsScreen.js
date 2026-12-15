@@ -126,7 +126,7 @@ function Settings({ data, setData, notify, confirm, onBack, backLabel = '↩ ب�
               { value: false, label: 'حالت روز', icon: 'sunny', color: '#D97706', bg: '#FFF7E6' },
               { value: true, label: 'حالت شب', icon: 'moon', color: '#6477D8', bg: '#E9EDFF' },
             ].map((item) => (
-              <TouchableOpacity key={item.label} onPress={() => onAppearanceChange && onAppearanceChange(item.value)} style={{ flex: 1, padding: 13, borderRadius: 15, borderWidth: 2, borderColor: isDark === item.value ? item.color : C.border, backgroundColor: item.bg, flexDirection: ROW, alignItems: 'center', justifyContent: 'center', gap: 8 }}>
+              <TouchableOpacity key={item.label} onPress={() => onAppearanceChange && onAppearanceChange(item.value)} style={{ flex: 1, padding: 13, borderRadius: 15, borderWidth: 2, borderColor: isDark === item.value ? item.color : C.border, backgroundColor: isDark ? '#1E293B' : item.bg, flexDirection: ROW, alignItems: 'center', justifyContent: 'center', gap: 8 }}>
                 <Ionicons name={item.icon} size={22} color={item.color} />
                 <T style={{ color: item.color, fontWeight: '900' }}>{item.label}</T>
                 {isDark === item.value ? <Ionicons name="checkmark-circle" size={17} color={item.color} /> : null}
@@ -163,7 +163,7 @@ function Settings({ data, setData, notify, confirm, onBack, backLabel = '↩ ب�
               { id: 'ar', label: 'عربی', sample: 'العربية' },
               { id: 'en', label: 'انگلیسی', sample: 'English' },
             ].map((item) => (
-              <TouchableOpacity key={item.id} onPress={() => onLanguageChange && onLanguageChange(item.id)} style={{ minWidth: '47%', padding: 12, borderRadius: 12, borderWidth: 2, borderColor: language === item.id ? C.primary : C.border, backgroundColor: language === item.id ? C.primarySoft : '#fff', alignItems: 'center' }}>
+              <TouchableOpacity key={item.id} onPress={() => onLanguageChange && onLanguageChange(item.id)} style={{ minWidth: '47%', padding: 12, borderRadius: 12, borderWidth: 2, borderColor: language === item.id ? C.primary : C.border, backgroundColor: language === item.id ? C.primarySoft : C.card, alignItems: 'center' }}>
                 <T style={{ fontWeight: '800', color: language === item.id ? C.primary : C.text }}>{item.label}</T>
                 <T style={{ fontSize: 11, color: C.muted, marginTop: 3 }}>{item.sample}</T>
                 {language === item.id ? <Ionicons name="checkmark-circle" color={C.primary} size={18} style={{ marginTop: 4 }} /> : null}
@@ -205,7 +205,7 @@ function Settings({ data, setData, notify, confirm, onBack, backLabel = '↩ ب�
               { id: 'colorful', label: 'رنگارنگ', icon: 'color-palette', bg: '#FFF0E6', shape: 7 },
               { id: 'minimal', label: 'مینیمال', icon: 'ellipse-outline', bg: '#E8F5EF', shape: 4 },
             ].map((item) => (
-              <TouchableOpacity key={item.id} onPress={() => onIconStyleChange && onIconStyleChange(item.id)} style={{ width: '48%', padding: 11, borderRadius: 13, borderWidth: 2, borderColor: iconStyle === item.id ? C.primary : C.border, backgroundColor: iconStyle === item.id ? C.primarySoft : '#fff', flexDirection: ROW, alignItems: 'center', gap: 8 }}>
+              <TouchableOpacity key={item.id} onPress={() => onIconStyleChange && onIconStyleChange(item.id)} style={{ width: '48%', padding: 11, borderRadius: 13, borderWidth: 2, borderColor: iconStyle === item.id ? C.primary : C.border, backgroundColor: iconStyle === item.id ? C.primarySoft : C.card, flexDirection: ROW, alignItems: 'center', gap: 8 }}>
                 <View style={{ width: 42, height: 42, borderRadius: item.shape, backgroundColor: item.bg, alignItems: 'center', justifyContent: 'center' }}><Ionicons name={item.icon} size={item.id === 'minimal' ? 19 : item.id === 'colorful' ? 27 : 23} color={item.id === 'colorful' ? '#E87932' : C.primary} /></View>
                 <View style={{ flex: 1 }}>
                   <T style={{ fontSize: 11.5, fontWeight: '800' }}>{item.label}</T>
