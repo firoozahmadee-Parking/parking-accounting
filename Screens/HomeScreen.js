@@ -30,6 +30,11 @@ function Home({ data, balances, sorted, onAdd, onEdit, onDelete, setTab, onMenuS
     return { inc, exp, transfer };
   }, [data.transactions, main]);
   const totalMain = (balances.cash[main] || 0) + (balances.exchange[main] || 0);
+  const homeTransactions = useMemo(() => {
+    const cutoff = Date.now() - 24 * 60 * 60 * 1000;
+    const recent = sorted.filter((tx) => Number(tx.createdAt) >= cutoff);
+    return recent.length > 0 ? recent : sorted.slice(0, 5);
+  }, [sorted]);
   const menuItems = [
     { title: 'لیست کامل درآمد', sub: 'مشاهده و ویرایش تمام درآمدها', icon: 'trending-up-outline', color: '#16A36A', soft: '#E8F7EF', action: 'income' },
     { title: 'لیست کامل مصارف', sub: 'مشاهده و ویرایش تمام مصارف', icon: 'wallet-outline', color: '#E05A54', soft: '#FCEFED', action: 'expense' },
@@ -112,7 +117,7 @@ function Home({ data, balances, sorted, onAdd, onEdit, onDelete, setTab, onMenuS
           <SectionTitle title="آخرین معاملات" action="مشاهده همه" onAction={() => go('tx')} />
           {sorted.length === 0 ? (
             <View style={{ backgroundColor: palette.card, borderRadius: 16, borderWidth: 1, borderColor: palette.border }}><Empty icon="receipt-outline" text={'هنوز معامله‌ای ثبت نشده است.\nاز دکمه‌های ثبت سریع شروع کنید.'} /></View>
-          ) : sorted.slice(0, 5).map((tx) => <TxItem key={tx.id} t={tx} onEdit={onEdit} onDelete={onDelete} hideSigns />)}
+          ) : homeTransactions.map((tx) => <TxItem key={tx.id} t={tx} onEdit={onEdit} onDelete={onDelete} hideSigns />)}
 
         </View>
       </ScrollView>
