@@ -168,20 +168,21 @@ function TxItem({ t, onEdit, onDelete, hideSigns = false }) {
 }
 
 
-function TabBar({ tab, setTab, onPlus }) {
+function TabBar({ tab, setTab, onPlus, onManagement }) {
   const insets = useSafeAreaInsets();
   const items = [
-    { k: 'home', l: 'خانه', i: 'home' },
+    { k: 'management', l: 'مدیریت', i: 'menu' },
     { k: 'rep', l: 'گزارشات', i: 'bar-chart' },
+    { k: 'home', l: 'خانه', i: 'home' },
     { k: 'backup', l: 'پشتیبان', i: 'cloud-upload' },
     { k: 'set', l: 'تنظیمات', i: 'settings' },
   ];
   return (
     <View style={[S.tabBar, { paddingBottom: Math.max(insets.bottom, 8) + 10, paddingTop: 9 }]}>
       {items.map((it) => {
-        const active = tab === it.k;
+        const active = it.k === 'management' ? false : tab === it.k;
         return (
-          <TouchableOpacity key={it.k} style={{ flex: 1, alignItems: 'center', paddingVertical: 4 }} onPress={() => setTab(it.k === 'backup' ? 'set' : it.k)}>
+          <TouchableOpacity key={it.k} style={{ flex: 1, alignItems: 'center', paddingVertical: 4 }} onPress={() => it.k === 'management' ? (onManagement && onManagement()) : setTab(it.k === 'backup' ? 'set' : it.k)}>
             <Ionicons name={active ? it.i : it.i + '-outline'} size={23} color={active ? C.primary : '#94A3B8'} />
             <T style={{ fontSize: 10.5, textAlign: 'center', marginTop: 3, color: active ? C.primary : '#94A3B8', fontWeight: active ? '800' : '500' }}>{it.l}</T>
           </TouchableOpacity>
