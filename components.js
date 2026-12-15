@@ -26,7 +26,7 @@ function Btn({ label, onPress, icon, color = C.primary, outline, small, disabled
       style={[
         S.btn,
         small && { paddingVertical: 8, paddingHorizontal: 12 },
-        outline ? { backgroundColor: '#fff', borderWidth: 1.5, borderColor: color } : { backgroundColor: color },
+        outline ? { backgroundColor: C.card, borderWidth: 1.5, borderColor: color } : { backgroundColor: color },
         disabled && { opacity: 0.5 },
         style,
       ]}
@@ -86,7 +86,7 @@ function Empty({ icon = 'document-text-outline', text }) {
 function SectionTitle({ title, action, onAction }) {
   return (
     <View style={{ flexDirection: ROW, justifyContent: 'space-between', alignItems: 'center', marginTop: 8, marginBottom: 10 }}>
-      <T style={{ fontSize: 16, fontWeight: '800', color: C.primaryDark }}>{title}</T>
+      <T style={{ fontSize: 16, fontWeight: '800', color: C.text }}>{title}</T>
       {action ? (
         <TouchableOpacity onPress={onAction}>
           <T style={{ color: C.primary, fontWeight: '700', fontSize: 13 }}>{action}</T>
