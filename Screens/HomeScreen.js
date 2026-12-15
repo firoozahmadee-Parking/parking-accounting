@@ -56,7 +56,7 @@ function Home({ data, balances, sorted, onAdd, onEdit, onDelete, setTab, onMenuS
     </View>
   );
   const action = (key, label, icon, color, onPress) => {
-    const soft = { '#13A34A': '#E8F6EE', '#6039C8': '#F0EBFC', '#E3343F': '#FCECEE', '#0875D1': '#EAF3FC' }[color] || palette.card;
+    const soft = isDark ? ({ '#13A34A': '#123B32', '#6039C8': '#2A2142', '#E3343F': '#3B2028', '#0875D1': '#123047' }[color] || palette.card) : ({ '#13A34A': '#E8F6EE', '#6039C8': '#F0EBFC', '#E3343F': '#FCECEE', '#0875D1': '#EAF3FC' }[color] || palette.card);
     return (
       <TouchableOpacity key={key} activeOpacity={0.82} onPress={onPress} style={{ width: '48.5%', minHeight: 88, borderRadius: 19, paddingHorizontal: 12, paddingVertical: 12, flexDirection: ROW, alignItems: 'center', justifyContent: 'center', gap: 11, backgroundColor: soft, borderWidth: 1, borderColor: soft, borderRightWidth: 4, borderRightColor: color, elevation: 2, shadowColor: '#17365F', shadowOpacity: 0.07, shadowRadius: 6, shadowOffset: { width: 0, height: 2 } }}>
         <View style={{ width: 44, height: 44, borderRadius: 14, backgroundColor: soft, alignItems: 'center', justifyContent: 'center' }}>
@@ -71,7 +71,7 @@ function Home({ data, balances, sorted, onAdd, onEdit, onDelete, setTab, onMenuS
     <>
       <ScrollView style={{ flex: 1, backgroundColor: palette.page }} contentContainerStyle={{ paddingTop: 10, paddingBottom: 18 }} showsVerticalScrollIndicator={false}>
         <ImageBackground source={require('../assets/parking-header-bg.jpg')} imageStyle={{ borderRadius: 25, opacity: 1 }} resizeMode="cover" style={{ marginHorizontal: 10, marginTop: 4, borderRadius: 25, overflow: 'hidden', backgroundColor: palette.hero, paddingHorizontal: 15, paddingTop: Math.max(insets.top, 8) + 7, paddingBottom: 15, elevation: 8, shadowColor: '#0B3478', shadowOpacity: 0.2, shadowRadius: 12, shadowOffset: { width: 0, height: 5 } }}>
-          <View pointerEvents="none" style={{ position: 'absolute', top: 0, bottom: 0, left: 0, right: 0, backgroundColor: isDark ? 'rgba(8,16,32,0.38)' : 'rgba(255,255,255,0.24)' }} />
+          <View pointerEvents="none" style={{ position: 'absolute', top: 0, bottom: 0, left: 0, right: 0, backgroundColor: 'rgba(255,255,255,0.24)' }} />
           <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 10 }}>
             <TouchableOpacity onPress={() => setTab('set')} activeOpacity={0.8} accessibilityRole="button" accessibilityLabel="پروفایل استفاده‌کننده" style={{ flexDirection: 'row', alignItems: 'center', gap: 7, maxWidth: '52%', backgroundColor: 'rgba(255,255,255,0.92)', borderRadius: 22, paddingVertical: 5, paddingHorizontal: 8 }}>
               {profile.photo ? <Image source={{ uri: profile.photo }} style={{ width: 34, height: 34, borderRadius: 17, borderWidth: 1.5, borderColor: '#FFFFFF' }} /> : <View style={{ width: 34, height: 34, borderRadius: 17, backgroundColor: 'rgba(255,255,255,0.95)', alignItems: 'center', justifyContent: 'center' }}><Ionicons name="person" size={19} color="#17324D" /></View>}
@@ -127,7 +127,7 @@ function Home({ data, balances, sorted, onAdd, onEdit, onDelete, setTab, onMenuS
             </View>
             {menuItems.map((item, index) => (
               <TouchableOpacity key={item.action} activeOpacity={0.7} onPress={() => go(item.action)} style={{ flexDirection: ROW, alignItems: 'center', paddingVertical: 9, paddingHorizontal: 7, borderTopWidth: index === 0 ? 0 : 1, borderColor: palette.border, gap: 12 }}>
-                <View style={{ width: 34, height: 34, borderRadius: 10, backgroundColor: item.soft, alignItems: 'center', justifyContent: 'center' }}>
+                <View style={{ width: 34, height: 34, borderRadius: 10, backgroundColor: isDark ? ({ income: '#123B32', expense: '#3B2028', transfer: '#2A2142', tx: '#123047', rep: '#123B3B', password: '#3A2D18', set: '#263244', logout: '#3B2028' }[item.action] || '#263244') : item.soft, alignItems: 'center', justifyContent: 'center' }}>
                   <Ionicons name={item.icon} size={20} color={item.color} />
                 </View>
                 <View style={{ flex: 1 }}>
