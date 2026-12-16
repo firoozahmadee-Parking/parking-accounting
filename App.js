@@ -2,7 +2,7 @@ import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { View, StatusBar, ActivityIndicator, TouchableOpacity, StyleSheet } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Ionicons } from '@expo/vector-icons';
-import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { LanguageContext } from './i18n';
 import { C, ROW, TYPE_META, KEY, normalize, uid, sortTx, calcBalances, txInfo, faDate, CurCtx } from './constants';
 import { S, refreshStyles } from './styles';
@@ -152,7 +152,7 @@ function Main() {
   return (
     <LanguageContext.Provider value={language}>
     <CurCtx.Provider value={cn}>
-      <View style={{ flex: 1, backgroundColor: C.bg }}>
+      <SafeAreaView edges={['top', 'bottom']} style={{ flex: 1, backgroundColor: C.bg, paddingTop: 20, paddingBottom: 28 }}>
         <StatusBar barStyle="light-content" backgroundColor={C.primaryDark} />
         <View style={{ flex: 1 }}>
           {tab === 'home' && <Home data={data} balances={balances} sorted={sorted} onAdd={openAdd} onEdit={openEdit} onDelete={askDelete} setTab={setTab} theme={theme} isDark={isDark} iconStyle={iconStyle} profile={profile} managementMenuSignal={managementMenuSignal} homeTabSignal={homeTabSignal} onMenuSelect={handleMenuSelect} onManagementMenuOpened={() => setManagementMenuSignal(0)} language={language} onLanguageChange={(next) => { setLanguage(next); AsyncStorage.setItem('parking_accounting_language', next).catch(() => {}); }} />}
@@ -196,7 +196,7 @@ function Main() {
             <T style={{ color: '#fff', flex: 1, fontSize: 13 }}>{toast.msg}</T>
           </View>
         ) : null}
-      </View>
+      </SafeAreaView>
     </CurCtx.Provider>
     </LanguageContext.Provider>
   );
