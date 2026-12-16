@@ -37,10 +37,10 @@ function ManagerLedger({ data, setData, notify, onBack, profile }) {
     if (!d) { notify('تاریخ را به قالب روز/ماه/سال وارد کنید.', 'error'); return; }
     const item = { id: editing ? editing.id : uid(), type: kind, amount: a, note: note.trim(), date: d, createdAt: editing ? (editing.createdAt || Date.now()) : Date.now() };
     setData(prev => ({...prev, managerEntries: editing ? (prev.managerEntries || []).map(x => x.id === editing.id ? item : x) : [item, ...(prev.managerEntries || [])]}));
-    notify(editing ? 'رکارد شخصی ویرایش شد.' : (kind === 'income' ? 'درآمد شخصی ثبت شد.' : 'مصرف شخصی ثبت شد.'));
+    notify(editing ? 'مورد ثبت‌شده شخصی ویرایش شد.' : (kind === 'income' ? 'درآمد شخصی ثبت شد.' : 'مصرف شخصی ثبت شد.'));
     resetForm(); setView('list');
   };
-  const remove = (item) => Alert.alert('حذف رکارد', 'این رکارد از حساب شخصی مدیر حذف شود؟', [{text:'لغو',style:'cancel'},{text:'حذف',style:'destructive',onPress:()=>setData(prev=>({...prev,managerEntries:(prev.managerEntries||[]).filter(x=>x.id!==item.id)}))}]);
+  const remove = (item) => Alert.alert('حذف مورد ثبت‌شده', 'این مورد ثبت‌شده از حساب شخصی مدیر حذف شود؟', [{text:'لغو',style:'cancel'},{text:'حذف',style:'destructive',onPress:()=>setData(prev=>({...prev,managerEntries:(prev.managerEntries||[]).filter(x=>x.id!==item.id)}))}]);
   const [from,to] = rangeFor(period, cf, ct);
   const customErr = period === 'custom' && (!parseJ(cf) || !parseJ(ct) || parseJ(cf)>parseJ(ct));
   const reportRows = useMemo(() => {
@@ -55,7 +55,7 @@ function ManagerLedger({ data, setData, notify, onBack, profile }) {
     setBusy(true);
     try {
       const rows = reportRows.map((x,i) => '<tr><td>'+toFa(i+1)+'</td><td>'+faDate(x.date)+'</td><td>'+(x.type==='income'?'درآمد':'مصرف')+'</td><td>'+fmt(x.amount)+'</td><td>'+esc(x.note)+'</td></tr>').join('');
-      const html = '<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><style>body{font-family:Tahoma,Arial;padding:20px;color:#172033}h1{text-align:center;color:#174b98;font-size:20px}p{text-align:center;color:#64748b}.sum{display:flex;gap:12px;margin:18px 0}.sum div{flex:1;border:1px solid #dbe4f0;border-radius:8px;padding:10px;text-align:center}table{width:100%;border-collapse:collapse;margin-top:16px}th,td{border:1px solid #dbe4f0;padding:8px;text-align:right;font-size:12px}th{background:#edf4ff}</style></head><body><h1>'+esc(title)+'</h1><p>گزارش درآمد و مصارف شخصی — '+esc(reportLabel)+'</p><div class="sum"><div>مجموع درآمد<br><b>'+fmt(reportTotals.income)+'</b></div><div>مجموع مصارف<br><b>'+fmt(reportTotals.expense)+'</b></div><div>تفاوت / موجودی خالص<br><b>'+fmt(reportNet)+'</b></div></div><table><thead><tr><th>شماره</th><th>تاریخ</th><th>نوع</th><th>مقدار پول</th><th>توضیحات</th></tr></thead><tbody>'+(rows || '<tr><td colspan="5">در این گزارش رکاردی وجود ندارد.</td></tr>')+'</tbody></table></body></html>';
+      const html = '<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><style>body{font-family:Tahoma,Arial;padding:20px;color:#172033}h1{text-align:center;color:#174b98;font-size:20px}p{text-align:center;color:#64748b}.sum{display:flex;gap:12px;margin:18px 0}.sum div{flex:1;border:1px solid #dbe4f0;border-radius:8px;padding:10px;text-align:center}table{width:100%;border-collapse:collapse;margin-top:16px}th,td{border:1px solid #dbe4f0;padding:8px;text-align:right;font-size:12px}th{background:#edf4ff}</style></head><body><h1>'+esc(title)+'</h1><p>گزارش درآمد و مصارف شخصی — '+esc(reportLabel)+'</p><div class="sum"><div>مجموع درآمد<br><b>'+fmt(reportTotals.income)+'</b></div><div>مجموع مصارف<br><b>'+fmt(reportTotals.expense)+'</b></div><div>تفاوت / موجودی خالص<br><b>'+fmt(reportNet)+'</b></div></div><table><thead><tr><th>شماره</th><th>تاریخ</th><th>نوع</th><th>مقدار پول</th><th>توضیحات</th></tr></thead><tbody>'+(rows || '<tr><td colspan="5">در این گزارش مورد ثبت‌شدهی وجود ندارد.</td></tr>')+'</tbody></table></body></html>';
       if (Platform.OS === 'web') {
         const w = window.open('', '_blank');
         if (!w) throw new Error('اجازه بازشدن پنجره چاپ را در مرورگر فعال کنید.');
@@ -63,7 +63,7 @@ function ManagerLedger({ data, setData, notify, onBack, profile }) {
       } else {
         const file = await Print.printToFileAsync({html});
         if (await Sharing.isAvailableAsync()) await Sharing.shareAsync(file.uri, {mimeType:'application/pdf', dialogTitle:'گزارش حساب شخصی مدیر', UTI:'com.adobe.pdf'});
-        else notify('اشتراک‌گذاری فایل PDF در این دستگاه ممکن نیست.', 'error');
+        else notify('اشتراک‌گذاری پرونده گزارش چاپی در این دستگاه ممکن نیست.', 'error');
       }
     } catch (e) { notify('خطا در ساخت گزارش: ' + (e && e.message ? e.message : 'نامشخص'), 'error'); }
     setBusy(false);
@@ -99,16 +99,16 @@ function ManagerLedger({ data, setData, notify, onBack, profile }) {
               {period==='custom' ? <View style={{flexDirection:ROW,gap:10}}><View style={{flex:1}}><Field label="از تاریخ"><Input value={toFa(cf)} onChangeText={v=>setCf(toEn(v))} placeholder="روز/ماه/سال" style={{textAlign:'center'}}/></Field></View><View style={{flex:1}}><Field label="تا تاریخ"><Input value={toFa(ct)} onChangeText={v=>setCt(toEn(v))} placeholder="روز/ماه/سال" style={{textAlign:'center'}}/></Field></View></View> : null}
               {customErr ? <T style={{color:C.red,fontSize:12,marginBottom:8}}>تاریخ شروع و پایان را درست وارد کنید.</T> : null}
               <Field label="جستجو در توضیحات"><View style={S.searchBox}><Ionicons name="search" size={18} color={C.muted}/><TextInput value={toFa(query)} onChangeText={v=>setQuery(toEn(v))} placeholder="جستجو..." placeholderTextColor="#94A3B8" style={{flex:1,textAlign:'right',color:C.text,paddingVertical:8}}/>{query?<TouchableOpacity onPress={()=>setQuery('')}><Ionicons name="close-circle" size={18} color={C.muted}/></TouchableOpacity>:null}</View></Field>
-              <Field label="نوع رکارد"><Chips options={[{v:'all',l:'همه'},{v:'income',l:'درآمدها'},{v:'expense',l:'مصارف'}]} value={filter} onChange={setFilter}/></Field>
+              <Field label="نوع مورد ثبت‌شده"><Chips options={[{v:'all',l:'همه'},{v:'income',l:'درآمدها'},{v:'expense',l:'مصارف'}]} value={filter} onChange={setFilter}/></Field>
             </Card>
             <View style={{flexDirection:ROW,gap:8,marginTop:12}}>
               <Card style={{flex:1,padding:11}}><T style={{fontSize:11,color:C.muted}}>مجموع درآمد</T><T style={{fontSize:16,fontWeight:'900',color:C.green,marginTop:5}}>{fmt(reportTotals.income)}</T></Card>
               <Card style={{flex:1,padding:11}}><T style={{fontSize:11,color:C.muted}}>مجموع مصارف</T><T style={{fontSize:16,fontWeight:'900',color:C.red,marginTop:5}}>{fmt(reportTotals.expense)}</T></Card>
               <Card style={{flex:1,padding:11}}><T style={{fontSize:11,color:C.muted}}>تفاوت</T><T style={{fontSize:16,fontWeight:'900',color:reportNet<0?C.red:C.primary,marginTop:5}}>{fmt(reportNet)}</T></Card>
             </View>
-            <SectionTitle title={'فهرست گزارش ('+toFa(reportRows.length)+' رکارد)'}/>
-            {reportRows.length ? reportRows.map(x=><LedgerRow key={x.id} item={x} onEdit={startEdit} onDelete={remove}/>) : <Empty icon="document-text-outline" text="در این بازه رکاردی ثبت نشده است."/>}
-            <Btn label={busy?'در حال آماده‌سازی...':'چاپ / دریافت گزارش PDF'} icon="document-text-outline" disabled={busy||customErr} onPress={exportPdf} style={{marginTop:14}}/>
+            <SectionTitle title={'فهرست گزارش ('+toFa(reportRows.length)+' مورد ثبت‌شده)'}/>
+            {reportRows.length ? reportRows.map(x=><LedgerRow key={x.id} item={x} onEdit={startEdit} onDelete={remove}/>) : <Empty icon="document-text-outline" text="در این بازه مورد ثبت‌شدهی ثبت نشده است."/>}
+            <Btn label={busy?'در حال آماده‌سازی...':'چاپ / دریافت گزارش چاپی'} icon="document-text-outline" disabled={busy||customErr} onPress={exportPdf} style={{marginTop:14}}/>
             <Btn label="بازگشت به سوابق" outline color={C.muted} onPress={()=>setView('list')} style={{marginTop:9}}/>
           </>
         ) : (
@@ -123,7 +123,7 @@ function ManagerLedger({ data, setData, notify, onBack, profile }) {
               <Btn label="ثبت مصرف" icon="remove-circle-outline" color={C.red} onPress={()=>startAdd('expense')} style={{flex:1}}/>
             </View>
             <View style={{flexDirection:ROW,justifyContent:'space-between',alignItems:'center',marginTop:18,marginBottom:8}}>
-              <T style={{fontSize:16,fontWeight:'900'}}>سوابق شخصی</T>
+              <T style={{fontSize:16,fontWeight:'900'}}>پیشینه شخصی</T>
               <TouchableOpacity onPress={()=>setView('report')} style={{flexDirection:ROW,alignItems:'center',gap:5}}><Ionicons name="bar-chart-outline" size={18} color={C.primary}/><T style={{color:C.primary,fontWeight:'800',fontSize:12}}>گزارش‌گیری</T></TouchableOpacity>
             </View>
             <View style={{marginBottom:10}}><Chips options={[{v:'all',l:'همه'},{v:'income',l:'درآمدها'},{v:'expense',l:'مصارف'}]} value={filter} onChange={setFilter}/></View>
