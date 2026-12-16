@@ -1,5 +1,5 @@
 import React, { useMemo, useState, useEffect } from 'react';
-import { View, ScrollView, TouchableOpacity, Modal, Image, ImageBackground, Dimensions } from 'react-native';
+import { View, ScrollView, TouchableOpacity, Modal, Image, Dimensions } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { C, ROW, fmt, toFa, todayJ, longDate, useCur } from '../constants';
@@ -77,22 +77,28 @@ function Home({ data, balances, sorted, onAdd, onEdit, onDelete, setTab, onMenuS
   return (
     <>
       <ScrollView style={{ flex: 1, backgroundColor: palette.page }} contentContainerStyle={{ paddingTop: 10, paddingBottom: 18 }} showsVerticalScrollIndicator={false}>
-        <ImageBackground source={require('../assets/parking-header-bg.jpg')} imageStyle={{ borderRadius: 26 }} resizeMode="cover" style={{ marginHorizontal: 10, marginTop: 4, minHeight: 205, borderRadius: 26, overflow: 'hidden', backgroundColor: '#78B9E9', paddingHorizontal: 14, paddingTop: 11, paddingBottom: 14, justifyContent: 'space-between', elevation: 8, shadowColor: '#0B3478', shadowOpacity: 0.18, shadowRadius: 12, shadowOffset: { width: 0, height: 5 } }}>
-          <View pointerEvents="none" style={{ position: 'absolute', top: 0, bottom: 0, left: 0, right: 0, backgroundColor: 'rgba(255,255,255,0.10)' }} />
-          <View style={{ alignItems: 'center', justifyContent: 'center', minHeight: 31 }}>
-            <T numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.78} style={{ color: '#123653', fontSize: 17, fontWeight: '900', textAlign: 'center', textShadowColor: 'rgba(255,255,255,0.85)', textShadowOffset: { width: 0, height: 1 }, textShadowRadius: 4 }}>بسم الله الرحمن الرحیم</T>
+        <View style={{ marginHorizontal: 10, marginTop: 4, minHeight: 218, borderRadius: 27, overflow: 'hidden', backgroundColor: '#123B70', paddingHorizontal: 18, paddingTop: 13, paddingBottom: 18, justifyContent: 'space-between', elevation: 9, shadowColor: '#0B3478', shadowOpacity: 0.22, shadowRadius: 14, shadowOffset: { width: 0, height: 6 } }}>
+          <View pointerEvents="none" style={{ position: 'absolute', top: -78, right: -42, width: 220, height: 220, borderRadius: 110, backgroundColor: '#2676B9', opacity: 0.58 }} />
+          <View pointerEvents="none" style={{ position: 'absolute', bottom: -115, left: -38, width: 260, height: 260, borderRadius: 130, backgroundColor: '#0B2851', opacity: 0.78 }} />
+          <View pointerEvents="none" style={{ position: 'absolute', top: 68, left: 92, width: 92, height: 92, borderRadius: 46, backgroundColor: '#4B9ACB', opacity: 0.16 }} />
+          <View style={{ alignItems: 'center', justifyContent: 'center', minHeight: 42 }}>
+            <T numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.78} style={{ color: '#FFE8A3', fontSize: 20, fontWeight: '900', textAlign: 'center', letterSpacing: 0.2, textShadowColor: 'rgba(0,0,0,0.28)', textShadowOffset: { width: 0, height: 2 }, textShadowRadius: 5 }}>بسم الله الرحمن الرحیم</T>
           </View>
-          <View style={{ flexDirection: ROW, alignItems: 'flex-end', justifyContent: 'space-between', gap: 8 }}>
-            <TouchableOpacity onPress={() => setTab('set')} activeOpacity={0.85} accessibilityRole="button" accessibilityLabel="نمایه استفاده‌کننده" style={{ flexDirection: 'row', alignItems: 'center', gap: 7, maxWidth: '48%', backgroundColor: 'rgba(255,255,255,0.94)', borderRadius: 24, paddingVertical: 5, paddingHorizontal: 8, borderWidth: 1, borderColor: 'rgba(255,255,255,0.85)', elevation: 3 }}>
-              {profile.photo ? <Image source={{ uri: profile.photo }} style={{ width: 35, height: 35, borderRadius: 18, borderWidth: 1.5, borderColor: '#FFFFFF' }} /> : <View style={{ width: 35, height: 35, borderRadius: 18, backgroundColor: '#E8F2FA', alignItems: 'center', justifyContent: 'center' }}><Ionicons name="person" size={19} color="#17324D" /></View>}
-              <T numberOfLines={1} style={{ color: '#17324D', fontSize: 11.5, fontWeight: '900', maxWidth: 95 }}>{profile.name || 'مدیر پارکینگ'}</T>
+          <View style={{ width: '100%', alignItems: 'flex-end' }}>
+            <TouchableOpacity onPress={() => setTab('set')} activeOpacity={0.85} accessibilityRole="button" accessibilityLabel="نمایه مدیر" style={{ flexDirection: 'row-reverse', alignItems: 'center', gap: 8, maxWidth: '68%', backgroundColor: 'rgba(255,255,255,0.97)', borderRadius: 24, paddingVertical: 6, paddingHorizontal: 10, borderWidth: 1, borderColor: 'rgba(255,232,163,0.85)', elevation: 3 }}>
+              {profile.photo ? <Image source={{ uri: profile.photo }} style={{ width: 36, height: 36, borderRadius: 18, borderWidth: 1.5, borderColor: '#E5B95C' }} /> : <View style={{ width: 36, height: 36, borderRadius: 18, backgroundColor: '#E8F2FA', alignItems: 'center', justifyContent: 'center' }}><Ionicons name="person" size={19} color="#173B63" /></View>}
+              <T numberOfLines={1} style={{ color: '#173B63', fontSize: 12, fontWeight: '900', maxWidth: 112 }}>{profile.name || 'مدیر'}</T>
+              <View style={{ backgroundColor: '#EAF2FA', borderRadius: 12, paddingHorizontal: 8, paddingVertical: 4 }}>
+                <T style={{ color: '#245987', fontSize: 10, fontWeight: '900' }}>مدیر</T>
+              </View>
             </TouchableOpacity>
-            <View style={{ flex: 1, alignItems: 'flex-end', justifyContent: 'center', backgroundColor: 'rgba(255,255,255,0.88)', borderRadius: 16, paddingVertical: 10, paddingHorizontal: 12, borderWidth: 1, borderColor: 'rgba(255,255,255,0.8)' }}>
-              <T numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.72} style={{ color: '#123653', fontSize: 18, fontWeight: '900', textAlign: 'right', width: '100%' }}>سامانه حسابداری پارکینگ</T>
-              <T numberOfLines={1} style={{ color: '#355A76', fontSize: 10.5, fontWeight: '700', textAlign: 'right', marginTop: 3 }}>مدیریت درآمد، مصارف و موجودی</T>
-            </View>
           </View>
-        </ImageBackground>
+          <View style={{ alignItems: 'center', justifyContent: 'center', paddingTop: 3, paddingBottom: 1 }}>
+            <View style={{ width: 46, height: 3, borderRadius: 3, backgroundColor: '#E7C46F', marginBottom: 9 }} />
+            <T numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.72} style={{ color: '#FFFFFF', fontSize: 23, fontWeight: '900', textAlign: 'center', textShadowColor: 'rgba(0,0,0,0.28)', textShadowOffset: { width: 0, height: 2 }, textShadowRadius: 5 }}>حسابداری پارکینگ</T>
+            <T numberOfLines={2} style={{ color: '#D9EAF8', fontSize: 12, fontWeight: '700', textAlign: 'center', marginTop: 6, lineHeight: 20 }}>سامانه مدیریت حساب‌ها</T>
+          </View>
+        </View>kground>
 
         <View style={{ marginHorizontal: 17, marginTop: -1, marginBottom: 14, paddingVertical: 15, paddingHorizontal: 14, borderRadius: 17, backgroundColor: palette.card, borderWidth: 1, borderColor: palette.border, flexDirection: ROW, alignItems: 'center', justifyContent: 'center', gap: 10, elevation: 2 }}>
           <Ionicons name="calendar" size={21} color={C.primary} />
