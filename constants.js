@@ -36,7 +36,7 @@ const TYPE_META = {
   income: { label: 'درآمد', color: C.green, soft: C.greenSoft, icon: 'arrow-down-circle' },
   expense: { label: 'مصارف', color: C.red, soft: C.redSoft, icon: 'arrow-up-circle' },
   transfer: { label: 'صرافی', color: C.violet, soft: C.violetSoft, icon: 'swap-horizontal' },
-  opening: { label: 'ثبت قبلی', color: C.sky, soft: C.skySoft, icon: 'wallet' }, // فقط برای نمایش سوابق قدیمی
+  opening: { label: 'ثبت قبلی', color: C.sky, soft: C.skySoft, icon: 'wallet' }, // فقط برای نمایش پیشینه قدیمی
   // این نوع فقط برای نمایش و نگهداری معاملات تبدیل ارزِ ثبت‌شده در نسخه قدیمی است.
   exchange: { label: 'تبدیل ارز قدیمی', color: C.violet, soft: C.violetSoft, icon: 'swap-horizontal' },
 };
@@ -173,7 +173,7 @@ function parseJ(s) {
   const parts = t.split('/');
   if (parts.length !== 3) return null;
   let y, mo, d;
-  // قالب جدید: روز/ماه/سال؛ قالب قدیمی سال/ماه/روز نیز برای سوابق قبلی پذیرفته می‌شود.
+  // قالب جدید: روز/ماه/سال؛ قالب قدیمی سال/ماه/روز نیز برای پیشینه قبلی پذیرفته می‌شود.
   if (/^\d{4}$/.test(parts[0])) {
     [y, mo, d] = parts.map(Number);
   } else if (/^\d{4}$/.test(parts[2])) {
@@ -217,7 +217,7 @@ function effects(t) {
       return [[t.account || 'cash', currency, amount]];
     case 'expense':
       return [[t.account || 'cash', currency, -amount]];
-    case 'exchange': // فقط سوابق تبدیل ارز نسخه قبلی
+    case 'exchange': // فقط ثبت‌های پیشین تبدیل ارز نسخه قبلی
       return [
         [t.account || 'exchange', t.giveCurrency, -(Number(t.giveAmount) || 0)],
         [t.account || 'exchange', t.getCurrency, Number(t.getAmount) || 0],
