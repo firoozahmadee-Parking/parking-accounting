@@ -114,5 +114,6 @@ const DICT = {
 
 export function translate(value, language='fa') {
   if (typeof value !== 'string' || value === 'بسم الله الرحمن الرحیم' || language === 'fa') return value;
+  if (language === 'en' && value.startsWith('حساب شخصی ')) return `Personal account — ${value.slice('حساب شخصی '.length)}`;
   return (DICT[language] && DICT[language][value]) || value;
 }
