@@ -5,7 +5,7 @@ import { Platform } from 'react-native';
 import { View, TextInput, TouchableOpacity, ScrollView, FlatList, Modal } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { C, ROW, TYPE_META, ACC_OPTS, toEn, toFa, txInfo, faDate, todayJ, longDate, fmt, esc, useCur, addDaysJ, MONTHS, parseJ } from '../constants';
+import { C, ROW, TYPE_META, ACC_OPTS, toEn, toFa, txInfo, faDate, todayJ, longDate, fmt, esc, useCur, addDaysJ, MONTHS, parseJ, j2g } from '../constants';
 import { S } from '../styles';
 import { T, Empty, TxItem, BackButton } from '../components';
 import { useLanguage, translate } from '../i18n';
@@ -96,8 +96,8 @@ function Transactions({ data, sorted, onEdit, onDelete, initialFilter = 'all', o
     setCalendarMonth(y + '/' + String(m).padStart(2, '0'));
   };
   const calendarDays = Array.from({ length: 31 }, (_, i) => i + 1).filter((day) => !!parseJ(calendarYear + '/' + String(calendarMonthNumber).padStart(2, '0') + '/' + String(day).padStart(2, '0')));
-  const firstGregorian = parseJ(calendarYear + '/' + String(calendarMonthNumber).padStart(2, '0') + '/01');
-  const firstWeekday = firstGregorian ? (new Date(...firstGregorian.split('/').map(Number)).getDay() + 1) % 7 : 0;
+  const firstGregorian = j2g(calendarYear, calendarMonthNumber, 1);
+  const firstWeekday = firstGregorian ? (new Date(firstGregorian[0], firstGregorian[1] - 1, firstGregorian[2]).getDay() + 1) % 7 : 0;
   const weekDays = ['شنبه', 'یکشنبه', 'دوشنبه', 'سه‌شنبه', 'چهارشنبه', 'پنجشنبه', 'جمعه'];
   const openRangeCalendar = (field) => {
     setCalendarField(field);
@@ -113,7 +113,7 @@ function Transactions({ data, sorted, onEdit, onDelete, initialFilter = 'all', o
       setShowDateCalendar(false);
       setCalendarField('end');
       setTimeout(() => {
-        setCalendarMonth((toDate && toDate >= selected ? toDate : todayJ()).slice(0, 7));
+        setCalendarMonth(selected.slice(0, 7));
         setShowDateCalendar(true);
       }, 220);
     } else {
