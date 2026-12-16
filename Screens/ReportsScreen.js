@@ -78,7 +78,7 @@ function Reports({ data, balances, notify, onBack }) {
         } else notify('اشتراک‌گذاری روی این دستگاه ممکن نیست. فایل: ' + uri, 'error');
       }
     } catch (err) {
-      notify('خطا در ساخت PDF: ' + (err && err.message ? err.message : 'نامشخص'), 'error');
+      notify('خطا در ساخت گزارش چاپی: ' + (err && err.message ? err.message : 'نامشخص'), 'error');
     }
     setBusy(false);
   };
@@ -90,7 +90,7 @@ function Reports({ data, balances, notify, onBack }) {
           <BackButton onPress={onBack} />
           <TouchableOpacity onPress={exportPdf} disabled={busy || customErr} style={{ flexDirection: ROW, alignItems: 'center', gap: 6, paddingHorizontal: 12, paddingVertical: 10, backgroundColor: C.card, borderRadius: 11, opacity: busy || customErr ? 0.55 : 1 }}>
             <Ionicons name="download-outline" size={18} color={C.primary} />
-            <T style={{ color: C.primary, fontSize: 12, fontWeight: '900' }}>{busy ? 'در حال آماده‌سازی...' : 'دانلود PDF'}</T>
+            <T style={{ color: C.primary, fontSize: 12, fontWeight: '900' }}>{busy ? 'در حال آماده‌سازی...' : 'دریافت گزارش چاپی'}</T>
           </TouchableOpacity>
         </View>
         <T style={S.bismillah}>بسم الله الرحمن الرحیم</T>
@@ -178,7 +178,7 @@ function Reports({ data, balances, notify, onBack }) {
         </Card>
         {report.exchanges.length ? (
           <>
-            <SectionTitle title="سوابق تبدیل ارز در نسخه قبلی" />
+            <SectionTitle title="ثبت‌های پیشین تبدیل ارز در نسخه قبلی" />
             <Card style={{ padding: 14 }}>
               {report.exchanges.map((x, i) => (
                 <View key={i} style={{ paddingVertical: 8, borderBottomWidth: i < report.exchanges.length - 1 ? 1 : 0, borderColor: C.border }}>
@@ -210,7 +210,7 @@ function Reports({ data, balances, notify, onBack }) {
           {busy ? (
             <ActivityIndicator color={C.primary} size="large" />
           ) : (
-            <Btn label={`خروجی PDF (${toFa(report.list.length)} معامله)`} icon="document-text" onPress={exportPdf} disabled={customErr} style={{ paddingVertical: 14 }} />
+            <Btn label={`گرفتن گزارش چاپی (${toFa(report.list.length)} معامله)`} icon="document-text" onPress={exportPdf} disabled={customErr} style={{ paddingVertical: 14 }} />
           )}
         </View>
       </ScrollView>
