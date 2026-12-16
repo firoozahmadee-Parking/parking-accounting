@@ -5,7 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { C, ROW, toFa, normalize, parseJ } from '../constants';
 import { S } from '../styles';
-import { T, Card, Btn, Chips, Input } from '../components';
+import { BackButton, T, Card, Btn, Chips, Input } from '../components';
 
 function ListEditor({ title, items, onAdd, onRemove, placeholder }) {
   const [v, setV] = useState('');
@@ -40,7 +40,7 @@ function ListEditor({ title, items, onAdd, onRemove, placeholder }) {
   );
 }
 
-function Settings({ data, setData, notify, confirm, onBack, backLabel = '↩ برگشت به صفحه اصلی', language = 'fa', onLanguageChange, theme = 'blue', onThemeChange, isDark = false, onAppearanceChange, iconStyle = 'classic', onIconStyleChange, profile = { name: 'مدیر پارکینگ', photo: '', note: '' }, onProfileChange }) {
+function Settings({ data, setData, notify, confirm, onBack, backLabel = 'بازگشت', language = 'fa', onLanguageChange, theme = 'blue', onThemeChange, isDark = false, onAppearanceChange, iconStyle = 'classic', onIconStyleChange, profile = { name: 'مدیر پارکینگ', photo: '', note: '' }, onProfileChange }) {
   const insets = useSafeAreaInsets();
   const [restoreOpen, setRestoreOpen] = useState(false);
   const [restoreText, setRestoreText] = useState('');
@@ -110,10 +110,7 @@ function Settings({ data, setData, notify, confirm, onBack, backLabel = '↩ ب�
       <View style={[S.pageHead, { paddingTop: insets.top + 10 }]}>
         <View style={{ flexDirection: ROW, alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 }}>
           <T style={S.bismillah}>بسم الله الرحمن الرحیم</T>
-          <TouchableOpacity onPress={onBack} activeOpacity={0.82} accessibilityRole="button" accessibilityLabel={backLabel} style={{ flexDirection: ROW, alignItems: 'center', justifyContent: 'center', gap: 7, minHeight: 38, paddingHorizontal: 13, borderRadius: 20, backgroundColor: C.card, borderWidth: 1, borderColor: C.border, shadowColor: '#102B55', shadowOpacity: 0.16, shadowRadius: 7, shadowOffset: { width: 0, height: 3 }, elevation: 4 }}>
-  <Ionicons name="arrow-forward" size={17} color={C.primary} />
-  <T style={{ color: C.primary, fontWeight: '800', fontSize: 11.5 }}>برگشت به صفحه اصلی</T>
-</TouchableOpacity>
+          <BackButton onPress={onBack} label={backLabel} />
         </View>
         <T style={S.pageTitle}>تنظیمات</T>
       </View>
