@@ -80,13 +80,13 @@ function Home({ data, balances, sorted, onAdd, onEdit, onDelete, setTab, onMenuS
         <ImageBackground source={require('../assets/parking-header-bg.jpg')} imageStyle={{ borderRadius: 25, opacity: 1 }} resizeMode="contain" style={{ marginHorizontal: 10, marginTop: 4, minHeight: 145, borderRadius: 25, overflow: 'hidden', backgroundColor: palette.hero, paddingHorizontal: 15, paddingTop: Math.max(insets.top, 8) + 7, paddingBottom: 15, elevation: 8, shadowColor: '#0B3478', shadowOpacity: 0.2, shadowRadius: 12, shadowOffset: { width: 0, height: 5 } }}>
           <View pointerEvents="none" style={{ position: 'absolute', top: 0, bottom: 0, left: 0, right: 0, backgroundColor: 'rgba(255,255,255,0.24)' }} />
           <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 10 }}>
-            <TouchableOpacity onPress={() => setTab('set')} activeOpacity={0.8} accessibilityRole="button" accessibilityLabel="پروفایل استفاده‌کننده" style={{ flexDirection: 'row', alignItems: 'center', gap: 7, maxWidth: '52%', backgroundColor: 'rgba(255,255,255,0.92)', borderRadius: 22, paddingVertical: 5, paddingHorizontal: 8 }}>
+            <TouchableOpacity onPress={() => setTab('set')} activeOpacity={0.8} accessibilityRole="button" accessibilityLabel="نمایه استفاده‌کننده" style={{ flexDirection: 'row', alignItems: 'center', gap: 7, maxWidth: '52%', backgroundColor: 'rgba(255,255,255,0.92)', borderRadius: 22, paddingVertical: 5, paddingHorizontal: 8 }}>
               {profile.photo ? <Image source={{ uri: profile.photo }} style={{ width: 34, height: 34, borderRadius: 17, borderWidth: 1.5, borderColor: '#FFFFFF' }} /> : <View style={{ width: 34, height: 34, borderRadius: 17, backgroundColor: 'rgba(255,255,255,0.95)', alignItems: 'center', justifyContent: 'center' }}><Ionicons name="person" size={19} color="#17324D" /></View>}
               <T numberOfLines={1} style={{ color: '#17324D', fontSize: 11.5, fontWeight: '800', maxWidth: 105 }}>{profile.name || 'مدیر پارکینگ'}</T>
             </TouchableOpacity>
             <T style={{ color: '#17324D', fontSize: 15, fontWeight: '900', textAlign: 'right' }}>بسم الله الرحمن الرحیم</T>
           </View>
-          <T numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.72} style={{ color: '#17324D', fontSize: 18, fontWeight: '900', textAlign: 'center', width: '100%', marginBottom: 12 }}>سیستم حسابداری پارکینگ</T>
+          <T numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.72} style={{ color: '#17324D', fontSize: 18, fontWeight: '900', textAlign: 'center', width: '100%', marginBottom: 12 }}>سامانه حسابداری پارکینگ</T>
 
         </ImageBackground>
 
@@ -129,7 +129,7 @@ function Home({ data, balances, sorted, onAdd, onEdit, onDelete, setTab, onMenuS
           <TouchableOpacity activeOpacity={1} onPress={() => setMenuOpen(false)} style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }} />
           <View style={{ backgroundColor: palette.card, borderRadius: 18, padding: 11, elevation: 18 }}>
             <View style={{ flexDirection: ROW, alignItems: 'center', justifyContent: 'space-between', marginBottom: 10 }}>
-              <T style={{ color: palette.text, fontSize: 17, fontWeight: '900' }}>منوی مدیریت</T>
+              <T style={{ color: palette.text, fontSize: 17, fontWeight: '900' }}>فهرست مدیریت</T>
               <TouchableOpacity onPress={() => setMenuOpen(false)} style={{ padding: 5 }}><Ionicons name="close-circle" size={24} color={C.muted} /></TouchableOpacity>
             </View>
             {menuItems.map((item, index) => (
