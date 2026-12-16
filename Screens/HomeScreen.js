@@ -77,33 +77,31 @@ function Home({ data, balances, sorted, onAdd, onEdit, onDelete, setTab, onMenuS
   return (
     <>
       <ScrollView style={{ flex: 1, backgroundColor: palette.page }} contentContainerStyle={{ paddingTop: 10, paddingBottom: 18 }} showsVerticalScrollIndicator={false}>
-        <View style={{ marginHorizontal: 10, marginTop: 4, minHeight: 218, borderRadius: 27, overflow: 'hidden', backgroundColor: '#123B70', paddingHorizontal: 18, paddingTop: 13, paddingBottom: 18, justifyContent: 'space-between', elevation: 9, shadowColor: '#0B3478', shadowOpacity: 0.22, shadowRadius: 14, shadowOffset: { width: 0, height: 6 } }}>
+        <View style={{ marginHorizontal: 10, marginTop: 4, minHeight: 238, borderRadius: 27, overflow: 'hidden', backgroundColor: '#123B70', paddingHorizontal: 18, paddingTop: 13, paddingBottom: 14, justifyContent: 'space-between', elevation: 9, shadowColor: '#0B3478', shadowOpacity: 0.22, shadowRadius: 14, shadowOffset: { width: 0, height: 6 } }}>
           <View pointerEvents="none" style={{ position: 'absolute', top: -78, right: -42, width: 220, height: 220, borderRadius: 110, backgroundColor: '#2676B9', opacity: 0.58 }} />
           <View pointerEvents="none" style={{ position: 'absolute', bottom: -115, left: -38, width: 260, height: 260, borderRadius: 130, backgroundColor: '#0B2851', opacity: 0.78 }} />
           <View pointerEvents="none" style={{ position: 'absolute', top: 68, left: 92, width: 92, height: 92, borderRadius: 46, backgroundColor: '#4B9ACB', opacity: 0.16 }} />
-          <View style={{ alignItems: 'center', justifyContent: 'center', minHeight: 42 }}>
+          <View style={{ alignItems: 'center', justifyContent: 'center', minHeight: 40 }}>
             <T numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.78} style={{ color: '#FFE8A3', fontSize: 20, fontWeight: '900', textAlign: 'center', letterSpacing: 0.2, textShadowColor: 'rgba(0,0,0,0.28)', textShadowOffset: { width: 0, height: 2 }, textShadowRadius: 5 }}>بسم الله الرحمن الرحیم</T>
           </View>
-          <View style={{ width: '100%', alignItems: 'flex-end' }}>
-            <TouchableOpacity onPress={() => setTab('set')} activeOpacity={0.85} accessibilityRole="button" accessibilityLabel="نمایه مدیر" style={{ flexDirection: 'row-reverse', alignItems: 'center', gap: 8, maxWidth: '68%', backgroundColor: 'rgba(255,255,255,0.97)', borderRadius: 24, paddingVertical: 6, paddingHorizontal: 10, borderWidth: 1, borderColor: 'rgba(255,232,163,0.85)', elevation: 3 }}>
-              {profile.photo ? <Image source={{ uri: profile.photo }} style={{ width: 36, height: 36, borderRadius: 18, borderWidth: 1.5, borderColor: '#E5B95C' }} /> : <View style={{ width: 36, height: 36, borderRadius: 18, backgroundColor: '#E8F2FA', alignItems: 'center', justifyContent: 'center' }}><Ionicons name="person" size={19} color="#173B63" /></View>}
-              <T numberOfLines={1} style={{ color: '#173B63', fontSize: 12, fontWeight: '900', maxWidth: 112 }}>{profile.name || 'مدیر'}</T>
-              <View style={{ backgroundColor: '#EAF2FA', borderRadius: 12, paddingHorizontal: 8, paddingVertical: 4 }}>
-                <T style={{ color: '#245987', fontSize: 10, fontWeight: '900' }}>مدیر</T>
-              </View>
-            </TouchableOpacity>
-          </View>
-          <View style={{ alignItems: 'center', justifyContent: 'center', paddingTop: 3, paddingBottom: 1 }}>
+          <View style={{ alignItems: 'center', justifyContent: 'center', paddingTop: 1, paddingBottom: 1 }}>
             <View style={{ width: 46, height: 3, borderRadius: 3, backgroundColor: '#E7C46F', marginBottom: 9 }} />
             <T numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.72} style={{ color: '#FFFFFF', fontSize: 23, fontWeight: '900', textAlign: 'center', textShadowColor: 'rgba(0,0,0,0.28)', textShadowOffset: { width: 0, height: 2 }, textShadowRadius: 5 }}>حسابداری پارکینگ</T>
             <T numberOfLines={2} style={{ color: '#D9EAF8', fontSize: 12, fontWeight: '700', textAlign: 'center', marginTop: 6, lineHeight: 20 }}>سامانه مدیریت حساب‌ها</T>
           </View>
-        </View>kground>
-
-        <View style={{ marginHorizontal: 17, marginTop: -1, marginBottom: 14, paddingVertical: 15, paddingHorizontal: 14, borderRadius: 17, backgroundColor: palette.card, borderWidth: 1, borderColor: palette.border, flexDirection: ROW, alignItems: 'center', justifyContent: 'center', gap: 10, elevation: 2 }}>
-          <Ionicons name="calendar" size={21} color={C.primary} />
-          <T style={{ color: palette.text, fontSize: 14, fontWeight: '800' }}>{weekday}، {longDate(t)}</T>
+          <View style={{ flexDirection: 'row-reverse', alignItems: 'center', justifyContent: 'space-between', marginTop: 4 }}>
+            <TouchableOpacity onPress={() => setTab('set')} activeOpacity={0.85} accessibilityRole="button" accessibilityLabel="نمایه استفاده‌کننده" style={{ flexDirection: 'row-reverse', alignItems: 'center', gap: 8, maxWidth: '58%', backgroundColor: 'rgba(255,255,255,0.97)', borderRadius: 23, paddingVertical: 5, paddingHorizontal: 9, borderWidth: 1, borderColor: 'rgba(255,232,163,0.85)', elevation: 3 }}>
+              {profile.photo ? <Image source={{ uri: profile.photo }} style={{ width: 34, height: 34, borderRadius: 17, borderWidth: 1.5, borderColor: '#E5B95C' }} /> : <View style={{ width: 34, height: 34, borderRadius: 17, backgroundColor: '#E8F2FA', alignItems: 'center', justifyContent: 'center' }}><Ionicons name="person" size={18} color="#173B63" /></View>}
+              <T numberOfLines={1} style={{ color: '#173B63', fontSize: 12, fontWeight: '900', maxWidth: 112 }}>{profile.name || 'مدیر پارکینگ'}</T>
+            </TouchableOpacity>
+            <View style={{ flex: 1, alignItems: 'flex-start', paddingLeft: 8 }}>
+              <T numberOfLines={1} style={{ color: '#D9EAF8', fontSize: 11, fontWeight: '700' }}>{weekday}</T>
+              <T numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8} style={{ color: '#FFE8A3', fontSize: 12, fontWeight: '900', marginTop: 3 }}>{longDate(t)}</T>
+            </View>
+          </View>
         </View>
+
+ </View>
 
         <View style={{ paddingHorizontal: 15 }}>
           <View style={{ marginTop: 4, marginBottom: 18 }}>
