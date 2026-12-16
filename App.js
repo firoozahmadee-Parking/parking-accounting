@@ -23,6 +23,7 @@ function Main() {
   const [iconStyle, setIconStyle] = useState('classic');
   const [profile, setProfile] = useState({ name: 'مدیر پارکینگ', photo: '', note: '' });
   const [tab, setTab] = useState('home');
+  const navigationStack = useRef([]);
   const [transactionFilter, setTransactionFilter] = useState('all');
   const [form, setForm] = useState(null);
   const [sessionRecords, setSessionRecords] = useState([]);
@@ -30,20 +31,36 @@ function Main() {
   const [managementMenuSignal, setManagementMenuSignal] = useState(0);
   const [homeTabSignal, setHomeTabSignal] = useState(0);
   const [settingsFromMenu, setSettingsFromMenu] = useState(false);
-  const backToManagement = () => { setTab('home'); setManagementMenuSignal((n) => n + 1); };
   const openManagementMenu = () => { setTab('home'); setManagementMenuSignal((n) => n + 1); };
-  const backToHome = () => { setManagementMenuSignal(0); setTab('home'); };
+  const backToPrevious = () => {
+    const previous = navigationStack.current.pop();
+    if (!previous) {
+      setManagementMenuSignal(0);
+      setTab('home');
+      return;
+    }
+    setTab(previous.tab);
+    if (previous.reopenMenu) setManagementMenuSignal((n) => n + 1);
+    else if (previous.tab === 'home') setManagementMenuSignal(0);
+  };
   const handleTabChange = (next) => {
-    if (next === 'home') { setManagementMenuSignal(0); setHomeTabSignal((n) => n + 1); }
-    if (next === 'set') setSettingsFromMenu(false);
+    if (next === 'home') {
+      navigationStack.current = [];
+      setManagementMenuSignal(0);
+      setHomeTabSignal((n) => n + 1);
+    } else {
+      if (next !== tab) navigationStack.current.push({ tab, reopenMenu: false });
+      if (next === 'set') setSettingsFromMenu(false);
+    }
     setTab(next);
   };
   const handleMenuSelect = (next) => {
+    if (next === 'password') { notify('بخش تغییر رمز در مرحله بعد فعال می‌شود.'); return; }
+    if (next === 'logout') { notify('ورود و خروج کاربری هنوز در برنامه پیاده‌سازی نشده است.'); return; }
+    navigationStack.current.push({ tab: 'home', reopenMenu: true });
     if (next === 'set') { setSettingsFromMenu(true); setTab('set'); return; }
     if (['income','expense','transfer'].includes(next)) { setTransactionFilter(next); setTab('tx'); return; }
     if (next === 'tx' || next === 'rep' || next === 'loans' || next === 'manager') { setTab(next); return; }
-    if (next === 'password') { notify('بخش تغییر رمز در مرحله بعد فعال می‌شود.'); return; }
-    if (next === 'logout') { notify('ورود و خروج کاربری هنوز در برنامه پیاده‌سازی نشده است.'); return; }
   };
   const [dlg, setDlg] = useState(null);
   const [toast, setToast] = useState(null);
@@ -156,7 +173,7 @@ function Main() {
         <StatusBar barStyle="light-content" backgroundColor={C.primaryDark} />
         <View style={{ flex: 1 }}>
           {tab === 'home' && <Home data={data} balances={balances} sorted={sorted} onAdd={openAdd} onEdit={openEdit} onDelete={askDelete} setTab={setTab} theme={theme} isDark={isDark} iconStyle={iconStyle} profile={profile} managementMenuSignal={managementMenuSignal} homeTabSignal={homeTabSignal} onMenuSelect={handleMenuSelect} onManagementMenuOpened={() => setManagementMenuSignal(0)} language={language} onLanguageChange={(next) => { setLanguage(next); AsyncStorage.setItem('parking_accounting_language', next).catch(() => {}); }} />}
-          {tab === 'tx' && <Transactions data={data} sorted={sorted} onEdit={openEdit} onDelete={askDelete} initialFilter={transactionFilter} onBack={backToHome} notify={notify} />}
+          {tab === 'tx' && <Transactions data={data} sorted={sorted} onEdit={openEdit} onDelete={askDelete} initialFilter={transactionFilter} onBack={backToPrevious} notify={notify} />}
           {tab === 'rep' && <Reports data={data} balances={balances} notify={notify} onBack={backToHome} />}
           {tab === 'loans' && <Loans data={data} setData={setData} balances={balances} notify={notify} onBack={backToHome} />}
           {tab === 'manager' && <ManagerLedger data={data} setData={setData} notify={notify} onBack={backToHome} profile={profile} />}
