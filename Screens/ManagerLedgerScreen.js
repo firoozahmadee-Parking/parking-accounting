@@ -6,7 +6,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { C, ROW, uid, todayJ, displayJ, parseJ, toFa, toEn, parseNum, fmt, faDate, PERIODS, rangeFor, esc } from '../constants';
 import { S } from '../styles';
-import { T, Card, Btn, Chips, Field, Input, Empty, SectionTitle } from '../components';
+import { BackButton, T, Card, Btn, Chips, Field, Input, Empty, SectionTitle } from '../components';
 
 function ManagerLedger({ data, setData, notify, onBack, profile }) {
   const insets = useSafeAreaInsets();
@@ -73,10 +73,7 @@ function ManagerLedger({ data, setData, notify, onBack, profile }) {
     <View style={{flex:1, backgroundColor:C.bg}}>
       <View style={[S.pageHead,{paddingTop:insets.top+10}]}>
         <View style={{flexDirection:ROW,alignItems:'center',justifyContent:'space-between',marginBottom:8}}>
-          <TouchableOpacity onPress={onBack} activeOpacity={0.82} style={{flexDirection:ROW,alignItems:'center',gap:7,minHeight:38,paddingHorizontal:13,borderRadius:20,backgroundColor:C.card}}>
-            <Ionicons name="arrow-forward" size={17} color={C.primary}/>
-            <T style={{color:C.primary,fontWeight:'800',fontSize:11.5}}>برگشت به صفحه اصلی</T>
-          </TouchableOpacity>
+          <BackButton onPress={view === 'list' ? onBack : () => { resetForm(); setView('list'); }} />
           <Ionicons name="person-circle-outline" size={27} color="#fff"/>
         </View>
         <T style={S.bismillah}>بسم الله الرحمن الرحیم</T>
