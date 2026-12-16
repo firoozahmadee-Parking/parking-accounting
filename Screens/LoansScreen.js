@@ -6,7 +6,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { C, ROW, uid, todayJ, displayJ, parseJ, toFa, toEn, parseNum, fmt, faDate, longDate, ACC_OPTS, PERIODS, rangeFor, esc } from '../constants';
 import { S } from '../styles';
-import { T, Card, Btn, Chips, Field, Input, Empty, SectionTitle } from '../components';
+import { BackButton, T, Card, Btn, Chips, Field, Input, Empty, SectionTitle } from '../components';
 
 const accountLabel = (v) => v === 'exchange' ? 'موجودی نزد صرافی' : 'صندوق نقدی';
 const remaining = (loan) => Math.max(0, (Number(loan.amount) || 0) - (loan.payments || []).reduce((s, p) => s + (Number(p.amount) || 0), 0));
@@ -113,9 +113,7 @@ function Loans({ data, setData, balances, notify, onBack }) {
   const header = (title, right) => (
     <View style={[S.pageHead,{paddingTop:insets.top+10}]}>
       <View style={{flexDirection:ROW,alignItems:'center',justifyContent:'space-between',marginBottom:8}}>
-        <TouchableOpacity onPress={onBack} style={{flexDirection:ROW,alignItems:'center',gap:7,minHeight:38,paddingHorizontal:13,borderRadius:20,backgroundColor:C.card,borderWidth:1,borderColor:C.border}}>
-          <Ionicons name="arrow-forward" size={17} color={C.primary}/><T style={{color:C.primary,fontWeight:'800',fontSize:11.5}}>برگشت به صفحه اصلی</T>
-        </TouchableOpacity>
+        <BackButton onPress={mode === 'list' ? onBack : () => setMode('list')} />
         {right || <View/>}
       </View>
       <T style={S.bismillah}>بسم الله الرحمن الرحیم</T>
