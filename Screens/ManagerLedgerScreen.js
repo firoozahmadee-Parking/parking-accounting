@@ -49,7 +49,7 @@ function ManagerLedger({ data, setData, notify, onBack, profile }) {
   }, [entries, from, to, filter, query]);
   const reportTotals = useMemo(() => reportRows.reduce((s,x) => { s[x.type] += Number(x.amount)||0; return s; }, {income:0,expense:0}), [reportRows]);
   const reportNet = reportTotals.income - reportTotals.expense;
-  const reportLabel = period === 'all' ? 'تمام سوابق' : (faDate(from) + ' تا ' + faDate(to));
+  const reportLabel = period === 'all' ? 'تمام پیشینه' : (faDate(from) + ' تا ' + faDate(to));
   const exportPdf = async () => {
     if (customErr) return;
     setBusy(true);
@@ -109,7 +109,7 @@ function ManagerLedger({ data, setData, notify, onBack, profile }) {
             <SectionTitle title={'فهرست گزارش ('+toFa(reportRows.length)+' مورد ثبت‌شده)'}/>
             {reportRows.length ? reportRows.map(x=><LedgerRow key={x.id} item={x} onEdit={startEdit} onDelete={remove}/>) : <Empty icon="document-text-outline" text="در این بازه مورد ثبت‌شدهی ثبت نشده است."/>}
             <Btn label={busy?'در حال آماده‌سازی...':'چاپ / دریافت گزارش چاپی'} icon="document-text-outline" disabled={busy||customErr} onPress={exportPdf} style={{marginTop:14}}/>
-            <Btn label="بازگشت به سوابق" outline color={C.muted} onPress={()=>setView('list')} style={{marginTop:9}}/>
+            <Btn label="بازگشت به پیشینه" outline color={C.muted} onPress={()=>setView('list')} style={{marginTop:9}}/>
           </>
         ) : (
           <>
