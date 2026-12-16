@@ -55,10 +55,9 @@ function Main() {
     setTab(next);
   };
   const handleMenuSelect = (next) => {
-    if (next === 'password') { notify('بخش تغییر رمز در مرحله بعد فعال می‌شود.'); return; }
     if (next === 'logout') { notify('ورود و خروج کاربری هنوز در برنامه پیاده‌سازی نشده است.'); return; }
     navigationStack.current.push({ tab: 'home', reopenMenu: true });
-    if (next === 'set') { setSettingsFromMenu(true); setTab('set'); return; }
+    if (next === 'set' || next === 'password') { setSettingsFromMenu(true); setTab('set'); return; }
     if (['income','expense','transfer'].includes(next)) { setTransactionFilter(next); setTab('tx'); return; }
     if (next === 'tx') { setTransactionFilter('all'); setTab('tx'); return; }
     if (next === 'rep' || next === 'loans' || next === 'manager') { setTab(next); return; }
