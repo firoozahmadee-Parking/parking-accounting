@@ -60,7 +60,8 @@ function Main() {
     navigationStack.current.push({ tab: 'home', reopenMenu: true });
     if (next === 'set') { setSettingsFromMenu(true); setTab('set'); return; }
     if (['income','expense','transfer'].includes(next)) { setTransactionFilter(next); setTab('tx'); return; }
-    if (next === 'tx' || next === 'rep' || next === 'loans' || next === 'manager') { setTab(next); return; }
+    if (next === 'tx') { setTransactionFilter('all'); setTab('tx'); return; }
+    if (next === 'rep' || next === 'loans' || next === 'manager') { setTab(next); return; }
   };
   const [dlg, setDlg] = useState(null);
   const [toast, setToast] = useState(null);
