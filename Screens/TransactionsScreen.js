@@ -3,7 +3,7 @@ import * as Print from 'expo-print';
 import * as Sharing from 'expo-sharing';
 import html2pdf from 'html2pdf.js';
 import { Platform } from 'react-native';
-import PdfHtmlPreview from '../components/PdfHtmlPreview';
+import PdfDocumentPreview from '../components/PdfDocumentPreview';
 import { View, TextInput, TouchableOpacity, ScrollView, FlatList, Modal } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -191,7 +191,7 @@ function Transactions({ data, sorted, onEdit, onDelete, initialFilter = 'all', o
               </TouchableOpacity>
               <T style={{ color: C.text, fontSize: 14, fontWeight: '900', flex: 1, textAlign: 'right' }}>پیش‌نمایش گزارش PDF</T>
             </View>
-            {pendingPdf?.html ? <PdfHtmlPreview html={pendingPdf.html} /> : <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}><T style={{ color: C.text }}>پیش‌نمایش در دسترس نیست.</T></View>}
+            {pendingPdf?.uri ? <PdfDocumentPreview uri={pendingPdf.uri} /> : <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}><T style={{ color: C.text }}>فایل PDF برای نمایش آماده نیست.</T></View>}
             <View style={{ flexDirection: ROW, gap: 10, padding: 12, backgroundColor: C.card, borderTopWidth: 1, borderColor: C.border }}>
               <TouchableOpacity onPress={() => { setPdfPreviewVisible(false); setPdfActionsVisible(true); }} style={{ flex: 1, minHeight: 44, borderRadius: 10, borderWidth: 1, borderColor: C.primary, alignItems: 'center', justifyContent: 'center' }}><T style={{ color: C.primary, fontWeight: '900' }}>بازگشت به گزینه‌ها</T></TouchableOpacity>
             </View>
