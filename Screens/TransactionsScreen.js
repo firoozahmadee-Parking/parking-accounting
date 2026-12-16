@@ -24,25 +24,27 @@ function Transactions({ data, sorted, onEdit, onDelete, initialFilter = 'all', o
   const pageSize = 15;
   const exportPdf = async () => {
     try {
-      // گرفتن دانلود PDF باید تمام پیشینه بخش انتخاب‌شده را شامل شود؛ نه فقط نتایج جستجو یا حساب انتخاب‌شده.
-      const exportRows = allTransactions ? sorted.filter((tx) => ['income', 'expense', 'transfer'].includes(tx.type)) : sorted.filter((tx) => typeF === 'all' || tx.type === typeF);
-      const rows = exportRows.map((tx) => { const info = txInfo(tx, cn); const amountText = (info.lines || []).map((line) => line.t).join(' / ') || (tx.amount != null ? fmt(tx.amount) + ' افغانی' : '—'); return '<tr><td>' + faDate(tx.date) + '</td><td>' + esc(amountText) + '</td><td>' + esc(tx.category || info.title) + '</td><td class="details">' + esc(tx.note || '—') + '</td></tr>'; }).join('');
-      const title = typeF === 'income' ? 'لیست کامل درآمد پارکینگ' : typeF === 'expense' ? 'لیست کامل مصارف پارکینگ' : typeF === 'transfer' ? 'لیست کامل صرافی پارکینگ' : typeF === 'exchange' ? 'لیست کامل تبدیل ارز' : 'لیست کامل معاملات پارکینگ';
-      const html = '<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><title>' + title + '</title><style>@page{size:A4;margin:14mm}*{box-sizing:border-box}body{font-family:Tahoma,Arial,sans-serif;padding:10px;color:#172033}header{background:#174b98;color:white;text-align:center;padding:22px;border-radius:12px}h2{margin:10px 0}table{width:100%;border-collapse:collapse;margin-top:20px;table-layout:fixed}thead{display:table-header-group}tr{break-inside:avoid}th{background:#1d4ed8;color:white}td,th{border:1px solid #ccd5e1;padding:9px;text-align:right;vertical-align:top;line-height:1.8;font-size:12px}.details{white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word;width:40%}tr:nth-child(even){background:#f1f6fc}.count{font-weight:bold;margin-top:16px}</style></head><body><header><div>بسم الله الرحمن الرحیم</div><h2>' + title + '</h2><div>تاریخ تهیه: ' + longDate(todayJ()) + '</div></header><p class="count">شمار همه ثبت‌های خروجی: ' + toFa(exportRows.length) + '</p><table><thead><tr><th>تاریخ</th><th>مقدار پول</th><th>نوع مصرف / مصرف‌کننده</th><th>توضیحات</th></tr></thead><tbody>' + rows + '</tbody></table></body></html>';
+      const exportRows = reportRowsFiltered;
+      const rows = exportRows.map((tx) => {
+        const type = tx.type === 'income' ? 'درآمد' : tx.type === 'expense' ? 'مصارف' : (tx.account === 'cash' ? 'پرداخت به صرافی' : 'دریافت از صرافی');
+        const topic = tx.type === 'transfer' ? 'انتقال بین صندوق و صرافی' : (tx.category || (tx.type === 'income' ? 'درآمد' : 'مصرف'));
+        return '<tr><td>' + faDate(tx.date) + '</td><td>' + esc(fmt(tx.amount) + ' ' + cn(tx.currency || 'AFN')) + '</td><td>' + esc(type) + '</td><td>' + esc(topic) + '</td><td class="details">' + esc(tx.note || '—') + '</td></tr>';
+      }).join('');
+      const title = 'گزارش کامل پارکینگ';
+      const cur = cn(data.mainCurrency);
+      const totals = '<tr><td>مجموع درآمد</td><td>' + fmt(reportTotals.income) + ' ' + cur + '</td></tr><tr><td>مجموع مصارف</td><td>' + fmt(reportTotals.expense) + ' ' + cur + '</td></tr><tr><td>مجموع دریافت از صرافی</td><td>' + fmt(reportTotals.received) + ' ' + cur + '</td></tr><tr><td>مجموع پرداخت به صرافی</td><td>' + fmt(reportTotals.paid) + ' ' + cur + '</td></tr><tr><td>موجودی صرافی</td><td>' + fmt(reportTotals.exchangeBalance) + ' ' + cur + '</td></tr>';
+      const html = '<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><title>' + title + '</title><style>@page{size:A4 landscape;margin:13mm 10mm 18mm}*{box-sizing:border-box}body{font-family:Tahoma,Arial,sans-serif;color:#172033;font-size:10px}header{background:#174b98;color:white;text-align:center;padding:16px;border-radius:9px}h2{margin:8px 0;font-size:18px}table{width:100%;border-collapse:collapse;margin-top:14px;table-layout:auto}thead{display:table-header-group}tr{break-inside:avoid}th{background:#1d4ed8;color:white}td,th{border:1px solid #ccd5e1;padding:7px;text-align:right;vertical-align:top;line-height:1.7;font-size:9px}td.details{white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word;min-width:25%}tr:nth-child(even){background:#f1f6fc}.summary{margin-top:16px}.summary td:first-child{font-weight:bold;width:65%}.report-date{text-align:center;margin-top:15px;color:#526078;font-size:9px}.page-footer{position:fixed;bottom:-12mm;left:0;right:0;text-align:center;color:#526078;font-size:9px}.page-footer:after{content:"صفحه " counter(page) " از " counter(pages)}</style></head><body><header><div>بسم الله الرحمن الرحیم</div><h2>' + title + '</h2><div>' + esc(reportPeriodTitle) + '</div></header><p>تعداد معاملات: ' + toFa(exportRows.length) + '</p><table><thead><tr><th>تاریخ</th><th>مقدار پول</th><th>نوع انتقال</th><th>موضوع انتقال</th><th>توضیحات</th></tr></thead><tbody>' + rows + '</tbody></table><table class="summary"><thead><tr><th colspan="2">خلاصه مجموع معاملات</th></tr></thead><tbody>' + totals + '</tbody></table><div class="report-date">تاریخ گزارش‌گیری: ' + longDate(todayJ()) + '</div><div class="page-footer"></div></body></html>';
       if (Platform.OS === 'web') {
-        // پنجره را مستقیماً در کلیک کاربر باز می‌کنیم تا مسدودکنندهٔ popup مانع خروجی نشود.
         const printWindow = window.open('', '_blank');
-        if (!printWindow) throw new Error('مرورگر پنجرهٔ چاپ را مسدود کرد. اجازهٔ بازشدن پنجرهٔ جدید را فعال کنید.');
+        if (!printWindow) throw new Error('مرورگر پنجرهٔ چاپ را مسدود کرد.');
         printWindow.onload = () => { printWindow.focus(); printWindow.print(); };
-        printWindow.document.open();
-        printWindow.document.write(html);
-        printWindow.document.close();
+        printWindow.document.open(); printWindow.document.write(html); printWindow.document.close();
       } else {
         const file = await Print.printToFileAsync({ html });
         if (await Sharing.isAvailableAsync()) await Sharing.shareAsync(file.uri, { mimeType: 'application/pdf', dialogTitle: title });
-        else if (notify) notify('پرونده گزارش چاپی ساخته شد، اما امکان اشتراک‌گذاری در این دستگاه فعال نیست.', 'error');
+        else if (notify) notify('فایل گزارش ساخته شد، اما امکان اشتراک‌گذاری فعال نیست.', 'error');
       }
-    } catch (e) { if (notify) notify('ساخت گزارش چاپی ناموفق بود: ' + (e.message || 'خطا'), 'error'); }
+    } catch (e) { if (notify) notify('ساخت گزارش PDF ناموفق بود: ' + (e.message || 'خطا'), 'error'); }
   };
 
 
