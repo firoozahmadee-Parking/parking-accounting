@@ -153,22 +153,22 @@ function Transactions({ data, sorted, onEdit, onDelete, initialFilter = 'all', o
     const topicLabel = (tx) => tx.type === 'transfer' ? 'انتقال بین صندوق و صرافی' : (tx.category || (tx.type === 'income' ? 'درآمد' : 'مصرف'));
     return (
       <View style={{ flex: 1, backgroundColor: C.bg }}>
-        <View style={[S.pageHead, { paddingTop: insets.top + 10 }]}>
-          <View style={{ flexDirection: ROW, alignItems: 'center', justifyContent: 'space-between', marginBottom: 10 }}>
+        <View style={[S.pageHead, { paddingTop: insets.top + 5, paddingBottom: 10, gap: 4 }]}>
+          <View style={{ flexDirection: ROW, alignItems: 'center', justifyContent: 'space-between', marginBottom: 4 }}>
             <BackButton onPress={onBack} label="بازگشت به مدیریت" />
-            <T style={[S.bismillah, { textAlign: 'center', flex: 1, marginHorizontal: 8 }]}>بسم الله الرحمن الرحیم</T>
+            <T style={[S.bismillah, { textAlign: 'center', flex: 1, marginHorizontal: 8, fontSize: 11, marginBottom: 0 }]}>بسم الله الرحمن الرحیم</T>
           </View>
           <View style={{ flexDirection: ROW, alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
             <View style={{ flex: 1 }}>
-              <T style={[S.pageTitle, { fontSize: 19 }]}>لیست کامل معاملات</T>
-              <T style={{ color: C.muted, fontSize: 11, marginTop: 4 }}>درآمد، مصارف و انتقالات صرافی</T>
+              <T style={[S.pageTitle, { fontSize: 17, lineHeight: 22 }]}>لیست کامل معاملات</T>
+              <T style={{ color: C.muted, fontSize: 10.5, marginTop: 2 }}>درآمد، مصارف و انتقالات صرافی</T>
             </View>
-            <TouchableOpacity onPress={exportPdf} activeOpacity={0.82} style={{ minHeight: 44, flexDirection: ROW, alignItems: 'center', justifyContent: 'center', gap: 7, paddingHorizontal: 13, backgroundColor: C.primary, borderRadius: 12, shadowColor: C.primary, shadowOpacity: 0.18, shadowRadius: 6, elevation: 2 }}>
+            <TouchableOpacity onPress={exportPdf} activeOpacity={0.82} style={{ minHeight: 38, flexDirection: ROW, alignItems: 'center', justifyContent: 'center', gap: 7, paddingHorizontal: 10, backgroundColor: C.primary, borderRadius: 12, shadowColor: C.primary, shadowOpacity: 0.18, shadowRadius: 6, elevation: 2 }}>
               <Ionicons name="document-text-outline" size={19} color="#fff" />
               <T style={{ color: '#fff', fontWeight: '900', fontSize: 12 }}>گزارش PDF</T>
             </TouchableOpacity>
           </View>
-          <View style={{ flexDirection: ROW, gap: 7, marginTop: 10, flexWrap: 'wrap' }}>{[['all','تمام دوره'],['week','هفتگی'],['month','ماه جاری'],['custom','بازه دلخواه']].map(([v,label]) => <TouchableOpacity key={v} onPress={() => setQuickRange(v)} style={{ paddingHorizontal: 11, paddingVertical: 7, borderRadius: 18, backgroundColor: rangeMode===v ? C.primary : C.card, borderWidth: 1, borderColor: rangeMode===v ? C.primary : C.border }}><T style={{ color: rangeMode===v ? '#fff' : C.text, fontSize: 11, fontWeight: '800' }}>{label}</T></TouchableOpacity>)}</View>
+          <View style={{ flexDirection: ROW, gap: 6, marginTop: 7, flexWrap: 'wrap' }}>{[['all','تمام دوره'],['week','هفتگی'],['month','ماه جاری'],['custom','بازه دلخواه']].map(([v,label]) => <TouchableOpacity key={v} onPress={() => setQuickRange(v)} style={{ paddingHorizontal: 11, paddingVertical: 7, borderRadius: 18, backgroundColor: rangeMode===v ? C.primary : C.card, borderWidth: 1, borderColor: rangeMode===v ? C.primary : C.border }}><T style={{ color: rangeMode===v ? '#fff' : C.text, fontSize: 11, fontWeight: '800' }}>{label}</T></TouchableOpacity>)}</View>
           {rangeMode === 'custom' ? <View style={{ marginTop: 10, gap: 8 }}><TouchableOpacity onPress={() => openRangeCalendar('start')} style={{ minHeight: 52, paddingHorizontal: 12, borderRadius: 11, borderWidth: 1, borderColor: calendarField === 'start' && showDateCalendar ? C.primary : C.border, backgroundColor: C.card, flexDirection: ROW, alignItems: 'center', justifyContent: 'space-between' }}><View><T style={{ color: C.primary, fontSize: 11, fontWeight: '900' }}>از تاریخ</T><T style={{ color: C.text, fontSize: 13, fontWeight: '800', marginTop: 3 }}>{fromDate ? faDate(fromDate) : 'برای انتخاب تاریخ شروع کلیک کنید'}</T></View><Ionicons name="calendar-outline" size={21} color={C.primary}/></TouchableOpacity><TouchableOpacity onPress={() => { if (!fromDate) { if (notify) notify('ابتدا تاریخ شروع را انتخاب کنید.', 'error'); return; } openRangeCalendar('end'); }} style={{ minHeight: 52, paddingHorizontal: 12, borderRadius: 11, borderWidth: 1, borderColor: calendarField === 'end' && showDateCalendar ? C.green : C.border, backgroundColor: C.card, flexDirection: ROW, alignItems: 'center', justifyContent: 'space-between' }}><View><T style={{ color: C.green, fontSize: 11, fontWeight: '900' }}>تا تاریخ</T><T style={{ color: C.text, fontSize: 13, fontWeight: '800', marginTop: 3 }}>{toDate ? faDate(toDate) : 'برای انتخاب تاریخ پایان کلیک کنید'}</T></View><Ionicons name="calendar-outline" size={21} color={C.green}/></TouchableOpacity><TouchableOpacity onPress={() => { setFromDate(''); setToDate(''); setPage(0); openRangeCalendar('start'); }} style={{ alignSelf: 'flex-start', paddingVertical: 4 }}><T style={{ color: C.red, fontSize: 11, fontWeight: '800' }}>پاک‌کردن بازه</T></TouchableOpacity></View> : null}
           <View style={S.searchBox}><Ionicons name="search" size={18} color={C.muted} /><TextInput value={toFa(q)} onChangeText={(v) => { setQ(toEn(v)); setPage(0); }} placeholder="جستجو در معاملات..." placeholderTextColor="#94A3B8" style={{ flex: 1, textAlign: 'right', color: C.text, paddingVertical: 8, fontSize: 13.5 }} />{q ? <TouchableOpacity onPress={() => { setQ(''); setPage(0); }}><Ionicons name="close-circle" size={18} color={C.muted} /></TouchableOpacity> : null}</View>
         </View>
