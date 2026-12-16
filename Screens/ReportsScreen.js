@@ -6,7 +6,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { C, ROW, PERIODS, rangeFor, parseJ, todayJ, addDaysJ, displayJ, toFa, toEn, fmt, faDate, longDate, txInfo, TYPE_META, buildReport, buildHtml, useCur } from '../constants';
 import { S } from '../styles';
-import { T, Card, Btn, Chips, Field, Input, SectionTitle } from '../components';
+import { BackButton, T, Card, Btn, Chips, Field, Input, SectionTitle } from '../components';
 
 function Bars({ obj, color, total }) {
   const entries = Object.entries(obj).sort((a, b) => b[1] - a[1]);
@@ -87,10 +87,7 @@ function Reports({ data, balances, notify, onBack }) {
     <View style={{ flex: 1 }}>
       <View style={[S.pageHead, { paddingTop: insets.top + 10 }]}>
         <View style={{ flexDirection: ROW, justifyContent: 'space-between', alignItems: 'center', marginBottom: 8, gap: 8 }}>
-          <TouchableOpacity onPress={onBack} activeOpacity={0.82} accessibilityRole="button" accessibilityLabel="برگشت به صفحه اصلی" style={{ flexDirection: ROW, alignItems: 'center', justifyContent: 'center', gap: 7, minHeight: 38, paddingHorizontal: 13, borderRadius: 20, backgroundColor: C.card, borderWidth: 1, borderColor: 'rgba(255,255,255,0.85)', shadowColor: '#102B55', shadowOpacity: 0.16, shadowRadius: 7, shadowOffset: { width: 0, height: 3 }, elevation: 4 }}>
-  <Ionicons name="arrow-forward" size={17} color={C.primary} />
-  <T style={{ color: C.primary, fontWeight: '800', fontSize: 11.5 }}>برگشت به صفحه اصلی</T>
-</TouchableOpacity>
+          <BackButton onPress={onBack} />
           <TouchableOpacity onPress={exportPdf} disabled={busy || customErr} style={{ flexDirection: ROW, alignItems: 'center', gap: 6, paddingHorizontal: 12, paddingVertical: 10, backgroundColor: C.card, borderRadius: 11, opacity: busy || customErr ? 0.55 : 1 }}>
             <Ionicons name="download-outline" size={18} color={C.primary} />
             <T style={{ color: C.primary, fontSize: 12, fontWeight: '900' }}>{busy ? 'در حال آماده‌سازی...' : 'دانلود PDF'}</T>
