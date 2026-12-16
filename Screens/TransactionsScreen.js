@@ -3,6 +3,7 @@ import * as Print from 'expo-print';
 import * as Sharing from 'expo-sharing';
 import html2pdf from 'html2pdf.js';
 import { Platform } from 'react-native';
+import { WebView } from 'react-native-webview';
 import { View, TextInput, TouchableOpacity, ScrollView, FlatList, Modal } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -27,6 +28,7 @@ function Transactions({ data, sorted, onEdit, onDelete, initialFilter = 'all', o
   const [calendarMonth, setCalendarMonth] = useState(() => todayJ().slice(0, 7));
   const [pendingPdf, setPendingPdf] = useState(null);
   const [pdfActionsVisible, setPdfActionsVisible] = useState(false);
+  const [pdfPreviewVisible, setPdfPreviewVisible] = useState(false);
   const pageSize = 15;
   const exportPdf = async () => {
     try {
@@ -58,14 +60,14 @@ function Transactions({ data, sorted, onEdit, onDelete, initialFilter = 'all', o
         document.body.appendChild(reportNode);
         try {
           const pdfBlob = await html2pdf().set({ margin: 0, filename: fileName + '.pdf', image: { type: 'jpeg', quality: 0.98 }, html2canvas: { scale: 2, useCORS: true, backgroundColor: '#ffffff' }, jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' } }).from(reportNode).outputPdf('blob');
-          setPendingPdf({ blob: pdfBlob, title, fileName });
+          setPendingPdf({ blob: pdfBlob, title, fileName, html });
           setPdfActionsVisible(true);
         } finally {
           document.body.removeChild(reportNode);
         }
       } else {
         const file = await Print.printToFileAsync({ html });
-        setPendingPdf({ uri: file.uri, title, fileName });
+        setPendingPdf({ uri: file.uri, title, fileName, html });
         setPdfActionsVisible(true);
       }
     } catch (e) { if (notify) notify('ساخت گزارش PDF ناموفق بود: ' + (e.message || 'خطا'), 'error'); }
@@ -175,9 +177,33 @@ function Transactions({ data, sorted, onEdit, onDelete, initialFilter = 'all', o
             <View style={{ backgroundColor: C.card, borderRadius: 18, padding: 20, borderWidth: 1, borderColor: C.border }}>
               <View style={{ alignItems: 'center', marginBottom: 15 }}><Ionicons name="document-text" size={42} color={C.primary}/><T style={{ color: C.text, fontSize: 16, fontWeight: '900', marginTop: 8 }}>گزارش PDF آماده است</T><T style={{ color: C.muted, fontSize: 11, textAlign: 'center', marginTop: 5 }}>{pendingPdf?.title || 'گزارش معاملات'}</T></View>
               <TouchableOpacity onPress={async () => { if (!pendingPdf) return; try { if (Platform.OS === 'web' && pendingPdf.blob) { const url=URL.createObjectURL(pendingPdf.blob); const link=document.createElement('a'); link.href=url; link.download=pendingPdf.fileName+'.pdf'; link.click(); URL.revokeObjectURL(url); } else if (await Sharing.isAvailableAsync()) await Sharing.shareAsync(pendingPdf.uri, { mimeType: 'application/pdf', UTI: 'com.adobe.pdf', dialogTitle: 'ذخیره گزارش PDF' }); else if (notify) notify('امکان ذخیره‌سازی در این دستگاه فعال نیست.', 'error'); } catch (e) { if (notify) notify('ذخیره فایل انجام نشد: ' + (e.message || 'خطا'), 'error'); } }} style={{ minHeight: 48, borderRadius: 11, backgroundColor: C.primary, flexDirection: ROW, alignItems: 'center', justifyContent: 'center', gap: 9, marginBottom: 10 }}><Ionicons name="download-outline" size={19} color="#fff"/><T style={{ color: '#fff', fontSize: 13, fontWeight: '900' }}>ذخیره PDF</T></TouchableOpacity>
-              <TouchableOpacity onPress={async () => { if (!pendingPdf) return; try { if (Platform.OS === 'web' && pendingPdf.blob) { const url=URL.createObjectURL(pendingPdf.blob); window.open(url, '_blank', 'noopener,noreferrer'); setTimeout(() => URL.revokeObjectURL(url), 60000); } else { await Print.printAsync({ uri: pendingPdf.uri }); } } catch (e) { if (notify) notify('بازکردن پیش‌نمایش PDF ناموفق بود: ' + (e.message || 'خطا'), 'error'); } }} style={{ minHeight: 48, borderRadius: 11, backgroundColor: C.card, borderWidth: 1, borderColor: C.primary, flexDirection: ROW, alignItems: 'center', justifyContent: 'center', gap: 9, marginBottom: 10 }}><Ionicons name="eye-outline" size={19} color={C.primary}/><T style={{ color: C.primary, fontSize: 13, fontWeight: '900' }}>پیش‌نمایش PDF</T></TouchableOpacity>
+              <TouchableOpacity onPress={() => { if (!pendingPdf) return; if (Platform.OS === 'web' && pendingPdf.blob) { const url=URL.createObjectURL(pendingPdf.blob); window.open(url, '_blank', 'noopener,noreferrer'); setTimeout(() => URL.revokeObjectURL(url), 60000); } else { setPdfActionsVisible(false); setPdfPreviewVisible(true); } }} style={{ minHeight: 48, borderRadius: 11, backgroundColor: C.card, borderWidth: 1, borderColor: C.primary, flexDirection: ROW, alignItems: 'center', justifyContent: 'center', gap: 9, marginBottom: 10 }}><Ionicons name="eye-outline" size={19} color={C.primary}/><T style={{ color: C.primary, fontSize: 13, fontWeight: '900' }}>پیش‌نمایش PDF</T></TouchableOpacity>
               <TouchableOpacity onPress={async () => { if (!pendingPdf) return; try { if (Platform.OS === 'web' && pendingPdf.blob) { const file=new File([pendingPdf.blob], pendingPdf.fileName+'.pdf', { type:'application/pdf' }); if (navigator.canShare && navigator.canShare({ files:[file] })) await navigator.share({ files:[file], title:pendingPdf.title }); else if (notify) notify('اشتراک‌گذاری فایل در این مرورگر پشتیبانی نمی‌شود؛ ابتدا PDF را ذخیره و سپس از واتساپ ارسال کنید.', 'error'); } else if (await Sharing.isAvailableAsync()) await Sharing.shareAsync(pendingPdf.uri, { mimeType: 'application/pdf', UTI: 'com.adobe.pdf', dialogTitle: 'اشتراک‌گذاری گزارش PDF' }); else if (notify) notify('امکان اشتراک‌گذاری در این دستگاه فعال نیست.', 'error'); } catch (e) { if (notify) notify('اشتراک‌گذاری انجام نشد: ' + (e.message || 'خطا'), 'error'); } }} style={{ minHeight: 48, borderRadius: 11, backgroundColor: C.green, flexDirection: ROW, alignItems: 'center', justifyContent: 'center', gap: 9 }}><Ionicons name="share-social-outline" size={19} color="#fff"/><T style={{ color: '#fff', fontSize: 13, fontWeight: '900' }}>اشتراک‌گذاری در واتساپ و برنامه‌ها</T></TouchableOpacity>
               <TouchableOpacity onPress={() => setPdfActionsVisible(false)} style={{ alignItems: 'center', paddingTop: 14 }}><T style={{ color: C.muted, fontSize: 12, fontWeight: '800' }}>بستن</T></TouchableOpacity>
+            </View>
+          </View>
+        </Modal>
+        <Modal visible={pdfPreviewVisible} animationType="slide" onRequestClose={() => { setPdfPreviewVisible(false); setPdfActionsVisible(true); }}>
+          <View style={{ flex: 1, backgroundColor: '#F1F5F9', paddingTop: insets.top, paddingBottom: insets.bottom }}>
+            <View style={{ minHeight: 54, paddingHorizontal: 14, flexDirection: ROW, alignItems: 'center', justifyContent: 'space-between', backgroundColor: C.card, borderBottomWidth: 1, borderColor: C.border }}>
+              <TouchableOpacity onPress={() => { setPdfPreviewVisible(false); setPdfActionsVisible(true); }} style={{ flexDirection: ROW, alignItems: 'center', gap: 6, padding: 8 }}>
+                <Ionicons name="close" size={22} color={C.text}/><T style={{ color: C.text, fontWeight: '800' }}>بستن</T>
+              </TouchableOpacity>
+              <T style={{ color: C.text, fontSize: 14, fontWeight: '900', flex: 1, textAlign: 'right' }}>پیش‌نمایش گزارش PDF</T>
+            </View>
+            {pendingPdf?.html ? <WebView
+              key={pendingPdf.fileName}
+              originWhitelist={['*']}
+              source={{ html: pendingPdf.html }}
+              javaScriptEnabled={false}
+              domStorageEnabled={false}
+              setSupportMultipleWindows={false}
+              style={{ flex: 1, backgroundColor: '#FFFFFF' }}
+              startInLoadingState
+              renderLoading={() => <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: '#FFFFFF' }}><T style={{ color: '#334155' }}>در حال نمایش گزارش...</T></View>}
+            /> : <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}><T style={{ color: C.text }}>پیش‌نمایش در دسترس نیست.</T></View>}
+            <View style={{ flexDirection: ROW, gap: 10, padding: 12, backgroundColor: C.card, borderTopWidth: 1, borderColor: C.border }}>
+              <TouchableOpacity onPress={() => { setPdfPreviewVisible(false); setPdfActionsVisible(true); }} style={{ flex: 1, minHeight: 44, borderRadius: 10, borderWidth: 1, borderColor: C.primary, alignItems: 'center', justifyContent: 'center' }}><T style={{ color: C.primary, fontWeight: '900' }}>بازگشت به گزینه‌ها</T></TouchableOpacity>
             </View>
           </View>
         </Modal>
