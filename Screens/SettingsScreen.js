@@ -199,7 +199,7 @@ function Settings({ data, setData, notify, confirm, onBack, backLabel = 'باز�
               { id: 'amber', label: 'کهربایی گرم', color: '#C56A12', bg: '#FFF0D9', icon: 'sunny' },
               { id: 'light', label: 'فیروزه‌ای آرام', color: '#0F766E', bg: '#E6FFFB', icon: 'flower' },
             ].map((item) => (
-              <TouchableOpacity key={item.id} onPress={() => onThemeChange && onThemeChange(item.id)} style={{ width: '48%', padding: 10, borderRadius: 13, borderWidth: 2, borderColor: theme === item.id ? item.color : C.border, backgroundColor: item.bg }}>
+              <TouchableOpacity key={item.id} onPress={() => onThemeChange && onThemeChange(item.id)} style={{ width: '48%', padding: 10, borderRadius: 13, borderWidth: 2, borderColor: theme === item.id ? item.color : C.border, backgroundColor: isDark ? '#1E293B' : item.bg }}>
                 <View style={{ flexDirection: ROW, alignItems: 'center', justifyContent: 'space-between' }}>
                   <View style={{ width: 34, height: 34, borderRadius: item.id === 'purple' ? 17 : item.id === 'amber' ? 8 : 12, backgroundColor: item.color, alignItems: 'center', justifyContent: 'center', transform: item.id === 'purple' ? [{ rotate: '45deg' }] : [] }}><Ionicons name={item.icon} size={18} color="#fff" /></View>
                   {theme === item.id ? <Ionicons name="checkmark-circle" color={item.color} size={19} /> : null}
@@ -222,7 +222,7 @@ function Settings({ data, setData, notify, confirm, onBack, backLabel = 'باز�
               { id: 'minimal', label: 'ساده', icon: 'ellipse-outline', bg: '#E8F5EF', shape: 4 },
             ].map((item) => (
               <TouchableOpacity key={item.id} onPress={() => onIconStyleChange && onIconStyleChange(item.id)} style={{ width: '48%', padding: 11, borderRadius: 13, borderWidth: 2, borderColor: iconStyle === item.id ? C.primary : C.border, backgroundColor: iconStyle === item.id ? C.primarySoft : C.card, flexDirection: ROW, alignItems: 'center', gap: 8 }}>
-                <View style={{ width: 42, height: 42, borderRadius: item.shape, backgroundColor: item.bg, alignItems: 'center', justifyContent: 'center' }}><Ionicons name={item.icon} size={item.id === 'minimal' ? 19 : item.id === 'colorful' ? 27 : 23} color={item.id === 'colorful' ? '#E87932' : C.primary} /></View>
+                <View style={{ width: 42, height: 42, borderRadius: item.shape, backgroundColor: isDark ? '#263449' : item.bg, alignItems: 'center', justifyContent: 'center' }}><Ionicons name={item.icon} size={item.id === 'minimal' ? 19 : item.id === 'colorful' ? 27 : 23} color={item.id === 'colorful' ? '#E87932' : C.primary} /></View>
                 <View style={{ flex: 1 }}>
                   <T style={{ fontSize: 11.5, fontWeight: '800' }}>{item.label}</T>
                   {iconStyle === item.id ? <T style={{ color: C.primary, fontSize: 10 }}>انتخاب شده</T> : null}
