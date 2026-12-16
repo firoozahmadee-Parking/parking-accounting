@@ -5,7 +5,7 @@ import { Platform } from 'react-native';
 import { View, TextInput, TouchableOpacity, ScrollView, FlatList } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { C, ROW, TYPE_META, ACC_OPTS, toEn, toFa, txInfo, faDate, todayJ, longDate, fmt, esc, useCur } from '../constants';
+import { C, ROW, TYPE_META, ACC_OPTS, toEn, toFa, txInfo, faDate, todayJ, longDate, fmt, esc, useCur, addDaysJ } from '../constants';
 import { S } from '../styles';
 import { T, Empty, TxItem, BackButton } from '../components';
 import { useLanguage, translate } from '../i18n';
@@ -18,6 +18,9 @@ function Transactions({ data, sorted, onEdit, onDelete, initialFilter = 'all', o
   const [typeF, setTypeF] = useState(initialFilter);
   const [accF, setAccF] = useState('all');
   const [page, setPage] = useState(0);
+  const [fromDate, setFromDate] = useState('');
+  const [toDate, setToDate] = useState('');
+  const [rangeMode, setRangeMode] = useState('all');
   const pageSize = 15;
   const exportPdf = async () => {
     try {
@@ -58,10 +61,12 @@ function Transactions({ data, sorted, onEdit, onDelete, initialFilter = 'all', o
       return toEn(hay).includes(s);
     });
   }, [sorted, q, typeF, accF, cn]);
-  const reportRows = useMemo(() => sorted.filter((tx) => ['income', 'expense', 'transfer'].includes(tx.type)), [sorted]);
-  const pageCount = Math.max(1, Math.ceil(reportRows.length / pageSize));
-  const pageRows = reportRows.slice(page * pageSize, (page + 1) * pageSize);
-  const visiblePageRows = pageRows.filter((tx) => { if (!q.trim()) return true; const info = txInfo(tx, cn); return toEn([tx.note,tx.category,tx.date,faDate(tx.date),tx.amount,tx.currency,info.title].join(' ')).toLowerCase().includes(toEn(q).trim().toLowerCase()); });
+  const reportRows = useMemo(() => sorted.filter((tx) => ['income', 'expense', 'transfer'].includes(tx.type) && (!fromDate || tx.date >= toEn(fromDate).replace(/-/g,'/')) && (!toDate || tx.date <= toEn(toDate).replace(/-/g,'/'))), [sorted, fromDate, toDate]);
+  const reportRowsFiltered = useMemo(() => reportRows.filter((tx) => { if (!q.trim()) return true; const info=txInfo(tx,cn); return toEn([tx.note,tx.category,tx.date,faDate(tx.date),tx.amount,tx.currency,info.title].join(' ')).toLowerCase().includes(toEn(q).trim().toLowerCase()); }), [reportRows,q,cn]);
+  const pageCount = Math.max(1, Math.ceil(reportRowsFiltered.length / pageSize));
+  const pageRows = reportRowsFiltered.slice(page * pageSize, (page + 1) * pageSize);
+  const visiblePageRows = pageRows;
+  const reportPeriodTitle = fromDate || toDate ? 'از تاریخ ' + (fromDate || 'ابتدای ثبت‌ها') + ' تا تاریخ ' + (toDate || 'امروز') : rangeMode === 'week' ? 'گزارش هفتگی' : rangeMode === 'month' ? 'گزارش ماه ' + longDate(todayJ()).split(' ').slice(1).join(' ') : 'تمام دوره ثبت‌شده';
   const reportTotals = useMemo(() => { const cur=data.mainCurrency; let income=0,expense=0,paid=0,received=0; reportRows.forEach((tx)=>{ if((tx.currency||'AFN')!==cur)return; const amount=Number(tx.amount)||0; if(tx.type==='income')income+=amount; if(tx.type==='expense')expense+=amount; if(tx.type==='transfer'&&tx.account==='cash')paid+=amount; if(tx.type==='transfer'&&tx.account==='exchange')received+=amount; }); return {income,expense,paid,received,exchangeBalance:balances?.exchange?.[cur]||0,currency:cn(cur)}; },[reportRows,data.mainCurrency,balances,cn]);
 
 
@@ -83,7 +88,7 @@ function Transactions({ data, sorted, onEdit, onDelete, initialFilter = 'all', o
           <ScrollView horizontal showsHorizontalScrollIndicator contentContainerStyle={{ minWidth: widths.reduce((a,b) => a+b, 0) }}>
             <View style={{ borderTopLeftRadius: 10, borderTopRightRadius: 10, overflow: 'hidden', borderTopWidth: 1, borderRightWidth: 1, borderColor: C.border }}>
               <View style={{ flexDirection: 'row-reverse' }}>{['تاریخ','مقدار پول','نوع انتقال','موضوع انتقال','توضیحات'].map((x,i) => headerCell(x,widths[i]))}</View>
-              {visiblePageRows.map((tx) => { const meta=TYPE_META[tx.type]||TYPE_META.transfer; const amount=fmt(tx.amount)+' '+cn(tx.currency||'AFN'); return <View key={tx.id} style={{ flexDirection:'row-reverse',backgroundColor:C.card }}>{cell(faDate(tx.date),widths[0])}{cell(amount,widths[1],{color:meta.color,fontWeight:'800'})}{cell(typeLabel(tx),widths[2],{color:meta.color,fontWeight:'800'})}{cell(topicLabel(tx),widths[3])}{cell(tx.note,widths[4])}</View>; })}
+              {visiblePageRows.map((tx) => { const meta=TYPE_META[tx.type]||TYPE_META.transfer; const amount=fmt(tx.amount)+' '+cn(tx.currency||'AFN'); return <View key={tx.id} style={{ flexDirection:'row-reverse',backgroundColor:C.card }}>{cell(faDate(tx.date),widths[0])}{cell(amount,widths[1],{color:meta.color,fontWeight:'800'})}{cell(typeLabel(tx),widths[2],{color:meta.color,fontWeight:'800'})}{cell(topicLabel(tx),widths[3])}<View style={{width:widths[4],minHeight:48,padding:8,borderLeftWidth:1,borderBottomWidth:1,borderColor:C.border,justifyContent:'center'}}><T style={{color:C.text,fontSize:11.5,lineHeight:18}}>{tx.note||'—'}</T><View style={{flexDirection:ROW,gap:14,marginTop:7}}><TouchableOpacity onPress={()=>onEdit(tx)} style={{flexDirection:ROW,alignItems:'center',gap:4}}><Ionicons name="create-outline" size={16} color={C.primary}/><T style={{fontSize:10,color:C.primary,fontWeight:'800'}}>ویرایش</T></TouchableOpacity><TouchableOpacity onPress={()=>onDelete(tx)} style={{flexDirection:ROW,alignItems:'center',gap:4}}><Ionicons name="trash-outline" size={16} color={C.red}/><T style={{fontSize:10,color:C.red,fontWeight:'800'}}>حذف</T></TouchableOpacity></View></View></View>; })}
             </View>
           </ScrollView>
           {visiblePageRows.length===0 ? <Empty icon="search-outline" text="در این صفحه معامله‌ای پیدا نشد." /> : null}
@@ -92,7 +97,7 @@ function Transactions({ data, sorted, onEdit, onDelete, initialFilter = 'all', o
             <T style={{color:C.text,fontWeight:'900'}}>صفحه {toFa(page+1)} از {toFa(pageCount)}</T>
             <TouchableOpacity disabled={page>=pageCount-1} onPress={()=>setPage((p)=>Math.min(pageCount-1,p+1))} style={{padding:8,opacity:page>=pageCount-1?0.35:1}}><T style={{color:C.primary,fontWeight:'800'}}>صفحه بعد</T></TouchableOpacity>
           </View>
-          <T style={{color:C.muted,fontSize:11,marginTop:5,textAlign:'center'}}>تعداد معاملات: {toFa(reportRows.length)}</T>
+          <T style={{color:C.muted,fontSize:11,marginTop:5,textAlign:'center'}}>تعداد معاملات: {toFa(reportRowsFiltered.length)}</T>
           <View style={{marginTop:14,padding:13,borderRadius:15,backgroundColor:C.card,borderWidth:1,borderColor:C.border}}>
             <T style={{fontSize:15,fontWeight:'900',marginBottom:10}}>خلاصه مجموع معاملات</T>
             {[['مجموع درآمد',reportTotals.income,C.green],['مجموع مصارف',reportTotals.expense,C.red],['مجموع دریافت از صرافی',reportTotals.received,C.violet],['مجموع پرداخت به صرافی',reportTotals.paid,C.violet],['موجودی فعلی صرافی',reportTotals.exchangeBalance,C.primary]].map(([label,value,color])=><View key={label} style={{flexDirection:ROW,justifyContent:'space-between',paddingVertical:8,borderTopWidth:1,borderColor:C.border}}><T style={{color:C.text,fontSize:12,fontWeight:'700'}}>{label}</T><T style={{color,fontSize:13,fontWeight:'900'}}>{fmt(value)} {reportTotals.currency}</T></View>)}
