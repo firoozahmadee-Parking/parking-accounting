@@ -71,14 +71,14 @@ function ManagerLedger({ data, setData, notify, onBack, profile }) {
 
   return (
     <View style={{flex:1, backgroundColor:C.bg}}>
-      <View style={[S.pageHead,{paddingTop:insets.top+10}]}>
-        <View style={{flexDirection:ROW,alignItems:'center',justifyContent:'space-between',marginBottom:8}}>
+      <View style={[S.pageHead,{paddingTop:insets.top+5,paddingBottom:10,gap:2}]}>
+        <View style={{flexDirection:ROW,alignItems:'center',justifyContent:'space-between',marginBottom:2}}>
           <BackButton onPress={view === 'list' ? onBack : () => { resetForm(); setView('list'); }} />
           <Ionicons name="person-circle-outline" size={27} color="#fff"/>
         </View>
-        <T style={S.bismillah}>بسم الله الرحمن الرحیم</T>
-        <T style={S.pageTitle}>{title}</T>
-        <T style={{color:'#E2E8F0',fontSize:12}}>ثبت و گزارش مستقل درآمدها و مصارف شخصی</T>
+        <T style={[S.bismillah,{fontSize:11,marginBottom:1}]}>بسم الله الرحمن الرحیم</T>
+        <T style={[S.pageTitle,{fontSize:17,lineHeight:22}]} numberOfLines={1}>{title}</T>
+        <T style={{color:'#E2E8F0',fontSize:10.5,marginTop:1}}>ثبت و گزارش مستقل درآمدها و مصارف شخصی</T>
       </View>
       <ScrollView contentContainerStyle={{padding:15,paddingBottom:30}} keyboardShouldPersistTaps="handled">
         {view === 'form' ? (
