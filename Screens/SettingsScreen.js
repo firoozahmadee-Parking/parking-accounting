@@ -81,7 +81,7 @@ function Settings({ data, setData, notify, confirm, onBack, backLabel = 'باز�
     try {
       const payload = { app: 'ParkingG', version: 2, exportedAt: new Date().toISOString(), ...data };
       await Share.share({ message: JSON.stringify(payload), title: 'پشتیبان حسابداری پارکینگ' });
-      notify('متن پشتیبان آماده اشتراک‌گذاری شد. آن را در فایل یا رایانامه خود ذخیره کنید.');
+      notify('متن پشتیبان آماده اشتراک‌گذاری شد. آن را در پرونده یا رایانامه خود ذخیره کنید.');
     } catch (e) {
       notify('خطا در پشتیبان‌گیری: ' + (e && e.message ? e.message : 'نامشخص'), 'error');
     }
@@ -175,7 +175,7 @@ function Settings({ data, setData, notify, confirm, onBack, backLabel = 'باز�
 
         <Card style={{ padding: 14, marginBottom: 12 }}>
           <T style={{ fontWeight: '900', fontSize: 15, marginBottom: 4 }}>پنج شیوه نماد</T>
-          <T style={{ color: C.muted, fontSize: 11.5, marginBottom: 12 }}>سبک دلخواه نمادها را برای دکمه‌های صفحه اصلی انتخاب کنید.</T>
+          <T style={{ color: C.muted, fontSize: 11.5, marginBottom: 12 }}>شیوه دلخواه نمادها را برای دکمه‌های صفحه اصلی انتخاب کنید.</T>
           <View style={{ flexDirection: ROW, flexWrap: 'wrap', gap: 9 }}>
             {[
               { id: 'classic', label: 'کلاسیک', icon: 'wallet', bg: '#EAF1FF', shape: 10 },
