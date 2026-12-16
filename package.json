@@ -19,7 +19,8 @@
     "react-native": "0.83.2",
     "react-native-safe-area-context": "~5.6.0",
     "expo-image-picker": "~56.0.25",
-    "html2pdf.js": "^0.10.3"
+    "html2pdf.js": "^0.10.3",
+    "react-native-webview": "13.16.1"
   },
   "devDependencies": {
     "expo-doctor": "^1.17.0"
