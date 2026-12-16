@@ -24,7 +24,7 @@ function Transactions({ data, sorted, onEdit, onDelete, initialFilter = 'all', o
   const pageSize = 15;
   const exportPdf = async () => {
     try {
-      // گرفتن گزارش چاپی باید تمام پیشینه بخش انتخاب‌شده را شامل شود؛ نه فقط نتایج جستجو یا حساب انتخاب‌شده.
+      // گرفتن دانلود PDF باید تمام پیشینه بخش انتخاب‌شده را شامل شود؛ نه فقط نتایج جستجو یا حساب انتخاب‌شده.
       const exportRows = allTransactions ? sorted.filter((tx) => ['income', 'expense', 'transfer'].includes(tx.type)) : sorted.filter((tx) => typeF === 'all' || tx.type === typeF);
       const rows = exportRows.map((tx) => { const info = txInfo(tx, cn); const amountText = (info.lines || []).map((line) => line.t).join(' / ') || (tx.amount != null ? fmt(tx.amount) + ' افغانی' : '—'); return '<tr><td>' + faDate(tx.date) + '</td><td>' + esc(amountText) + '</td><td>' + esc(tx.category || info.title) + '</td><td class="details">' + esc(tx.note || '—') + '</td></tr>'; }).join('');
       const title = typeF === 'income' ? 'لیست کامل درآمد پارکینگ' : typeF === 'expense' ? 'لیست کامل مصارف پارکینگ' : typeF === 'transfer' ? 'لیست کامل صرافی پارکینگ' : typeF === 'exchange' ? 'لیست کامل تبدیل ارز' : 'لیست کامل معاملات پارکینگ';
@@ -70,6 +70,8 @@ function Transactions({ data, sorted, onEdit, onDelete, initialFilter = 'all', o
   const reportTotals = useMemo(() => { const cur=data.mainCurrency; let income=0,expense=0,paid=0,received=0; reportRows.forEach((tx)=>{ if((tx.currency||'AFN')!==cur)return; const amount=Number(tx.amount)||0; if(tx.type==='income')income+=amount; if(tx.type==='expense')expense+=amount; if(tx.type==='transfer'&&tx.account==='cash')paid+=amount; if(tx.type==='transfer'&&tx.account==='exchange')received+=amount; }); return {income,expense,paid,received,exchangeBalance:balances?.exchange?.[cur]||0,currency:cn(cur)}; },[reportRows,data.mainCurrency,balances,cn]);
 
 
+  const setQuickRange = (mode) => { setRangeMode(mode); setPage(0); if (mode === 'all') { setFromDate(''); setToDate(''); } if (mode === 'week') { setFromDate(addDaysJ(todayJ(), -6)); setToDate(todayJ()); } if (mode === 'month') { const p=todayJ().split('/'); setFromDate(p[0]+'/'+p[1]+'/01'); setToDate(todayJ()); } if (mode === 'custom') { setFromDate(''); setToDate(''); } };
+
   if (allTransactions) {
     const widths = [112, 130, 125, 165, 220];
     const cell = (value, width, extra = {}) => <View style={{ width, minHeight: 48, paddingHorizontal: 9, paddingVertical: 8, justifyContent: 'center', borderLeftWidth: 1, borderBottomWidth: 1, borderColor: C.border }}><T style={{ color: extra.color || C.text, fontSize: 11.5, lineHeight: 19, fontWeight: extra.fontWeight || '500' }}>{value || '—'}</T></View>;
@@ -82,6 +84,8 @@ function Transactions({ data, sorted, onEdit, onDelete, initialFilter = 'all', o
           <View style={{ flexDirection: ROW, alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 }}><T style={S.bismillah}>بسم الله الرحمن الرحیم</T><BackButton onPress={onBack} /></View>
           <View style={{ flexDirection: ROW, alignItems: 'center', justifyContent: 'space-between' }}><T style={S.pageTitle}>لیست کامل معاملات</T><TouchableOpacity onPress={exportPdf} style={{ padding: 9, backgroundColor: C.primary, borderRadius: 9 }}><T style={{ color: '#fff', fontWeight: '800', fontSize: 11 }}>گزارش چاپی</T></TouchableOpacity></View>
           <T style={{ color: C.muted, fontSize: 11, marginTop: 5 }}>فقط درآمد، مصارف و انتقالات صرافی</T>
+          <View style={{ flexDirection: ROW, gap: 7, marginTop: 10, flexWrap: 'wrap' }}>{[['all','تمام دوره'],['week','هفتگی'],['month','ماه جاری'],['custom','بازه دلخواه']].map(([v,label]) => <TouchableOpacity key={v} onPress={() => setQuickRange(v)} style={{ paddingHorizontal: 11, paddingVertical: 7, borderRadius: 18, backgroundColor: rangeMode===v ? C.primary : C.card, borderWidth: 1, borderColor: rangeMode===v ? C.primary : C.border }}><T style={{ color: rangeMode===v ? '#fff' : C.text, fontSize: 11, fontWeight: '800' }}>{label}</T></TouchableOpacity>)}</View>
+          {rangeMode === 'custom' ? <View style={{ flexDirection: ROW, gap: 8, marginTop: 8 }}><View style={{ flex: 1 }}><T style={{ fontSize: 10, color: C.muted }}>از تاریخ (سال/ماه/روز)</T><TextInput value={toFa(fromDate)} onChangeText={(v) => { setFromDate(toEn(v).replace(/-/g,'/')); setPage(0); }} placeholder="۱۴۰۵/۰۹/۰۱" placeholderTextColor={C.muted} style={{ backgroundColor: C.card, borderWidth: 1, borderColor: C.border, borderRadius: 9, padding: 9, color: C.text, textAlign: 'center' }} /></View><View style={{ flex: 1 }}><T style={{ fontSize: 10, color: C.muted }}>تا تاریخ (سال/ماه/روز)</T><TextInput value={toFa(toDate)} onChangeText={(v) => { setToDate(toEn(v).replace(/-/g,'/')); setPage(0); }} placeholder="۱۴۰۵/۰۹/۳۰" placeholderTextColor={C.muted} style={{ backgroundColor: C.card, borderWidth: 1, borderColor: C.border, borderRadius: 9, padding: 9, color: C.text, textAlign: 'center' }} /></View></View> : null}
           <View style={S.searchBox}><Ionicons name="search" size={18} color={C.muted} /><TextInput value={toFa(q)} onChangeText={(v) => { setQ(toEn(v)); setPage(0); }} placeholder="جستجو در معاملات..." placeholderTextColor="#94A3B8" style={{ flex: 1, textAlign: 'right', color: C.text, paddingVertical: 8, fontSize: 13.5 }} />{q ? <TouchableOpacity onPress={() => { setQ(''); setPage(0); }}><Ionicons name="close-circle" size={18} color={C.muted} /></TouchableOpacity> : null}</View>
         </View>
         <ScrollView style={{ flex: 1 }} contentContainerStyle={{ padding: 10, paddingBottom: 20 }}>
@@ -102,7 +106,7 @@ function Transactions({ data, sorted, onEdit, onDelete, initialFilter = 'all', o
             <T style={{fontSize:15,fontWeight:'900',marginBottom:10}}>خلاصه مجموع معاملات</T>
             {[['مجموع درآمد',reportTotals.income,C.green],['مجموع مصارف',reportTotals.expense,C.red],['مجموع دریافت از صرافی',reportTotals.received,C.violet],['مجموع پرداخت به صرافی',reportTotals.paid,C.violet],['موجودی فعلی صرافی',reportTotals.exchangeBalance,C.primary]].map(([label,value,color])=><View key={label} style={{flexDirection:ROW,justifyContent:'space-between',paddingVertical:8,borderTopWidth:1,borderColor:C.border}}><T style={{color:C.text,fontSize:12,fontWeight:'700'}}>{label}</T><T style={{color,fontSize:13,fontWeight:'900'}}>{fmt(value)} {reportTotals.currency}</T></View>)}
           </View>
-          <T style={{color:C.muted,fontSize:11,textAlign:'center',marginTop:12}}>تاریخ گزارش‌گیری: {longDate(todayJ())}</T>
+          <T style={{color:C.muted,fontSize:11,textAlign:'center',marginTop:12}}>بازه گزارش: {reportPeriodTitle} • تاریخ گزارش‌گیری: {longDate(todayJ())}</T>
         </ScrollView>
       </View>
     );
