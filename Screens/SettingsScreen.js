@@ -1,4 +1,5 @@
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { View, ScrollView, Modal, TouchableOpacity, Share, Image } from 'react-native';
 import * as ImagePicker from 'expo-image-picker';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -44,6 +45,13 @@ function Settings({ data, setData, notify, confirm, onBack, backLabel = 'باز�
   const insets = useSafeAreaInsets();
   const [restoreOpen, setRestoreOpen] = useState(false);
   const [restoreText, setRestoreText] = useState('');
+  const [deleteGuard, setDeleteGuard] = useState('');
+  const [pinModal, setPinModal] = useState(false);
+  const [pinMode, setPinMode] = useState('set');
+  const [pinValue, setPinValue] = useState('');
+  const [pinConfirm, setPinConfirm] = useState('');
+  const [pinError, setPinError] = useState('');
+  useEffect(() => { AsyncStorage.getItem('parking_accounting_delete_guard').then((value) => setDeleteGuard(value || '')).catch(() => {}); }, []);
   const updateProfile = (patch) => onProfileChange && onProfileChange({ ...profile, ...patch });
   const chooseProfilePhoto = async () => {
     try {
@@ -86,6 +94,29 @@ function Settings({ data, setData, notify, confirm, onBack, backLabel = 'باز�
       notify('خطا در پشتیبان‌گیری: ' + (e && e.message ? e.message : 'نامشخص'), 'error');
     }
   };
+  const openPinSetup = () => { setPinMode('set'); setPinValue(''); setPinConfirm(''); setPinError(''); setPinModal(true); };
+  const saveDeletePin = async () => {
+    if (pinValue.trim().length < 6) { setPinError('رمز باید حداقل ۶ نویسه داشته باشد.'); return; }
+    if (pinValue !== pinConfirm) { setPinError('تکرار رمز با رمز اصلی یکسان نیست.'); return; }
+    try {
+      await AsyncStorage.setItem('parking_accounting_delete_guard', pinValue);
+      setDeleteGuard(pinValue);
+      setPinModal(false);
+      setPinValue(''); setPinConfirm('');
+      notify('رمز جداگانه محافظت از حذف اطلاعات تنظیم شد.');
+    } catch (e) { setPinError('ذخیره رمز انجام نشد. دوباره تلاش کنید.'); }
+  };
+  const verifyAndDelete = () => {
+    if (!deleteGuard) { notify('ابتدا رمز محافظت از حذف اطلاعات را تنظیم کنید.', 'error'); return; }
+    setPinMode('delete'); setPinValue(''); setPinConfirm(''); setPinError(''); setPinModal(true);
+  };
+  const confirmProtectedDelete = () => {
+    if (pinValue !== deleteGuard) { setPinError('رمز واردشده نادرست است.'); return; }
+    setData(normalize(null));
+    setPinModal(false); setPinValue('');
+    notify('همه اطلاعات حذف شد.');
+  };
+
   const restore = () => {
     try {
       const parsed = JSON.parse(restoreText.trim());
@@ -218,16 +249,34 @@ function Settings({ data, setData, notify, confirm, onBack, backLabel = 'باز�
             <Btn label="پشتیبان‌گیری" icon="cloud-upload-outline" outline style={{ flex: 1 }} onPress={backup} />
             <Btn label="بازیابی" icon="cloud-download-outline" outline style={{ flex: 1 }} onPress={() => setRestoreOpen(true)} />
           </View>
-          <Btn label="حذف همه اطلاعات" icon="warning-outline" color={C.red} outline style={{ marginTop: 10 }} onPress={() => confirm({
-            title: 'حذف همه اطلاعات',
-            message: `تمام ${toFa(data.transactions.length)} معامله و تنظیمات حذف می‌شود و قابل بازگشت نیست. قبل از ادامه پشتیبان بگیرید. ادامه می‌دهید؟`,
-            confirmText: 'بله، حذف شود', danger: true,
-            onConfirm: () => { setData(normalize(null)); notify('همه اطلاعات حذف شد.'); },
-          })} />
+          <View style={{ marginTop: 12, padding: 12, borderRadius: 12, backgroundColor: C.primarySoft }}>
+            <T style={{ fontWeight: '800', marginBottom: 5 }}>رمز جداگانه حذف اطلاعات</T>
+            <T style={{ color: C.muted, fontSize: 11.5, lineHeight: 19, marginBottom: 9 }}>این رمز با رمز ورود برنامه فرق دارد و فقط برای جلوگیری از حذف ناخواسته اطلاعات استفاده می‌شود.</T>
+            <View style={{ flexDirection: ROW, alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
+              <T style={{ color: deleteGuard ? C.green : C.red, fontSize: 11.5, fontWeight: '800' }}>{deleteGuard ? 'رمز محافظت تنظیم شده است' : 'هنوز رمزی تنظیم نشده است'}</T>
+              <Btn label={deleteGuard ? 'تغییر رمز' : 'تنظیم رمز'} icon="lock-closed-outline" small outline onPress={openPinSetup} />
+            </View>
+          </View>
+          <Btn label="حذف همه اطلاعات" icon="warning-outline" color={C.red} outline style={{ marginTop: 10 }} onPress={verifyAndDelete} />
         </Card>
         <T style={{ color: C.muted, fontSize: 11.5, textAlign: 'center', marginTop: 4 }}>حسابداری پارکینگ • نسخه ۲</T>
       </ScrollView>
 
+      <Modal visible={pinModal} animationType="fade" transparent onRequestClose={() => setPinModal(false)}>
+        <View style={{ flex: 1, backgroundColor: 'rgba(15,23,42,0.58)', justifyContent: 'center', padding: 20 }}>
+          <Card style={{ padding: 18 }}>
+            <T style={{ fontSize: 17, fontWeight: '900', marginBottom: 8 }}>{pinMode === 'set' ? (deleteGuard ? 'تغییر رمز محافظت' : 'تنظیم رمز محافظت') : 'تأیید حذف همه اطلاعات'}</T>
+            <T style={{ color: C.muted, fontSize: 12, lineHeight: 20, marginBottom: 12 }}>{pinMode === 'set' ? 'یک رمز جداگانه با حداقل ۶ نویسه تعیین کنید. این رمز، رمز ورود برنامه نیست.' : 'برای حذف همه معاملات و تنظیمات، رمز محافظت را وارد کنید.'}</T>
+            <Input value={pinValue} onChangeText={(v) => { setPinValue(v); setPinError(''); }} secureTextEntry placeholder="رمز محافظت" autoCapitalize="none" />
+            {pinMode === 'set' ? <Input value={pinConfirm} onChangeText={(v) => { setPinConfirm(v); setPinError(''); }} secureTextEntry placeholder="تکرار رمز محافظت" autoCapitalize="none" style={{ marginTop: 9 }} /> : null}
+            {pinError ? <T style={{ color: C.red, fontSize: 11.5, marginTop: 8 }}>{pinError}</T> : null}
+            <View style={{ flexDirection: ROW, gap: 9, marginTop: 16 }}>
+              <Btn label={pinMode === 'set' ? 'ذخیره رمز' : 'تأیید و حذف اطلاعات'} color={pinMode === 'set' ? C.primary : C.red} style={{ flex: 1 }} onPress={pinMode === 'set' ? saveDeletePin : confirmProtectedDelete} />
+              <Btn label="انصراف" outline color={C.muted} style={{ flex: 1 }} onPress={() => setPinModal(false)} />
+            </View>
+          </Card>
+        </View>
+      </Modal>
       <Modal visible={restoreOpen} animationType="slide" onRequestClose={() => setRestoreOpen(false)}>
         <View style={{ flex: 1, backgroundColor: C.bg, padding: 16, paddingTop: insets.top + 16 }}>
           <T style={[S.bismillah, { color: C.primary }]}>بسم الله الرحمن الرحیم</T>
