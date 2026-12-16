@@ -75,7 +75,7 @@ function Reports({ data, balances, notify, onBack }) {
         const { uri } = await Print.printToFileAsync({ html });
         if (await Sharing.isAvailableAsync()) {
           await Sharing.shareAsync(uri, { mimeType: 'application/pdf', dialogTitle: 'گزارش حسابداری پارکینگ', UTI: 'com.adobe.pdf' });
-        } else notify('اشتراک‌گذاری روی این دستگاه ممکن نیست. فایل: ' + uri, 'error');
+        } else notify('اشتراک‌گذاری روی این دستگاه ممکن نیست. پرونده: ' + uri, 'error');
       }
     } catch (err) {
       notify('خطا در ساخت گزارش چاپی: ' + (err && err.message ? err.message : 'نامشخص'), 'error');
@@ -132,7 +132,7 @@ function Reports({ data, balances, notify, onBack }) {
             <T style={{ color: C.muted, fontSize: 11, marginTop: 5 }}>نام مصرف‌کننده باید در بخش «جزئیات» همان معامله ثبت شده باشد تا در جستجو پیدا شود.</T>
           </Field>
           <Field label="پول گزارش">
-            <T style={{ color: C.primary, fontWeight: '800' }}>{cn(curValid)} ({curValid})</T>
+            <T style={{ color: C.primary, fontWeight: '800' }}>{cn(curValid)}</T>
           </Field>
         </Card>
 
