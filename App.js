@@ -173,7 +173,7 @@ function Main() {
         <StatusBar barStyle="light-content" backgroundColor={C.primaryDark} />
         <View style={{ flex: 1 }}>
           {tab === 'home' && <Home data={data} balances={balances} sorted={sorted} onAdd={openAdd} onEdit={openEdit} onDelete={askDelete} setTab={setTab} theme={theme} isDark={isDark} iconStyle={iconStyle} profile={profile} managementMenuSignal={managementMenuSignal} homeTabSignal={homeTabSignal} onMenuSelect={handleMenuSelect} onManagementMenuOpened={() => setManagementMenuSignal(0)} language={language} />}
-          {tab === 'tx' && <Transactions data={data} sorted={sorted} onEdit={openEdit} onDelete={askDelete} initialFilter={transactionFilter} onBack={backToPrevious} notify={notify} />}
+          {tab === 'tx' && <Transactions data={data} sorted={sorted} onEdit={openEdit} onDelete={askDelete} initialFilter={transactionFilter} onBack={backToPrevious} notify={notify} allTransactions={transactionFilter === "all"} balances={balances} />}
           {tab === 'rep' && <Reports data={data} balances={balances} notify={notify} onBack={backToPrevious} />}
           {tab === 'loans' && <Loans data={data} setData={setData} balances={balances} notify={notify} onBack={backToPrevious} />}
           {tab === 'manager' && <ManagerLedger data={data} setData={setData} notify={notify} onBack={backToPrevious} profile={profile} />}
