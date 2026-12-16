@@ -101,7 +101,6 @@ function Home({ data, balances, sorted, onAdd, onEdit, onDelete, setTab, onMenuS
           </View>
         </View>
 
- </View>
 
         <View style={{ paddingHorizontal: 15 }}>
           <View style={{ marginTop: 4, marginBottom: 18 }}>
