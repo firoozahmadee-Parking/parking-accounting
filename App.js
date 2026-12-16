@@ -75,7 +75,7 @@ function Main() {
         const savedAppearance = await AsyncStorage.getItem('parking_accounting_appearance');
         const savedIcons = await AsyncStorage.getItem('parking_accounting_icons');
         const savedProfile = await AsyncStorage.getItem('parking_accounting_profile');
-        setLanguage(savedLanguage && ['fa','ps','en','ar'].includes(savedLanguage) ? savedLanguage : 'fa');
+        setLanguage(savedLanguage && ['fa','en'].includes(savedLanguage) ? savedLanguage : 'fa');
         if (savedTheme && ['blue','green','purple','amber','light'].includes(savedTheme)) setTheme(savedTheme);
         if (savedAppearance === 'dark') setIsDark(true);
         if (savedIcons && ['classic','outline','rounded','colorful','minimal'].includes(savedIcons)) setIconStyle(savedIcons);
