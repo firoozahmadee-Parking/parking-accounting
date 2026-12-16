@@ -68,7 +68,7 @@ function Transactions({ data, sorted, onEdit, onDelete, initialFilter = 'all', o
   const pageCount = Math.max(1, Math.ceil(reportRowsFiltered.length / pageSize));
   const pageRows = reportRowsFiltered.slice(page * pageSize, (page + 1) * pageSize);
   const visiblePageRows = pageRows;
-  const reportPeriodTitle = fromDate || toDate ? 'از تاریخ ' + (fromDate || 'ابتدای ثبت‌ها') + ' تا تاریخ ' + (toDate || 'امروز') : rangeMode === 'week' ? 'گزارش هفتگی' : rangeMode === 'month' ? 'گزارش ماه ' + longDate(todayJ()).split(' ').slice(1).join(' ') : 'تمام دوره ثبت‌شده';
+  const reportPeriodTitle = rangeMode === 'week' ? 'گزارش هفتگی ماه ' + longDate(todayJ()).split(' ').slice(1).join(' ') : rangeMode === 'month' ? 'گزارش ماه ' + longDate(todayJ()).split(' ').slice(1).join(' ') : rangeMode === 'custom' ? 'از تاریخ ' + (fromDate || 'ابتدای ثبت‌ها') + ' تا تاریخ ' + (toDate || 'امروز') : 'تمام دوره ثبت‌شده';
   const reportTotals = useMemo(() => { const cur=data.mainCurrency; let income=0,expense=0,paid=0,received=0; reportRows.forEach((tx)=>{ if((tx.currency||'AFN')!==cur)return; const amount=Number(tx.amount)||0; if(tx.type==='income')income+=amount; if(tx.type==='expense')expense+=amount; if(tx.type==='transfer'&&tx.account==='cash')paid+=amount; if(tx.type==='transfer'&&tx.account==='exchange')received+=amount; }); return {income,expense,paid,received,exchangeBalance:balances?.exchange?.[cur]||0,currency:cn(cur)}; },[reportRows,data.mainCurrency,balances,cn]);
 
 
