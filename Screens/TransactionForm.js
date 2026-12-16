@@ -101,6 +101,11 @@ function TxForm({ initialType, editing, data, sessionRecords = [], onSave, onClo
           </TouchableOpacity>
         </View>
 
+        <View style={{ backgroundColor: meta.soft, paddingHorizontal: 16, paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: meta.color + '35', flexDirection: ROW, alignItems: 'center', justifyContent: 'center', gap: 8 }}>
+          <Ionicons name={meta.icon} size={19} color={meta.color} />
+          <T style={{ color: meta.color, fontSize: 14, fontWeight: '900' }}>{e ? 'در حال ویرایش:' : 'در حال ثبت:'} {meta.label}</T>
+        </View>
+
         <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 30 }} keyboardShouldPersistTaps="handled">
           {!e ? (
             <View style={{ flexDirection: ROW, gap: 8, marginBottom: 16, flexWrap: 'wrap' }}>
