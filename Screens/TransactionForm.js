@@ -184,7 +184,7 @@ function TxForm({ initialType, editing, data, sessionRecords = [], onSave, onClo
             <T style={{ fontSize: 16, fontWeight: '800', color: C.text }}>پیشینه {meta.label} همین بخش</T>
             <View style={{ flexDirection: ROW, gap: 8, marginTop: 10 }}>
               <View style={{ flex: 1, backgroundColor: C.primarySoft, borderRadius: 10, padding: 12 }}>
-                <T style={{ color: C.muted, fontSize: 11 }}>تعداد مورد ثبت‌شدهها</T>
+                <T style={{ color: C.muted, fontSize: 11 }}>شمار ثبت‌ها</T>
                 <T style={{ color: C.text, fontWeight: '900', fontSize: 18 }}>{toFa(currentSession.length)}</T>
               </View>
               <View style={{ flex: 1, backgroundColor: C.primarySoft, borderRadius: 10, padding: 12 }}>
@@ -194,11 +194,11 @@ function TxForm({ initialType, editing, data, sessionRecords = [], onSave, onClo
               </View>
             </View>
           </View>
-          <T style={{ fontSize: 14, fontWeight: '800', color: C.text, marginTop: 12, marginBottom: 8 }}>مورد ثبت‌شدههای ثبت‌شده در همین نوبت</T>
+          <T style={{ fontSize: 14, fontWeight: '800', color: C.text, marginTop: 12, marginBottom: 8 }}>ثبت‌های انجام‌شده در همین نوبت</T>
           {currentSession.length ? currentSession.map((item) => (
-            <TxItem key={item.id} t={item} onEdit={onEdit} onDelete={(target) => setDlg({ title: 'حذف مورد ثبت‌شده', message: 'این مورد ثبت‌شده حذف شود؟ این کار قابل بازگشت نیست.', confirmText: 'حذف', danger: true, onConfirm: () => onDelete(target) })} />
-          )) : <Empty icon="document-text-outline" text="در این نوبت هنوز مورد ثبت‌شدهی ثبت نشده است." />}
-          <T style={{ color: C.muted, fontSize: 11, textAlign: 'center', marginTop: 8 }}>پیشینه همه همه معاملات در بخش «تمام معاملات» و فهرست‌های جداگانه قابل مشاهده است.</T>
+            <TxItem key={item.id} t={item} onEdit={onEdit} onDelete={(target) => setDlg({ title: 'حذف ثبت', message: 'این ثبت حذف شود؟ این کار قابل بازگشت نیست.', confirmText: 'حذف', danger: true, onConfirm: () => onDelete(target) })} />
+          )) : <Empty icon="document-text-outline" text="در این نوبت هنوز چیزی ثبت نشده است." />}
+          <T style={{ color: C.muted, fontSize: 11, textAlign: 'center', marginTop: 8 }}>پیشینه همه معاملات در بخش «تمام معاملات» و فهرست‌های جداگانه قابل مشاهده است.</T>
         </ScrollView>
         <Modal visible={calendarVisible} transparent animationType="fade" onRequestClose={() => setCalendarVisible(false)}>
           <View style={{ flex: 1, backgroundColor: 'rgba(15,23,42,0.42)', justifyContent: 'center', padding: 18 }}>
