@@ -21,7 +21,7 @@ function TxForm({ initialType, editing, data, sessionRecords = [], onSave, onClo
   const [currency, setCurrency] = useState((e && e.currency) || data.mainCurrency || 'AFN');
   const [category, setCategory] = useState((e && e.category) || '');
   const [note, setNote] = useState((e && e.note) || '');
-  // فقط برای ویرایش سوابق تبدیل ارز نسخه قبلی نگه داشته شده است.
+  // فقط برای ویرایش ثبت‌های پیشین تبدیل ارز نسخه قبلی نگه داشته شده است.
   const [giveCur, setGiveCur] = useState((e && e.giveCurrency) || 'AFN');
   const [giveAmt, setGiveAmt] = useState(e && e.giveAmount != null ? String(e.giveAmount) : '');
   const [getCur, setGetCur] = useState((e && e.getCurrency) || 'AFN');
@@ -54,7 +54,7 @@ function TxForm({ initialType, editing, data, sessionRecords = [], onSave, onClo
       if (!(a > 0) || !Number.isFinite(a) || !Number.isInteger(a)) return setErr('مبلغ انتقال را به واحد پول انتخاب‌شده و بدون اعشار وارد کنید.');
       tx = { ...tx, amount: a, currency, toAccount };
     } else if (type === 'exchange') {
-      if (!(ga > 0) || !(ra > 0)) return setErr('مبالغ سوابق تبدیل ارز باید معتبر باشند.');
+      if (!(ga > 0) || !(ra > 0)) return setErr('مبالغ ثبت‌های پیشین تبدیل ارز باید معتبر باشند.');
       if (giveCur === getCur) return setErr('ارز پرداختی و دریافتی نباید یکسان باشند.');
       tx = { ...tx, giveCurrency: giveCur, giveAmount: ga, getCurrency: getCur, getAmount: ra };
     }
@@ -181,10 +181,10 @@ function TxForm({ initialType, editing, data, sessionRecords = [], onSave, onClo
           <Btn label={e ? 'ذخیره تغییرات' : `ثبت ${meta.label}`} icon="checkmark-circle" color={meta.color} onPress={submit} style={{ marginTop: 14, paddingVertical: 14 }} />
 
           <View style={{ marginTop: 22, marginBottom: 8 }}>
-            <T style={{ fontSize: 16, fontWeight: '800', color: C.text }}>سوابق {meta.label} همین بخش</T>
+            <T style={{ fontSize: 16, fontWeight: '800', color: C.text }}>پیشینه {meta.label} همین بخش</T>
             <View style={{ flexDirection: ROW, gap: 8, marginTop: 10 }}>
               <View style={{ flex: 1, backgroundColor: C.primarySoft, borderRadius: 10, padding: 12 }}>
-                <T style={{ color: C.muted, fontSize: 11 }}>تعداد رکاردها</T>
+                <T style={{ color: C.muted, fontSize: 11 }}>تعداد مورد ثبت‌شدهها</T>
                 <T style={{ color: C.text, fontWeight: '900', fontSize: 18 }}>{toFa(currentSession.length)}</T>
               </View>
               <View style={{ flex: 1, backgroundColor: C.primarySoft, borderRadius: 10, padding: 12 }}>
@@ -194,11 +194,11 @@ function TxForm({ initialType, editing, data, sessionRecords = [], onSave, onClo
               </View>
             </View>
           </View>
-          <T style={{ fontSize: 14, fontWeight: '800', color: C.text, marginTop: 12, marginBottom: 8 }}>رکاردهای ثبت‌شده در همین نوبت</T>
+          <T style={{ fontSize: 14, fontWeight: '800', color: C.text, marginTop: 12, marginBottom: 8 }}>مورد ثبت‌شدههای ثبت‌شده در همین نوبت</T>
           {currentSession.length ? currentSession.map((item) => (
-            <TxItem key={item.id} t={item} onEdit={onEdit} onDelete={(target) => setDlg({ title: 'حذف رکارد', message: 'این رکارد حذف شود؟ این کار قابل بازگشت نیست.', confirmText: 'حذف', danger: true, onConfirm: () => onDelete(target) })} />
-          )) : <Empty icon="document-text-outline" text="در این نوبت هنوز رکاردی ثبت نشده است." />}
-          <T style={{ color: C.muted, fontSize: 11, textAlign: 'center', marginTop: 8 }}>سوابق کلی همه معاملات در بخش «تمام معاملات» و فهرست‌های جداگانه قابل مشاهده است.</T>
+            <TxItem key={item.id} t={item} onEdit={onEdit} onDelete={(target) => setDlg({ title: 'حذف مورد ثبت‌شده', message: 'این مورد ثبت‌شده حذف شود؟ این کار قابل بازگشت نیست.', confirmText: 'حذف', danger: true, onConfirm: () => onDelete(target) })} />
+          )) : <Empty icon="document-text-outline" text="در این نوبت هنوز مورد ثبت‌شدهی ثبت نشده است." />}
+          <T style={{ color: C.muted, fontSize: 11, textAlign: 'center', marginTop: 8 }}>پیشینه همه همه معاملات در بخش «تمام معاملات» و فهرست‌های جداگانه قابل مشاهده است.</T>
         </ScrollView>
         <Modal visible={calendarVisible} transparent animationType="fade" onRequestClose={() => setCalendarVisible(false)}>
           <View style={{ flex: 1, backgroundColor: 'rgba(15,23,42,0.42)', justifyContent: 'center', padding: 18 }}>
