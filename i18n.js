@@ -108,6 +108,10 @@ const DICT = {
     'رمز واردشده نادرست است.':'The password is incorrect.',
     'همه اطلاعات حذف شد.':'All data has been deleted.'
 
+
+    'رمز حذف اطلاعات':'Data deletion password',
+    'تنظیم رمز جداگانه برای جلوگیری از حذف اطلاعات':'Set a separate password to prevent data deletion',
+
   },
   ar: {
     'بسم الله الرحمن الرحیم':'بسم الله الرحمن الرحيم',
