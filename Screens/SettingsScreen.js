@@ -117,6 +117,12 @@ function Settings({ data, setData, notify, confirm, onBack, backLabel = 'باز�
       <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 30 }} keyboardShouldPersistTaps="handled">
 
         <Card style={{ padding: 14, marginBottom: 12 }}>
+          <T style={{ fontWeight: '900', fontSize: 15, marginBottom: 10 }}>زبان برنامه</T>
+          <T style={{ color: C.muted, fontSize: 11.5, marginBottom: 10 }}>زبان دلخواه را انتخاب کنید. تغییر زبان در تمام بخش‌های برنامه اعمال می‌شود.</T>
+          <Chips options={[{ v: 'fa', l: 'دری' }, { v: 'ps', l: 'پښتو' }, { v: 'en', l: 'انگلیسی' }, { v: 'ar', l: 'العربية' }]} value={language} onChange={(value) => onLanguageChange && onLanguageChange(value)} />
+        </Card>
+
+        <Card style={{ padding: 14, marginBottom: 12 }}>
           <T style={{ fontWeight: '900', fontSize: 15, marginBottom: 10 }}>حالت نمایش</T>
           <View style={{ flexDirection: ROW, gap: 10 }}>
             {[
