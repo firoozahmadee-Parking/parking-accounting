@@ -2,7 +2,7 @@ import React, { useMemo, useState } from 'react';
 import * as Print from 'expo-print';
 import * as Sharing from 'expo-sharing';
 import { Platform } from 'react-native';
-import { View, TextInput, TouchableOpacity, ScrollView, FlatList } from 'react-native';
+import { View, TextInput, TouchableOpacity, ScrollView, FlatList, Modal } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { C, ROW, TYPE_META, ACC_OPTS, toEn, toFa, txInfo, faDate, todayJ, longDate, fmt, esc, useCur, addDaysJ, MONTHS, parseJ } from '../constants';
@@ -22,6 +22,8 @@ function Transactions({ data, sorted, onEdit, onDelete, initialFilter = 'all', o
   const [toDate, setToDate] = useState('');
   const [rangeMode, setRangeMode] = useState('all');
   const [showDateCalendar, setShowDateCalendar] = useState(false);
+  const [calendarField, setCalendarField] = useState('start');
+  const [calendarMonth, setCalendarMonth] = useState(() => todayJ().slice(0, 7));
   const pageSize = 15;
   const exportPdf = async () => {
     try {
@@ -84,18 +86,43 @@ function Transactions({ data, sorted, onEdit, onDelete, initialFilter = 'all', o
 
 
   const setQuickRange = (mode) => { setRangeMode(mode); setShowDateCalendar(mode === 'custom'); setPage(0); if (mode === 'all') { setFromDate(''); setToDate(''); } if (mode === 'week') { setFromDate(addDaysJ(todayJ(), -6)); setToDate(todayJ()); } if (mode === 'month') { const p=todayJ().split('/'); setFromDate(p[0]+'/'+p[1]+'/01'); setToDate(todayJ()); } if (mode === 'custom') { setFromDate(''); setToDate(''); } };
-  const currentMonthParts = todayJ().split('/').map(Number);
-  const calendarYear = currentMonthParts[0], calendarMonth = currentMonthParts[1];
-  const calendarMonthTitle = MONTHS[calendarMonth - 1] + ' ' + toFa(calendarYear);
-  const calendarDays = calendarMonth <= 6 ? 31 : calendarMonth <= 11 ? 30 : (parseJ(calendarYear + '/12/30') ? 30 : 29);
+  const monthParts = calendarMonth.split('/').map(Number);
+  const calendarYear = monthParts[0], calendarMonthNumber = monthParts[1];
+  const calendarMonthTitle = MONTHS[calendarMonthNumber - 1] + ' ' + toFa(calendarYear);
+  const shiftCalendarMonth = (delta) => {
+    let y = calendarYear, m = calendarMonthNumber + delta;
+    if (m < 1) { m = 12; y -= 1; }
+    if (m > 12) { m = 1; y += 1; }
+    setCalendarMonth(y + '/' + String(m).padStart(2, '0'));
+  };
+  const calendarDays = Array.from({ length: 31 }, (_, i) => i + 1).filter((day) => !!parseJ(calendarYear + '/' + String(calendarMonthNumber).padStart(2, '0') + '/' + String(day).padStart(2, '0')));
+  const firstGregorian = parseJ(calendarYear + '/' + String(calendarMonthNumber).padStart(2, '0') + '/01');
+  const firstWeekday = firstGregorian ? (new Date(...firstGregorian.split('/').map(Number)).getDay() + 1) % 7 : 0;
+  const weekDays = ['شنبه', 'یکشنبه', 'دوشنبه', 'سه‌شنبه', 'چهارشنبه', 'پنجشنبه', 'جمعه'];
+  const openRangeCalendar = (field) => {
+    setCalendarField(field);
+    const current = field === 'start' ? fromDate : toDate;
+    setCalendarMonth((current || todayJ()).slice(0, 7));
+    setShowDateCalendar(true);
+  };
   const chooseCalendarDay = (day) => {
-    const selected = calendarYear + '/' + String(calendarMonth).padStart(2, '0') + '/' + String(day).padStart(2, '0');
-    if (!fromDate || (fromDate && toDate)) {
-      setFromDate(selected); setToDate('');
-    } else if (selected < fromDate) {
-      setFromDate(selected); setToDate('');
+    const selected = calendarYear + '/' + String(calendarMonthNumber).padStart(2, '0') + '/' + String(day).padStart(2, '0');
+    if (calendarField === 'start') {
+      setFromDate(selected);
+      if (toDate && toDate < selected) setToDate('');
+      setShowDateCalendar(false);
+      setCalendarField('end');
+      setTimeout(() => {
+        setCalendarMonth((toDate && toDate >= selected ? toDate : todayJ()).slice(0, 7));
+        setShowDateCalendar(true);
+      }, 220);
     } else {
+      if (fromDate && selected < fromDate) {
+        if (notify) notify('تاریخ پایان نمی‌تواند قبل از تاریخ شروع باشد.', 'error');
+        return;
+      }
       setToDate(selected);
+      setShowDateCalendar(false);
     }
     setPage(0);
   };
@@ -124,9 +151,23 @@ function Transactions({ data, sorted, onEdit, onDelete, initialFilter = 'all', o
             </TouchableOpacity>
           </View>
           <View style={{ flexDirection: ROW, gap: 7, marginTop: 10, flexWrap: 'wrap' }}>{[['all','تمام دوره'],['week','هفتگی'],['month','ماه جاری'],['custom','بازه دلخواه']].map(([v,label]) => <TouchableOpacity key={v} onPress={() => setQuickRange(v)} style={{ paddingHorizontal: 11, paddingVertical: 7, borderRadius: 18, backgroundColor: rangeMode===v ? C.primary : C.card, borderWidth: 1, borderColor: rangeMode===v ? C.primary : C.border }}><T style={{ color: rangeMode===v ? '#fff' : C.text, fontSize: 11, fontWeight: '800' }}>{label}</T></TouchableOpacity>)}</View>
-          {rangeMode === 'custom' && showDateCalendar ? <View style={{ marginTop: 9, padding: 11, backgroundColor: C.card, borderRadius: 13, borderWidth: 1, borderColor: C.border }}><T style={{ color: C.text, fontSize: 13, fontWeight: '900', textAlign: 'center' }}>انتخاب بازه زمانی</T><T style={{ color: C.muted, fontSize: 11, textAlign: 'center', marginTop: 4 }}>ابتدا تاریخ شروع و سپس تاریخ پایان را از جدول انتخاب کن.</T><View style={{ flexDirection: ROW, justifyContent: 'space-between', marginTop: 10, gap: 8 }}><View style={{ flex: 1, padding: 8, borderRadius: 9, backgroundColor: '#eaf3ff', alignItems: 'center' }}><T style={{ color: C.primary, fontSize: 10, fontWeight: '800' }}>از تاریخ</T><T style={{ color: C.text, fontSize: 13, fontWeight: '900', marginTop: 3 }}>{fromDate ? faDate(fromDate) : 'انتخاب نشده'}</T></View><View style={{ flex: 1, padding: 8, borderRadius: 9, backgroundColor: '#eaf7ef', alignItems: 'center' }}><T style={{ color: C.green, fontSize: 10, fontWeight: '800' }}>تا تاریخ</T><T style={{ color: C.text, fontSize: 13, fontWeight: '900', marginTop: 3 }}>{toDate ? faDate(toDate) : 'انتخاب نشده'}</T></View></View><View style={{ flexDirection: ROW, justifyContent: 'space-between', alignItems: 'center', marginTop: 12, marginBottom: 9 }}><T style={{ color: C.text, fontSize: 14, fontWeight: '900' }}>{calendarMonthTitle}</T><TouchableOpacity onPress={() => { setFromDate(''); setToDate(''); setPage(0); }}><T style={{ color: C.red, fontSize: 11, fontWeight: '800' }}>پاک‌کردن انتخاب</T></TouchableOpacity></View><View style={{ flexDirection: 'row-reverse', flexWrap: 'wrap' }}>{Array.from({ length: calendarDays }, (_, i) => i + 1).map((day) => { const value = calendarYear + '/' + String(calendarMonth).padStart(2, '0') + '/' + String(day).padStart(2, '0'); const isStart = value === fromDate; const isEnd = value === toDate; const inRange = fromDate && toDate && value >= fromDate && value <= toDate; return <TouchableOpacity key={day} onPress={() => chooseCalendarDay(day)} style={{ width: '14.285%', padding: 3 }}><View style={{ minHeight: 38, alignItems: 'center', justifyContent: 'center', borderRadius: 9, backgroundColor: isStart || isEnd ? C.primary : inRange ? '#dcecff' : C.bg, borderWidth: 1, borderColor: isStart || isEnd ? C.primary : C.border }}><T style={{ color: isStart || isEnd ? '#fff' : C.text, fontSize: 13, fontWeight: isStart || isEnd ? '900' : '700' }}>{toFa(day)}</T></View></TouchableOpacity>; })}</View><TouchableOpacity onPress={() => { if (fromDate && toDate) setShowDateCalendar(false); else if (notify) notify('لطفاً تاریخ شروع و پایان را انتخاب کن.', 'error'); }} style={{ marginTop: 10, padding: 11, borderRadius: 10, backgroundColor: C.primary, alignItems: 'center' }}><T style={{ color: '#fff', fontSize: 12, fontWeight: '900' }}>تأیید بازه انتخاب‌شده</T></TouchableOpacity></View> : null}
+          {rangeMode === 'custom' ? <View style={{ marginTop: 10, gap: 8 }}><TouchableOpacity onPress={() => openRangeCalendar('start')} style={{ minHeight: 52, paddingHorizontal: 12, borderRadius: 11, borderWidth: 1, borderColor: calendarField === 'start' && showDateCalendar ? C.primary : C.border, backgroundColor: C.card, flexDirection: ROW, alignItems: 'center', justifyContent: 'space-between' }}><View><T style={{ color: C.primary, fontSize: 11, fontWeight: '900' }}>از تاریخ</T><T style={{ color: C.text, fontSize: 13, fontWeight: '800', marginTop: 3 }}>{fromDate ? faDate(fromDate) : 'برای انتخاب تاریخ شروع کلیک کنید'}</T></View><Ionicons name="calendar-outline" size={21} color={C.primary}/></TouchableOpacity><TouchableOpacity onPress={() => { if (!fromDate) { if (notify) notify('ابتدا تاریخ شروع را انتخاب کنید.', 'error'); return; } openRangeCalendar('end'); }} style={{ minHeight: 52, paddingHorizontal: 12, borderRadius: 11, borderWidth: 1, borderColor: calendarField === 'end' && showDateCalendar ? C.green : C.border, backgroundColor: C.card, flexDirection: ROW, alignItems: 'center', justifyContent: 'space-between' }}><View><T style={{ color: C.green, fontSize: 11, fontWeight: '900' }}>تا تاریخ</T><T style={{ color: C.text, fontSize: 13, fontWeight: '800', marginTop: 3 }}>{toDate ? faDate(toDate) : 'برای انتخاب تاریخ پایان کلیک کنید'}</T></View><Ionicons name="calendar-outline" size={21} color={C.green}/></TouchableOpacity><TouchableOpacity onPress={() => { setFromDate(''); setToDate(''); setPage(0); openRangeCalendar('start'); }} style={{ alignSelf: 'flex-start', paddingVertical: 4 }}><T style={{ color: C.red, fontSize: 11, fontWeight: '800' }}>پاک‌کردن بازه</T></TouchableOpacity></View> : null}
           <View style={S.searchBox}><Ionicons name="search" size={18} color={C.muted} /><TextInput value={toFa(q)} onChangeText={(v) => { setQ(toEn(v)); setPage(0); }} placeholder="جستجو در معاملات..." placeholderTextColor="#94A3B8" style={{ flex: 1, textAlign: 'right', color: C.text, paddingVertical: 8, fontSize: 13.5 }} />{q ? <TouchableOpacity onPress={() => { setQ(''); setPage(0); }}><Ionicons name="close-circle" size={18} color={C.muted} /></TouchableOpacity> : null}</View>
         </View>
+        <Modal visible={rangeMode === 'custom' && showDateCalendar} transparent animationType="fade" onRequestClose={() => setShowDateCalendar(false)}>
+          <View style={{ flex: 1, backgroundColor: 'rgba(15,23,42,0.48)', justifyContent: 'center', padding: 16 }}>
+            <View style={{ backgroundColor: C.card, borderRadius: 18, padding: 16, maxHeight: '92%' }}>
+              <View style={{ flexDirection: ROW, alignItems: 'center', justifyContent: 'space-between', marginBottom: 12 }}>
+                <TouchableOpacity onPress={() => shiftCalendarMonth(-1)} style={{ width: 38, height: 38, borderRadius: 10, backgroundColor: C.primarySoft, alignItems: 'center', justifyContent: 'center' }}><Ionicons name="chevron-forward" size={22} color={C.primary}/></TouchableOpacity>
+                <View style={{ alignItems: 'center' }}><T style={{ fontSize: 17, color: C.text, fontWeight: '900' }}>{calendarMonthTitle}</T><T style={{ color: calendarField === 'start' ? C.primary : C.green, fontSize: 12, fontWeight: '900', marginTop: 3 }}>{calendarField === 'start' ? 'انتخاب تاریخ شروع' : 'انتخاب تاریخ پایان'}</T></View>
+                <TouchableOpacity onPress={() => shiftCalendarMonth(1)} style={{ width: 38, height: 38, borderRadius: 10, backgroundColor: C.primarySoft, alignItems: 'center', justifyContent: 'center' }}><Ionicons name="chevron-back" size={22} color={C.primary}/></TouchableOpacity>
+              </View>
+              <View style={{ flexDirection: ROW, marginBottom: 5 }}>{weekDays.map(day => <View key={day} style={{ flex: 1, alignItems: 'center', paddingVertical: 7 }}><T style={{ color: C.muted, fontSize: 10, fontWeight: '800' }}>{day}</T></View>)}</View>
+              <ScrollView contentContainerStyle={{ paddingBottom: 4 }} keyboardShouldPersistTaps="handled"><View style={{ flexDirection: ROW, flexWrap: 'wrap' }}>{Array.from({ length: firstWeekday }, (_, i) => <View key={'blank-'+i} style={{ width: '14.2857%', height: 46 }}/>) }{calendarDays.map(day => { const value=calendarYear+'/'+String(calendarMonthNumber).padStart(2,'0')+'/'+String(day).padStart(2,'0'); const selected=calendarField==='start' ? value===fromDate : value===toDate; return <TouchableOpacity key={day} onPress={() => chooseCalendarDay(day)} style={{ width:'14.2857%',height:46,alignItems:'center',justifyContent:'center' }}><View style={{ width:36,height:36,borderRadius:18,alignItems:'center',justifyContent:'center',backgroundColor:selected?C.primary:C.bg,borderWidth:1,borderColor:selected?C.primary:C.border }}><T style={{ color:selected?'#fff':C.text,fontSize:13,fontWeight:selected?'900':'700' }}>{toFa(day)}</T></View></TouchableOpacity>; })}</View></ScrollView>
+              <View style={{ flexDirection: ROW, justifyContent: 'space-between', alignItems: 'center', marginTop: 12 }}><TouchableOpacity onPress={() => { const t=todayJ(); const p=t.split('/').map(Number); setCalendarMonth(t.slice(0,7)); chooseCalendarDay(p[2]); }}><T style={{ color: C.primary, fontWeight: '900' }}>امروز</T></TouchableOpacity><TouchableOpacity onPress={() => setShowDateCalendar(false)}><T style={{ color: C.muted, fontWeight: '800' }}>بستن</T></TouchableOpacity></View>
+            </View>
+          </View>
+        </Modal>
         <ScrollView style={{ flex: 1 }} contentContainerStyle={{ padding: 10, paddingBottom: 20 }}>
           <ScrollView horizontal showsHorizontalScrollIndicator contentContainerStyle={{ minWidth: widths.reduce((a,b) => a+b, 0) }}>
             <View style={{ borderTopLeftRadius: 10, borderTopRightRadius: 10, overflow: 'hidden', borderTopWidth: 1, borderRightWidth: 1, borderColor: C.border }}>
