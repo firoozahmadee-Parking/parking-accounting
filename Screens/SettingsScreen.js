@@ -119,7 +119,7 @@ function Settings({ data, setData, notify, confirm, onBack, backLabel = 'باز�
         <Card style={{ padding: 14, marginBottom: 12 }}>
           <T style={{ fontWeight: '900', fontSize: 15, marginBottom: 10 }}>زبان برنامه</T>
           <T style={{ color: C.muted, fontSize: 11.5, marginBottom: 10 }}>زبان دلخواه را انتخاب کنید. تغییر زبان در تمام بخش‌های برنامه اعمال می‌شود.</T>
-          <Chips options={[{ v: 'fa', l: 'دری' }, { v: 'ps', l: 'پښتو' }, { v: 'en', l: 'انگلیسی' }, { v: 'ar', l: 'العربية' }]} value={language} onChange={(value) => onLanguageChange && onLanguageChange(value)} />
+          <Chips options={[{ v: 'fa', l: 'دری' }, { v: 'en', l: 'English' }]} value={language} onChange={(value) => onLanguageChange && onLanguageChange(value)} />
         </Card>
 
         <Card style={{ padding: 14, marginBottom: 12 }}>
