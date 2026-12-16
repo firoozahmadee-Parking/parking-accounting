@@ -81,13 +81,17 @@ function Field({ label, children, hint }) {
     </View>
   );
 }
-const Input = (props) => (
+const Input = (props) => {
+  const language = useLanguage();
+  return (
   <TextInput
     placeholderTextColor="#94A3B8"
     {...props}
+    placeholder={props.placeholder ? translate(props.placeholder, language) : props.placeholder}
     style={[S.input, props.multiline && { minHeight: 70, textAlignVertical: 'top' }, props.style]}
   />
-);
+  );
+};
 
 function Empty({ icon = 'document-text-outline', text }) {
   return (
