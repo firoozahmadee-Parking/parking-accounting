@@ -101,7 +101,7 @@ function Settings({ data, setData, notify, confirm, onBack, backLabel = 'باز�
       setRestoreText('');
       notify('اطلاعات پشتیبان بازیابی شد.');
     } catch (e) {
-      notify('پشتیبان معتبر نیست. لطفاً متن کامل JSON را وارد کنید.', 'error');
+      notify('پشتیبان معتبر نیست. لطفاً متن کامل نسخه پشتیبان را وارد کنید.', 'error');
     }
   };
 
@@ -174,15 +174,15 @@ function Settings({ data, setData, notify, confirm, onBack, backLabel = 'باز�
         </Card>
 
         <Card style={{ padding: 14, marginBottom: 12 }}>
-          <T style={{ fontWeight: '900', fontSize: 15, marginBottom: 4 }}>پنج شیوه نماد</T>
+          <T style={{ fontWeight: '900', fontSize: 15, marginBottom: 4 }}>پنج شیوه نمایش نمادها</T>
           <T style={{ color: C.muted, fontSize: 11.5, marginBottom: 12 }}>شیوه دلخواه نمادها را برای دکمه‌های صفحه اصلی انتخاب کنید.</T>
           <View style={{ flexDirection: ROW, flexWrap: 'wrap', gap: 9 }}>
             {[
-              { id: 'classic', label: 'کلاسیک', icon: 'wallet', bg: '#EAF1FF', shape: 10 },
+              { id: 'classic', label: 'سنتی', icon: 'wallet', bg: '#EAF1FF', shape: 10 },
               { id: 'outline', label: 'خطی', icon: 'wallet-outline', bg: '#E8F7FF', shape: 18 },
               { id: 'rounded', label: 'گرد و نرم', icon: 'apps', bg: '#F0EAFE', shape: 24 },
               { id: 'colorful', label: 'رنگارنگ', icon: 'color-palette', bg: '#FFF0E6', shape: 7 },
-              { id: 'minimal', label: 'مینیمال', icon: 'ellipse-outline', bg: '#E8F5EF', shape: 4 },
+              { id: 'minimal', label: 'ساده', icon: 'ellipse-outline', bg: '#E8F5EF', shape: 4 },
             ].map((item) => (
               <TouchableOpacity key={item.id} onPress={() => onIconStyleChange && onIconStyleChange(item.id)} style={{ width: '48%', padding: 11, borderRadius: 13, borderWidth: 2, borderColor: iconStyle === item.id ? C.primary : C.border, backgroundColor: iconStyle === item.id ? C.primarySoft : C.card, flexDirection: ROW, alignItems: 'center', gap: 8 }}>
                 <View style={{ width: 42, height: 42, borderRadius: item.shape, backgroundColor: item.bg, alignItems: 'center', justifyContent: 'center' }}><Ionicons name={item.icon} size={item.id === 'minimal' ? 19 : item.id === 'colorful' ? 27 : 23} color={item.id === 'colorful' ? '#E87932' : C.primary} /></View>
@@ -197,7 +197,7 @@ function Settings({ data, setData, notify, confirm, onBack, backLabel = 'باز�
         <Card style={{ padding: 14, marginBottom: 12 }}>
           <T style={{ fontWeight: '800', marginBottom: 8 }}>واحد پول اصلی</T>
           <T style={{ color: C.muted, fontSize: 12, marginBottom: 10, lineHeight: 20 }}>واحد پول اصلی را انتخاب کنید. از این پس هنگام ثبت درآمد، مصارف و انتقال صرافی، همین واحد پول به‌صورت خودکار استفاده می‌شود و گزینه‌های دیگر در صفحه ثبت نمایش داده نمی‌شوند.</T>
-          <Chips options={data.currencies.map((item) => ({ v: item.code, l: item.name + ' (' + item.code + ')' }))} value={data.mainCurrency} onChange={(value) => setData((d) => ({ ...d, mainCurrency: value }))} />
+          <Chips options={data.currencies.map((item) => ({ v: item.code, l: item.name }))} value={data.mainCurrency} onChange={(value) => setData((d) => ({ ...d, mainCurrency: value }))} />
           <View style={{ marginTop: 12, padding: 10, borderRadius: 12, backgroundColor: C.primarySoft }}>
             <T style={{ color: C.primary, fontSize: 11.5, lineHeight: 19 }}>توجه: مبالغ ارزهای مختلف با هم جمع یا تبدیل نمی‌شوند؛ موجودی هر ارز جداگانه نگهداری می‌شود.</T>
           </View>
@@ -227,7 +227,7 @@ function Settings({ data, setData, notify, confirm, onBack, backLabel = 'باز�
           <T style={[S.bismillah, { color: C.primary }]}>بسم الله الرحمن الرحیم</T>
           <T style={{ fontSize: 18, fontWeight: '800', marginBottom: 6 }}>بازیابی پشتیبان</T>
           <T style={{ color: C.muted, fontSize: 12.5, marginBottom: 12, lineHeight: 20 }}>متن کامل پشتیبان را اینجا بچسبانید. توجه: اطلاعات فعلی با نسخه پشتیبان جایگزین می‌شود.</T>
-          <Input value={restoreText} onChangeText={setRestoreText} multiline placeholder="متن پشتیبان (JSON)" style={{ minHeight: 220, textAlign: 'left', writingDirection: 'ltr' }} />
+          <Input value={restoreText} onChangeText={setRestoreText} multiline placeholder="متن نسخه پشتیبان را اینجا وارد کنید" style={{ minHeight: 220, textAlign: 'left', writingDirection: 'ltr' }} />
           <View style={{ flexDirection: ROW, gap: 10, marginTop: 14 }}>
             <Btn label="بازیابی" icon="checkmark" style={{ flex: 1 }} onPress={restore} />
             <Btn label="لغو" outline color={C.muted} style={{ flex: 1 }} onPress={() => setRestoreOpen(false)} />
