@@ -10,17 +10,19 @@ import { S } from '../styles';
 import { T, Empty, TxItem, BackButton } from '../components';
 import { useLanguage, translate } from '../i18n';
 
-function Transactions({ data, sorted, onEdit, onDelete, initialFilter = 'all', onBack, notify }) {
+function Transactions({ data, sorted, onEdit, onDelete, initialFilter = 'all', onBack, notify, allTransactions = false, balances }) {
   const cn = useCur();
   const language = useLanguage();
   const insets = useSafeAreaInsets();
   const [q, setQ] = useState('');
   const [typeF, setTypeF] = useState(initialFilter);
   const [accF, setAccF] = useState('all');
+  const [page, setPage] = useState(0);
+  const pageSize = 15;
   const exportPdf = async () => {
     try {
       // گرفتن گزارش چاپی باید تمام پیشینه بخش انتخاب‌شده را شامل شود؛ نه فقط نتایج جستجو یا حساب انتخاب‌شده.
-      const exportRows = sorted.filter((tx) => typeF === 'all' || tx.type === typeF);
+      const exportRows = allTransactions ? sorted.filter((tx) => ['income', 'expense', 'transfer'].includes(tx.type)) : sorted.filter((tx) => typeF === 'all' || tx.type === typeF);
       const rows = exportRows.map((tx) => { const info = txInfo(tx, cn); const amountText = (info.lines || []).map((line) => line.t).join(' / ') || (tx.amount != null ? fmt(tx.amount) + ' افغانی' : '—'); return '<tr><td>' + faDate(tx.date) + '</td><td>' + esc(amountText) + '</td><td>' + esc(tx.category || info.title) + '</td><td class="details">' + esc(tx.note || '—') + '</td></tr>'; }).join('');
       const title = typeF === 'income' ? 'لیست کامل درآمد پارکینگ' : typeF === 'expense' ? 'لیست کامل مصارف پارکینگ' : typeF === 'transfer' ? 'لیست کامل صرافی پارکینگ' : typeF === 'exchange' ? 'لیست کامل تبدیل ارز' : 'لیست کامل معاملات پارکینگ';
       const html = '<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><title>' + title + '</title><style>@page{size:A4;margin:14mm}*{box-sizing:border-box}body{font-family:Tahoma,Arial,sans-serif;padding:10px;color:#172033}header{background:#174b98;color:white;text-align:center;padding:22px;border-radius:12px}h2{margin:10px 0}table{width:100%;border-collapse:collapse;margin-top:20px;table-layout:fixed}thead{display:table-header-group}tr{break-inside:avoid}th{background:#1d4ed8;color:white}td,th{border:1px solid #ccd5e1;padding:9px;text-align:right;vertical-align:top;line-height:1.8;font-size:12px}.details{white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word;width:40%}tr:nth-child(even){background:#f1f6fc}.count{font-weight:bold;margin-top:16px}</style></head><body><header><div>بسم الله الرحمن الرحیم</div><h2>' + title + '</h2><div>تاریخ تهیه: ' + longDate(todayJ()) + '</div></header><p class="count">شمار همه ثبت‌های خروجی: ' + toFa(exportRows.length) + '</p><table><thead><tr><th>تاریخ</th><th>مقدار پول</th><th>نوع مصرف / مصرف‌کننده</th><th>توضیحات</th></tr></thead><tbody>' + rows + '</tbody></table></body></html>';
@@ -56,6 +58,50 @@ function Transactions({ data, sorted, onEdit, onDelete, initialFilter = 'all', o
       return toEn(hay).includes(s);
     });
   }, [sorted, q, typeF, accF, cn]);
+  const reportRows = useMemo(() => sorted.filter((tx) => ['income', 'expense', 'transfer'].includes(tx.type)), [sorted]);
+  const pageCount = Math.max(1, Math.ceil(reportRows.length / pageSize));
+  const pageRows = reportRows.slice(page * pageSize, (page + 1) * pageSize);
+  const visiblePageRows = pageRows.filter((tx) => { if (!q.trim()) return true; const info = txInfo(tx, cn); return toEn([tx.note,tx.category,tx.date,faDate(tx.date),tx.amount,tx.currency,info.title].join(' ')).toLowerCase().includes(toEn(q).trim().toLowerCase()); });
+  const reportTotals = useMemo(() => { const cur=data.mainCurrency; let income=0,expense=0,paid=0,received=0; reportRows.forEach((tx)=>{ if((tx.currency||'AFN')!==cur)return; const amount=Number(tx.amount)||0; if(tx.type==='income')income+=amount; if(tx.type==='expense')expense+=amount; if(tx.type==='transfer'&&tx.account==='cash')paid+=amount; if(tx.type==='transfer'&&tx.account==='exchange')received+=amount; }); return {income,expense,paid,received,exchangeBalance:balances?.exchange?.[cur]||0,currency:cn(cur)}; },[reportRows,data.mainCurrency,balances,cn]);
+
+
+  if (allTransactions) {
+    const widths = [112, 130, 125, 165, 220];
+    const cell = (value, width, extra = {}) => <View style={{ width, minHeight: 48, paddingHorizontal: 9, paddingVertical: 8, justifyContent: 'center', borderLeftWidth: 1, borderBottomWidth: 1, borderColor: C.border }}><T style={{ color: extra.color || C.text, fontSize: 11.5, lineHeight: 19, fontWeight: extra.fontWeight || '500' }}>{value || '—'}</T></View>;
+    const headerCell = (label, width) => <View style={{ width, minHeight: 43, paddingHorizontal: 9, justifyContent: 'center', backgroundColor: C.primary, borderLeftWidth: 1, borderColor: 'rgba(255,255,255,0.25)' }}><T style={{ color: '#fff', fontSize: 11.5, fontWeight: '900', textAlign: 'center' }}>{label}</T></View>;
+    const typeLabel = (tx) => tx.type === 'income' ? 'درآمد' : tx.type === 'expense' ? 'مصارف' : (tx.account === 'cash' ? 'پرداخت به صرافی' : 'دریافت از صرافی');
+    const topicLabel = (tx) => tx.type === 'transfer' ? 'انتقال بین صندوق و صرافی' : (tx.category || (tx.type === 'income' ? 'درآمد' : 'مصرف'));
+    return (
+      <View style={{ flex: 1, backgroundColor: C.bg }}>
+        <View style={[S.pageHead, { paddingTop: insets.top + 10 }]}>
+          <View style={{ flexDirection: ROW, alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 }}><T style={S.bismillah}>بسم الله الرحمن الرحیم</T><BackButton onPress={onBack} /></View>
+          <View style={{ flexDirection: ROW, alignItems: 'center', justifyContent: 'space-between' }}><T style={S.pageTitle}>لیست کامل معاملات</T><TouchableOpacity onPress={exportPdf} style={{ padding: 9, backgroundColor: C.primary, borderRadius: 9 }}><T style={{ color: '#fff', fontWeight: '800', fontSize: 11 }}>گزارش چاپی</T></TouchableOpacity></View>
+          <T style={{ color: C.muted, fontSize: 11, marginTop: 5 }}>فقط درآمد، مصارف و انتقالات صرافی</T>
+          <View style={S.searchBox}><Ionicons name="search" size={18} color={C.muted} /><TextInput value={toFa(q)} onChangeText={(v) => { setQ(toEn(v)); setPage(0); }} placeholder="جستجو در معاملات..." placeholderTextColor="#94A3B8" style={{ flex: 1, textAlign: 'right', color: C.text, paddingVertical: 8, fontSize: 13.5 }} />{q ? <TouchableOpacity onPress={() => { setQ(''); setPage(0); }}><Ionicons name="close-circle" size={18} color={C.muted} /></TouchableOpacity> : null}</View>
+        </View>
+        <ScrollView style={{ flex: 1 }} contentContainerStyle={{ padding: 10, paddingBottom: 20 }}>
+          <ScrollView horizontal showsHorizontalScrollIndicator contentContainerStyle={{ minWidth: widths.reduce((a,b) => a+b, 0) }}>
+            <View style={{ borderTopLeftRadius: 10, borderTopRightRadius: 10, overflow: 'hidden', borderTopWidth: 1, borderRightWidth: 1, borderColor: C.border }}>
+              <View style={{ flexDirection: 'row-reverse' }}>{['تاریخ','مقدار پول','نوع انتقال','موضوع انتقال','توضیحات'].map((x,i) => headerCell(x,widths[i]))}</View>
+              {visiblePageRows.map((tx) => { const meta=TYPE_META[tx.type]||TYPE_META.transfer; const amount=fmt(tx.amount)+' '+cn(tx.currency||'AFN'); return <View key={tx.id} style={{ flexDirection:'row-reverse',backgroundColor:C.card }}>{cell(faDate(tx.date),widths[0])}{cell(amount,widths[1],{color:meta.color,fontWeight:'800'})}{cell(typeLabel(tx),widths[2],{color:meta.color,fontWeight:'800'})}{cell(topicLabel(tx),widths[3])}{cell(tx.note,widths[4])}</View>; })}
+            </View>
+          </ScrollView>
+          {visiblePageRows.length===0 ? <Empty icon="search-outline" text="در این صفحه معامله‌ای پیدا نشد." /> : null}
+          <View style={{ flexDirection:ROW,alignItems:'center',justifyContent:'space-between',padding:11,marginTop:9,backgroundColor:C.card,borderRadius:12,borderWidth:1,borderColor:C.border }}>
+            <TouchableOpacity disabled={page===0} onPress={()=>setPage((p)=>Math.max(0,p-1))} style={{padding:8,opacity:page===0?0.35:1}}><T style={{color:C.primary,fontWeight:'800'}}>صفحه قبل</T></TouchableOpacity>
+            <T style={{color:C.text,fontWeight:'900'}}>صفحه {toFa(page+1)} از {toFa(pageCount)}</T>
+            <TouchableOpacity disabled={page>=pageCount-1} onPress={()=>setPage((p)=>Math.min(pageCount-1,p+1))} style={{padding:8,opacity:page>=pageCount-1?0.35:1}}><T style={{color:C.primary,fontWeight:'800'}}>صفحه بعد</T></TouchableOpacity>
+          </View>
+          <T style={{color:C.muted,fontSize:11,marginTop:5,textAlign:'center'}}>تعداد معاملات: {toFa(reportRows.length)}</T>
+          <View style={{marginTop:14,padding:13,borderRadius:15,backgroundColor:C.card,borderWidth:1,borderColor:C.border}}>
+            <T style={{fontSize:15,fontWeight:'900',marginBottom:10}}>خلاصه مجموع معاملات</T>
+            {[['مجموع درآمد',reportTotals.income,C.green],['مجموع مصارف',reportTotals.expense,C.red],['مجموع دریافت از صرافی',reportTotals.received,C.violet],['مجموع پرداخت به صرافی',reportTotals.paid,C.violet],['موجودی فعلی صرافی',reportTotals.exchangeBalance,C.primary]].map(([label,value,color])=><View key={label} style={{flexDirection:ROW,justifyContent:'space-between',paddingVertical:8,borderTopWidth:1,borderColor:C.border}}><T style={{color:C.text,fontSize:12,fontWeight:'700'}}>{label}</T><T style={{color,fontSize:13,fontWeight:'900'}}>{fmt(value)} {reportTotals.currency}</T></View>)}
+          </View>
+          <T style={{color:C.muted,fontSize:11,textAlign:'center',marginTop:12}}>تاریخ گزارش‌گیری: {longDate(todayJ())}</T>
+        </ScrollView>
+      </View>
+    );
+  }
 
   return (
     <View style={{ flex: 1 }}>
