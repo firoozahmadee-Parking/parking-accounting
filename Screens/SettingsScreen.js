@@ -81,7 +81,7 @@ function Settings({ data, setData, notify, confirm, onBack, backLabel = 'باز�
     try {
       const payload = { app: 'ParkingG', version: 2, exportedAt: new Date().toISOString(), ...data };
       await Share.share({ message: JSON.stringify(payload), title: 'پشتیبان حسابداری پارکینگ' });
-      notify('متن پشتیبان آماده اشتراک‌گذاری شد. آن را در فایل یا ایمیل خود ذخیره کنید.');
+      notify('متن پشتیبان آماده اشتراک‌گذاری شد. آن را در فایل یا رایانامه خود ذخیره کنید.');
     } catch (e) {
       notify('خطا در پشتیبان‌گیری: ' + (e && e.message ? e.message : 'نامشخص'), 'error');
     }
@@ -133,7 +133,7 @@ function Settings({ data, setData, notify, confirm, onBack, backLabel = 'باز�
         </Card>
 
         <Card style={{ padding: 14, marginBottom: 12 }}>
-          <T style={{ fontWeight: '900', fontSize: 15, marginBottom: 12 }}>پروفایل استفاده‌کننده</T>
+          <T style={{ fontWeight: '900', fontSize: 15, marginBottom: 12 }}>نمایه استفاده‌کننده</T>
           <View style={{ flexDirection: ROW, alignItems: 'center', gap: 13, marginBottom: 14 }}>
             {profile.photo ? <Image source={{ uri: profile.photo }} style={{ width: 76, height: 76, borderRadius: 40, borderWidth: 2, borderColor: C.primary }} /> : <View style={{ width: 76, height: 76, borderRadius: 40, backgroundColor: C.primarySoft, alignItems: 'center', justifyContent: 'center' }}><Ionicons name="person" size={36} color={C.primary} /></View>}
             <View style={{ flex: 1 }}>
@@ -152,26 +152,8 @@ function Settings({ data, setData, notify, confirm, onBack, backLabel = 'باز�
         </Card>
 
         <Card style={{ padding: 14, marginBottom: 12 }}>
-          <T style={{ fontWeight: '900', fontSize: 15, marginBottom: 12 }}>زبان برنامه</T>
-          <View style={{ flexDirection: ROW, flexWrap: 'wrap', gap: 8 }}>
-            {[
-              { id: 'fa', label: 'فارسی', sample: 'فارسی' },
-              { id: 'ps', label: 'پشتو', sample: 'پښتو' },
-              { id: 'ar', label: 'عربی', sample: 'العربية' },
-              { id: 'en', label: 'انگلیسی', sample: 'English' },
-            ].map((item) => (
-              <TouchableOpacity key={item.id} onPress={() => onLanguageChange && onLanguageChange(item.id)} style={{ minWidth: '47%', padding: 12, borderRadius: 12, borderWidth: 2, borderColor: language === item.id ? C.primary : C.border, backgroundColor: language === item.id ? C.primarySoft : C.card, alignItems: 'center' }}>
-                <T style={{ fontWeight: '800', color: language === item.id ? C.primary : C.text }}>{item.label}</T>
-                <T style={{ fontSize: 11, color: C.muted, marginTop: 3 }}>{item.sample}</T>
-                {language === item.id ? <Ionicons name="checkmark-circle" color={C.primary} size={18} style={{ marginTop: 4 }} /> : null}
-              </TouchableOpacity>
-            ))}
-          </View>
-        </Card>
-
-        <Card style={{ padding: 14, marginBottom: 12 }}>
           <T style={{ fontWeight: '900', fontSize: 15, marginBottom: 4 }}>پنج طرح رنگی برنامه</T>
-          <T style={{ color: C.muted, fontSize: 11.5, marginBottom: 12 }}>هر تم را انتخاب کنید تا ظاهر صفحه اصلی و رنگ‌های اصلی برنامه تغییر کند.</T>
+          <T style={{ color: C.muted, fontSize: 11.5, marginBottom: 12 }}>هر طرح رنگی را برگزینید تا ظاهر صفحه اصلی و رنگ‌های اصلی برنامه تغییر کند.</T>
           <View style={{ flexDirection: ROW, flexWrap: 'wrap', gap: 9 }}>
             {[
               { id: 'blue', label: 'آبی اقیانوسی', color: '#1D4ED8', bg: '#EAF1FF', icon: 'water' },
@@ -192,8 +174,8 @@ function Settings({ data, setData, notify, confirm, onBack, backLabel = 'باز�
         </Card>
 
         <Card style={{ padding: 14, marginBottom: 12 }}>
-          <T style={{ fontWeight: '900', fontSize: 15, marginBottom: 4 }}>پنج سبک آیکون</T>
-          <T style={{ color: C.muted, fontSize: 11.5, marginBottom: 12 }}>سبک دلخواه آیکون‌ها را برای دکمه‌های صفحه اصلی انتخاب کنید.</T>
+          <T style={{ fontWeight: '900', fontSize: 15, marginBottom: 4 }}>پنج شیوه نماد</T>
+          <T style={{ color: C.muted, fontSize: 11.5, marginBottom: 12 }}>سبک دلخواه نمادها را برای دکمه‌های صفحه اصلی انتخاب کنید.</T>
           <View style={{ flexDirection: ROW, flexWrap: 'wrap', gap: 9 }}>
             {[
               { id: 'classic', label: 'کلاسیک', icon: 'wallet', bg: '#EAF1FF', shape: 10 },
@@ -225,7 +207,7 @@ function Settings({ data, setData, notify, confirm, onBack, backLabel = 'باز�
 
         <Card style={{ padding: 14, marginBottom: 12 }}>
           <T style={{ fontWeight: '800', marginBottom: 4 }}>پشتیبان‌گیری و داده‌ها</T>
-          <T style={{ color: C.muted, fontSize: 12, marginBottom: 12, lineHeight: 20 }}>اطلاعات روی همین دستگاه ذخیره می‌شود. پشتیبان‌گیری خودکار هفتگی یا ارسال خودکار به ایمیل در این نسخه فعال نیست؛ از این دکمه برای ساخت نسخه پشتیبان استفاده کنید.</T>
+          <T style={{ color: C.muted, fontSize: 12, marginBottom: 12, lineHeight: 20 }}>اطلاعات روی همین دستگاه ذخیره می‌شود. پشتیبان‌گیری خودکار هفتگی یا ارسال خودکار به رایانامه در این نسخه فعال نیست؛ از این دکمه برای ساخت نسخه پشتیبان استفاده کنید.</T>
           <View style={{ flexDirection: ROW, gap: 10 }}>
             <Btn label="پشتیبان‌گیری" icon="cloud-upload-outline" outline style={{ flex: 1 }} onPress={backup} />
             <Btn label="بازیابی" icon="cloud-download-outline" outline style={{ flex: 1 }} onPress={() => setRestoreOpen(true)} />
