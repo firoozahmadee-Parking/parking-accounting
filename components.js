@@ -37,6 +37,21 @@ function Btn({ label, onPress, icon, color = C.primary, outline, small, disabled
   );
 }
 
+function BackButton({ onPress, label = 'بازگشت' }) {
+  return (
+    <TouchableOpacity
+      onPress={onPress}
+      activeOpacity={0.78}
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 7, minHeight: 40, paddingHorizontal: 14, borderRadius: 13, backgroundColor: C.card, borderWidth: 1, borderColor: C.border, shadowColor: '#0F172A', shadowOpacity: 0.07, shadowRadius: 5, shadowOffset: { width: 0, height: 2 }, elevation: 2 }}
+    >
+      <Ionicons name="arrow-forward" size={19} color={C.primary} />
+      <T style={{ color: C.primary, fontWeight: '800', fontSize: 12.5 }}>{label}</T>
+    </TouchableOpacity>
+  );
+}
+
 function Chips({ options, value, onChange, color = C.primary }) {
   return (
     <View style={{ flexDirection: ROW, flexWrap: 'wrap', gap: 8 }}>
@@ -193,4 +208,4 @@ function TabBar({ tab, setTab, onPlus, onManagement }) {
 }
 
 
-export { T, Card, Btn, Chips, Field, Input, Empty, SectionTitle, ConfirmOverlay, TxItem, TabBar };
+export { T, Card, Btn, BackButton, Chips, Field, Input, Empty, SectionTitle, ConfirmOverlay, TxItem, TabBar };
