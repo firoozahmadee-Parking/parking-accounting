@@ -85,17 +85,17 @@ function Reports({ data, balances, notify, onBack }) {
 
   return (
     <View style={{ flex: 1 }}>
-      <View style={[S.pageHead, { paddingTop: insets.top + 10 }]}>
-        <View style={{ flexDirection: ROW, justifyContent: 'space-between', alignItems: 'center', marginBottom: 8, gap: 8 }}>
+      <View style={[S.pageHead, { paddingTop: insets.top + 5, paddingBottom: 10, gap: 2 }]}>
+        <View style={{ flexDirection: ROW, justifyContent: 'space-between', alignItems: 'center', marginBottom: 2, gap: 8 }}>
           <BackButton onPress={onBack} />
-          <TouchableOpacity onPress={exportPdf} disabled={busy || customErr} style={{ flexDirection: ROW, alignItems: 'center', gap: 6, paddingHorizontal: 12, paddingVertical: 10, backgroundColor: C.card, borderRadius: 11, opacity: busy || customErr ? 0.55 : 1 }}>
+          <TouchableOpacity onPress={exportPdf} disabled={busy || customErr} style={{ flexDirection: ROW, alignItems: 'center', gap: 6, paddingHorizontal: 10, paddingVertical: 7, backgroundColor: C.card, borderRadius: 11, opacity: busy || customErr ? 0.55 : 1 }}>
             <Ionicons name="download-outline" size={18} color={C.primary} />
             <T style={{ color: C.primary, fontSize: 12, fontWeight: '900' }}>{busy ? 'در حال آماده‌سازی...' : 'دریافت گزارش چاپی'}</T>
           </TouchableOpacity>
         </View>
-        <T style={S.bismillah}>بسم الله الرحمن الرحیم</T>
-        <T style={S.pageTitle}>گزارش‌گیری</T>
-        <T style={{ color: '#E2E8F0', fontSize: 12 }}>{label}</T>
+        <T style={[S.bismillah, { fontSize: 11, marginBottom: 1 }]}>بسم الله الرحمن الرحیم</T>
+        <T style={[S.pageTitle, { fontSize: 17, lineHeight: 22 }]}>گزارش‌گیری</T>
+        <T numberOfLines={1} style={{ color: '#E2E8F0', fontSize: 10.5, marginTop: 1 }}>{label}</T>
       </View>
       <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 30 }} keyboardShouldPersistTaps="handled">
         <Card style={{ padding: 14 }}>
