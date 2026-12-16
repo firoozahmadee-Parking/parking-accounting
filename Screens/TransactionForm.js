@@ -101,18 +101,6 @@ function TxForm({ initialType, editing, data, sessionRecords = [], onSave, onClo
           </TouchableOpacity>
         </View>
 
-        <View style={{ marginHorizontal: 16, marginTop: 12, marginBottom: 2, padding: 12, borderRadius: 16, backgroundColor: C.card, borderWidth: 1, borderColor: meta.soft, flexDirection: ROW, alignItems: 'center', gap: 11, shadowColor: '#14213D', shadowOpacity: 0.07, shadowRadius: 9, shadowOffset: { width: 0, height: 3 }, elevation: 2 }}>
-          <View style={{ width: 42, height: 42, borderRadius: 14, backgroundColor: meta.soft, alignItems: 'center', justifyContent: 'center' }}>
-            <Ionicons name={meta.icon} size={22} color={meta.color} />
-          </View>
-          <View style={{ flex: 1 }}>
-            <T style={{ color: C.text, fontSize: 14, fontWeight: '900', textAlign: 'right' }}>{e ? 'ویرایش ' : 'ثبت '}{meta.label}</T>
-            <T style={{ color: C.muted, fontSize: 11, marginTop: 3, textAlign: 'right' }}>{e ? 'در حال تغییر اطلاعات این معامله' : 'فرم ثبت اطلاعات ' + meta.label}</T>
-          </View>
-          <View style={{ backgroundColor: meta.soft, paddingHorizontal: 9, paddingVertical: 5, borderRadius: 20 }}>
-            <T style={{ color: meta.color, fontSize: 10, fontWeight: '900' }}>{e ? 'ویرایش' : 'ثبت جدید'}</T>
-          </View>
-        </View>
 
         <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 30 }} keyboardShouldPersistTaps="handled">
           {!e ? (
