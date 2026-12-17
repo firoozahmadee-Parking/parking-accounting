@@ -111,15 +111,29 @@ function Transactions({ data, sorted, onEdit, onDelete, initialFilter = 'all', o
             .get('pdf')
             .then((pdf) => pdf.output('blob'));
           if (!pdfBlob || pdfBlob.size < 1000) throw new Error('فایل PDF خالی ساخته شد؛ لطفاً دوباره تلاش کنید.');
-          setPendingPdf({ blob: pdfBlob, title, fileName, html });
-          setPdfActionsVisible(true);
+          const directFileName = (fileName || 'parking-report').replace(/\.pdf$/i, '') + '.pdf';
+          const downloadUrl = URL.createObjectURL(pdfBlob);
+          const downloadLink = document.createElement('a');
+          downloadLink.href = downloadUrl;
+          downloadLink.download = directFileName;
+          downloadLink.setAttribute('type', 'application/pdf');
+          downloadLink.style.position = 'fixed';
+          downloadLink.style.left = '-10000px';
+          document.body.appendChild(downloadLink);
+          downloadLink.click();
+          downloadLink.remove();
+          setTimeout(() => URL.revokeObjectURL(downloadUrl), 5 * 60 * 1000);
+          if (notify) notify('دانلود PDF آغاز شد؛ پوشه دانلودها را بررسی کن.', 'success');
         } finally {
           document.body.removeChild(reportNode);
         }
       } else {
         const file = await Print.printToFileAsync({ html });
-        setPendingPdf({ uri: file.uri, title, fileName, html });
-        setPdfActionsVisible(true);
+        if (await Sharing.isAvailableAsync()) {
+          await Sharing.shareAsync(file.uri, { mimeType: 'application/pdf', UTI: 'com.adobe.pdf', dialogTitle: 'ذخیره گزارش PDF' });
+        } else if (notify) {
+          notify('فایل PDF ساخته شد، اما گزینه ذخیره در این دستگاه در دسترس نیست.', 'error');
+        }
       }
     } catch (e) { if (notify) notify('ساخت گزارش PDF ناموفق بود: ' + (e.message || 'خطا'), 'error'); }
   };
