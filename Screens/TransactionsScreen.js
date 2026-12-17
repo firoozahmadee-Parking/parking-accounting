@@ -108,7 +108,7 @@ function Transactions({ data, sorted, onEdit, onDelete, initialFilter = 'all', o
       return toEn(hay).includes(s);
     });
   }, [sorted, q, typeF, accF, cn]);
-  const reportRows = useMemo(() => sorted.filter((tx) => ['income', 'expense', 'transfer'].includes(tx.type) && (!fromDate || tx.date >= toEn(fromDate).replace(/-/g,'/')) && (!toDate || tx.date <= toEn(toDate).replace(/-/g,'/'))), [sorted, fromDate, toDate]);
+  const reportRows = useMemo(() => sorted.filter((tx) => ['income', 'expense', 'transfer'].includes(tx.type) && (typeF === 'all' || tx.type === typeF) && (!fromDate || tx.date >= toEn(fromDate).replace(/-/g,'/')) && (!toDate || tx.date <= toEn(toDate).replace(/-/g,'/'))), [sorted, fromDate, toDate, typeF]);
   const reportRowsFiltered = useMemo(() => reportRows.filter((tx) => { if (!q.trim()) return true; const info=txInfo(tx,cn); return toEn([tx.note,tx.category,tx.date,faDate(tx.date),tx.amount,tx.currency,info.title].join(' ')).toLowerCase().includes(toEn(q).trim().toLowerCase()); }), [reportRows,q,cn]);
   const pageCount = Math.max(1, Math.ceil(reportRowsFiltered.length / pageSize));
   const pageRows = reportRowsFiltered.slice(page * pageSize, (page + 1) * pageSize);
@@ -117,7 +117,8 @@ function Transactions({ data, sorted, onEdit, onDelete, initialFilter = 'all', o
   const periodFrom = fromDate || reportDateBounds[0] || todayJ();
   const periodTo = toDate || reportDateBounds[reportDateBounds.length - 1] || todayJ();
   const rangeLabel = rangeMode === 'week' ? ('هفتگی ماه ' + MONTHS[Number(periodTo.split('/')[1]) - 1]) : rangeMode === 'month' ? ('ماه ' + MONTHS[Number(todayJ().split('/')[1]) - 1] + ' ' + toFa(todayJ().split('/')[0])) : rangeMode === 'custom' ? ('از تاریخ ' + faDate(periodFrom) + ' تا تاریخ ' + faDate(periodTo)) : 'تمام دوره';
-  const reportPeriodTitle = 'گزارش کامل پارکینگ - ' + rangeLabel;
+  const reportTypeLabel = typeF === 'income' ? 'درآمد' : typeF === 'expense' ? 'مصارف' : typeF === 'transfer' ? 'صرافی' : 'تمام معاملات';
+  const reportPeriodTitle = 'گزارش ' + reportTypeLabel + ' پارکینگ - ' + rangeLabel;
   const reportFileName = reportPeriodTitle.replace(/[\\/:*?\"<>|]/g, '-');
   const reportTotals = useMemo(() => { const cur=data.mainCurrency; let income=0,expense=0,paid=0,received=0; reportRows.forEach((tx)=>{ if((tx.currency||'AFN')!==cur)return; const amount=Number(tx.amount)||0; if(tx.type==='income')income+=amount; if(tx.type==='expense')expense+=amount; if(tx.type==='transfer'&&tx.account==='cash')paid+=amount; if(tx.type==='transfer'&&tx.account==='exchange')received+=amount; }); return {income,expense,paid,received,exchangeBalance:balances?.exchange?.[cur]||0,currency:cn(cur)}; },[reportRows,data.mainCurrency,balances,cn]);
 
