@@ -55,10 +55,16 @@ function Transactions({ data, sorted, onEdit, onDelete, initialFilter = 'all', o
         const parsed = new DOMParser().parseFromString(html, 'text/html');
         const reportNode = document.createElement('div');
         reportNode.dir = 'rtl';
+        // Keep the report inside the visible viewport: html2canvas can capture
+        // an off-screen fixed node as a blank canvas on mobile browsers.
         reportNode.style.position = 'fixed';
-        reportNode.style.left = '-10000px';
+        reportNode.style.left = '0';
         reportNode.style.top = '0';
         reportNode.style.width = '794px';
+        reportNode.style.minHeight = '1123px';
+        reportNode.style.opacity = '0.01';
+        reportNode.style.pointerEvents = 'none';
+        reportNode.style.zIndex = '-1';
         reportNode.style.backgroundColor = '#ffffff';
         Array.from(parsed.head.querySelectorAll('style')).forEach((style) => {
           reportNode.appendChild(style.cloneNode(true));
@@ -68,16 +74,19 @@ function Transactions({ data, sorted, onEdit, onDelete, initialFilter = 'all', o
         });
         document.body.appendChild(reportNode);
         try {
+          await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
           const pdfBlob = await html2pdf()
             .set({
               margin: [10, 9, 12, 9],
               image: { type: 'jpeg', quality: 0.98 },
-              html2canvas: { scale: 2, useCORS: true, backgroundColor: '#ffffff', logging: false, windowWidth: 794 },
+              html2canvas: { scale: 2, useCORS: true, backgroundColor: '#ffffff', logging: false, windowWidth: 794, windowHeight: 1123, scrollX: 0, scrollY: 0 },
               jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
               pagebreak: { mode: ['css', 'legacy'] },
             })
             .from(reportNode)
-            .outputPdf('blob');
+            .toPdf()
+            .get('pdf')
+            .then((pdf) => pdf.output('blob'));
           if (!pdfBlob || pdfBlob.size < 1000) throw new Error('فایل PDF خالی ساخته شد؛ لطفاً دوباره تلاش کنید.');
           setPendingPdf({ blob: pdfBlob, title, fileName, html });
           setPdfActionsVisible(true);
