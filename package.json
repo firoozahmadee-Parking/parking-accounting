@@ -22,8 +22,8 @@
     "html2pdf.js": "^0.10.3",
     "react-native-pdf": "7.0.4",
     "react-native-blob-util": "0.24.9",
-    "@config-plugins/react-native-pdf": "14.0.0",
-    "@config-plugins/react-native-blob-util": "14.0.0"
+    "@config-plugins/react-native-pdf": "14.0.2",
+    "@config-plugins/react-native-blob-util": "14.0.2"
   },
   "devDependencies": {
     "expo-doctor": "^1.17.0"
