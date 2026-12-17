@@ -1,26 +1,27 @@
-import React, { useEffect, useState } from 'react';
-import { View, Text } from 'react-native';
+import React from 'react';
+import { View } from 'react-native';
 
-export default function PdfDocumentPreview({ blob }) {
-  const [pdfUrl, setPdfUrl] = useState('');
-
-  useEffect(() => {
-    if (!blob) {
-      setPdfUrl('');
-      return undefined;
-    }
-    const url = URL.createObjectURL(blob);
-    setPdfUrl(url);
-    return () => URL.revokeObjectURL(url);
-  }, [blob]);
-
-  if (!pdfUrl) {
-    return <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: '#FFFFFF' }}><Text style={{ color: '#475569' }}>در حال آماده‌سازی پیش‌نمایش PDF...</Text></View>;
+export default function PdfDocumentPreview({ html }) {
+  if (!html) {
+    return <View style={{ flex: 1, backgroundColor: '#FFFFFF' }} />;
   }
 
+  // Render the report HTML directly in the preview. Embedded PDF viewers are
+  // unreliable in mobile browsers and can show a blank/error screen.
   return (
-    <View style={{ flex: 1, backgroundColor: '#FFFFFF' }}>
-      <iframe title="پیش‌نمایش گزارش PDF" src={pdfUrl} style={{ width: '100%', height: '100%', border: 0, backgroundColor: '#FFFFFF' }} />
+    <View style={{ flex: 1, backgroundColor: '#E8EEF5' }}>
+      <iframe
+        title="پیش‌نمایش گزارش"
+        srcDoc={html}
+        sandbox="allow-same-origin"
+        style={{
+          display: 'block',
+          width: '100%',
+          height: '100%',
+          border: 0,
+          backgroundColor: '#FFFFFF',
+        }}
+      />
     </View>
   );
 }
