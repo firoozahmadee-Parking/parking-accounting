@@ -11,7 +11,7 @@ import { BackButton, T, Card, Btn, Chips, Field, Input, Empty, SectionTitle } fr
 const accountLabel = (v) => v === 'exchange' ? 'موجودی نزد صرافی' : 'صندوق نقدی';
 const remaining = (loan) => Math.max(0, (Number(loan.amount) || 0) - (loan.payments || []).reduce((s, p) => s + (Number(p.amount) || 0), 0));
 
-function Loans({ data, setData, balances, notify, onBack, personal = false, personalName = '' }) {
+function Loans({ data, setData, balances, notify, onBack, personal = false }) {
   const loanKey = personal ? 'managerLoans' : 'loans';
   const loanData = data[loanKey] || [];
   const displayAccountLabel = (value) => personal ? 'حساب شخصی' : accountLabel(value);
@@ -142,7 +142,7 @@ function Loans({ data, setData, balances, notify, onBack, personal = false, pers
     <SectionTitle title="خلاصه بازپرداخت‌ها در بازه انتخاب‌شده"/><Card style={{padding:14}}><T>بازپرداخت‌های دریافت‌شده: {fmt(reportStats.givenPaid)} {cn(currency)}</T><T style={{marginTop:8}}>بازپرداخت‌های پرداخت‌شده: {fmt(reportStats.takenPaid)} {cn(currency)}</T></Card>
     <Btn label="گرفتن گزارش قرض و طلب" icon="document-text" onPress={exportPdf} disabled={busy||customErr} style={{marginTop:16}}/>
   </ScrollView></View>;
-  return <View style={{flex:1}}>{header(personal ? ('قرض و طلب شخصی' + (personalName ? ' — ' + personalName : '')) : 'قرض و طلب',<TouchableOpacity onPress={()=>setMode('report')} style={{backgroundColor:C.card,borderRadius:11,padding:10,flexDirection:ROW,alignItems:'center',gap:5}}><Ionicons name="bar-chart-outline" color={C.primary} size={17}/><T style={{color:C.primary,fontWeight:'800',fontSize:11}}>گزارش</T></TouchableOpacity>)}
+  return <View style={{flex:1}}>{header(personal ? 'قرض و طلب شخصی' : 'قرض و طلب',<TouchableOpacity onPress={()=>setMode('report')} style={{backgroundColor:C.card,borderRadius:11,padding:10,flexDirection:ROW,alignItems:'center',gap:5}}><Ionicons name="bar-chart-outline" color={C.primary} size={17}/><T style={{color:C.primary,fontWeight:'800',fontSize:11}}>گزارش</T></TouchableOpacity>)}
     <ScrollView contentContainerStyle={{padding:16,paddingBottom:30}} keyboardShouldPersistTaps="handled">
       <View style={{flexDirection:ROW,gap:10}}><Card style={{flex:1,padding:12}}><T style={{color:C.muted,fontSize:11}}>طلب باقی‌مانده</T><T style={{color:C.green,fontWeight:'900',fontSize:17}}>{fmt(totals.givenLeft)}</T><T style={{color:C.muted,fontSize:10}}>{cn(currency)}</T></Card><Card style={{flex:1,padding:12}}><T style={{color:C.muted,fontSize:11}}>بدهی باقی‌مانده</T><T style={{color:C.red,fontWeight:'900',fontSize:17}}>{fmt(totals.takenLeft)}</T><T style={{color:C.muted,fontSize:10}}>{cn(currency)}</T></Card></View>
       <View style={{flexDirection:ROW,gap:9,marginTop:12}}><Btn label="قرض دادن" icon="arrow-up-right" color={C.green} onPress={()=>startAdd('given')} style={{flex:1}}/><Btn label="قرض گرفتن" icon="arrow-down-left" color={C.primary} onPress={()=>startAdd('taken')} style={{flex:1}}/></View>
