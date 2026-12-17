@@ -304,7 +304,7 @@ function Transactions({ data, sorted, onEdit, onDelete, initialFilter = 'all', o
               </TouchableOpacity>
               <T style={{ color: C.text, fontSize: 14, fontWeight: '900', flex: 1, textAlign: 'right' }}>پیش‌نمایش گزارش PDF</T>
             </View>
-            {(Platform.OS === 'web' && pendingPdf?.html) ? <PdfDocumentPreview html={pendingPdf.html} /> : (pendingPdf?.uri ? <PdfDocumentPreview uri={pendingPdf.uri} /> : <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}><T style={{ color: C.text }}>فایل PDF برای نمایش آماده نیست.</T></View>)}
+            {(Platform.OS === 'web' && pendingPdf?.html) ? <PdfDocumentPreview blob={pendingPdf.blob} /> : (pendingPdf?.uri ? <PdfDocumentPreview uri={pendingPdf.uri} /> : <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}><T style={{ color: C.text }}>فایل PDF برای نمایش آماده نیست.</T></View>)}
             <View style={{ padding: 10, backgroundColor: C.card, borderTopWidth: 1, borderColor: C.border, gap: 9 }}>
               <View style={{ flexDirection: ROW, gap: 9 }}>
                 <TouchableOpacity onPress={savePreviewPdf} style={{ flex: 1, minHeight: 46, borderRadius: 10, backgroundColor: C.primary, flexDirection: ROW, alignItems: 'center', justifyContent: 'center', gap: 6 }}>
@@ -379,7 +379,7 @@ function Transactions({ data, sorted, onEdit, onDelete, initialFilter = 'all', o
               </TouchableOpacity>
               <T style={{ color: C.text, fontSize: 14, fontWeight: '900', flex: 1, textAlign: 'right' }}>پیش‌نمایش گزارش PDF</T>
             </View>
-            {(Platform.OS === 'web' && pendingPdf?.html) ? <PdfDocumentPreview html={pendingPdf.html} /> : (pendingPdf?.uri ? <PdfDocumentPreview uri={pendingPdf.uri} /> : <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}><T style={{ color: C.text }}>فایل PDF برای نمایش آماده نیست.</T></View>)}
+            {(Platform.OS === 'web' && pendingPdf?.html) ? <PdfDocumentPreview blob={pendingPdf.blob} /> : (pendingPdf?.uri ? <PdfDocumentPreview uri={pendingPdf.uri} /> : <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}><T style={{ color: C.text }}>فایل PDF برای نمایش آماده نیست.</T></View>)}
             <View style={{ padding: 10, backgroundColor: C.card, borderTopWidth: 1, borderColor: C.border, gap: 9 }}>
               <View style={{ flexDirection: ROW, gap: 9 }}>
                 <TouchableOpacity onPress={savePreviewPdf} style={{ flex: 1, minHeight: 46, borderRadius: 10, backgroundColor: C.primary, flexDirection: ROW, alignItems: 'center', justifyContent: 'center', gap: 6 }}>
