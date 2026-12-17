@@ -129,19 +129,25 @@ function Transactions({ data, sorted, onEdit, onDelete, initialFilter = 'all', o
   const savePreviewPdf = async () => {
     if (!pendingPdf) return;
     try {
-      if (Platform.OS === 'web' && pendingPdf.html) {
-        // Use the browser's native print-to-PDF flow on mobile.
-        // This prints the same HTML that is already visible in the working preview,
-        // instead of downloading the html2canvas-generated blank PDF blob.
-        const opened = openPrintableReport(pendingPdf.html);
-        if (!opened) return;
-        if (notify) notify('پنجره چاپ باز شد؛ از فهرست چاپگرها گزینه «ذخیره به‌صورت PDF» را انتخاب کن.', 'info');
+      if (Platform.OS === 'web' && pendingPdf.blob) {
+        const pdfBlob = pendingPdf.blob;
+        if (!(pdfBlob instanceof Blob) || pdfBlob.size < 1000) {
+          throw new Error('فایل PDF معتبر یا کامل نیست؛ گزارش را دوباره بسازید.');
+        }
+        const fileName = (pendingPdf.fileName || 'parking-report').replace(/\.pdf$/i, '') + '.pdf';
+        const url = URL.createObjectURL(pdfBlob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = fileName;
+        link.type = 'application/pdf';
+        link.style.display = 'none';
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 5 * 60 * 1000);
+        if (notify) notify('دانلود فایل PDF آغاز شد؛ پوشه دانلودها را بررسی کن.', 'success');
       } else if (pendingPdf.uri) {
-        await Sharing.shareAsync(pendingPdf.uri, {
-          mimeType: 'application/pdf',
-          UTI: 'com.adobe.pdf',
-          dialogTitle: 'ذخیره گزارش PDF',
-        });
+        await Sharing.shareAsync(pendingPdf.uri, { mimeType: 'application/pdf', UTI: 'com.adobe.pdf', dialogTitle: 'ذخیره گزارش PDF' });
       } else if (notify) {
         notify('فایل PDF برای ذخیره آماده نیست.', 'error');
       }
@@ -305,19 +311,6 @@ function Transactions({ data, sorted, onEdit, onDelete, initialFilter = 'all', o
               <T style={{ color: C.text, fontSize: 14, fontWeight: '900', flex: 1, textAlign: 'right' }}>پیش‌نمایش گزارش PDF</T>
             </View>
             {(Platform.OS === 'web' && pendingPdf?.html) ? <PdfDocumentPreview html={pendingPdf.html} /> : (pendingPdf?.uri ? <PdfDocumentPreview uri={pendingPdf.uri} /> : <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}><T style={{ color: C.text }}>فایل PDF برای نمایش آماده نیست.</T></View>)}
-            <View style={{ padding: 10, backgroundColor: C.card, borderTopWidth: 1, borderColor: C.border, gap: 9 }}>
-              <View style={{ flexDirection: ROW, gap: 9 }}>
-                <TouchableOpacity onPress={savePreviewPdf} style={{ flex: 1, minHeight: 46, borderRadius: 10, backgroundColor: C.primary, flexDirection: ROW, alignItems: 'center', justifyContent: 'center', gap: 6 }}>
-                  <Ionicons name="download-outline" size={18} color="#fff"/><T style={{ color: '#fff', fontWeight: '900', fontSize: 12 }}>ذخیره PDF</T>
-                </TouchableOpacity>
-                <TouchableOpacity onPress={sharePreviewPdf} style={{ flex: 1, minHeight: 46, borderRadius: 10, backgroundColor: C.green, flexDirection: ROW, alignItems: 'center', justifyContent: 'center', gap: 6 }}>
-                  <Ionicons name="share-social-outline" size={18} color="#fff"/><T style={{ color: '#fff', fontWeight: '900', fontSize: 12 }}>اشتراک‌گذاری</T>
-                </TouchableOpacity>
-              </View>
-              <TouchableOpacity onPress={() => { setPdfPreviewVisible(false); setPdfActionsVisible(true); }} style={{ minHeight: 40, borderRadius: 10, borderWidth: 1, borderColor: C.primary, alignItems: 'center', justifyContent: 'center' }}>
-                <T style={{ color: C.primary, fontWeight: '900' }}>بازگشت به گزینه‌ها</T>
-              </TouchableOpacity>
-            </View>
           </View>
         </Modal>
         <Modal visible={rangeMode === 'custom' && showDateCalendar} transparent animationType="fade" onRequestClose={() => setShowDateCalendar(false)}>
