@@ -62,9 +62,9 @@ function Transactions({ data, sorted, onEdit, onDelete, initialFilter = 'all', o
         reportNode.style.top = '0';
         reportNode.style.width = '794px';
         reportNode.style.minHeight = '1123px';
-        reportNode.style.opacity = '0.01';
+        reportNode.style.opacity = '1';
         reportNode.style.pointerEvents = 'none';
-        reportNode.style.zIndex = '-1';
+        reportNode.style.zIndex = '99999';
         reportNode.style.backgroundColor = '#ffffff';
         Array.from(parsed.head.querySelectorAll('style')).forEach((style) => {
           reportNode.appendChild(style.cloneNode(true));
@@ -117,7 +117,7 @@ function Transactions({ data, sorted, onEdit, onDelete, initialFilter = 'all', o
       return toEn(hay).includes(s);
     });
   }, [sorted, q, typeF, accF, cn]);
-  const reportRows = useMemo(() => sorted.filter((tx) => ['income', 'expense', 'transfer'].includes(tx.type) && (typeF === 'all' || tx.type === typeF) && (!fromDate || tx.date >= toEn(fromDate).replace(/-/g,'/')) && (!toDate || tx.date <= toEn(toDate).replace(/-/g,'/'))), [sorted, fromDate, toDate, typeF]);
+  const reportRows = useMemo(() => sorted.filter((tx) => ['income', 'expense', 'transfer', 'exchange'].includes(tx.type) && (typeF === 'all' || tx.type === typeF || (typeF === 'transfer' && tx.type === 'exchange')) && (!fromDate || tx.date >= toEn(fromDate).replace(/-/g,'/')) && (!toDate || tx.date <= toEn(toDate).replace(/-/g,'/'))), [sorted, fromDate, toDate, typeF]);
   const reportRowsFiltered = useMemo(() => reportRows.filter((tx) => { if (!q.trim()) return true; const info=txInfo(tx,cn); return toEn([tx.note,tx.category,tx.date,faDate(tx.date),tx.amount,tx.currency,info.title].join(' ')).toLowerCase().includes(toEn(q).trim().toLowerCase()); }), [reportRows,q,cn]);
   const pageCount = Math.max(1, Math.ceil(reportRowsFiltered.length / pageSize));
   const pageRows = reportRowsFiltered.slice(page * pageSize, (page + 1) * pageSize);
