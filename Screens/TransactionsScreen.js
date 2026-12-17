@@ -300,28 +300,8 @@ function Transactions({ data, sorted, onEdit, onDelete, initialFilter = 'all', o
           {rangeMode === 'custom' ? <View style={{ marginTop: 10, gap: 8 }}><TouchableOpacity onPress={() => openRangeCalendar('start')} style={{ minHeight: 52, paddingHorizontal: 12, borderRadius: 11, borderWidth: 1, borderColor: calendarField === 'start' && showDateCalendar ? C.primary : C.border, backgroundColor: C.card, flexDirection: ROW, alignItems: 'center', justifyContent: 'space-between' }}><View><T style={{ color: C.primary, fontSize: 11, fontWeight: '900' }}>از تاریخ</T><T style={{ color: C.text, fontSize: 13, fontWeight: '800', marginTop: 3 }}>{fromDate ? faDate(fromDate) : 'برای انتخاب تاریخ شروع کلیک کنید'}</T></View><Ionicons name="calendar-outline" size={21} color={C.primary}/></TouchableOpacity><TouchableOpacity onPress={() => { if (!fromDate) { if (notify) notify('ابتدا تاریخ شروع را انتخاب کنید.', 'error'); return; } openRangeCalendar('end'); }} style={{ minHeight: 52, paddingHorizontal: 12, borderRadius: 11, borderWidth: 1, borderColor: calendarField === 'end' && showDateCalendar ? C.green : C.border, backgroundColor: C.card, flexDirection: ROW, alignItems: 'center', justifyContent: 'space-between' }}><View><T style={{ color: C.green, fontSize: 11, fontWeight: '900' }}>تا تاریخ</T><T style={{ color: C.text, fontSize: 13, fontWeight: '800', marginTop: 3 }}>{toDate ? faDate(toDate) : 'برای انتخاب تاریخ پایان کلیک کنید'}</T></View><Ionicons name="calendar-outline" size={21} color={C.green}/></TouchableOpacity><TouchableOpacity onPress={() => { setFromDate(''); setToDate(''); setPage(0); openRangeCalendar('start'); }} style={{ alignSelf: 'flex-start', paddingVertical: 4 }}><T style={{ color: C.red, fontSize: 11, fontWeight: '800' }}>پاک‌کردن بازه</T></TouchableOpacity></View> : null}
           <View style={S.searchBox}><Ionicons name="search" size={18} color={C.muted} /><TextInput value={toFa(q)} onChangeText={(v) => { setQ(toEn(v)); setPage(0); }} placeholder="جستجو در معاملات..." placeholderTextColor="#94A3B8" style={{ flex: 1, textAlign: 'right', color: C.text, paddingVertical: 8, fontSize: 13.5 }} />{q ? <TouchableOpacity onPress={() => { setQ(''); setPage(0); }}><Ionicons name="close-circle" size={18} color={C.muted} /></TouchableOpacity> : null}</View>
         </View>
-        <Modal visible={pdfActionsVisible} transparent animationType="fade" onRequestClose={() => setPdfActionsVisible(false)}>
-          <View style={{ flex: 1, backgroundColor: 'rgba(15,23,42,0.5)', justifyContent: 'center', padding: 22 }}>
-            <View style={{ backgroundColor: C.card, borderRadius: 18, padding: 20, borderWidth: 1, borderColor: C.border }}>
-              <View style={{ alignItems: 'center', marginBottom: 15 }}><Ionicons name="document-text" size={42} color={C.primary}/><T style={{ color: C.text, fontSize: 16, fontWeight: '900', marginTop: 8 }}>گزارش PDF آماده است</T><T style={{ color: C.muted, fontSize: 11, textAlign: 'center', marginTop: 5 }}>{pendingPdf?.title || 'گزارش معاملات'}</T></View>
-              <TouchableOpacity onPress={savePreviewPdf} style={{ minHeight: 48, borderRadius: 11, backgroundColor: C.primary, flexDirection: ROW, alignItems: 'center', justifyContent: 'center', gap: 9, marginBottom: 10 }}><Ionicons name="download-outline" size={19} color="#fff"/><T style={{ color: '#fff', fontSize: 13, fontWeight: '900' }}>ذخیره PDF</T></TouchableOpacity>
-              <TouchableOpacity onPress={() => { if (!pendingPdf) return; if ((Platform.OS === 'web' && pendingPdf.blob) || (Platform.OS !== 'web' && pendingPdf.uri)) { setPdfActionsVisible(false); setPdfPreviewVisible(true); } else if (notify) notify('فایل PDF برای پیش‌نمایش آماده نیست.', 'error'); }} style={{ minHeight: 48, borderRadius: 11, backgroundColor: C.card, borderWidth: 1, borderColor: C.primary, flexDirection: ROW, alignItems: 'center', justifyContent: 'center', gap: 9, marginBottom: 10 }}><Ionicons name="eye-outline" size={19} color={C.primary}/><T style={{ color: C.primary, fontSize: 13, fontWeight: '900' }}>پیش‌نمایش PDF</T></TouchableOpacity>
-
-              <TouchableOpacity onPress={() => setPdfActionsVisible(false)} style={{ alignItems: 'center', paddingTop: 14 }}><T style={{ color: C.muted, fontSize: 12, fontWeight: '800' }}>بستن</T></TouchableOpacity>
-            </View>
-          </View>
-        </Modal>
-        <Modal visible={pdfPreviewVisible} animationType="slide" onRequestClose={() => setPdfPreviewVisible(false)}>
-          <View style={{ flex: 1, backgroundColor: '#F1F5F9', paddingTop: insets.top, paddingBottom: insets.bottom }}>
-            <View style={{ minHeight: 54, paddingHorizontal: 14, flexDirection: ROW, alignItems: 'center', justifyContent: 'space-between', backgroundColor: C.card, borderBottomWidth: 1, borderColor: C.border }}>
-              <TouchableOpacity onPress={() => setPdfPreviewVisible(false)} style={{ flexDirection: ROW, alignItems: 'center', gap: 6, padding: 8 }}>
-                <Ionicons name="close" size={22} color={C.text}/><T style={{ color: C.text, fontWeight: '800' }}>بستن</T>
-              </TouchableOpacity>
-              <T style={{ color: C.text, fontSize: 14, fontWeight: '900', flex: 1, textAlign: 'right' }}>پیش‌نمایش گزارش PDF</T>
-            </View>
-            {(Platform.OS === 'web' && pendingPdf?.html) ? <PdfDocumentPreview html={pendingPdf.html} /> : (pendingPdf?.uri ? <PdfDocumentPreview uri={pendingPdf.uri} /> : <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}><T style={{ color: C.text }}>فایل PDF برای نمایش آماده نیست.</T></View>)}
-          </View>
-        </Modal>
+        
+        
         <Modal visible={rangeMode === 'custom' && showDateCalendar} transparent animationType="fade" onRequestClose={() => setShowDateCalendar(false)}>
           <View style={{ flex: 1, backgroundColor: 'rgba(15,23,42,0.48)', justifyContent: 'center', padding: 16 }}>
             <View style={{ backgroundColor: C.card, borderRadius: 18, padding: 16, maxHeight: '92%' }}>
