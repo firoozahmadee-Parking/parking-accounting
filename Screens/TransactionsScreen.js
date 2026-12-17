@@ -33,23 +33,48 @@ function Transactions({ data, sorted, onEdit, onDelete, initialFilter = 'all', o
   const openPrintableReport = (reportHtml) => {
     if (Platform.OS !== 'web') return false;
     try {
-      // Open the report directly from the Save PDF button's click gesture,
-      // then immediately invoke the browser print dialog (no intermediate toolbar).
-      const printWindow = window.open('', '_blank');
-      if (!printWindow) {
-        if (notify) notify('مرورگر پنجره چاپ را مسدود کرد؛ اجازه بازشدن پنجره جدید را بدهید و دوباره تلاش کنید.', 'error');
-        return false;
-      }
-      printWindow.document.open();
-      printWindow.document.write(reportHtml);
-      printWindow.document.close();
-      printWindow.focus();
+      // Print the report in the current browser tab. No blank/new tab or
+      // intermediate report page is opened.
+      const parsed = new DOMParser().parseFromString(reportHtml, 'text/html');
+      const root = document.createElement('div');
+      root.id = 'parking-print-root';
+      root.dir = 'rtl';
+      root.style.display = 'none';
 
-      // Invoke print synchronously while the original button's user gesture is active.
-      printWindow.print();
+      const reportStyle = document.createElement('style');
+      reportStyle.id = 'parking-print-style';
+      reportStyle.textContent = Array.from(parsed.head.querySelectorAll('style'))
+        .map((node) => node.textContent || '')
+        .join('\n') + `
+          @media screen { #parking-print-root { display: none !important; } }
+          @media print {
+            html, body { background: #fff !important; margin: 0 !important; padding: 0 !important; }
+            body > *:not(#parking-print-root) { display: none !important; }
+            #parking-print-root { display: block !important; position: static !important; width: 100% !important; }
+          }
+        `;
+
+      root.innerHTML = parsed.body.innerHTML;
+      document.head.appendChild(reportStyle);
+      document.body.appendChild(root);
+
+      const cleanup = () => {
+        if (root.parentNode) root.parentNode.removeChild(root);
+        if (reportStyle.parentNode) reportStyle.parentNode.removeChild(reportStyle);
+        window.removeEventListener('afterprint', cleanup);
+      };
+      window.addEventListener('afterprint', cleanup);
+      window.focus();
+      window.print();
+      // Fallback cleanup for browsers that do not emit afterprint.
+      setTimeout(cleanup, 120000);
       return true;
     } catch (e) {
-      if (notify) notify('بازکردن صفحه چاپ ناموفق بود: ' + (e.message || 'خطا'), 'error');
+      const root = document.getElementById('parking-print-root');
+      const style = document.getElementById('parking-print-style');
+      if (root) root.remove();
+      if (style) style.remove();
+      if (notify) notify('بازکردن پنجره ذخیره PDF ناموفق بود: ' + (e.message || 'خطا'), 'error');
       return false;
     }
   };
@@ -291,7 +316,7 @@ function Transactions({ data, sorted, onEdit, onDelete, initialFilter = 'all', o
               <View style={{ alignItems: 'center', marginBottom: 15 }}><Ionicons name="document-text" size={42} color={C.primary}/><T style={{ color: C.text, fontSize: 16, fontWeight: '900', marginTop: 8 }}>گزارش PDF آماده است</T><T style={{ color: C.muted, fontSize: 11, textAlign: 'center', marginTop: 5 }}>{pendingPdf?.title || 'گزارش معاملات'}</T></View>
               <TouchableOpacity onPress={savePreviewPdf} style={{ minHeight: 48, borderRadius: 11, backgroundColor: C.primary, flexDirection: ROW, alignItems: 'center', justifyContent: 'center', gap: 9, marginBottom: 10 }}><Ionicons name="download-outline" size={19} color="#fff"/><T style={{ color: '#fff', fontSize: 13, fontWeight: '900' }}>ذخیره PDF</T></TouchableOpacity>
               <TouchableOpacity onPress={() => { if (!pendingPdf) return; if ((Platform.OS === 'web' && pendingPdf.blob) || (Platform.OS !== 'web' && pendingPdf.uri)) { setPdfActionsVisible(false); setPdfPreviewVisible(true); } else if (notify) notify('فایل PDF برای پیش‌نمایش آماده نیست.', 'error'); }} style={{ minHeight: 48, borderRadius: 11, backgroundColor: C.card, borderWidth: 1, borderColor: C.primary, flexDirection: ROW, alignItems: 'center', justifyContent: 'center', gap: 9, marginBottom: 10 }}><Ionicons name="eye-outline" size={19} color={C.primary}/><T style={{ color: C.primary, fontSize: 13, fontWeight: '900' }}>پیش‌نمایش PDF</T></TouchableOpacity>
-              <TouchableOpacity onPress={async () => { if (!pendingPdf) return; try { if (Platform.OS === 'web' && pendingPdf.blob) { const fileName = (pendingPdf.fileName || 'parking-report') + '.pdf'; const canShareFile = typeof navigator !== 'undefined' && typeof navigator.share === 'function' && typeof File !== 'undefined' && typeof navigator.canShare === 'function'; const file = new File([pendingPdf.blob], fileName, { type: 'application/pdf' }); if (canShareFile && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: pendingPdf.title || fileName }); } else { const url = URL.createObjectURL(pendingPdf.blob); const link = document.createElement('a'); link.href = url; link.download = fileName; link.style.display = 'none'; document.body.appendChild(link); link.click(); link.remove(); setTimeout(() => URL.revokeObjectURL(url), 60000); if (notify) notify('مرورگر ارسال مستقیم فایل به واتساپ را پشتیبانی نمی‌کند. PDF دانلود شد؛ آن را از پوشه دانلودها در واتساپ پیوست کن.', 'info'); } } else if (pendingPdf.uri && await Sharing.isAvailableAsync()) { await Sharing.shareAsync(pendingPdf.uri, { mimeType: 'application/pdf', UTI: 'com.adobe.pdf', dialogTitle: 'اشتراک‌گذاری گزارش PDF' }); } else if (notify) notify('گزارش برای اشتراک‌گذاری آماده نیست.', 'error'); } catch (e) { if (e && e.name === 'AbortError') return; if (Platform.OS === 'web' && pendingPdf.blob) { if (notify) notify('اشتراک‌گذاری انجام نشد: ' + (e.message || 'خطا') + '؛ فایل PDF را با دکمه ذخیره دریافت کن.', 'error'); } else if (notify) notify('اشتراک‌گذاری انجام نشد: ' + (e.message || 'خطا'), 'error'); } }} style={{ minHeight: 48, borderRadius: 11, backgroundColor: C.green, flexDirection: ROW, alignItems: 'center', justifyContent: 'center', gap: 9 }}><Ionicons name="share-social-outline" size={19} color="#fff"/><T style={{ color: '#fff', fontSize: 13, fontWeight: '900' }}>اشتراک‌گذاری در واتساپ و برنامه‌ها</T></TouchableOpacity>
+
               <TouchableOpacity onPress={() => setPdfActionsVisible(false)} style={{ alignItems: 'center', paddingTop: 14 }}><T style={{ color: C.muted, fontSize: 12, fontWeight: '800' }}>بستن</T></TouchableOpacity>
             </View>
           </View>
