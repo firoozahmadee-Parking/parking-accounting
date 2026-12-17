@@ -70,12 +70,31 @@ function Transactions({ data, sorted, onEdit, onDelete, initialFilter = 'all', o
         button.type = 'button';
         button.textContent = 'چاپ / ذخیره PDF';
         button.addEventListener('click', () => {
+          const note = toolbar.querySelector('span');
           try {
             printWindow.focus();
-            printWindow.print();
+            const printDocument = printWindow.document;
+            if (!printDocument || !printDocument.body) {
+              throw new Error('صفحه گزارش هنوز آماده چاپ نیست.');
+            }
+            // Invoke print from the report tab itself after focus has settled.
+            const runPrint = () => {
+              try {
+                if (typeof printWindow.print !== 'function') {
+                  throw new Error('چاپگر مرورگر در دسترس نیست.');
+                }
+                printWindow.print();
+              } catch (printError) {
+                if (note) note.textContent = 'چاپ باز نشد؛ از منوی سه‌نقطه مرورگر گزینه چاپ را انتخاب کنید.';
+              }
+            };
+            if (printDocument.readyState === 'complete') {
+              setTimeout(runPrint, 150);
+            } else {
+              printWindow.addEventListener('load', runPrint, { once: true });
+            }
           } catch (e) {
-            const note = toolbar.querySelector('span');
-            if (note) note.textContent = 'چاپ خودکار باز نشد؛ از منوی مرورگر گزینه چاپ را انتخاب کنید.';
+            if (note) note.textContent = 'صفحه گزارش آماده چاپ نیست؛ صفحه را تازه‌سازی و دوباره امتحان کنید.';
           }
         });
         const note = printWindow.document.createElement('span');
