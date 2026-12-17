@@ -39,8 +39,8 @@ function Transactions({ data, sorted, onEdit, onDelete, initialFilter = 'all', o
         return false;
       }
 
-      // همان روش نسخه‌ای که دکمه آبی چاپ/ذخیره در بالای گزارش داشت.
-      // موبایل چاپ خودکار را نادیده می‌گیرد؛ بنابراین چاپ با لمس خود کاربر آغاز می‌شود.
+      // Mobile Chrome may ignore window.print() when it is called automatically.
+      // Add a visible user-activated print button to the report tab instead.
       printWindow.document.open();
       printWindow.document.write(reportHtml);
       printWindow.document.close();
@@ -51,21 +51,15 @@ function Transactions({ data, sorted, onEdit, onDelete, initialFilter = 'all', o
         style.textContent = `
           #pdf-save-toolbar {
             position: fixed; top: 10px; left: 10px; right: 10px; z-index: 2147483647;
-            display: flex; flex-direction: column; align-items: flex-start; gap: 8px;
-            padding: 12px; border-radius: 12px; background: rgba(15, 35, 65, .96);
+            display: flex; flex-direction: column; align-items: center; gap: 5px;
+            padding: 10px; border-radius: 12px; background: rgba(15, 35, 65, .96);
             box-shadow: 0 3px 14px rgba(0,0,0,.22); font-family: Tahoma, Arial, sans-serif;
           }
           #pdf-save-toolbar button {
-            display: flex; align-items: center; gap: 11px;
-            border: 0; border-radius: 10px; padding: 19px 36px; min-height: 70px; color: #fff;
-            background: #1769d2; font-size: 22px; font-weight: 900; cursor: pointer;
+            border: 0; border-radius: 8px; padding: 11px 22px; color: #fff;
+            background: #1769d2; font-size: 15px; font-weight: 700; cursor: pointer;
           }
-          #pdf-save-toolbar .pdf-icon {
-            display: inline-flex; align-items: center; justify-content: center;
-            min-width: 42px; height: 38px; padding: 0 7px; border-radius: 6px;
-            background: #fff; color: #d62828; font-size: 14px; font-weight: 900;
-          }
-          #pdf-save-toolbar span { color: #fff; font-size: 15px; text-align: left; }
+          #pdf-save-toolbar span { color: #fff; font-size: 12px; text-align: center; }
           @media print { #pdf-save-toolbar { display: none !important; } }
         `;
         printWindow.document.head.appendChild(style);
@@ -74,13 +68,7 @@ function Transactions({ data, sorted, onEdit, onDelete, initialFilter = 'all', o
         toolbar.id = 'pdf-save-toolbar';
         const button = printWindow.document.createElement('button');
         button.type = 'button';
-        const pdfIcon = printWindow.document.createElement('span');
-        pdfIcon.className = 'pdf-icon';
-        pdfIcon.textContent = 'PDF';
-        const buttonLabel = printWindow.document.createElement('span');
-        buttonLabel.textContent = 'چاپ / ذخیره PDF';
-        button.appendChild(pdfIcon);
-        button.appendChild(buttonLabel);
+        button.textContent = 'چاپ / ذخیره PDF';
         button.addEventListener('click', () => {
           try {
             printWindow.focus();
