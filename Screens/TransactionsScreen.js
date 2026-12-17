@@ -33,48 +33,23 @@ function Transactions({ data, sorted, onEdit, onDelete, initialFilter = 'all', o
   const openPrintableReport = (reportHtml) => {
     if (Platform.OS !== 'web') return false;
     try {
-      // Print the report in the current browser tab. No blank/new tab or
-      // intermediate report page is opened.
-      const parsed = new DOMParser().parseFromString(reportHtml, 'text/html');
-      const root = document.createElement('div');
-      root.id = 'parking-print-root';
-      root.dir = 'rtl';
-      root.style.display = 'none';
-
-      const reportStyle = document.createElement('style');
-      reportStyle.id = 'parking-print-style';
-      reportStyle.textContent = Array.from(parsed.head.querySelectorAll('style'))
-        .map((node) => node.textContent || '')
-        .join('\n') + `
-          @media screen { #parking-print-root { display: none !important; } }
-          @media print {
-            html, body { background: #fff !important; margin: 0 !important; padding: 0 !important; }
-            body > *:not(#parking-print-root) { display: none !important; }
-            #parking-print-root { display: block !important; position: static !important; width: 100% !important; }
-          }
-        `;
-
-      root.innerHTML = parsed.body.innerHTML;
-      document.head.appendChild(reportStyle);
-      document.body.appendChild(root);
-
-      const cleanup = () => {
-        if (root.parentNode) root.parentNode.removeChild(root);
-        if (reportStyle.parentNode) reportStyle.parentNode.removeChild(reportStyle);
-        window.removeEventListener('afterprint', cleanup);
+      const printWindow = window.open('', '_blank');
+      if (!printWindow) {
+        if (notify) notify('مرورگر پنجره چاپ را مسدود کرد؛ اجازه بازشدن پنجره جدید را بدهید و دوباره تلاش کنید.', 'error');
+        return false;
+      }
+      printWindow.onload = () => {
+        setTimeout(() => {
+          try { printWindow.focus(); printWindow.print(); }
+          catch (e) { if (notify) notify('بازکردن صفحه چاپ ناموفق بود: ' + (e.message || 'خطا'), 'error'); }
+        }, 650);
       };
-      window.addEventListener('afterprint', cleanup);
-      window.focus();
-      window.print();
-      // Fallback cleanup for browsers that do not emit afterprint.
-      setTimeout(cleanup, 120000);
+      printWindow.document.open();
+      printWindow.document.write(reportHtml);
+      printWindow.document.close();
       return true;
     } catch (e) {
-      const root = document.getElementById('parking-print-root');
-      const style = document.getElementById('parking-print-style');
-      if (root) root.remove();
-      if (style) style.remove();
-      if (notify) notify('بازکردن پنجره ذخیره PDF ناموفق بود: ' + (e.message || 'خطا'), 'error');
+      if (notify) notify('بازکردن صفحه چاپ ناموفق بود: ' + (e.message || 'خطا'), 'error');
       return false;
     }
   };
