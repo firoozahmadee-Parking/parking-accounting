@@ -70,12 +70,15 @@ function Transactions({ data, sorted, onEdit, onDelete, initialFilter = 'all', o
         button.type = 'button';
         button.textContent = 'چاپ / ذخیره PDF';
         button.addEventListener('click', () => {
+          const note = toolbar.querySelector('span');
           try {
-            printWindow.focus();
+            if (note) note.textContent = 'در حال بازکردن صفحه چاپ...';
+            // Call print directly from the user's tap. On Android Chrome,
+            // focusing the auxiliary window first can cancel the print gesture.
             printWindow.print();
+            if (note) note.textContent = 'اگر صفحه چاپ باز نشد، از منوی Chrome گزینه «چاپ» را انتخاب کنید.';
           } catch (e) {
-            const note = toolbar.querySelector('span');
-            if (note) note.textContent = 'چاپ خودکار باز نشد؛ از منوی مرورگر گزینه چاپ را انتخاب کنید.';
+            if (note) note.textContent = 'چاپ باز نشد؛ از منوی Chrome گزینه «چاپ» را انتخاب کنید.';
           }
         });
         const note = printWindow.document.createElement('span');
