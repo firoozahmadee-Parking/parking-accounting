@@ -106,8 +106,7 @@ const DICT = {
     'رمز جداگانه محافظت از حذف اطلاعات تنظیم شد.':'Separate data-deletion password has been set.',
     'ذخیره رمز انجام نشد. دوباره تلاش کنید.':'Could not save the password. Please try again.',
     'رمز واردشده نادرست است.':'The password is incorrect.',
-    'همه اطلاعات حذف شد.':'All data has been deleted.'
-
+    'همه اطلاعات حذف شد.':'All data has been deleted.',
 
     'رمز حذف اطلاعات':'Data deletion password',
     'تنظیم رمز جداگانه برای جلوگیری از حذف اطلاعات':'Set a separate password to prevent data deletion',
