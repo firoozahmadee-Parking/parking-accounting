@@ -1,35 +1,18 @@
-import React, { useEffect, useState } from 'react';
-import { View, ActivityIndicator } from 'react-native';
+import React from 'react';
+import { View } from 'react-native';
 
-export default function PdfDocumentPreview({ blob }) {
-  const [pdfUrl, setPdfUrl] = useState(null);
-
-  useEffect(() => {
-    if (!blob) {
-      setPdfUrl(null);
-      return undefined;
-    }
-    const url = URL.createObjectURL(blob);
-    setPdfUrl(url);
-    return () => {
-      URL.revokeObjectURL(url);
-    };
-  }, [blob]);
-
-  if (!pdfUrl) {
-    return (
-      <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: '#FFFFFF' }}>
-        <ActivityIndicator size="large" color="#2563EB" />
-      </View>
-    );
+export default function PdfDocumentPreview({ html }) {
+  if (!html) {
+    return <View style={{ flex: 1, backgroundColor: '#FFFFFF' }} />;
   }
 
-  // Show the actual generated PDF blob, not an HTML imitation of the report.
+  // Keep the previously working HTML report preview for mobile web browsers.
   return (
     <View style={{ flex: 1, backgroundColor: '#E8EEF5' }}>
       <iframe
-        title="پیش‌نمایش فایل PDF"
-        src={pdfUrl}
+        title="پیش‌نمایش گزارش"
+        srcDoc={html}
+        sandbox="allow-same-origin"
         style={{
           display: 'block',
           width: '100%',
