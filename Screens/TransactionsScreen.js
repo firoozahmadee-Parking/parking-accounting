@@ -129,35 +129,19 @@ function Transactions({ data, sorted, onEdit, onDelete, initialFilter = 'all', o
   const savePreviewPdf = async () => {
     if (!pendingPdf) return;
     try {
-      if (Platform.OS === 'web' && pendingPdf.blob) {
-        const pdfBlob = pendingPdf.blob;
-        if (!(pdfBlob instanceof Blob) || pdfBlob.size < 1000) {
-          throw new Error('فایل PDF معتبر یا کامل نیست؛ گزارش را دوباره بسازید.');
-        }
-        const fileName = (pendingPdf.fileName || 'parking-report').replace(/\\.pdf$/i, '') + '.pdf';
-        const url = URL.createObjectURL(pdfBlob);
-        const link = document.createElement('a');
-        link.href = url;
-        link.download = fileName;
-        link.setAttribute('type', 'application/pdf');
-        link.style.position = 'fixed';
-        link.style.left = '-10000px';
-        document.body.appendChild(link);
-        if ('download' in link) {
-          link.click();
-        } else {
-          // Browsers that ignore the download attribute can open the PDF;
-          // their built-in viewer provides its own download/save control.
-          const opened = window.open(url, '_blank', 'noopener,noreferrer');
-          if (!opened) window.location.href = url;
-        }
-        setTimeout(() => {
-          link.remove();
-          URL.revokeObjectURL(url);
-        }, 5 * 60 * 1000);
-        if (notify) notify('درخواست ذخیره PDF انجام شد؛ دانلودهای مرورگر را بررسی کن.', 'success');
+      if (Platform.OS === 'web' && pendingPdf.html) {
+        // Use the browser's native print-to-PDF flow on mobile.
+        // This prints the same HTML that is already visible in the working preview,
+        // instead of downloading the html2canvas-generated blank PDF blob.
+        const opened = openPrintableReport(pendingPdf.html);
+        if (!opened) return;
+        if (notify) notify('پنجره چاپ باز شد؛ از فهرست چاپگرها گزینه «ذخیره به‌صورت PDF» را انتخاب کن.', 'info');
       } else if (pendingPdf.uri) {
-        await Sharing.shareAsync(pendingPdf.uri, { mimeType: 'application/pdf', UTI: 'com.adobe.pdf', dialogTitle: 'ذخیره گزارش PDF' });
+        await Sharing.shareAsync(pendingPdf.uri, {
+          mimeType: 'application/pdf',
+          UTI: 'com.adobe.pdf',
+          dialogTitle: 'ذخیره گزارش PDF',
+        });
       } else if (notify) {
         notify('فایل PDF برای ذخیره آماده نیست.', 'error');
       }
