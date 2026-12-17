@@ -38,15 +38,15 @@ function Transactions({ data, sorted, onEdit, onDelete, initialFilter = 'all', o
         if (notify) notify('مرورگر پنجره چاپ را مسدود کرد؛ اجازه بازشدن پنجره جدید را بدهید و دوباره تلاش کنید.', 'error');
         return false;
       }
-      printWindow.document.open();
-      printWindow.document.write(reportHtml);
-      printWindow.document.close();
       printWindow.onload = () => {
         setTimeout(() => {
           try { printWindow.focus(); printWindow.print(); }
           catch (e) { if (notify) notify('بازکردن صفحه چاپ ناموفق بود: ' + (e.message || 'خطا'), 'error'); }
         }, 650);
       };
+      printWindow.document.open();
+      printWindow.document.write(reportHtml);
+      printWindow.document.close();
       return true;
     } catch (e) {
       if (notify) notify('بازکردن صفحه چاپ ناموفق بود: ' + (e.message || 'خطا'), 'error');
