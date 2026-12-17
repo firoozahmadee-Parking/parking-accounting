@@ -74,16 +74,17 @@ function Transactions({ data, sorted, onEdit, onDelete, initialFilter = 'all', o
       const totals = '<tr>' + summaryItems.map((item) => '<td style="background:' + item[2] + ';font-weight:700;text-align:center">' + item[0] + '</td>').join('') + '</tr><tr>' + summaryItems.map((item) => '<td style="background:' + item[2] + ';font-size:14px;font-weight:900;text-align:center;white-space:nowrap">' + fmt(item[1]) + ' ' + cur + '</td>').join('') + '</tr>';
       const html = '<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><title>' + title + '</title><style>@page{size:A4 portrait;margin:12mm 9mm 18mm}*{box-sizing:border-box}body{font-family:Tahoma,Arial,sans-serif;color:#172033;font-size:14px}header{background:#174b98;color:white;text-align:center;padding:18px;border-radius:10px;direction:rtl;unicode-bidi:plaintext}h2{margin:8px 0;font-size:22px;direction:rtl;unicode-bidi:plaintext;text-align:center}table{width:100%;border-collapse:collapse;margin-top:16px;table-layout:fixed}thead{display:table-header-group}tr{break-inside:avoid;page-break-inside:avoid}th{background:#1d4ed8;color:white;font-size:11px}td,th{border:1px solid #ccd5e1;padding:6px 4px;text-align:right;vertical-align:middle;line-height:1.55;font-size:11px;direction:rtl;unicode-bidi:plaintext;overflow:hidden}th:nth-child(1),td:nth-child(1){width:14%;white-space:nowrap}th:nth-child(2),td:nth-child(2){width:16%;white-space:normal;direction:ltr;text-align:center;overflow-wrap:normal;word-break:keep-all}th:nth-child(3),td:nth-child(3){width:18%;white-space:normal;word-break:normal;overflow-wrap:normal}th:nth-child(4),td:nth-child(4){width:20%;white-space:normal;word-break:normal;overflow-wrap:normal}th:nth-child(5),td.details{width:32%;white-space:normal;overflow-wrap:anywhere;word-break:normal}td:not(.details){overflow-wrap:normal;word-break:keep-all}tr:nth-child(even){background:#f1f6fc}.summary{margin-top:18px;table-layout:fixed;width:100%;border-collapse:separate;border-spacing:3px}.summary th{background:#e8eef7;color:#24344d;text-align:center;font-size:14px;padding:10px 5px}.summary td{width:20%!important;padding:12px 5px!important;text-align:center!important;vertical-align:middle!important;border:1px solid #dce4ef!important;border-radius:5px;font-size:14px!important;line-height:1.7!important}.report-date{text-align:center;margin-top:16px;color:#526078;font-size:14px}.page-footer{position:fixed;bottom:-12mm;left:0;right:0;text-align:center;color:#526078;font-size:14px}.page-footer:after{content:"صفحه " counter(page) " از " counter(pages)}</style></head><body><header><div>بسم الله الرحمن الرحیم</div><h2>' + title + '</h2></header><p>تعداد معاملات: ' + toFa(exportRows.length) + '</p><table><thead><tr><th>تاریخ</th><th>مقدار پول</th><th>نوع انتقال</th><th>موضوع انتقال</th><th>توضیحات</th></tr></thead><tbody>' + rows + '</tbody></table><table class="summary"><thead><tr><th colspan="5">خلاصه مجموع معاملات</th></tr></thead><tbody>' + totals + '</tbody></table><div class="report-date">تاریخ گزارش‌گیری: ' + longDate(todayJ()) + '</div><div class="page-footer"></div></body></html>';
       if (Platform.OS === 'web') {
-        // نمایش همان گزارش HTML که قبلاً پیش‌نمایش آن درست کار می‌کرد.
-        // از تبدیل html2canvas و دانلود Blob که روی موبایل مشکل‌ساز شد استفاده نمی‌کنیم.
-        setPendingPdf({ html, title, fileName });
-        setPdfActionsVisible(false);
-        setPdfPreviewVisible(true);
+        // دکمه گزارش PDF مستقیماً همان مسیر چاپ/ذخیره PDF مرورگر را باز می‌کند؛
+        // پیش‌نمایش داخلی و منوی گزینه‌های اضافی نمایش داده نمی‌شود.
+        const opened = openPrintableReport(html);
+        if (!opened) return;
       } else {
         const file = await Print.printToFileAsync({ html });
-        setPendingPdf({ uri: file.uri, title, fileName });
-        setPdfActionsVisible(false);
-        setPdfPreviewVisible(true);
+        if (await Sharing.isAvailableAsync()) {
+          await Sharing.shareAsync(file.uri, { mimeType: 'application/pdf', UTI: 'com.adobe.pdf', dialogTitle: 'ذخیره گزارش PDF' });
+        } else if (notify) {
+          notify('فایل PDF ساخته شد، اما امکان بازکردن گزینه ذخیره در این دستگاه موجود نیست.', 'error');
+        }
       }
     } catch (e) { if (notify) notify('ساخت گزارش PDF ناموفق بود: ' + (e.message || 'خطا'), 'error'); }
   };
