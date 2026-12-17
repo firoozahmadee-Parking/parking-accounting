@@ -8,7 +8,7 @@ import { C, ROW, uid, todayJ, displayJ, parseJ, toFa, toEn, parseNum, fmt, faDat
 import { S } from '../styles';
 import { BackButton, T, Card, Btn, Chips, Field, Input, Empty, SectionTitle } from '../components';
 
-function ManagerLedger({ data, setData, notify, onBack, profile }) {
+function ManagerLedger({ data, setData, notify, onBack, profile, onOpenLoans }) {
   const insets = useSafeAreaInsets();
   const [view, setView] = useState('list');
   const [filter, setFilter] = useState('all');
@@ -122,6 +122,14 @@ function ManagerLedger({ data, setData, notify, onBack, profile }) {
               <Btn label="ثبت درآمد" icon="add-circle-outline" color={C.green} onPress={()=>startAdd('income')} style={{flex:1}}/>
               <Btn label="ثبت مصرف" icon="remove-circle-outline" color={C.red} onPress={()=>startAdd('expense')} style={{flex:1}}/>
             </View>
+            <TouchableOpacity onPress={onOpenLoans} activeOpacity={0.82} style={{marginTop:11,padding:13,borderRadius:15,backgroundColor:C.primarySoft,borderWidth:1,borderColor:C.border,flexDirection:ROW,alignItems:'center',gap:11}}>
+              <View style={{width:40,height:40,borderRadius:12,backgroundColor:C.card,alignItems:'center',justifyContent:'center'}}><Ionicons name="hand-left-outline" size={22} color={C.primary}/></View>
+              <View style={{flex:1}}>
+                <T style={{color:C.text,fontSize:13,fontWeight:'900'}}>قرض و طلب شخصی</T>
+                <T style={{color:C.muted,fontSize:10.5,marginTop:3}}>ثبت قرض دادن، قرض گرفتن، بازپرداخت و گزارش مستقل</T>
+              </View>
+              <Ionicons name="chevron-back" size={18} color={C.primary}/>
+            </TouchableOpacity>
             <View style={{flexDirection:ROW,justifyContent:'space-between',alignItems:'center',marginTop:18,marginBottom:8}}>
               <T style={{fontSize:16,fontWeight:'900'}}>ثبت‌های شخصی</T>
               <TouchableOpacity onPress={()=>setView('report')} style={{flexDirection:ROW,alignItems:'center',gap:5}}><Ionicons name="bar-chart-outline" size={18} color={C.primary}/><T style={{color:C.primary,fontWeight:'800',fontSize:12}}>گزارش‌گیری</T></TouchableOpacity>
