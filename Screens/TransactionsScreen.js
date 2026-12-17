@@ -266,10 +266,10 @@ function Transactions({ data, sorted, onEdit, onDelete, initialFilter = 'all', o
             </View>
           </View>
         </Modal>
-        <Modal visible={pdfPreviewVisible} animationType="slide" onRequestClose={() => { setPdfPreviewVisible(false); setPdfActionsVisible(true); }}>
+        <Modal visible={pdfPreviewVisible} animationType="slide" onRequestClose={() => setPdfPreviewVisible(false)}>
           <View style={{ flex: 1, backgroundColor: '#F1F5F9', paddingTop: insets.top, paddingBottom: insets.bottom }}>
             <View style={{ minHeight: 54, paddingHorizontal: 14, flexDirection: ROW, alignItems: 'center', justifyContent: 'space-between', backgroundColor: C.card, borderBottomWidth: 1, borderColor: C.border }}>
-              <TouchableOpacity onPress={() => { setPdfPreviewVisible(false); setPdfActionsVisible(true); }} style={{ flexDirection: ROW, alignItems: 'center', gap: 6, padding: 8 }}>
+              <TouchableOpacity onPress={() => setPdfPreviewVisible(false)} style={{ flexDirection: ROW, alignItems: 'center', gap: 6, padding: 8 }}>
                 <Ionicons name="close" size={22} color={C.text}/><T style={{ color: C.text, fontWeight: '800' }}>بستن</T>
               </TouchableOpacity>
               <T style={{ color: C.text, fontSize: 14, fontWeight: '900', flex: 1, textAlign: 'right' }}>پیش‌نمایش گزارش PDF</T>
@@ -328,10 +328,10 @@ function Transactions({ data, sorted, onEdit, onDelete, initialFilter = 'all', o
             </View>
           </View>
         </Modal>
-        <Modal visible={pdfPreviewVisible} animationType="slide" onRequestClose={() => { setPdfPreviewVisible(false); setPdfActionsVisible(true); }}>
+        <Modal visible={pdfPreviewVisible} animationType="slide" onRequestClose={() => setPdfPreviewVisible(false)}>
           <View style={{ flex: 1, backgroundColor: '#F1F5F9', paddingTop: insets.top, paddingBottom: insets.bottom }}>
             <View style={{ minHeight: 54, paddingHorizontal: 14, flexDirection: ROW, alignItems: 'center', justifyContent: 'space-between', backgroundColor: C.card, borderBottomWidth: 1, borderColor: C.border }}>
-              <TouchableOpacity onPress={() => { setPdfPreviewVisible(false); setPdfActionsVisible(true); }} style={{ flexDirection: ROW, alignItems: 'center', gap: 6, padding: 8 }}>
+              <TouchableOpacity onPress={() => setPdfPreviewVisible(false)} style={{ flexDirection: ROW, alignItems: 'center', gap: 6, padding: 8 }}>
                 <Ionicons name="close" size={22} color={C.text}/><T style={{ color: C.text, fontWeight: '800' }}>بستن</T>
               </TouchableOpacity>
               <T style={{ color: C.text, fontSize: 14, fontWeight: '900', flex: 1, textAlign: 'right' }}>پیش‌نمایش گزارش PDF</T>
@@ -346,7 +346,7 @@ function Transactions({ data, sorted, onEdit, onDelete, initialFilter = 'all', o
                   <Ionicons name="share-social-outline" size={18} color="#fff"/><T style={{ color: '#fff', fontWeight: '900', fontSize: 12 }}>اشتراک‌گذاری</T>
                 </TouchableOpacity>
               </View>
-              <TouchableOpacity onPress={() => { setPdfPreviewVisible(false); setPdfActionsVisible(true); }} style={{ minHeight: 40, borderRadius: 10, borderWidth: 1, borderColor: C.primary, alignItems: 'center', justifyContent: 'center' }}>
+              <TouchableOpacity onPress={() => setPdfPreviewVisible(false)} style={{ minHeight: 40, borderRadius: 10, borderWidth: 1, borderColor: C.primary, alignItems: 'center', justifyContent: 'center' }}>
                 <T style={{ color: C.primary, fontWeight: '900' }}>بازگشت به گزینه‌ها</T>
               </TouchableOpacity>
             </View>
