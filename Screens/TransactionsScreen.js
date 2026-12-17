@@ -220,7 +220,7 @@ function Transactions({ data, sorted, onEdit, onDelete, initialFilter = 'all', o
               </TouchableOpacity>
               <T style={{ color: C.text, fontSize: 14, fontWeight: '900', flex: 1, textAlign: 'right' }}>پیش‌نمایش گزارش PDF</T>
             </View>
-            {(Platform.OS === 'web' && pendingPdf?.blob) ? <PdfDocumentPreview blob={pendingPdf.blob} /> : (pendingPdf?.uri ? <PdfDocumentPreview uri={pendingPdf.uri} /> : <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}><T style={{ color: C.text }}>فایل PDF برای نمایش آماده نیست.</T></View>)}
+            {(Platform.OS === 'web' && pendingPdf?.blob) ? <PdfDocumentPreview html={pendingPdf.html} /> : (pendingPdf?.uri ? <PdfDocumentPreview uri={pendingPdf.uri} /> : <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}><T style={{ color: C.text }}>فایل PDF برای نمایش آماده نیست.</T></View>)}
             <View style={{ flexDirection: ROW, gap: 10, padding: 12, backgroundColor: C.card, borderTopWidth: 1, borderColor: C.border }}>
               <TouchableOpacity onPress={() => { setPdfPreviewVisible(false); setPdfActionsVisible(true); }} style={{ flex: 1, minHeight: 44, borderRadius: 10, borderWidth: 1, borderColor: C.primary, alignItems: 'center', justifyContent: 'center' }}><T style={{ color: C.primary, fontWeight: '900' }}>بازگشت به گزینه‌ها</T></TouchableOpacity>
             </View>
