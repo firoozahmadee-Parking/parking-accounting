@@ -35,21 +35,65 @@ function Transactions({ data, sorted, onEdit, onDelete, initialFilter = 'all', o
     try {
       const printWindow = window.open('', '_blank');
       if (!printWindow) {
-        if (notify) notify('مرورگر پنجره چاپ را مسدود کرد؛ اجازه بازشدن پنجره جدید را بدهید و دوباره تلاش کنید.', 'error');
+        if (notify) notify('مرورگر پنجره گزارش را مسدود کرد؛ اجازه بازشدن پنجره جدید را بدهید و دوباره تلاش کنید.', 'error');
         return false;
       }
-      printWindow.onload = () => {
-        setTimeout(() => {
-          try { printWindow.focus(); printWindow.print(); }
-          catch (e) { if (notify) notify('بازکردن صفحه چاپ ناموفق بود: ' + (e.message || 'خطا'), 'error'); }
-        }, 650);
-      };
+
+      // همان روش نسخه‌ای که دکمه آبی چاپ/ذخیره در بالای گزارش داشت.
+      // موبایل چاپ خودکار را نادیده می‌گیرد؛ بنابراین چاپ با لمس خود کاربر آغاز می‌شود.
       printWindow.document.open();
       printWindow.document.write(reportHtml);
       printWindow.document.close();
+
+      const installPrintControl = () => {
+        if (!printWindow.document.body || printWindow.document.getElementById('pdf-save-toolbar')) return;
+        const style = printWindow.document.createElement('style');
+        style.textContent = `
+          #pdf-save-toolbar {
+            position: fixed; top: 10px; left: 10px; right: 10px; z-index: 2147483647;
+            display: flex; flex-direction: column; align-items: center; gap: 5px;
+            padding: 10px; border-radius: 12px; background: rgba(15, 35, 65, .96);
+            box-shadow: 0 3px 14px rgba(0,0,0,.22); font-family: Tahoma, Arial, sans-serif;
+          }
+          #pdf-save-toolbar button {
+            border: 0; border-radius: 8px; padding: 11px 22px; color: #fff;
+            background: #1769d2; font-size: 15px; font-weight: 700; cursor: pointer;
+          }
+          #pdf-save-toolbar span { color: #fff; font-size: 12px; text-align: center; }
+          @media print { #pdf-save-toolbar { display: none !important; } }
+        `;
+        printWindow.document.head.appendChild(style);
+
+        const toolbar = printWindow.document.createElement('div');
+        toolbar.id = 'pdf-save-toolbar';
+        const button = printWindow.document.createElement('button');
+        button.type = 'button';
+        button.textContent = 'چاپ / ذخیره PDF';
+        button.addEventListener('click', () => {
+          try {
+            printWindow.focus();
+            printWindow.print();
+          } catch (e) {
+            const note = toolbar.querySelector('span');
+            if (note) note.textContent = 'چاپ خودکار باز نشد؛ از منوی مرورگر گزینه چاپ را انتخاب کنید.';
+          }
+        });
+        const note = printWindow.document.createElement('span');
+        note.textContent = 'برای دریافت فایل، دکمه را بزنید و در صفحه چاپ گزینه «Save as PDF» را انتخاب کنید.';
+        toolbar.appendChild(button);
+        toolbar.appendChild(note);
+        printWindow.document.body.appendChild(toolbar);
+      };
+
+      if (printWindow.document.readyState === 'complete') {
+        installPrintControl();
+      } else {
+        printWindow.addEventListener('load', installPrintControl, { once: true });
+        setTimeout(installPrintControl, 300);
+      }
       return true;
     } catch (e) {
-      if (notify) notify('بازکردن صفحه چاپ ناموفق بود: ' + (e.message || 'خطا'), 'error');
+      if (notify) notify('بازکردن صفحه گزارش ناموفق بود: ' + (e.message || 'خطا'), 'error');
       return false;
     }
   };
