@@ -80,7 +80,7 @@ function Main() {
         if (savedTheme && ['blue','green','purple','amber','light'].includes(savedTheme)) setTheme(savedTheme);
         if (savedAppearance === 'dark') setIsDark(true);
         if (savedIcons && ['classic','outline','rounded','colorful','minimal'].includes(savedIcons)) setIconStyle(savedIcons);
-        if (savedProfile) { try { const parsedProfile = JSON.parse(savedProfile); setProfile({ name: String(parsedProfile.name || 'مدیر پارکینگ'), photo: String(parsedProfile.photo || ''), note: String(parsedProfile.note || '') }); } catch (_) {} }
+        if (savedProfile) { try { const parsedProfile = JSON.parse(savedProfile); setProfile({ name: String(parsedProfile.name || 'مدیر پارکینگ'), photo: String(parsedProfile.photo || '').startsWith('blob:') ? '' : String(parsedProfile.photo || ''), note: String(parsedProfile.note || '') }); } catch (_) {} }
         setData(normalize(raw ? JSON.parse(raw) : null));
       } catch (e) {
         console.warn('خطا در خواندن اطلاعات ذخیره‌شده:', e);
