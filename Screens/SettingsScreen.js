@@ -113,6 +113,7 @@ function Settings(props) {
   const { notify, confirm, onBack, backLabel = 'Back' } = props;
   const [data, setData] = useState(props.data);
   const [companyName, setCompanyName] = useState(props.companyName || 'پارکینگ');
+  const [showBismillah, setShowBismillah] = useState(props.showBismillah !== false);
   const [appTitle, setAppTitle] = useState(props.appTitle || 'حسابداری پارکینگ');
   const [homeSubtitle, setHomeSubtitle] = useState(props.homeSubtitle || 'سامانه مدیریت حساب‌ها');
   const [language, setLanguage] = useState(props.language || 'fa');
@@ -123,12 +124,12 @@ function Settings(props) {
   const [homeBackground, setHomeBackground] = useState(props.homeBackground || '');
   const [exitPrompt, setExitPrompt] = useState(false);
   const initialSnapshot = useRef(JSON.stringify({
-    data: props.data, companyName: props.companyName || 'پارکینگ', appTitle: props.appTitle || 'حسابداری پارکینگ',
+    data: props.data, companyName: props.companyName || 'پارکینگ', showBismillah: props.showBismillah !== false, appTitle: props.appTitle || 'حسابداری پارکینگ',
     homeSubtitle: props.homeSubtitle || 'سامانه مدیریت حساب‌ها', language: props.language || 'fa',
     theme: props.theme || 'blue', isDark: !!props.isDark, iconStyle: props.iconStyle || 'classic',
     profile: props.profile || { name: 'مدیر پارکینگ', photo: '', note: '' }, homeBackground: props.homeBackground || ''
   }));
-  const currentSnapshot = JSON.stringify({ data, companyName, appTitle, homeSubtitle, language, theme, isDark, iconStyle, profile, homeBackground });
+  const currentSnapshot = JSON.stringify({ data, companyName, showBismillah, appTitle, homeSubtitle, language, theme, isDark, iconStyle, profile, homeBackground });
   const hasChanges = currentSnapshot !== initialSnapshot.current;
   const onCompanyNameChange = setCompanyName;
   const onAppTitleChange = setAppTitle;
@@ -142,6 +143,7 @@ function Settings(props) {
   const saveSettings = () => {
     props.setData(data);
     if (props.onCompanyNameChange) props.onCompanyNameChange(companyName);
+    if (props.onBismillahChange) props.onBismillahChange(showBismillah);
     if (props.onAppTitleChange) props.onAppTitleChange(appTitle);
     if (props.onHomeSubtitleChange) props.onHomeSubtitleChange(homeSubtitle);
     if (props.onLanguageChange) props.onLanguageChange(language);
@@ -401,6 +403,15 @@ function Settings(props) {
           <T style={{ fontWeight: '900', fontSize: 15, marginBottom: 8 }}>{language === 'en' ? "Company Name" : "نام شرکت"}</T>
           <T style={{ color: C.muted, fontSize: 11.5, marginBottom: 9 }}>{language === 'en' ? "This name appears in the headings of all company reports." : "این نام در سربرگ تمام گزارش‌های مربوط به شرکت نمایش داده می‌شود."}</T>
           <Input value={companyName} onChangeText={(value) => onCompanyNameChange && onCompanyNameChange(value)} maxLength={60} placeholder={language === 'en' ? "e.g. Parking, Store, or Your Company" : "مثلاً پارکینگ، فروشگاه یا شرکت شما"} />
+          <View style={{ marginTop: 12, padding: 12, borderRadius: 12, backgroundColor: C.card, borderWidth: 1, borderColor: C.border, flexDirection: ROW, alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
+            <View style={{ flex: 1 }}>
+              <T style={{ color: C.text, fontSize: 13, fontWeight: '900', textAlign: 'right' }}>{language === 'en' ? 'Show Bismillah in report headers' : 'نمایش بسم الله الرحمن الرحیم در سربرگ گزارش‌ها'}</T>
+              <T style={{ color: C.muted, fontSize: 11, marginTop: 4, textAlign: 'right' }}>{language === 'en' ? 'Choose whether the phrase appears on printed reports.' : 'هر استفاده‌کننده می‌تواند نمایش این عبارت را روشن یا خاموش کند.'}</T>
+            </View>
+            <TouchableOpacity onPress={() => setShowBismillah(v => !v)} activeOpacity={0.8} style={{ width: 54, height: 30, borderRadius: 16, padding: 3, backgroundColor: showBismillah ? C.primary : C.border, justifyContent: 'center', alignItems: showBismillah ? 'flex-end' : 'flex-start' }}>
+              <View style={{ width: 24, height: 24, borderRadius: 12, backgroundColor: '#FFFFFF' }} />
+            </TouchableOpacity>
+          </View>
         </Card>
 
         <Card style={{ padding: 14, marginBottom: 12 }}>
