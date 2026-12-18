@@ -22,6 +22,7 @@ function Main() {
   const [isDark, setIsDark] = useState(false);
   const [iconStyle, setIconStyle] = useState('classic');
   const [profile, setProfile] = useState({ name: 'مدیر پارکینگ', photo: '', note: '' });
+  const [appTitle, setAppTitle] = useState('حسابداری پارکینگ');
   const [tab, setTab] = useState('home');
   const navigationStack = useRef([]);
   const [transactionFilter, setTransactionFilter] = useState('all');
@@ -76,7 +77,9 @@ function Main() {
         const savedAppearance = await AsyncStorage.getItem('parking_accounting_appearance');
         const savedIcons = await AsyncStorage.getItem('parking_accounting_icons');
         const savedProfile = await AsyncStorage.getItem('parking_accounting_profile');
+        const savedAppTitle = await AsyncStorage.getItem('parking_accounting_app_title');
         setLanguage(savedLanguage && ['fa','en'].includes(savedLanguage) ? savedLanguage : 'fa');
+        setAppTitle(savedAppTitle || 'حسابداری پارکینگ');
         if (savedTheme && ['blue','green','purple','amber','light'].includes(savedTheme)) setTheme(savedTheme);
         if (savedAppearance === 'dark') setIsDark(true);
         if (savedIcons && ['classic','outline','rounded','colorful','minimal'].includes(savedIcons)) setIconStyle(savedIcons);
@@ -173,13 +176,13 @@ function Main() {
       <SafeAreaView edges={['top', 'bottom']} style={{ flex: 1, backgroundColor: C.bg }}>
         <StatusBar barStyle="light-content" backgroundColor={C.primaryDark} />
         <View style={{ flex: 1 }}>
-          {tab === 'home' && <Home data={data} balances={balances} sorted={sorted} onAdd={openAdd} onEdit={openEdit} onDelete={askDelete} setTab={setTab} theme={theme} isDark={isDark} iconStyle={iconStyle} profile={profile} managementMenuSignal={managementMenuSignal} homeTabSignal={homeTabSignal} onMenuSelect={handleMenuSelect} onManagementMenuOpened={() => setManagementMenuSignal(0)} language={language} />}
+          {tab === 'home' && <Home data={data} balances={balances} sorted={sorted} onAdd={openAdd} onEdit={openEdit} onDelete={askDelete} setTab={setTab} theme={theme} isDark={isDark} iconStyle={iconStyle} profile={profile} appTitle={appTitle} managementMenuSignal={managementMenuSignal} homeTabSignal={homeTabSignal} onMenuSelect={handleMenuSelect} onManagementMenuOpened={() => setManagementMenuSignal(0)} language={language} />}
           {tab === 'tx' && <Transactions data={data} sorted={sorted} onEdit={openEdit} onDelete={askDelete} initialFilter={transactionFilter} listType={transactionListType} onBack={backToPrevious} notify={notify} allTransactions={transactionFilter === "all"} balances={balances} />}
           {tab === 'rep' && <Reports data={data} balances={balances} notify={notify} onBack={backToPrevious} />}
           {tab === 'loans' && <Loans data={data} setData={setData} balances={balances} notify={notify} confirm={setDlg} onBack={backToPrevious} />}
           {tab === 'managerLoans' && <Loans personal data={data} setData={setData} balances={balances} notify={notify} confirm={setDlg} onBack={backToPrevious} />}
           {tab === 'manager' && <ManagerLedger data={data} setData={setData} notify={notify} confirm={setDlg} onBack={backToPrevious} profile={profile} onOpenLoans={() => { navigationStack.current.push({ tab: 'manager', reopenMenu: false }); setTab('managerLoans'); }} />}
-          {tab === 'set' && <Settings data={data} setData={setData} notify={notify} confirm={setDlg} onBack={backToPrevious} backLabel='بازگشت' language={language} onLanguageChange={(next) => { setLanguage(next); AsyncStorage.setItem('parking_accounting_language', next).catch(() => {}); }} theme={theme} onThemeChange={(next) => { setTheme(next); AsyncStorage.setItem('parking_accounting_theme', next).catch(() => {}); }} isDark={isDark} onAppearanceChange={(next) => { setIsDark(next); AsyncStorage.setItem('parking_accounting_appearance', next ? 'dark' : 'day').catch(() => {}); }} iconStyle={iconStyle} onIconStyleChange={(next) => { setIconStyle(next); AsyncStorage.setItem('parking_accounting_icons', next).catch(() => {}); }} profile={profile} onProfileChange={(next) => { setProfile(next); AsyncStorage.setItem('parking_accounting_profile', JSON.stringify(next)).catch(() => {}); }} />}
+          {tab === 'set' && <Settings data={data} setData={setData} notify={notify} confirm={setDlg} onBack={backToPrevious} backLabel='بازگشت' appTitle={appTitle} onAppTitleChange={(next) => { const clean = String(next || '').slice(0, 40); setAppTitle(clean); AsyncStorage.setItem('parking_accounting_app_title', clean).catch(() => {}); }} language={language} onLanguageChange={(next) => { setLanguage(next); AsyncStorage.setItem('parking_accounting_language', next).catch(() => {}); }} theme={theme} onThemeChange={(next) => { setTheme(next); AsyncStorage.setItem('parking_accounting_theme', next).catch(() => {}); }} isDark={isDark} onAppearanceChange={(next) => { setIsDark(next); AsyncStorage.setItem('parking_accounting_appearance', next ? 'dark' : 'day').catch(() => {}); }} iconStyle={iconStyle} onIconStyleChange={(next) => { setIconStyle(next); AsyncStorage.setItem('parking_accounting_icons', next).catch(() => {}); }} profile={profile} onProfileChange={(next) => { setProfile(next); AsyncStorage.setItem('parking_accounting_profile', JSON.stringify(next)).catch(() => {}); }} />}
         </View>
         <TabBar tab={tab} setTab={handleTabChange} onPlus={() => setSheet(true)} onManagement={openManagementMenu} />
 
