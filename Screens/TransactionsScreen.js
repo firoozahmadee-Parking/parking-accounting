@@ -306,6 +306,26 @@ function Transactions({ data, sorted, onEdit, onDelete, initialFilter = 'all', l
     });
     return Array.from(grouped.entries()).sort((a,b) => a[0].localeCompare(b[0], 'fa'));
   }, [listType, reportRowsFiltered, data.mainCurrency]);
+  const fullReportBreakdown = useMemo(() => {
+    const income = new Map(), expense = new Map();
+    let received = 0, paid = 0;
+    reportRowsFiltered.forEach((tx) => {
+      if ((tx.currency || 'AFN') !== data.mainCurrency) return;
+      const amount = Number(tx.amount) || 0;
+      if (tx.type === 'income') {
+        const name = String(tx.category || 'سایر درآمدها').trim();
+        income.set(name, (income.get(name) || 0) + amount);
+      } else if (tx.type === 'expense') {
+        const name = String(tx.category || 'سایر مصارف').trim();
+        expense.set(name, (expense.get(name) || 0) + amount);
+      } else if (tx.type === 'transfer' || tx.type === 'exchange') {
+        if (tx.account === 'cash') paid += amount;
+        else received += amount;
+      }
+    });
+    const sort = (map) => Array.from(map.entries()).sort((a,b) => a[0].localeCompare(b[0], 'fa'));
+    return { income: sort(income), expense: sort(expense), received, paid };
+  }, [reportRowsFiltered, data.mainCurrency]);
 
 
   const setQuickRange = (mode) => { setRangeMode(mode); setShowDateCalendar(mode === 'custom'); setPage(0); if (mode === 'all') { setFromDate(''); setToDate(''); } if (mode === 'week') { setFromDate(addDaysJ(todayJ(), -6)); setToDate(todayJ()); } if (mode === 'month') { const p=todayJ().split('/'); setFromDate(p[0]+'/'+p[1]+'/01'); setToDate(todayJ()); } if (mode === 'custom') { setFromDate(''); setToDate(''); } };
@@ -440,7 +460,16 @@ function Transactions({ data, sorted, onEdit, onDelete, initialFilter = 'all', l
               {reportCategoryTotals.map(([label,value]) => <View key={label} style={{flexDirection:ROW,justifyContent:'space-between',paddingVertical:7,paddingHorizontal:8,borderTopWidth:1,borderColor:C.border}}><T style={{color:C.muted,fontSize:11,fontWeight:'700'}}>مجموع {label}</T><T style={{color:C.text,fontSize:12,fontWeight:'800'}}>{fmt(value)} {cn(data.mainCurrency)}</T></View>)}
               {listType === 'transfer' ? <View style={{flexDirection:ROW,justifyContent:'space-between',paddingVertical:8,borderTopWidth:1,borderColor:C.border}}><T style={{color:C.text,fontSize:12,fontWeight:'700'}}>موجودی صرافی</T><T style={{color:C.primary,fontSize:13,fontWeight:'900'}}>{fmt(reportTotals.exchangeBalance)} {reportTotals.currency}</T></View> : null}
 
-            </> : [['مجموع درآمد',reportTotals.income,C.green],['مجموع مصارف',reportTotals.expense,C.red],['مجموع دریافت از صرافی',reportTotals.received,C.violet],['مجموع پرداخت به صرافی',reportTotals.paid,C.violet],['موجودی فعلی صرافی',reportTotals.exchangeBalance,C.primary]].map(([label,value,color])=><View key={label} style={{flexDirection:ROW,justifyContent:'space-between',paddingVertical:8,borderTopWidth:1,borderColor:C.border}}><T style={{color:C.text,fontSize:12,fontWeight:'700'}}>{label}</T><T style={{color,fontSize:13,fontWeight:'900'}}>{fmt(value)} {reportTotals.currency}</T></View>)}
+            </> : <>
+              <View style={{flexDirection:ROW,justifyContent:'space-between',paddingVertical:8,borderTopWidth:1,borderColor:C.border}}><T style={{color:C.green,fontSize:13,fontWeight:'900'}}>مجموع درآمد</T><T style={{color:C.green,fontSize:13,fontWeight:'900'}}>{fmt(reportTotals.income)} {reportTotals.currency}</T></View>
+              {fullReportBreakdown.income.map(([label,value])=><View key={'income-'+label} style={{flexDirection:ROW,justifyContent:'space-between',paddingVertical:6,paddingHorizontal:14,borderTopWidth:1,borderColor:C.border}}><T style={{color:C.muted,fontSize:11}}>مجموع درآمد {label}</T><T style={{color:C.text,fontSize:12,fontWeight:'800'}}>{fmt(value)} {reportTotals.currency}</T></View>)}
+              <View style={{flexDirection:ROW,justifyContent:'space-between',paddingVertical:8,borderTopWidth:1,borderColor:C.border}}><T style={{color:C.red,fontSize:13,fontWeight:'900'}}>مجموع مصارف</T><T style={{color:C.red,fontSize:13,fontWeight:'900'}}>{fmt(reportTotals.expense)} {reportTotals.currency}</T></View>
+              {fullReportBreakdown.expense.map(([label,value])=><View key={'expense-'+label} style={{flexDirection:ROW,justifyContent:'space-between',paddingVertical:6,paddingHorizontal:14,borderTopWidth:1,borderColor:C.border}}><T style={{color:C.muted,fontSize:11}}>مجموع مصرف {label}</T><T style={{color:C.text,fontSize:12,fontWeight:'800'}}>{fmt(value)} {reportTotals.currency}</T></View>)}
+              <View style={{flexDirection:ROW,justifyContent:'space-between',paddingVertical:8,borderTopWidth:1,borderColor:C.border}}><T style={{color:C.violet,fontSize:13,fontWeight:'900'}}>مجموع انتقالات صرافی</T><T style={{color:C.violet,fontSize:13,fontWeight:'900'}}>{fmt(fullReportBreakdown.received+fullReportBreakdown.paid)} {reportTotals.currency}</T></View>
+              <View style={{flexDirection:ROW,justifyContent:'space-between',paddingVertical:6,paddingHorizontal:14,borderTopWidth:1,borderColor:C.border}}><T style={{color:C.muted,fontSize:11}}>مجموع دریافت</T><T style={{color:C.text,fontSize:12,fontWeight:'800'}}>{fmt(fullReportBreakdown.received)} {reportTotals.currency}</T></View>
+              <View style={{flexDirection:ROW,justifyContent:'space-between',paddingVertical:6,paddingHorizontal:14,borderTopWidth:1,borderColor:C.border}}><T style={{color:C.muted,fontSize:11}}>مجموع پرداخت</T><T style={{color:C.text,fontSize:12,fontWeight:'800'}}>{fmt(fullReportBreakdown.paid)} {reportTotals.currency}</T></View>
+              <View style={{flexDirection:ROW,justifyContent:'space-between',paddingVertical:8,borderTopWidth:1,borderColor:C.border}}><T style={{color:C.primary,fontSize:12,fontWeight:'900'}}>موجودی فعلی</T><T style={{color:C.primary,fontSize:13,fontWeight:'900'}}>{fmt(reportTotals.exchangeBalance)} {reportTotals.currency}</T></View>
+            </>}
           </View>
           <T style={{color:C.muted,fontSize:11,textAlign:'right',writingDirection:'rtl',marginTop:12}}>بازه گزارش: {reportPeriodTitle} • تاریخ گزارش‌گیری: {longDate(todayJ())}</T>
         </ScrollView>
