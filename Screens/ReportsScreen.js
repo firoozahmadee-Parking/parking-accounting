@@ -26,7 +26,7 @@ function Bars({ obj, color, total }) {
   ));
 }
 
-function Reports({ data, balances, notify, onBack }) {
+function Reports({ companyName = 'پارکینگ', data, balances, notify, onBack }) {
   const cn = useCur();
   const insets = useSafeAreaInsets();
   const t = todayJ();
@@ -74,7 +74,7 @@ function Reports({ data, balances, notify, onBack }) {
   const exportPdf = async () => {
     setBusy(true);
     try {
-      const html = buildHtml({ data, report, label, searchTerm: searchText.trim(), cur: curValid, balances, cn });
+      const html = buildHtml({ data, report, label, searchTerm: searchText.trim(), cur: curValid, balances, cn, companyName });
       if (Platform.OS === 'web') {
         const printWindow = window.open('', '_blank');
         if (!printWindow) throw new Error('مرورگر پنجرهٔ چاپ را مسدود کرد؛ اجازهٔ بازشدن پنجرهٔ جدید را فعال کنید.');
