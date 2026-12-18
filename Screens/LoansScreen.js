@@ -181,7 +181,7 @@ function Loans({ data, setData, balances, notify, onBack, personal = false }) {
         const note=[x.note||'',paymentDetails?'بازپرداخت‌ها: '+paymentDetails:''].filter(Boolean).join(' | ')||'—';
         return '<tr>'+(index===0?'<td rowspan="'+(person.loans.length+1)+'" style="font-weight:900;background:#edf2fa">'+esc(person.name)+'</td>':'')+'<td>'+faDate(x.date)+'</td><td>'+fmt(x.amount)+'</td><td>'+fmt(paid)+'</td><td>'+fmt(remaining(x))+'</td><td>'+esc(note)+'</td></tr>';
       }).join('');
-      return detailRows+'<tr style="background:#e8eef7;font-weight:900"><td>مجموع این شخص</td><td>'+fmt(personPrincipal)+'</td><td>'+fmt(personPaid)+'</td><td>'+fmt(personLeft)+'</td><td>تعداد معاملات: '+toFa(person.loans.length)+'</td></tr>';
+      return person.loans.length > 1 ? detailRows+'<tr style="background:#e8eef7;font-weight:900"><td>"+(given?"مجموع طلب این شخص":"مجموع قرض این شخص")+"</td><td>'+fmt(personPrincipal)+'</td><td>'+fmt(personPaid)+'</td><td>'+fmt(personLeft)+'</td><td>تعداد معاملات: '+toFa(person.loans.length)+'</td></tr>' : detailRows;
     }).join('');
     const given=kind==='given';
     const title=given?'گزارش عمومی تمام قرض‌دارها':'گزارش عمومی تمام طلبکارها';
@@ -292,7 +292,7 @@ function Loans({ data, setData, balances, notify, onBack, personal = false }) {
     <Field label="تاریخ ثبت (روز/ماه/سال)"><Input value={toFa(date)} onChangeText={(v)=>setDate(toEn(v))} keyboardType="numbers-and-punctuation" placeholder="روز/ماه/سال"/></Field>
     {!personal ? <Field label={editing.kind === 'given' ? 'حسابی که پول از آن پرداخت شد' : 'حسابی که پول به آن دریافت شد'}><Chips options={ACC_OPTS} value={account} onChange={setAccount}/></Field> : null}
     <Field label="توضیحات (اختیاری)"><Input value={note} onChangeText={setNote} multiline placeholder="توضیحات معامله"/></Field>
-  </Card><Btn label="ذخیره قرض" icon="checkmark-circle" onPress={saveLoan} style={{marginTop:14,paddingVertical:14}}/>{editing && editing.id ? <Btn label={editing.kind === "given" ? "ثبت قرض جدید برای همین شخص" : "ثبت قرض گرفتن جدید از همین شخص"} icon="add-circle-outline" color={C.green} outline onPress={()=>startAdd(editing.kind,name.trim())} style={{marginTop:10,paddingVertical:13}}/> : null}</ScrollView></View>;
+  </Card><Btn label="ذخیره قرض" icon="checkmark-circle" onPress={saveLoan} style={{marginTop:14,paddingVertical:14}}/>{editing && editing.id ? <Btn label={editing.kind === "given" ? `ثبت قرض جدید برای ${name.trim()}` : `ثبت قرض گرفتن جدید از ${name.trim()}`} icon="add-circle-outline" color={C.green} outline onPress={()=>startAdd(editing.kind,name.trim())} style={{marginTop:10,paddingVertical:13}}/> : null}</ScrollView></View>;
   if (mode === 'detail') {
     const customerLoans = loanData.filter((x) => String(x.name || '').trim().toLowerCase() === selectedCustomer.trim().toLowerCase());
     const customerGiven = customerLoans.filter((x) => x.kind === 'given').reduce((s,x)=>s+remaining(x),0);
