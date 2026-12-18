@@ -76,7 +76,7 @@ function ImageCropEditor({ request, onCancel, onSave, language = 'fa' }) {
     img.src = request.uri;
   };
   return (
-    <div style={{ position:'fixed', inset:0, zIndex:99999, background:'rgba(5,12,25,.92)', display:'flex', alignItems:'center', justifyContent:'center', padding:14, direction:'rtl' }}>
+    <div style={{ position:'fixed', inset:0, zIndex:99999, background:'rgba(5,12,25,.92)', display:'flex', alignItems:'center', justifyContent:'center', padding:14, direction: language === 'en' ? 'ltr' : 'rtl' }}>
       <div style={{ width:'100%', maxWidth:390, color:'#fff', fontFamily:'sans-serif', textAlign:'center' }}>
         <div style={{ fontSize:18, fontWeight:800, marginBottom:8 }}>{request.kind === 'background' ? (language === 'en' ? 'Adjust Background Image' : 'تنظیم کادر تصویر پس‌زمینه') : (language === 'en' ? 'Adjust Profile Photo' : 'تنظیم کادر عکس مدیر')}</div>
         <div style={{ fontSize:12, opacity:.82, marginBottom:14 }}>{language === 'en' ? 'Drag the image to reposition it and use the slider below to zoom.' : 'با کشیدن تصویر جابه‌جا کنید و با نوار زیر آن بزرگ‌نمایی را تنظیم کنید.'}</div>
@@ -151,7 +151,7 @@ function Settings(props) {
     if (props.onProfileChange) props.onProfileChange(profile);
     if (props.onHomeBackgroundChange) props.onHomeBackgroundChange(homeBackground);
     initialSnapshot.current = currentSnapshot;
-    notify('همه تغییرات تنظیمات ذخیره شد.');
+    notify((language === 'en' ? "All settings changes have been saved." : (language === 'en' ? "All settings changes have been saved." : "همه تغییرات تنظیمات ذخیره شد.")));
   };
   const requestExit = () => { if (hasChanges) setExitPrompt(true); else onBack(); };
   const discardAndExit = () => { setExitPrompt(false); onBack(); };
@@ -183,26 +183,26 @@ function Settings(props) {
   const chooseHomeBackground = async () => {
     try {
       const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
-      if (!permission.granted) { notify('برای انتخاب تصویر، اجازه دسترسی به گالری را فعال کنید.', 'error'); return; }
+      if (!permission.granted) { notify((language === 'en' ? "Please allow access to your photo library to choose an image." : (language === 'en' ? "Please allow access to your photo library to choose an image." : "برای انتخاب تصویر، اجازه دسترسی به گالری را فعال کنید.")), 'error'); return; }
       const result = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], allowsEditing: Platform.OS !== 'web', aspect: [16, 9], quality: 0.9 });
       if (!result.canceled && result.assets && result.assets[0]) {
         const imageUri = result.assets[0].uri;
         if (Platform.OS === 'web') setCropRequest({ uri: imageUri, aspect: 16 / 9, kind: 'background' });
-        else { if (onHomeBackgroundChange) onHomeBackgroundChange(imageUri); notify('تصویر پس‌زمینه ذخیره شد.'); }
+        else { if (onHomeBackgroundChange) onHomeBackgroundChange(imageUri); notify((language === 'en' ? "Background image saved." : (language === 'en' ? "Background image saved." : "تصویر پس‌زمینه ذخیره شد."))); }
       }
-    } catch (e) { notify('انتخاب تصویر پس‌زمینه انجام نشد.', 'error'); }
+    } catch (e) { notify((language === 'en' ? "Could not select the background image." : (language === 'en' ? "Could not select the background image." : "انتخاب تصویر پس‌زمینه انجام نشد.")), 'error'); }
   };
   const chooseProfilePhoto = async () => {
     try {
       const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
-      if (!permission.granted) { notify('برای انتخاب عکس، اجازه دسترسی به گالری را فعال کنید.', 'error'); return; }
+      if (!permission.granted) { notify((language === 'en' ? "Please allow access to your photo library to choose a photo." : (language === 'en' ? "Please allow access to your photo library to choose a photo." : "برای انتخاب عکس، اجازه دسترسی به گالری را فعال کنید.")), 'error'); return; }
       const result = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], allowsEditing: Platform.OS !== 'web', aspect: [1, 1], quality: 0.9 });
       if (!result.canceled && result.assets && result.assets[0]) {
         const photoUri = result.assets[0].uri;
         if (Platform.OS === 'web') setCropRequest({ uri: photoUri, aspect: 1, kind: 'profile' });
         else updateProfile({ photo: photoUri });
       }
-    } catch (e) { notify('انتخاب تصویر انجام نشد.', 'error'); }
+    } catch (e) { notify((language === 'en' ? "Could not select the image." : (language === 'en' ? "Could not select the image." : "انتخاب تصویر انجام نشد.")), 'error'); }
   };
   const updateNote = (value) => {
     const raw = String(value || '').slice(0, 90);
@@ -220,13 +220,13 @@ function Settings(props) {
     const clean = String(val || '').trim();
     if (!clean) return false;
     if (data[key].includes(clean)) {
-      notify('این دسته قبلاً وجود دارد.', 'error');
+      notify((language === 'en' ? "This category already exists." : (language === 'en' ? "This category already exists." : "این دسته قبلاً وجود دارد.")), 'error');
       return false;
     }
     setData((d) => ({ ...d, [key]: [...d[key], clean].sort((a, b) => a.localeCompare(b, 'fa')) }));
     return true;
   };
-  const removeCat = (key) => (val) => confirm({ title:'حذف دسته‌بندی', message:`دسته «${val}» از فهرست حذف شود؟ معاملات قبلی حذف نمی‌شوند.`, confirmText:(language === 'en' ? "Delete" : "حذف"), danger:true, onConfirm:()=>{ setData((d) => ({ ...d, [key]: d[key].filter((x) => x !== val) })); notify('دسته‌بندی حذف شد.'); } });
+  const removeCat = (key) => (val) => confirm({ title:(language === 'en' ? "Delete Category" : (language === 'en' ? "Delete Category" : "حذف دسته‌بندی")), message: language === 'en' ? `Remove category “${val}” from the list? Previous transactions will not be deleted.` : `دسته «${val}» از فهرست حذف شود؟ معاملات قبلی حذف نمی‌شوند.`, confirmText:(language === 'en' ? "Delete" : "حذف"), danger:true, onConfirm:()=>{ setData((d) => ({ ...d, [key]: d[key].filter((x) => x !== val) })); notify((language === 'en' ? "Category deleted." : (language === 'en' ? "Category deleted." : "دسته‌بندی حذف شد."))); } });
   const openCurrencyEditor = (item = null) => {
     setCurrencyEditor(item ? { originalCode: item.code } : { originalCode: '' });
     setCurrencyCode(item ? item.code : '');
@@ -235,12 +235,12 @@ function Settings(props) {
   const saveCurrency = () => {
     const code = String(currencyCode || '').trim().toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 8);
     const name = String(currencyName || '').trim();
-    if (!code || !name) { notify('کد و نام واحد پول را وارد کنید.', 'error'); return; }
+    if (!code || !name) { notify((language === 'en' ? "Enter the currency code and name." : (language === 'en' ? "Enter the currency code and name." : "کد و نام واحد پول را وارد کنید.")), 'error'); return; }
     if (data.currencies.some((item) => item.code === code && item.code !== currencyEditor?.originalCode)) {
-      notify('این کد واحد پول قبلاً ثبت شده است.', 'error'); return;
+      notify((language === 'en' ? "This currency code is already in use." : (language === 'en' ? "This currency code is already in use." : "این کد واحد پول قبلاً ثبت شده است.")), 'error'); return;
     }
     if (data.currencies.some((item) => item.name.trim().toLowerCase() === name.toLowerCase() && item.code !== currencyEditor?.originalCode)) {
-      notify('این نام واحد پول قبلاً ثبت شده است.', 'error'); return;
+      notify((language === 'en' ? "This currency name is already in use." : (language === 'en' ? "This currency name is already in use." : "این نام واحد پول قبلاً ثبت شده است.")), 'error'); return;
     }
     const oldCode = currencyEditor?.originalCode || '';
     setData((d) => {
@@ -266,18 +266,18 @@ function Settings(props) {
       };
     });
     setCurrencyEditor(null);
-    notify(oldCode ? 'واحد پول و ثبت‌های مربوط به آن ویرایش شد.' : 'واحد پول جدید اضافه شد.');
+    notify(oldCode ? (language === 'en' ? "Currency and related records updated." : (language === 'en' ? "Currency and related records updated." : "واحد پول و ثبت‌های مربوط به آن ویرایش شد.")) : (language === 'en' ? "New currency added." : (language === 'en' ? "New currency added." : "واحد پول جدید اضافه شد.")));
   };
   const removeCurrency = (item) => {
-    if (data.currencies.length <= 1) { notify('حداقل یک واحد پول باید باقی بماند.', 'error'); return; }
+    if (data.currencies.length <= 1) { notify((language === 'en' ? "At least one currency must remain." : (language === 'en' ? "At least one currency must remain." : "حداقل یک واحد پول باید باقی بماند.")), 'error'); return; }
     const used = data.transactions.some((tx) => (tx.currency || 'AFN') === item.code || tx.giveCurrency === item.code || tx.getCurrency === item.code)
       || data.loans.some((loan) => (loan.currency || 'AFN') === item.code)
       || data.managerLoans.some((loan) => (loan.currency || 'AFN') === item.code)
       || (data.managerEntries || []).some((entry) => (entry.currency || 'AFN') === item.code);
-    if (used) { notify('این واحد پول در معاملات یا قرض و طلب ثبت شده است؛ برای حفظ سوابق، ابتدا ثبت‌های مربوط را اصلاح کنید.', 'error'); return; }
+    if (used) { notify((language === 'en' ? "This currency is used in transactions or loans. Update the related records first to preserve your history." : (language === 'en' ? "This currency is used in transactions or loans. Update the related records first to preserve your history." : "این واحد پول در معاملات یا قرض و طلب ثبت شده است؛ برای حفظ سوابق، ابتدا ثبت‌های مربوط را اصلاح کنید.")), 'error'); return; }
     confirm({
-      title: 'حذف واحد پول',
-      message: `واحد پول «${item.name}» حذف شود؟`,
+      title: (language === 'en' ? "Delete Currency" : (language === 'en' ? "Delete Currency" : "حذف واحد پول")),
+      message: language === 'en' ? `Delete currency “${item.name}”?` : `واحد پول «${item.name}» حذف شود؟`,
       confirmText: (language === 'en' ? "Delete" : "حذف"),
       danger: true,
       onConfirm: () => {
@@ -285,7 +285,7 @@ function Settings(props) {
           const currencies = d.currencies.filter((x) => x.code !== item.code);
           return { ...d, currencies, mainCurrency: d.mainCurrency === item.code ? currencies[0].code : d.mainCurrency };
         });
-        notify('واحد پول حذف شد.');
+        notify((language === 'en' ? "Currency deleted." : (language === 'en' ? "Currency deleted." : "واحد پول حذف شد.")));
       },
     });
   };
@@ -294,51 +294,51 @@ function Settings(props) {
   const backup = async () => {
     try {
       const payload = { app: 'ParkingG', version: 2, exportedAt: new Date().toISOString(), ...data };
-      await Share.share({ message: JSON.stringify(payload), title: 'پشتیبان حسابداری پارکینگ' });
-      notify('متن پشتیبان آماده اشتراک‌گذاری شد. آن را در پرونده یا رایانامه خود ذخیره کنید.');
+      await Share.share({ message: JSON.stringify(payload), title: (language === 'en' ? "Parking Accounting Backup" : (language === 'en' ? "Parking Accounting Backup" : "پشتیبان حسابداری پارکینگ")) });
+      notify((language === 'en' ? "The backup text is ready to share. Save it to a file or email." : (language === 'en' ? "The backup text is ready to share. Save it to a file or email." : "متن پشتیبان آماده اشتراک‌گذاری شد. آن را در پرونده یا رایانامه خود ذخیره کنید.")));
     } catch (e) {
-      notify('خطا در پشتیبان‌گیری: ' + (e && e.message ? e.message : 'نامشخص'), 'error');
+      notify((language === 'en' ? "Backup error: " : (language === 'en' ? "Backup error: " : "خطا در پشتیبان‌گیری: ")) + (e && e.message ? e.message : (language === 'en' ? "Unknown" : (language === 'en' ? "Unknown" : "نامشخص"))), 'error');
     }
   };
   const openPinSetup = () => { setPinMode('set'); setPinValue(''); setPinConfirm(''); setPinError(''); setPinModal(true); };
   const saveDeletePin = async () => {
-    if (pinValue.trim().length < 6) { setPinError('رمز باید حداقل ۶ نویسه داشته باشد.'); return; }
-    if (pinValue !== pinConfirm) { setPinError('تکرار رمز با رمز اصلی یکسان نیست.'); return; }
+    if (pinValue.trim().length < 6) { setPinError((language === 'en' ? "Password must contain at least 6 characters." : (language === 'en' ? "Password must contain at least 6 characters." : "رمز باید حداقل ۶ نویسه داشته باشد."))); return; }
+    if (pinValue !== pinConfirm) { setPinError((language === 'en' ? "The passwords do not match." : (language === 'en' ? "The passwords do not match." : "تکرار رمز با رمز اصلی یکسان نیست."))); return; }
     try {
       await AsyncStorage.setItem('parking_accounting_delete_guard', pinValue);
       setDeleteGuard(pinValue);
       setPinModal(false);
       setPinValue(''); setPinConfirm('');
-      notify('رمز جداگانه محافظت از حذف اطلاعات تنظیم شد.');
-    } catch (e) { setPinError('ذخیره رمز انجام نشد. دوباره تلاش کنید.'); }
+      notify((language === 'en' ? "The separate data deletion protection password has been set." : (language === 'en' ? "The separate data deletion protection password has been set." : "رمز جداگانه محافظت از حذف اطلاعات تنظیم شد.")));
+    } catch (e) { setPinError((language === 'en' ? "Could not save the password. Please try again." : (language === 'en' ? "Could not save the password. Please try again." : "ذخیره رمز انجام نشد. دوباره تلاش کنید."))); }
   };
   const verifyAndDelete = () => {
-    if (!deleteGuard) { notify('ابتدا رمز محافظت از حذف اطلاعات را تنظیم کنید.', 'error'); return; }
+    if (!deleteGuard) { notify((language === 'en' ? "Set the data deletion protection password first." : (language === 'en' ? "Set the data deletion protection password first." : "ابتدا رمز محافظت از حذف اطلاعات را تنظیم کنید.")), 'error'); return; }
     setPinMode('delete'); setPinValue(''); setPinConfirm(''); setPinError(''); setPinModal(true);
   };
   const confirmProtectedDelete = () => {
-    if (pinValue !== deleteGuard) { setPinError('رمز واردشده نادرست است.'); return; }
+    if (pinValue !== deleteGuard) { setPinError((language === 'en' ? "The password you entered is incorrect." : (language === 'en' ? "The password you entered is incorrect." : "رمز واردشده نادرست است."))); return; }
     setData(normalize(null));
     setPinModal(false); setPinValue('');
-    notify('همه اطلاعات حذف شد.');
+    notify((language === 'en' ? "All data has been deleted." : (language === 'en' ? "All data has been deleted." : "همه اطلاعات حذف شد.")));
   };
 
   const restore = () => {
     try {
       const parsed = JSON.parse(restoreText.trim());
-      if (!parsed || !Array.isArray(parsed.transactions)) throw new Error('ساختار پشتیبان درست نیست.');
+      if (!parsed || !Array.isArray(parsed.transactions)) throw new Error((language === 'en' ? "Invalid backup structure." : (language === 'en' ? "Invalid backup structure." : "ساختار پشتیبان درست نیست.")));
       const valid = parsed.transactions.every((t) => {
         if (!t || typeof t !== 'object' || typeof t.id !== 'string' || !['income', 'expense', 'transfer', 'opening', 'exchange'].includes(t.type) || !parseJ(t.date)) return false;
         if (t.type === 'exchange') return Number(t.giveAmount) > 0 && Number(t.getAmount) > 0;
         return Number.isFinite(Number(t.amount)) && Number(t.amount) > 0;
       });
-      if (!valid) throw new Error('یکی از معاملات دارای نوع یا تاریخ نامعتبر است.');
+      if (!valid) throw new Error((language === 'en' ? "A transaction has an invalid type or date." : (language === 'en' ? "A transaction has an invalid type or date." : "یکی از معاملات دارای نوع یا تاریخ نامعتبر است.")));
       setData(normalize(parsed));
       setRestoreOpen(false);
       setRestoreText('');
-      notify('اطلاعات پشتیبان بازیابی شد.');
+      notify((language === 'en' ? "Backup restored successfully." : (language === 'en' ? "Backup restored successfully." : "اطلاعات پشتیبان بازیابی شد.")));
     } catch (e) {
-      notify('پشتیبان معتبر نیست. لطفاً متن کامل نسخه پشتیبان را وارد کنید.', 'error');
+      notify((language === 'en' ? "Invalid backup. Please enter the complete backup text." : (language === 'en' ? "Invalid backup. Please enter the complete backup text." : "پشتیبان معتبر نیست. لطفاً متن کامل نسخه پشتیبان را وارد کنید.")), 'error');
     }
   };
 
@@ -352,7 +352,7 @@ function Settings(props) {
           </View>
           <TouchableOpacity onPress={requestExit} activeOpacity={0.75} style={{ flexDirection: ROW, alignItems: 'center', justifyContent: 'center', gap: 7, minWidth: 108, paddingVertical: 8, paddingHorizontal: 10, borderRadius: 10, backgroundColor: 'rgba(255,255,255,0.13)' }}>
             <Ionicons name="arrow-forward-circle-outline" size={19} color="#FFFFFF" style={{ textShadowColor: '#000', textShadowOffset: { width: 1, height: 1 }, textShadowRadius: 3 }} />
-            <T style={{ color: '#FFFFFF', fontSize: 12, fontWeight: '900', textShadowColor: '#000', textShadowOffset: { width: 1, height: 1 }, textShadowRadius: 3 }}>{backLabel}</T>
+            <T style={{ color: '#FFFFFF', fontSize: 12, fontWeight: '900', textShadowColor: '#000', textShadowOffset: { width: 1, height: 1 }, textShadowRadius: 3 }}>{language === 'en' ? 'Back' : backLabel}</T>
           </TouchableOpacity>
         </View>
       </View>
@@ -368,7 +368,7 @@ function Settings(props) {
         <Card style={{ padding: 14, marginBottom: 12 }}>
           <T style={{ fontWeight: '900', fontSize: 15, marginBottom: 10 }}>{language === 'en' ? "App Language" : "زبان برنامه"}</T>
           <T style={{ color: C.muted, fontSize: 11.5, marginBottom: 10 }}>{language === 'en' ? "Choose your preferred language. The language change applies throughout the app." : "زبان دلخواه را انتخاب کنید. تغییر زبان در تمام بخش‌های برنامه اعمال می‌شود."}</T>
-          <Chips options={[{ v: 'fa', l: 'دری' }, { v: 'en', l: 'English' }]} value={language} onChange={(value) => onLanguageChange && onLanguageChange(value)} />
+          <Chips options={[{ v: 'fa', l: language === 'en' ? 'Dari' : 'دری' }, { v: 'en', l: 'English' }]} value={language} onChange={(value) => onLanguageChange && onLanguageChange(value)} />
         </Card>
 
         <Card style={{ padding: 14, marginBottom: 12 }}>
@@ -387,7 +387,7 @@ function Settings(props) {
           <T style={{ fontWeight: '900', fontSize: 15, marginBottom: 8 }}>{language === 'en' ? "Home Screen Subtitle" : "متن زیر عنوان صفحه اصلی"}</T>
           <T style={{ color: C.muted, fontSize: 11.5, marginBottom: 9 }}>{language === 'en' ? "This text appears below the main title. You can edit or remove it." : "این متن زیر عنوان اصلی نمایش داده می‌شود. می‌توانید آن را تغییر دهید یا کاملاً حذف کنید."}</T>
           <Input value={homeSubtitle} onChangeText={(value) => onHomeSubtitleChange && onHomeSubtitleChange(value)} maxLength={80} placeholder={language === 'en' ? "Enter your text" : "متن دلخواه را وارد کنید"} />
-          {homeSubtitle ? <Btn label={language === 'en' ? "Remove Text" : "حذف کامل متن"} icon="trash-outline" color={C.red} outline style={{ marginTop: 9 }} onPress={() => confirm({ title: 'حذف متن زیر عنوان', message: 'متن «' + homeSubtitle + '» از صفحه اصلی کاملاً حذف شود؟', confirmText: 'حذف متن', danger: true, onConfirm: () => { if (onHomeSubtitleChange) onHomeSubtitleChange(''); notify('متن زیر عنوان حذف شد.'); } })} /> : <T style={{ color: C.muted, fontSize: 11, marginTop: 8 }}>{language === 'en' ? "The subtitle has been removed." : "متن زیر عنوان حذف شده است."}</T>}
+          {homeSubtitle ? <Btn label={language === 'en' ? "Remove Text" : "حذف کامل متن"} icon="trash-outline" color={C.red} outline style={{ marginTop: 9 }} onPress={() => confirm({ title: 'حذف متن زیر عنوان', message: (language === 'en' ? "Text \"" : (language === 'en' ? "Text \"" : "متن «")) + homeSubtitle + (language === 'en' ? "\" will be permanently removed from the home screen?" : (language === 'en' ? "\" will be permanently removed from the home screen?" : "» از صفحه اصلی کاملاً حذف شود؟")), confirmText: (language === 'en' ? "Remove Text" : (language === 'en' ? "Remove Text" : "حذف متن")), danger: true, onConfirm: () => { if (onHomeSubtitleChange) onHomeSubtitleChange(''); notify((language === 'en' ? "Subtitle removed." : (language === 'en' ? "Subtitle removed." : "متن زیر عنوان حذف شد."))); } })} /> : <T style={{ color: C.muted, fontSize: 11, marginTop: 8 }}>{language === 'en' ? "The subtitle has been removed." : "متن زیر عنوان حذف شده است."}</T>}
         </Card>
 
         <Card style={{ padding: 14, marginBottom: 12 }}>
@@ -396,7 +396,7 @@ function Settings(props) {
           {homeBackground ? <Image source={{ uri: homeBackground }} resizeMode="cover" style={{ width: '100%', height: 112, borderRadius: 12, marginBottom: 10 }} /> : null}
           <View style={{ flexDirection: ROW, gap: 9 }}>
             <Btn label={homeBackground ? (language === 'en' ? "Change Image" : "تغییر تصویر") : (language === 'en' ? "Choose Image" : "انتخاب تصویر")} icon="image-outline" style={{ flex: 1 }} onPress={chooseHomeBackground} />
-            {homeBackground ? <Btn label={language === 'en' ? "Remove Image" : "حذف تصویر"} icon="trash-outline" color={C.red} outline style={{ flex: 1 }} onPress={() => { if (onHomeBackgroundChange) onHomeBackgroundChange(''); notify('تصویر پس‌زمینه حذف شد.'); }} /> : null}
+            {homeBackground ? <Btn label={language === 'en' ? "Remove Image" : "حذف تصویر"} icon="trash-outline" color={C.red} outline style={{ flex: 1 }} onPress={() => { if (onHomeBackgroundChange) onHomeBackgroundChange(''); notify((language === 'en' ? "Background image removed." : (language === 'en' ? "Background image removed." : "تصویر پس‌زمینه حذف شد."))); }} /> : null}
           </View>
         </Card>
 
@@ -500,7 +500,7 @@ function Settings(props) {
           </View>
         </Card>
         <ListEditor language={language} title={language === 'en' ? "Income Categories" : "دسته‌بندی درآمدها"} items={data.incomeCats} onAdd={addCat('incomeCats')} onRemove={removeCat('incomeCats')} placeholder={language === 'en' ? "New Income Category" : "دسته جدید درآمد"} />
-        <ListEditor title={language === 'en' ? "Expense Categories" : "دسته‌بندی مصارف"} items={data.expenseCats} onAdd={addCat('expenseCats')} onRemove={removeCat('expenseCats')} placeholder={language === 'en' ? "New Expense Category" : "دسته جدید مصرف"} />
+        <ListEditor language={language} title={language === 'en' ? "Expense Categories" : "دسته‌بندی مصارف"} items={data.expenseCats} onAdd={addCat('expenseCats')} onRemove={removeCat('expenseCats')} placeholder={language === 'en' ? "New Expense Category" : "دسته جدید مصرف"} />
 
         <Card style={{ padding: 14, marginBottom: 12 }}>
           <T style={{ fontWeight: '800', marginBottom: 4 }}>{language === 'en' ? "Backup and Data" : "پشتیبان‌گیری و داده‌ها"}</T>
@@ -565,7 +565,7 @@ function Settings(props) {
           </Card>
         </View>
       </Modal>
-      <ImageCropEditor language={language} request={cropRequest} onCancel={() => setCropRequest(null)} onSave={(uri) => { if (cropRequest && cropRequest.kind === 'background') { if (onHomeBackgroundChange) onHomeBackgroundChange(uri); notify('تصویر پس‌زمینه با کادر انتخابی ذخیره شد.'); } else if (cropRequest) { updateProfile({ photo: uri }); notify('عکس نمایه با کادر انتخابی ذخیره شد.'); } setCropRequest(null); }} />
+      <ImageCropEditor language={language} request={cropRequest} onCancel={() => setCropRequest(null)} onSave={(uri) => { if (cropRequest && cropRequest.kind === 'background') { if (onHomeBackgroundChange) onHomeBackgroundChange(uri); notify((language === 'en' ? "Background image saved with the selected crop." : (language === 'en' ? "Background image saved with the selected crop." : "تصویر پس‌زمینه با کادر انتخابی ذخیره شد."))); } else if (cropRequest) { updateProfile({ photo: uri }); notify((language === 'en' ? "Profile photo saved with the selected crop." : (language === 'en' ? "Profile photo saved with the selected crop." : "عکس نمایه با کادر انتخابی ذخیره شد."))); } setCropRequest(null); }} />
       <Modal visible={restoreOpen} animationType="slide" onRequestClose={() => setRestoreOpen(false)}>
         <View style={{ flex: 1, backgroundColor: C.bg, padding: 16, paddingTop: insets.top + 16 }}>
           <T style={[S.bismillah, { color: C.primary }]}>بسم الله الرحمن الرحیم</T>
