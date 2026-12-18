@@ -95,6 +95,57 @@ function Loans({ data, setData, balances, notify, onBack, personal = false }) {
     if (x.kind === 'given') s.givenPaid += paid; else s.takenPaid += paid;
     return s;
   }, {given:0,taken:0,givenPaid:0,takenPaid:0});
+  const deliverExtraPdf = async (html, title) => {
+    let printWindow = null;
+    try {
+      if (Platform.OS === 'web') {
+        printWindow = window.open('', '_blank');
+        if (!printWindow) throw new Error('اجازه بازشدن پنجره گزارش را بدهید.');
+        printWindow.document.open(); printWindow.document.write(html); printWindow.document.close();
+        const install = () => {
+          if (!printWindow || !printWindow.document.body || printWindow.document.getElementById('pdf-save-toolbar')) return;
+          const style = printWindow.document.createElement('style');
+          style.textContent = '#pdf-save-toolbar{position:fixed;top:10px;left:10px;right:10px;z-index:99999;display:flex;flex-direction:column;align-items:center;gap:5px;padding:10px;background:#10284b;border-radius:10px;font-family:Tahoma}#pdf-save-toolbar button{border:0;border-radius:8px;padding:11px 22px;color:#fff;background:#1769d2;font-size:15px;font-weight:700}#pdf-save-toolbar span{color:#fff;font-size:12px}@media print{#pdf-save-toolbar{display:none!important}}';
+          printWindow.document.head.appendChild(style);
+          const bar=printWindow.document.createElement('div');bar.id='pdf-save-toolbar';
+          const btn=printWindow.document.createElement('button');btn.textContent='چاپ / ذخیره PDF';btn.onclick=()=>{printWindow.focus();printWindow.print();};
+          const tip=printWindow.document.createElement('span');tip.textContent='در صفحه چاپ، گزینه Save as PDF را انتخاب کنید.';
+          bar.appendChild(btn);bar.appendChild(tip);printWindow.document.body.appendChild(bar);
+        };
+        if(printWindow.document.readyState==='complete') install(); else printWindow.addEventListener('load',install,{once:true});
+      } else {
+        const file=await Print.printToFileAsync({html});
+        if(await Sharing.isAvailableAsync()) await Sharing.shareAsync(file.uri,{mimeType:'application/pdf',UTI:'com.adobe.pdf',dialogTitle:title});
+        else notify('فایل PDF ساخته شد، اما امکان اشتراک‌گذاری موجود نیست.','error');
+      }
+    } catch(e) {
+      if(printWindow&&!printWindow.closed){try{printWindow.close();}catch(_){}}
+      notify('ساخت گزارش ناموفق بود: '+(e.message||'خطا'),'error');
+    }
+  };
+  const makeExtraReportHtml = (title, info, rows, summary) => '<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><title>'+esc(title)+'</title><style>@page{size:A4 portrait;margin:7mm}*{box-sizing:border-box}body{font-family:"B Nazanin","Nazanin",Tahoma,Arial,sans-serif;color:#172033;font-size:14px;margin:0}header{background:#174b98;color:#fff;padding:10px 14px;text-align:right}h2{margin:4px 0;font-size:21px}.info{font-size:13px;line-height:1.6}table{width:100%;border-collapse:collapse;margin-top:10px;table-layout:fixed}th,td{border:1px solid #bfc8d4;padding:5px;text-align:right;vertical-align:middle;font-size:13px;overflow-wrap:anywhere}th{background:#1d4ed8;color:white}tr:nth-child(even){background:#f1f6fc}.summary{width:55%;margin-right:0;margin-left:auto;margin-top:14px}.summary td{font-weight:800;background:#edf2fa}.date{text-align:right;margin-top:12px;font-size:13px;color:#526078}@media print{tr{break-inside:avoid}}</style></head><body><header><div>بسم الله الرحمن الرحیم</div><h2>'+esc(title)+'</h2><div class="info">'+info+' | تاریخ گزارش: '+longDate(todayJ())+'</div></header><table><thead><tr><th>نام شخص</th><th>تاریخ قرض</th><th>اصل مبلغ</th><th>مجموع بازپرداخت</th><th>مانده</th><th>توضیحات</th></tr></thead><tbody>'+(rows||'<tr><td colspan="6" style="text-align:center">موردی ثبت نشده است.</td></tr>')+'</tbody></table><table class="summary"><tbody>'+summary+'</tbody></table><div class="date">تاریخ گزارش‌گیری: '+longDate(todayJ())+'</div></body></html>';
+  const exportCustomerHistory = async () => {
+    const list=loanData.filter(x=>String(x.name||'').trim().toLowerCase()===selectedCustomer.trim().toLowerCase()).filter(x=>(x.currency||'AFN')===currency);
+    const totalPrincipal=list.reduce((s,x)=>s+(Number(x.amount)||0),0);
+    const totalPaid=list.reduce((s,x)=>s+(x.payments||[]).reduce((a,p)=>a+(Number(p.amount)||0),0),0);
+    const rows=list.map(x=>'<tr><td>'+esc(x.kind==='given'?'قرض داده‌شده':'قرض گرفته‌شده')+'</td><td>'+faDate(x.date)+'</td><td>'+fmt(x.amount)+' '+esc(cn(x.currency||'AFN'))+'</td><td>'+fmt((x.payments||[]).reduce((a,p)=>a+(Number(p.amount)||0),0))+'</td><td>'+fmt(remaining(x))+'</td><td>'+esc(x.note||'—')+'</td></tr>'+((x.payments||[]).map(p=>'<tr><td>بازپرداخت</td><td>'+faDate(p.date)+'</td><td>—</td><td>'+fmt(p.amount)+'</td><td>—</td><td>'+esc(p.note||'—')+'</td></tr>').join(''))).join('');
+    const title='تاریخچه قرض و طلب: '+selectedCustomer;
+    const summary='<tr><td>مجموع اصل قرض‌ها</td><td>'+fmt(totalPrincipal)+' '+esc(cn(currency))+'</td></tr><tr><td>مجموع بازپرداخت‌ها</td><td>'+fmt(totalPaid)+' '+esc(cn(currency))+'</td></tr><tr><td>مانده خالص (طلب منهای بدهی)</td><td>'+fmt(list.filter(x=>x.kind==='given').reduce((s,x)=>s+remaining(x),0)-list.filter(x=>x.kind==='taken').reduce((s,x)=>s+remaining(x),0))+' '+esc(cn(currency))+'</td></tr>';
+    const html=makeExtraReportHtml(title,'تعداد معاملات: '+toFa(list.length),rows,summary);
+    setBusy(true);await deliverExtraPdf(html,title);setBusy(false);
+  };
+  const exportGroupHistory = async (kind) => {
+    const list=loanData.filter(x=>x.kind===kind&&(x.currency||'AFN')===currency);
+    const totalPrincipal=list.reduce((s,x)=>s+(Number(x.amount)||0),0);
+    const totalPaid=list.reduce((s,x)=>s+(x.payments||[]).reduce((a,p)=>a+(Number(p.amount)||0),0),0);
+    const totalLeft=list.reduce((s,x)=>s+remaining(x),0);
+    const rows=list.map(x=>'<tr><td>'+esc(x.name)+'</td><td>'+faDate(x.date)+'</td><td>'+fmt(x.amount)+'</td><td>'+fmt((x.payments||[]).reduce((a,p)=>a+(Number(p.amount)||0),0))+'</td><td>'+fmt(remaining(x))+'</td><td>'+esc(x.note||'—')+'</td></tr>').join('');
+    const given=kind==='given';
+    const title=given?'گزارش عمومی تمام قرض‌دارها':'گزارش عمومی تمام طلبکارها';
+    const summary='<tr><td>مجموع اصل '+(given?'قرض‌های داده‌شده':'قرض‌های گرفته‌شده')+'</td><td>'+fmt(totalPrincipal)+' '+esc(cn(currency))+'</td></tr><tr><td>مجموع '+(given?'بازپرداخت‌های دریافت‌شده':'بازپرداخت‌های پرداخت‌شده')+'</td><td>'+fmt(totalPaid)+' '+esc(cn(currency))+'</td></tr><tr><td>مجموع '+(given?'طلب باقی‌مانده':'بدهی باقی‌مانده')+'</td><td>'+fmt(totalLeft)+' '+esc(cn(currency))+'</td></tr>';
+    const html=makeExtraReportHtml(title,'تعداد موارد: '+toFa(list.length),rows,summary);
+    setBusy(true);await deliverExtraPdf(html,title);setBusy(false);
+  };
   const exportPdf = async () => {
     setBusy(true);
     let printWindow = null;
@@ -207,6 +258,7 @@ function Loans({ data, setData, balances, notify, onBack, personal = false }) {
       <View style={{flexDirection:ROW,gap:9}}><Card style={{flex:1,padding:12}}><T style={{color:C.muted,fontSize:11}}>طلب باقی‌مانده</T><T style={{color:C.green,fontWeight:'900',fontSize:17}}>{fmt(customerGiven)}</T></Card><Card style={{flex:1,padding:12}}><T style={{color:C.muted,fontSize:11}}>بدهی باقی‌مانده</T><T style={{color:C.red,fontWeight:'900',fontSize:17}}>{fmt(customerTaken)}</T></Card></View>
       <SectionTitle title="ثبت معامله جدید برای این شخص"/><View style={{flexDirection:ROW,gap:9}}><Btn label="قرض دادن جدید" icon="arrow-up-right" color={C.green} onPress={()=>startAdd('given',selectedCustomer)} style={{flex:1}}/><Btn label="قرض گرفتن جدید" icon="arrow-down-left" color={C.primary} onPress={()=>startAdd('taken',selectedCustomer)} style={{flex:1}}/></View>
       <SectionTitle title="تمام قرض‌ها و بازپرداخت‌های این شخص"/>
+      <Btn label="گزارش PDF تاریخچه این شخص" icon="document-text" onPress={exportCustomerHistory} disabled={busy} style={{marginBottom:12}}/>
       {customerLoans.map((loan)=>{const paid=loan.amount-remaining(loan);return <Card key={loan.id} style={{padding:13,marginBottom:10}}><View style={{flexDirection:ROW,justifyContent:'space-between',alignItems:'center'}}><T style={{fontWeight:'900',color:loan.kind==='given'?C.green:C.red}}>{loan.kind==='given'?'قرض داده‌شده / طلب ما':'قرض گرفته‌شده / بدهی ما'}</T><T style={{fontWeight:'900'}}>{fmt(loan.amount)} {cn(loan.currency||currency)}</T></View><T style={{color:C.muted,fontSize:11,marginTop:5}}>{faDate(loan.date)}{!personal?' • '+accountLabel(loan.account):''}</T><View style={{flexDirection:ROW,justifyContent:'space-between',marginTop:9}}><T style={{color:C.muted,fontSize:12}}>بازپرداخت: {fmt(paid)}</T><T style={{fontWeight:'900',fontSize:13}}>مانده: {fmt(remaining(loan))}</T></View>{loan.note?<T style={{color:C.muted,fontSize:12,marginTop:5}}>{loan.note}</T>:null}{(loan.payments||[]).length?<View style={{borderTopWidth:1,borderColor:C.border,marginTop:9,paddingTop:7}}><T style={{fontWeight:'800',fontSize:12,marginBottom:4}}>تاریخچه بازپرداخت‌ها</T>{loan.payments.map((p)=><T key={p.id} style={{fontSize:11.5,color:C.muted,marginTop:3}}>{faDate(p.date)} • {fmt(p.amount)} {cn(loan.currency||currency)}{!personal?' • '+accountLabel(p.account):''}{p.note?' • '+p.note:''}</T>)}</View>:null}<View style={{flexDirection:ROW,gap:8,marginTop:10,flexWrap:'wrap'}}>{remaining(loan)>0?<Btn small label="ثبت بازپرداخت" icon="cash-outline" color={C.green} onPress={()=>startPayment(loan)}/>:<T style={{color:C.green,fontWeight:'800',fontSize:12}}>تسویه شده</T>}<Btn small label="ویرایش" icon="create-outline" outline onPress={()=>startEdit(loan)}/></View></Card>;})}
     </ScrollView></View>;
   }
@@ -225,6 +277,7 @@ function Loans({ data, setData, balances, notify, onBack, personal = false }) {
   return <View style={{flex:1}}>{header(personal ? 'قرض و طلب شخصی' : 'قرض و طلب',<TouchableOpacity onPress={()=>setMode('report')} style={{backgroundColor:C.card,borderRadius:11,padding:10,flexDirection:ROW,alignItems:'center',gap:5}}><Ionicons name="bar-chart-outline" color={C.primary} size={17}/><T style={{color:C.primary,fontWeight:'800',fontSize:11}}>گزارش</T></TouchableOpacity>)}
     <ScrollView contentContainerStyle={{padding:16,paddingBottom:30}} keyboardShouldPersistTaps="handled">
       <View style={{flexDirection:ROW,gap:10}}><Card style={{flex:1,padding:12}}><T style={{color:C.muted,fontSize:11}}>طلب باقی‌مانده</T><T style={{color:C.green,fontWeight:'900',fontSize:17}}>{fmt(totals.givenLeft)}</T><T style={{color:C.muted,fontSize:10}}>{cn(currency)}</T></Card><Card style={{flex:1,padding:12}}><T style={{color:C.muted,fontSize:11}}>بدهی باقی‌مانده</T><T style={{color:C.red,fontWeight:'900',fontSize:17}}>{fmt(totals.takenLeft)}</T><T style={{color:C.muted,fontSize:10}}>{cn(currency)}</T></Card></View>
+      <View style={{flexDirection:ROW,gap:9,marginTop:12}}><Btn label="گزارش تمام قرض‌دارها" icon="document-text" outline onPress={()=>exportGroupHistory("given")} disabled={busy} style={{flex:1}}/><Btn label="گزارش تمام طلبکارها" icon="document-text" outline onPress={()=>exportGroupHistory("taken")} disabled={busy} style={{flex:1}}/></View>
       <View style={{flexDirection:ROW,gap:9,marginTop:12}}><Btn label="قرض دادن" icon="arrow-up-right" color={C.green} onPress={()=>startAdd('given')} style={{flex:1}}/><Btn label="قرض گرفتن" icon="arrow-down-left" color={C.primary} onPress={()=>startAdd('taken')} style={{flex:1}}/></View>
       <View style={[S.searchBox,{marginTop:14}]}><Ionicons name="search" size={18} color={C.muted}/><TextInput value={toFa(query)} onChangeText={(v)=>setQuery(toEn(v))} placeholder="جستجو بر اساس نام شخص" placeholderTextColor="#94A3B8" style={{flex:1,textAlign:'right',color:C.text,paddingVertical:8}}/></View>
       <View style={{marginTop:12}}><Chips options={[{v:'all',l:'همه'},{v:'given',l:'قرض‌های داده‌شده'},{v:'taken',l:'قرض‌های گرفته‌شده'}]} value={kindFilter} onChange={setKindFilter}/></View>
