@@ -186,7 +186,7 @@ function Loans({ data, setData, balances, notify, onBack, personal = false }) {
     const given=kind==='given';
     const title=given?'گزارش عمومی تمام قرض‌دارها':'گزارش عمومی تمام طلبکارها';
     const summary='<tr><td>مجموع اصل '+(given?'قرض‌های داده‌شده':'قرض‌های گرفته‌شده')+'</td><td>'+fmt(totalPrincipal)+' '+esc(cn(currency))+'</td></tr><tr><td>مجموع '+(given?'بازپرداخت‌های دریافت‌شده':'بازپرداخت‌های پرداخت‌شده')+'</td><td>'+fmt(totalPaid)+' '+esc(cn(currency))+'</td></tr><tr><td>مجموع '+(given?'طلب باقی‌مانده':'بدهی باقی‌مانده')+'</td><td>'+fmt(totalLeft)+' '+esc(cn(currency))+'</td></tr>';
-    const html=makeExtraReportHtml(title,'تعداد اشخاص: '+toFa(people.length)+' | تعداد معاملات: '+toFa(list.length),rows,summary);
+    const html=makeExtraReportHtml(title,(given?'تعداد قرض‌دارها: ':'تعداد طلبکارها: ')+toFa(people.length)+' | '+(given?'مجموع پول قرض‌دارها: ':'مجموع پول طلبکارها: ')+fmt(totalLeft)+' '+esc(cn(currency))+' | تعداد معاملات: '+toFa(list.length),rows,summary);
     setBusy(true);await deliverExtraPdf(html,title);setBusy(false);
   };
   const exportPdf = async () => {
