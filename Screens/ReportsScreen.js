@@ -190,7 +190,7 @@ function Reports({ companyName = 'پارکینگ', data, balances, notify, onBac
               <TextInput
                 value={toFa(searchText)}
                 onChangeText={(v) => setSearchText(toEn(v))}
-                placeholder="مثلاً گلاب شاه برنا"
+                placeholder="مثلاً فیروز احمد"
                 placeholderTextColor="#94A3B8"
                 style={{ flex: 1, textAlign: 'right', color: C.text, paddingVertical: 8, fontSize: 13.5 }}
               />
