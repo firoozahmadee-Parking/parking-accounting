@@ -125,7 +125,7 @@ function Loans({ data, setData, balances, notify, confirm, onBack, personal = fa
       style.textContent = '#pdf-save-toolbar{position:fixed;top:10px;left:10px;right:10px;z-index:2147483647;display:flex;flex-direction:column;align-items:center;gap:5px;padding:10px;border-radius:12px;background:rgba(15,35,65,.96);font-family:Tahoma,Arial,sans-serif}#pdf-save-toolbar button{border:0;border-radius:8px;padding:11px 22px;color:#fff;background:#1769d2;font-size:15px;font-weight:700}#pdf-save-toolbar span{color:#fff;font-size:12px;text-align:center}@media print{#pdf-save-toolbar{display:none!important}}';
       printWindow.document.head.appendChild(style);
       const toolbar = printWindow.document.createElement('div'); toolbar.id = 'pdf-save-toolbar';
-      const button = printWindow.document.createElement('button'); button.type = 'button'; button.textContent = 'چاپ / ذخیره PDF';
+      const button = printWindow.document.createElement('button'); button.type = 'button'; button.textContent = 'پیش‌نمایش / ذخیره PDF';
       button.addEventListener('click', () => {
         if (printWindow.document.getElementById('pdf-name-dialog')) return;
         const overlay = printWindow.document.createElement('div'); overlay.id = 'pdf-name-dialog';
@@ -151,8 +151,8 @@ function Loans({ data, setData, balances, notify, confirm, onBack, personal = fa
     if (printWindow.document.readyState === 'complete') install();
     else { printWindow.addEventListener('load', install, { once: true }); setTimeout(install, 300); }
   };
-  const deliverExtraPdf = async (html, title) => {
-    let printWindow = null;
+  const deliverExtraPdf = async (html, title, preopenedWindow = null) => {
+    let printWindow = preopenedWindow;
     try {
       if (Platform.OS === 'web') {
         printWindow = window.open('', '_blank');
@@ -189,6 +189,12 @@ function Loans({ data, setData, balances, notify, confirm, onBack, personal = fa
     setBusy(true);await deliverExtraPdf(customerReportHtml,title);setBusy(false);
   };
   const exportGroupHistory = async (kind) => {
+    // پنجره را مستقیماً در رویداد کلیک باز می‌کنیم تا مرورگر آن را مسدود نکند.
+    const previewWindow = Platform.OS === 'web' ? window.open('', '_blank') : null;
+    if (Platform.OS === 'web' && !previewWindow) {
+      notify('مرورگر بازشدن پنجره گزارش را مسدود کرده است؛ اجازه بازشدن پنجره جدید را بدهید و دوباره تلاش کنید.','error');
+      return;
+    }
     const given = kind === 'given';
     const list = loanData.filter(x => x.kind === kind && (x.currency || 'AFN') === currency);
     const peopleMap = new Map();
@@ -224,7 +230,7 @@ function Loans({ data, setData, balances, notify, confirm, onBack, personal = fa
     const summary = '<tr><td>مجموع پول دریافت‌شده از اشخاص</td><td>'+fmt(totalReceived)+' '+esc(cn(currency))+'</td></tr><tr><td>مجموع پول پرداخت‌شده به اشخاص</td><td>'+fmt(totalPaid)+' '+esc(cn(currency))+'</td></tr><tr><td>مجموع مانده حساب‌ها</td><td>'+fmt(Math.max(0,totalBalance))+' '+esc(cn(currency))+'</td></tr>';
     const info = (given ? 'تعداد قرض‌دارها: ' : 'تعداد طلبکارها: ') + toFa(peopleMap.size) + ' | تعداد رویدادها: ' + toFa(rows.length);
     const html = makeExtraReportHtml(title, info, rows.join(''), summary);
-    setBusy(true); await deliverExtraPdf(html,title); setBusy(false);
+    setBusy(true); await deliverExtraPdf(html,title,previewWindow); setBusy(false);
   };
   const exportPdf = async () => {
     setBusy(true);
