@@ -90,7 +90,7 @@ function Reports({ data, balances, notify, onBack }) {
         <View style={{ flexDirection: ROW, alignItems: 'center', justifyContent: 'space-between', minHeight: 76 }}>
           <View style={{ flex: 1, alignItems: 'flex-end', justifyContent: 'center', paddingRight: 8, paddingLeft: 12 }}>
             <T style={{ color: '#FFFFFF', fontSize: 19, lineHeight: 27, fontWeight: '900', textShadowColor: 'rgba(0,0,0,0.85)', textShadowOffset: { width: 1, height: 2 }, textShadowRadius: 4 }}>گزارش‌گیری</T>
-            <T numberOfLines={2} style={{ color: '#FFFFFF', fontSize: 11, marginTop: 3, textAlign: 'right', textShadowColor: 'rgba(0,0,0,0.9)', textShadowOffset: { width: 1, height: 1 }, textShadowRadius: 4 }}>{label}</T>
+            <T numberOfLines={2} style={{ color: '#FFFFFF', fontSize: 11, marginTop: 3, textAlign: 'right', writingDirection: 'rtl', alignSelf: 'stretch', textShadowColor: 'rgba(0,0,0,0.9)', textShadowOffset: { width: 1, height: 1 }, textShadowRadius: 4 }}>{label}</T>
           </View>
           <View style={{ alignItems: 'flex-start', justifyContent: 'center', gap: 3, minWidth: 132, paddingLeft: 5 }}>
             <TouchableOpacity onPress={exportPdf} disabled={busy || customErr} activeOpacity={0.75} style={{ flexDirection: ROW, alignItems: 'center', justifyContent: 'center', gap: 7, minWidth: 126, paddingVertical: 7, paddingHorizontal: 9, borderRadius: 10, backgroundColor: 'rgba(255,255,255,0.13)', opacity: busy || customErr ? 0.55 : 1 }}>
