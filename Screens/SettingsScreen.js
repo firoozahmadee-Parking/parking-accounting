@@ -80,7 +80,19 @@ function ImageCropEditor({ request, onCancel, onSave }) {
       <div style={{ width:'100%', maxWidth:390, color:'#fff', fontFamily:'sans-serif', textAlign:'center' }}>
         <div style={{ fontSize:18, fontWeight:800, marginBottom:8 }}>{request.kind === 'background' ? 'تنظیم کادر تصویر پس‌زمینه' : 'تنظیم کادر عکس مدیر'}</div>
         <div style={{ fontSize:12, opacity:.82, marginBottom:14 }}>با کشیدن تصویر جابه‌جا کنید و با نوار زیر آن بزرگ‌نمایی را تنظیم کنید.</div>
-        <div onPointerDown={(e) => { drag.current = { x:e.clientX, y:e.clientY, ox:offset.x, oy:offset.y }; if(e.currentTarget.setPointerCapture) e.currentTarget.setPointerCapture(e.pointerId); }} onPointerMove={(e) => { if(!drag.current) return; setOffset(clampOffset(drag.current.ox + e.clientX-drag.current.x, drag.current.oy + e.clientY-drag.current.y)); }} onPointerUp={() => { drag.current=null; }} onPointerCancel={() => { drag.current=null; }} style={{ position:'relative', width:frameWidth, height:frameHeight, maxWidth:'100%', margin:'0 auto', overflow:'hidden', border:'2px solid #fff', borderRadius:request.aspect===1?'50%':12, background:'#263449', touchAction:'none', cursor:'grab' }}>
+        <div
+          onPointerDown={(e) => { drag.current = { x:e.clientX, y:e.clientY, ox:offset.x, oy:offset.y }; }}
+          onPointerMove={(e) => { if(!drag.current) return; setOffset(clampOffset(drag.current.ox + e.clientX-drag.current.x, drag.current.oy + e.clientY-drag.current.y)); }}
+          onPointerUp={() => { drag.current=null; }}
+          onPointerCancel={() => { drag.current=null; }}
+          onTouchStart={(e) => { const p=e.touches && e.touches[0]; if(p) drag.current={x:p.clientX,y:p.clientY,ox:offset.x,oy:offset.y}; }}
+          onTouchMove={(e) => { const p=e.touches && e.touches[0]; if(!p || !drag.current) return; if(e.cancelable) e.preventDefault(); setOffset(clampOffset(drag.current.ox+p.clientX-drag.current.x,drag.current.oy+p.clientY-drag.current.y)); }}
+          onTouchEnd={() => { drag.current=null; }}
+          onMouseDown={(e) => { drag.current={x:e.clientX,y:e.clientY,ox:offset.x,oy:offset.y}; }}
+          onMouseMove={(e) => { if(!drag.current || (e.buttons !== undefined && e.buttons === 0)) return; setOffset(clampOffset(drag.current.ox+e.clientX-drag.current.x,drag.current.oy+e.clientY-drag.current.y)); }}
+          onMouseUp={() => { drag.current=null; }}
+          onMouseLeave={(e) => { if(e.buttons === 0) drag.current=null; }}
+          style={{ position:'relative', width:frameWidth, height:frameHeight, maxWidth:'100%', margin:'0 auto', overflow:'hidden', border:'2px solid #fff', borderRadius:request.aspect===1?'50%':12, background:'#263449', touchAction:'none', cursor:'grab', userSelect:'none', WebkitUserSelect:'none' }}>
           <img src={request.uri} draggable="false" onLoad={(e) => { const im=e.currentTarget; const scale=Math.max(frameWidth/im.naturalWidth,frameHeight/im.naturalHeight); setMetrics({ naturalW:im.naturalWidth,naturalH:im.naturalHeight,baseW:im.naturalWidth*scale,baseH:im.naturalHeight*scale }); setOffset({x:0,y:0}); setZoom(1); }} style={{ position:'absolute', left:'50%', top:'50%', width:metrics?metrics.baseW*zoom:'100%', height:metrics?metrics.baseH*zoom:'100%', maxWidth:'none', transform:'translate(-50%,-50%)', pointerEvents:'none', userSelect:'none' }} />
         </div>
         <div style={{ display:'flex', alignItems:'center', gap:10, margin:'18px 0' }}>
