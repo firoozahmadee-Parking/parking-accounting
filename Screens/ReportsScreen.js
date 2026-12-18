@@ -218,16 +218,16 @@ function Reports({ data, balances, notify, onBack }) {
           </Card>
         </View>
 
-        <SectionTitle title="درآمد به تفکیک بخش" />
+        <SectionTitle title="درآمد به تفکیک بخش" color={C.green} />
         <Card style={{ padding: 14 }}>
           <Bars obj={report.income.cats} color={C.green} total={report.income.total} />
         </Card>
-        <SectionTitle title="مصارف به تفکیک بخش" />
+        <SectionTitle title="مصارف به تفکیک بخش" color={C.red} />
         <Card style={{ padding: 14 }}>
           <Bars obj={report.expense.cats} color={C.red} total={report.expense.total} />
         </Card>
 
-        <SectionTitle title="گردش صندوق و انتقالات مالی" />
+        <SectionTitle title="گردش صندوق و انتقالات مالی" color="#2563EB" />
         <Card style={{ padding: 14 }}>
           <View style={{ flexDirection: ROW, justifyContent: 'space-between', marginBottom: 8 }}>
             <T style={{ color: C.muted, fontSize: 12 }}>پرداخت از صندوق به صرافی</T>
