@@ -175,7 +175,7 @@ function parseJ(s) {
   const parts = t.split('/');
   if (parts.length !== 3) return null;
   let y, mo, d;
-  // قالب جدید: روز/ماه/سال؛ قالب قدیمی سال/ماه/روز نیز برای پیشینه قبلی پذیرفته می‌شود.
+  // ورودی و نمایش استاندارد: سال/ماه/روز؛ قالب قدیمی روز/ماه/سال نیز برای سوابق قبلی پذیرفته می‌شود.
   if (/^\d{4}$/.test(parts[0])) {
     [y, mo, d] = parts.map(Number);
   } else if (/^\d{4}$/.test(parts[2])) {
@@ -191,7 +191,7 @@ function displayJ(s) {
   const p = parseJ(s);
   if (!p) return toFa(s || '');
   const [y, m, d] = p.split('/').map(Number);
-  return toFa(`${pad(d)}/${pad(m)}/${y}`);
+  return toFa(`${y}/${pad(m)}/${pad(d)}`);
 }
 function addDaysJ(s, n) {
   const p = parseJ(s) || todayJ();
@@ -206,7 +206,7 @@ function longDate(s) {
   const p = parseJ(s);
   if (!p) return toFa(s);
   const [y, m, d] = p.split('/').map(Number);
-  return toFa(`${d} ${MONTHS[m - 1]} ${y}`);
+  return toFa(`${y}/${pad(m)}/${pad(d)}`);
 }
 
 // ------------------------------- منطق مالی ----------------------------------
