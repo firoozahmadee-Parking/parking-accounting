@@ -397,7 +397,7 @@ function buildHtml({ data, report, label, cur, balances, cn }) {
   const reportTitle = `گزارش ${label}`;
   return `<!DOCTYPE html><html dir="rtl" lang="fa"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/>
 <style>
- @page{size:A4 portrait;margin:5mm}
+ @page{size:A4 landscape;margin:5mm}
  *{box-sizing:border-box}
  html,body{margin:0;padding:0;font-family:"B Nazanin","BNazanin",Tahoma,serif;color:#172033;direction:rtl;font-size:14px}
  body{padding:0}
@@ -411,12 +411,12 @@ function buildHtml({ data, report, label, cur, balances, cn }) {
  .c b{display:block;font-size:13px;margin-top:2px;white-space:nowrap}
  .g{color:#047857}.r{color:#b91c1c}.b{color:#1d4ed8}
  h2{font-size:14px;margin:9px 0 4px;padding:3px 7px;border-right:3px solid #315b85;background:#f1f5f9;color:#173b63}
- table{width:100%;border-collapse:collapse;table-layout:fixed;direction:rtl;margin:0 0 7px;font-size:11px}
+ table{width:100%;max-width:100%;border-collapse:collapse;table-layout:fixed;direction:rtl;margin:0 0 7px;font-size:10px}
  thead{display:table-header-group}
  tfoot{display:table-footer-group}
  tr{page-break-inside:avoid;break-inside:avoid}
  th{background:#e6edf5;color:#173b63;font-weight:bold}
- td,th{border:1px solid #aebdcd;padding:3px 4px;text-align:right;vertical-align:middle;line-height:1.45;overflow-wrap:anywhere;word-break:normal}
+ td,th{border:1px solid #aebdcd;padding:2px 3px;text-align:right;vertical-align:middle;line-height:1.35;overflow-wrap:anywhere;word-break:normal}
  tbody tr:nth-child(even) td{background:#f8fafc}
  .n,.date-cell,.num{white-space:nowrap;direction:rtl;unicode-bidi:plaintext}
  .details{white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word}
@@ -444,7 +444,7 @@ function buildHtml({ data, report, label, cur, balances, cn }) {
 <h2>موجودی فعلی حساب‌ها</h2><table><thead><tr><th>پول</th><th>صندوق نقدی</th><th>موجودی نزد صرافی</th><th>مجموع موجودی</th></tr></thead><tbody>${balRows}</tbody></table>
 <h2>فهرست معاملات این گزارش</h2>
 <div class="small-note">مشخصات گزارش در بالای جدول درج شده است؛ ردیف عنوان ستون‌ها در صفحات بعدی نیز تکرار می‌شود.</div>
-<table><colgroup><col style="width:5%"/><col style="width:11%"/><col style="width:9%"/><col style="width:18%"/><col style="width:13%"/><col style="width:16%"/><col style="width:28%"/></colgroup><thead><tr><th>شماره</th><th>تاریخ</th><th>نوع</th><th>عنوان</th><th>حساب</th><th>مبلغ</th><th>توضیحات</th></tr></thead><tbody>${txRows}</tbody></table>
+<table><colgroup><col style="width:5%"/><col style="width:10%"/><col style="width:8%"/><col style="width:17%"/><col style="width:12%"/><col style="width:16%"/><col style="width:32%"/></colgroup><thead><tr><th>شماره</th><th>تاریخ</th><th>نوع</th><th>عنوان</th><th>حساب</th><th>مبلغ</th><th>توضیحات</th></tr></thead><tbody>${txRows}</tbody></table>
 <h2>مجموع معاملات این بازه</h2><table><thead><tr><th>شرح</th><th>مجموع ${esc(cn(cur))}</th></tr></thead><tbody>
 <tr><td>درآمد</td><td class="n">${fmt(report.income.total)}</td></tr><tr><td>مصارف</td><td class="n">${fmt(report.expense.total)}</td></tr><tr><td>پرداخت به صرافی</td><td class="n">${fmt(report.transfers.toSarafi)}</td></tr><tr><td>دریافت از صرافی</td><td class="n">${fmt(report.transfers.fromSarafi)}</td></tr><tr class="total"><td>مجموع گردش معاملات و انتقالات</td><td class="n">${fmt(totalTurnover)}</td></tr>
 </tbody></table>
