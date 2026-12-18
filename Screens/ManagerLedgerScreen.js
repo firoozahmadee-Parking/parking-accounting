@@ -4,7 +4,7 @@ import * as Print from 'expo-print';
 import * as Sharing from 'expo-sharing';
 import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { C, ROW, uid, todayJ, displayJ, parseJ, toFa, toEn, parseNum, fmt, faDate, PERIODS, rangeFor, esc } from '../constants';
+import { C, ROW, uid, todayJ, displayJ, parseJ, toFa, toEn, parseNum, fmt, faDate, PERIODS, rangeFor, esc, j2g, MONTHS } from '../constants';
 import { S } from '../styles';
 import { BackButton, T, Card, Btn, Chips, Field, Input, Empty, SectionTitle } from '../components';
 
@@ -18,6 +18,8 @@ function ManagerLedger({ data, setData, notify, confirm, onBack, profile, onOpen
   const [note, setNote] = useState('');
   const [date, setDate] = useState(displayJ(todayJ()));
   const [period, setPeriod] = useState('all');
+  const [rangePicking, setRangePicking] = useState(null);
+  const [calendarMonth, setCalendarMonth] = useState(() => todayJ().slice(0, 7));
   const [cf, setCf] = useState(displayJ(todayJ().slice(0,7) + '/01'));
   const [ct, setCt] = useState(displayJ(todayJ()));
   const [query, setQuery] = useState('');
@@ -101,17 +103,20 @@ function ManagerLedger({ data, setData, notify, confirm, onBack, profile, onOpen
 
   return (
     <View style={{flex:1, backgroundColor:C.bg}}>
-      <View style={[S.pageHead,{paddingTop:insets.top+5,paddingBottom:10,gap:2}]}>
-        <View style={{flexDirection:ROW,alignItems:'center',justifyContent:'space-between',marginBottom:2}}>
-          <BackButton onPress={view === 'list' ? onBack : () => { resetForm(); setView('list'); }} />
-          <View style={{flexDirection:ROW,alignItems:'center',gap:9}}>
-            {view === 'report' ? <TouchableOpacity onPress={exportPdf} disabled={busy||customErr} activeOpacity={0.75} style={{flexDirection:ROW,alignItems:'center',justifyContent:'center',gap:6,paddingVertical:7,paddingHorizontal:10,borderRadius:9,backgroundColor:'rgba(255,255,255,0.13)',opacity:busy||customErr?0.55:1}}><Ionicons name="document-text-outline" size={17} color="#FFFFFF"/><T style={{color:'#FFFFFF',fontSize:11,fontWeight:'900'}}>{busy?'در حال آماده‌سازی':'گزارش PDF'}</T></TouchableOpacity> : null}
-            <Ionicons name="person-circle-outline" size={27} color="#fff"/>
+      <View style={[S.pageHead,{paddingTop:insets.top+7,paddingBottom:13,gap:0}]}>
+        <T style={{color:'#FFFFFF',fontSize:15,fontWeight:'900',textAlign:'center',alignSelf:'center',marginBottom:9,textShadowColor:'rgba(0,0,0,0.75)',textShadowOffset:{width:1,height:2},textShadowRadius:4}}>بسم الله الرحمن الرحیم</T>
+        <View style={{flexDirection:ROW,alignItems:'center',justifyContent:'space-between',minHeight:76}}>
+          <View style={{flex:1,alignItems:'flex-end',justifyContent:'center',paddingRight:8,paddingLeft:12}}>
+            <T style={{color:'#FFFFFF',fontSize:19,lineHeight:27,fontWeight:'900',textShadowColor:'rgba(0,0,0,0.85)',textShadowOffset:{width:1,height:2},textShadowRadius:4}}>{view==='report'?'گزارش‌گیری':view==='form'?'ثبت حساب شخصی':title}</T>
+            <T numberOfLines={2} style={{color:'#FFFFFF',fontSize:11,marginTop:3,textAlign:'right',writingDirection:'rtl',alignSelf:'stretch',textShadowColor:'rgba(0,0,0,0.9)',textShadowOffset:{width:1,height:1},textShadowRadius:4}}>{view==='report'?reportLabel:'ثبت و گزارش مستقل درآمدها و مصارف شخصی'}</T>
+          </View>
+          <View style={{alignItems:'flex-start',justifyContent:'center',gap:3,minWidth:132,paddingLeft:5}}>
+            {view==='report'?<TouchableOpacity onPress={exportPdf} disabled={busy||customErr} activeOpacity={0.75} style={{flexDirection:ROW,alignItems:'center',justifyContent:'center',gap:7,minWidth:126,paddingVertical:7,paddingHorizontal:9,borderRadius:10,backgroundColor:'rgba(255,255,255,0.13)',opacity:busy||customErr?0.55:1}}><Ionicons name="document-text-outline" size={18} color="#FFFFFF"/><T style={{color:'#FFFFFF',fontSize:11.5,fontWeight:'900'}}>{busy?'در حال آماده‌سازی...':'دریافت گزارش PDF'}</T></TouchableOpacity>:null}
+            <TouchableOpacity onPress={view==='list'?onBack:()=>{resetForm();setView('list');}} activeOpacity={0.75} style={{flexDirection:ROW,alignItems:'center',justifyContent:'center',gap:7,minWidth:126,paddingVertical:7,paddingHorizontal:9,borderRadius:10,backgroundColor:'rgba(255,255,255,0.13)'}}>
+              <Ionicons name="arrow-forward-circle-outline" size={18} color="#FFFFFF"/><T style={{color:'#FFFFFF',fontSize:11.5,fontWeight:'900'}}>بازگشت</T>
+            </TouchableOpacity>
           </View>
         </View>
-        <T style={[S.bismillah,{fontSize:11,marginBottom:1}]}>بسم الله الرحمن الرحیم</T>
-        <T style={[S.pageTitle,{fontSize:17,lineHeight:22}]} numberOfLines={1}>{title}</T>
-        <T style={{color:'#E2E8F0',fontSize:10.5,marginTop:1}}>ثبت و گزارش مستقل درآمدها و مصارف شخصی</T>
       </View>
       <ScrollView contentContainerStyle={{padding:15,paddingBottom:30}} keyboardShouldPersistTaps="handled">
         {view === 'form' ? (
@@ -128,8 +133,8 @@ function ManagerLedger({ data, setData, notify, confirm, onBack, profile, onOpen
         ) : view === 'report' ? (
           <>
             <Card style={{padding:14}}>
-              <Field label="بازه گزارش"><Chips options={PERIODS} value={period} onChange={setPeriod}/></Field>
-              {period==='custom' ? <View style={{flexDirection:ROW,gap:10}}><View style={{flex:1}}><Field label="از تاریخ"><Input value={toFa(cf)} onChangeText={v=>setCf(toEn(v))} placeholder="سال/ماه/روز" style={{textAlign:'center'}}/></Field></View><View style={{flex:1}}><Field label="تا تاریخ"><Input value={toFa(ct)} onChangeText={v=>setCt(toEn(v))} placeholder="سال/ماه/روز" style={{textAlign:'center'}}/></Field></View></View> : null}
+              <Field label="بازه زمانی"><Chips options={PERIODS} value={period} onChange={(v)=>{setPeriod(v);setRangePicking(v==='custom'?'from':null);if(v==='custom')setCalendarMonth((parseJ(cf)||todayJ()).slice(0,7));}}/></Field>
+              {period==='custom'?(()=>{const [jy,jm]=calendarMonth.split('/').map(Number);const [gy,gm,gd]=j2g(jy,jm,1);const offset=(new Date(gy,gm-1,gd).getDay()+1)%7;const monthStart=j2g(jy,jm,1);const nextMonth=j2g(jm===12?jy+1:jy,jm===12?1:jm+1,1);const daysInMonth=Math.round((Date.UTC(nextMonth[0],nextMonth[1]-1,nextMonth[2])-Date.UTC(monthStart[0],monthStart[1]-1,monthStart[2]))/86400000);const cells=[...Array(offset).fill(null),...Array.from({length:daysInMonth},(_,i)=>i+1)];const startDate=parseJ(cf),endDate=parseJ(ct);const changeMonth=(delta)=>{let y=jy,m=jm+delta;if(m<1){m=12;y--;}else if(m>12){m=1;y++;}setCalendarMonth(y+'/'+String(m).padStart(2,'0'));};const chooseDay=(day)=>{const value=jy+'/'+String(jm).padStart(2,'0')+'/'+String(day).padStart(2,'0');if(rangePicking==='from'){setCf(displayJ(value));setRangePicking('to');return;}if(rangePicking==='to'){if(value<startDate){notify('تاریخ پایان نمی‌تواند قبل از تاریخ شروع باشد.','error');return;}setCt(displayJ(value));setRangePicking(null);}};return <View style={{marginTop:8}}><View style={{flexDirection:ROW,gap:8}}><TouchableOpacity onPress={()=>{setRangePicking('from');setCalendarMonth((parseJ(cf)||todayJ()).slice(0,7));}} activeOpacity={0.75} style={{flex:1,backgroundColor:rangePicking==='from'?C.primary:C.bg,borderRadius:10,borderWidth:1,borderColor:rangePicking==='from'?C.primary:C.border,padding:10}}><T style={{fontSize:10,color:rangePicking==='from'?'#FFFFFF':C.muted,textAlign:'right'}}>تاریخ شروع</T><T style={{fontWeight:'900',fontSize:13,color:rangePicking==='from'?'#FFFFFF':C.text,textAlign:'right',marginTop:3}}>{cf}</T></TouchableOpacity><TouchableOpacity onPress={()=>{setRangePicking('to');setCalendarMonth((parseJ(ct)||todayJ()).slice(0,7));}} activeOpacity={0.75} style={{flex:1,backgroundColor:rangePicking==='to'?C.primary:C.bg,borderRadius:10,borderWidth:1,borderColor:rangePicking==='to'?C.primary:C.border,padding:10}}><T style={{fontSize:10,color:rangePicking==='to'?'#FFFFFF':C.muted,textAlign:'right'}}>تاریخ پایان</T><T style={{fontWeight:'900',fontSize:13,color:rangePicking==='to'?'#FFFFFF':C.text,textAlign:'right',marginTop:3}}>{ct}</T></TouchableOpacity></View>{rangePicking?<View style={{marginTop:12}}><View style={{flexDirection:ROW,alignItems:'center',justifyContent:'space-between',marginBottom:9}}><TouchableOpacity onPress={()=>changeMonth(-1)} activeOpacity={0.7} style={{width:34,height:32,borderRadius:9,backgroundColor:C.bg,alignItems:'center',justifyContent:'center'}}><Ionicons name="chevron-forward" size={20} color={C.primary}/></TouchableOpacity><T style={{fontWeight:'900',fontSize:14,textAlign:'center'}}>{MONTHS[jm-1]} {toFa(jy)}</T><TouchableOpacity onPress={()=>changeMonth(1)} activeOpacity={0.7} style={{width:34,height:32,borderRadius:9,backgroundColor:C.bg,alignItems:'center',justifyContent:'center'}}><Ionicons name="chevron-back" size={20} color={C.primary}/></TouchableOpacity></View><View style={{flexDirection:ROW,justifyContent:'space-between',marginBottom:6}}>{['ش','ی','د','س','چ','پ','ج'].map((d,i)=><View key={i} style={{width:'13.5%',alignItems:'center'}}><T style={{fontSize:10,color:C.muted,fontWeight:'800'}}>{d}</T></View>)}</View><View style={{flexDirection:ROW,flexWrap:'wrap',justifyContent:'flex-start',gap:5}}>{cells.map((day,i)=>{if(!day)return <View key={'blank'+i} style={{width:'13%',height:38}}/>;const value=jy+'/'+String(jm).padStart(2,'0')+'/'+String(day).padStart(2,'0');const selected=startDate&&endDate&&value>=startDate&&value<=endDate;const edge=value===startDate||value===endDate;return <TouchableOpacity key={day} onPress={()=>chooseDay(day)} activeOpacity={0.75} style={{width:'13%',height:38,borderRadius:9,alignItems:'center',justifyContent:'center',backgroundColor:edge?C.primary:selected?'rgba(37,99,235,0.13)':C.bg,borderWidth:edge?1:0,borderColor:C.primary}}><T style={{fontSize:12,fontWeight:edge?'900':'700',color:edge?'#FFFFFF':C.text}}>{toFa(day)}</T></TouchableOpacity>;})}</View><T style={{fontSize:10,color:C.muted,marginTop:8,textAlign:'center'}}>{rangePicking==='from'?'روز شروع را انتخاب کنید.':'روز پایان را انتخاب کنید.'}</T></View>:null}</View>;})():null}
               {customErr ? <T style={{color:C.red,fontSize:12,marginBottom:8}}>تاریخ شروع و پایان را درست وارد کنید.</T> : null}
               <Field label="جستجو در توضیحات"><View style={S.searchBox}><Ionicons name="search" size={18} color={C.muted}/><TextInput value={toFa(query)} onChangeText={v=>setQuery(toEn(v))} placeholder="جستجو..." placeholderTextColor="#94A3B8" style={{flex:1,textAlign:'right',color:C.text,paddingVertical:8}}/>{query?<TouchableOpacity onPress={()=>setQuery('')}><Ionicons name="close-circle" size={18} color={C.muted}/></TouchableOpacity>:null}</View></Field>
               <Field label="نوع ثبت"><Chips options={[{v:'all',l:'همه'},{v:'income',l:'درآمدها'},{v:'expense',l:'مصارف'}]} value={filter} onChange={setFilter}/></Field>
@@ -140,7 +145,7 @@ function ManagerLedger({ data, setData, notify, confirm, onBack, profile, onOpen
               <Card style={{flex:1,padding:11}}><T style={{fontSize:11,color:C.muted}}>تفاوت</T><T style={{fontSize:16,fontWeight:'900',color:reportNet<0?C.red:C.primary,marginTop:5}}>{fmt(reportNet)}</T><T style={{fontSize:10,color:C.muted}}>{cn(currency)}</T></Card>
             </View>
             <SectionTitle title={'فهرست گزارش ('+toFa(reportRows.length)+' مورد)'}/>
-            {reportRows.length ? reportRows.map(x=><LedgerRow key={x.id} item={x} cn={cn} onEdit={startEdit} onDelete={remove}/>) : <Empty icon="document-text-outline" text="در این بازه چیزی ثبت نشده است."/>}
+            {reportRows.length ? reportRows.map(x=><Card key={x.id} style={{padding:12,marginBottom:8}}><View style={{flexDirection:ROW,alignItems:'center',justifyContent:'space-between',gap:8}}><T style={{fontSize:11,color:C.muted}}>{faDate(x.date)}</T><T style={{fontSize:12,fontWeight:'900',color:x.type==='income'?C.green:C.red}}>{x.type==='income'?'درآمد شخصی':'مصرف شخصی'}</T><T style={{fontSize:13,fontWeight:'900',color:x.type==='income'?C.green:C.red}}>{fmt(x.amount)} {cn(x.currency||currency)}</T></View><T style={{fontSize:12,color:C.text,marginTop:7,textAlign:'right'}}>{x.note}</T></Card>) : <Empty icon="document-text-outline" text="در این بازه چیزی ثبت نشده است."/>}
 
           </>
         ) : (
