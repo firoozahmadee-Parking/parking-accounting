@@ -26,7 +26,7 @@ function Bars({ obj, color, total }) {
   ));
 }
 
-function Reports({ companyName = 'پارکینگ', data, balances, notify, onBack }) {
+function Reports({ showBismillah = true, companyName = 'پارکینگ', data, balances, notify, onBack }) {
   const cn = useCur();
   const insets = useSafeAreaInsets();
   const t = todayJ();
@@ -74,7 +74,7 @@ function Reports({ companyName = 'پارکینگ', data, balances, notify, onBac
   const exportPdf = async () => {
     setBusy(true);
     try {
-      const html = buildHtml({ data, report, label, searchTerm: searchText.trim(), cur: curValid, balances, cn, companyName });
+      const html = buildHtml({ data, report, label, searchTerm: searchText.trim(), cur: curValid, balances, cn, companyName, showBismillah });
       if (Platform.OS === 'web') {
         const printWindow = window.open('', '_blank');
         if (!printWindow) throw new Error('مرورگر پنجرهٔ چاپ را مسدود کرد؛ اجازهٔ بازشدن پنجرهٔ جدید را فعال کنید.');
@@ -97,7 +97,7 @@ function Reports({ companyName = 'پارکینگ', data, balances, notify, onBac
   return (
     <View style={{ flex: 1 }}>
       <View style={[S.pageHead, { paddingTop: insets.top + 7, paddingBottom: 13, gap: 0 }]}>
-        <T style={{ color: '#FFFFFF', fontSize: 15, fontWeight: '900', textAlign: 'center', alignSelf: 'center', marginBottom: 9, textShadowColor: 'rgba(0,0,0,0.75)', textShadowOffset: { width: 1, height: 2 }, textShadowRadius: 4 }}>بسم الله الرحمن الرحیم</T>
+        {showBismillah ? <T style={{ color: '#FFFFFF', fontSize: 15, fontWeight: '900', textAlign: 'center', alignSelf: 'center', marginBottom: 9, textShadowColor: 'rgba(0,0,0,0.75)', textShadowOffset: { width: 1, height: 2 }, textShadowRadius: 4 }}>بسم الله الرحمن الرحیم</T> : null}
         <View style={{ flexDirection: ROW, alignItems: 'center', justifyContent: 'space-between', minHeight: 76 }}>
           <View style={{ flex: 1, alignItems: 'flex-end', justifyContent: 'center', paddingRight: 8, paddingLeft: 12 }}>
             <T style={{ color: '#FFFFFF', fontSize: 19, lineHeight: 27, fontWeight: '900', textShadowColor: 'rgba(0,0,0,0.85)', textShadowOffset: { width: 1, height: 2 }, textShadowRadius: 4 }}>گزارش‌گیری</T>
