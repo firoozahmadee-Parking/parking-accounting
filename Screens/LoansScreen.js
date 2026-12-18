@@ -11,7 +11,7 @@ import { BackButton, T, Card, Btn, Chips, Field, Input, Empty, SectionTitle } fr
 const accountLabel = (v) => v === 'exchange' ? 'موجودی نزد صرافی' : 'صندوق نقدی';
 const remaining = (loan) => Math.max(0, (Number(loan.amount) || 0) - (loan.payments || []).reduce((s, p) => s + (Number(p.amount) || 0), 0));
 
-function Loans({ data, setData, balances, notify, onBack, personal = false }) {
+function Loans({ data, setData, balances, notify, confirm, onBack, personal = false }) {
   const loanKey = personal ? 'managerLoans' : 'loans';
   const loanData = data[loanKey] || [];
   const displayAccountLabel = (value) => personal ? 'حساب شخصی' : accountLabel(value);
@@ -105,7 +105,7 @@ function Loans({ data, setData, balances, notify, onBack, personal = false }) {
     notify('بازپرداخت ثبت شد.');
     setMode('list'); setPaying(null);
   };
-  const removeLoan = (loan) => Alert.alert('حذف قرض', 'این قرض و تاریخچه بازپرداخت‌های آن حذف شود؟', [{text:'لغو',style:'cancel'},{text:'حذف',style:'destructive',onPress:()=>setData((prev)=>({...prev,[loanKey]:(prev[loanKey]||[]).filter((x)=>x.id!==loan.id)}))}]);
+  const removeLoan = (loan) => confirm({ title:'حذف قرض و طلب', message:`قرض ثبت‌شده برای «${loan.name}» به تاریخ ${faDate(loan.date)} و تمام بازپرداخت‌های آن حذف شود؟ این کار قابل بازگشت نیست.`, confirmText:'حذف', danger:true, onConfirm:()=>{ setData((prev)=>({...prev,[loanKey]:(prev[loanKey]||[]).filter((x)=>x.id!==loan.id)})); notify('قرض و تاریخچه بازپرداخت آن حذف شد.'); } });
   const [from,to] = rangeFor(period,cf,ct);
   const customErr = period === 'custom' && (!parseJ(cf) || !parseJ(ct) || parseJ(cf)>parseJ(ct));
   const reportRows = loanData.filter((x) => (x.date >= from && x.date <= to) || (x.payments || []).some((p) => p.date >= from && p.date <= to));
