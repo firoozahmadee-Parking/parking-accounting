@@ -339,11 +339,11 @@ function Loans({ data, setData, balances, notify, confirm, onBack, onOpenManager
   };
   const header = (title, right) => (
     <View>
-    <View style={[S.pageHead,{paddingTop:insets.top+5,paddingBottom:8,gap:0}]}>
-      {showBismillah ? <T style={{color:'#FFFFFF',fontSize:13,fontWeight:'900',textAlign:'center',alignSelf:'center',marginBottom:5,textShadowColor:'rgba(0,0,0,0.8)',textShadowOffset:{width:1,height:1},textShadowRadius:3}}>بسم الله الرحمن الرحیم</T> : null}
-      <View style={{flexDirection:ROW,alignItems:'center',justifyContent:'space-between',minHeight:72}}>
+    <View style={[S.pageHead,{paddingTop:insets.top+7,paddingBottom:13,gap:0}]}>
+      {showBismillah ? <T style={{color:'#FFFFFF',fontSize:15,fontWeight:'900',textAlign:'center',alignSelf:'center',marginBottom:9,textShadowColor:'rgba(0,0,0,0.8)',textShadowOffset:{width:1,height:1},textShadowRadius:3}}>بسم الله الرحمن الرحیم</T> : null}
+      <View style={{flexDirection:ROW,alignItems:'center',justifyContent:'space-between',minHeight:76}}>
         <View style={{flex:1,alignItems:'flex-end',justifyContent:'center',paddingRight:7,paddingLeft:9}}>
-          <T numberOfLines={2} style={{color:'#FFFFFF',fontSize:16,lineHeight:21,fontWeight:'900',textAlign:'right',textShadowColor:'rgba(0,0,0,0.85)',textShadowOffset:{width:1,height:1},textShadowRadius:3}}>{title}</T>
+          <T numberOfLines={2} style={{color:'#FFFFFF',fontSize:19,lineHeight:27,fontWeight:'900',textAlign:'right',textShadowColor:'rgba(0,0,0,0.85)',textShadowOffset:{width:1,height:1},textShadowRadius:3}}>{title}</T>
         </View>
         <View style={{alignItems:'stretch',justifyContent:'center',gap:4,width:126,paddingLeft:4}}>
           {right || null}
