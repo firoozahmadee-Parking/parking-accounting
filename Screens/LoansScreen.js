@@ -21,6 +21,7 @@ function Loans({ data, setData, balances, notify, onBack, personal = false }) {
   const [mode, setMode] = useState('list');
   const [selectedCustomer, setSelectedCustomer] = useState('');
   const [editing, setEditing] = useState(null);
+  const [linkedCustomerName, setLinkedCustomerName] = useState('');
   const [paying, setPaying] = useState(null);
   const [name, setName] = useState('');
   const [amount, setAmount] = useState('');
@@ -66,8 +67,8 @@ function Loans({ data, setData, balances, notify, onBack, personal = false }) {
       return s;
     }, {given:0,taken:0,givenLeft:0,takenPaid:0,givenPaid:0,takenLeft:0});
   }, [loanData, currency]);
-  const resetForm = () => { setName(''); setAmount(''); setDate(displayJ(todayJ())); setAccount(personal ? 'personal' : 'cash'); setNote(''); setEditing(null); };
-  const startAdd = (kind, customerName = '') => { resetForm(); setName(customerName); setEditing({ kind }); setMode('form'); };
+  const resetForm = () => { setName(''); setAmount(''); setDate(displayJ(todayJ())); setAccount(personal ? 'personal' : 'cash'); setNote(''); setEditing(null); setLinkedCustomerName(''); };
+  const startAdd = (kind, customerName = '') => { resetForm(); setName(customerName); setLinkedCustomerName(customerName); setEditing({ kind }); setMode('form'); };
   const startEdit = (loan) => { setName(loan.name); setAmount(String(loan.amount)); setDate(displayJ(loan.date)); setAccount(loan.account || 'cash'); setNote(loan.note || ''); setEditing(loan); setMode('form'); };
   const saveLoan = () => {
     const n = name.trim(); const a = parseNum(amount); const d = parseJ(date);
@@ -75,6 +76,10 @@ function Loans({ data, setData, balances, notify, onBack, personal = false }) {
     if (!Number.isFinite(a) || a <= 0 || Math.floor(a) !== a) { notify('مبلغ معتبر و بدون اعشار وارد کنید.', 'error'); return; }
     if (!d) { notify('تاریخ را به قالب روز/ماه/سال وارد کنید.', 'error'); return; }
     const old = editing && editing.id ? editing : null;
+    const normalizePersonName = (value) => String(value || '').normalize('NFC').replace(/[يى]/g, 'ی').replace(/ك/g, 'ک').replace(/\s+/g, ' ').trim().toLocaleLowerCase();
+    const duplicatePerson = !old && loanData.some((x) => normalizePersonName(x.name) === normalizePersonName(n));
+    const isSameLinkedPerson = normalizePersonName(linkedCustomerName) === normalizePersonName(n);
+    if (duplicatePerson && !isSameLinkedPerson) { notify('این نام قبلاً ثبت شده است. برای ثبت قرض یا طلب جدید، از دکمه همان شخص در فهرست استفاده کنید؛ نام تکراری مجاز نیست.', 'error'); return; }
     if (old && a < (old.payments || []).reduce((s, p) => s + (Number(p.amount) || 0), 0)) { notify('مبلغ قرض نمی‌تواند از مجموع بازپرداخت‌های قبلی کمتر باشد.', 'error'); return; }
     if (!personal && old && (old.payments || []).length && (a !== Number(old.amount) || account !== old.account)) { notify('پس از ثبت بازپرداخت، مبلغ و حساب اصلی قرض قابل تغییر نیست؛ فقط نام، تاریخ و توضیحات را ویرایش کنید.', 'error'); return; }
     if (!personal && editing.kind === 'given') {
