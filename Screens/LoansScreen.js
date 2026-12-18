@@ -269,12 +269,12 @@ function Loans({ data, setData, balances, notify, confirm, onBack, personal = fa
       const title = personal ? 'گزارش قرض و طلب شخصی مدیر' : 'گزارش قرض و طلب پارکینگ';
       const html = '<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>'+esc(title)+'</title><style>'+
         '@page{size:A5 portrait;margin:7mm 6mm 13mm}*{box-sizing:border-box}body{font-family:"B Nazanin","Nazanin",Tahoma,Arial,sans-serif;color:#172033;font-size:14px;margin:0}'+
-        'header{background:#174b98;color:#fff;text-align:right;padding:9px 14px}h2{margin:3px 0;font-size:21px}.report-info{font-size:13px;line-height:1.6}'+
+        'header{background:#e5e7eb;color:#111827;text-align:right;padding:9px 14px}h2{margin:3px 0;font-size:21px;color:#000;font-weight:900}.report-info{font-size:13px;line-height:1.6;color:#111827}'+
         'table{width:100%;border-collapse:collapse;margin-top:9px;table-layout:fixed}thead{display:table-header-group}tr{break-inside:avoid;page-break-inside:avoid}'+
-        'th,td{border:1px solid #bfc8d4;padding:6px 7px;text-align:right;vertical-align:middle;line-height:1.4;font-size:13px;direction:rtl;unicode-bidi:plaintext;overflow-wrap:anywhere}'+
-        'th{background:#1d4ed8;color:#fff;font-weight:900}'+
-        'col.name{width:17%}col.date{width:13%}col.received{width:20%}col.paid{width:20%}col.notes{width:30%}'+
-        'td.person{font-weight:900;vertical-align:middle;background:#e9f8ef;color:#147a3e}td.date-cell{text-align:right!important;direction:rtl!important;unicode-bidi:isolate!important;white-space:nowrap}td.money{text-align:center;white-space:nowrap}.date,.report-date,.date-value{direction:rtl!important;text-align:right!important;unicode-bidi:isolate!important}td.notes{width:30%;white-space:normal}'+
+        'th,td{border:1px solid #aeb8c5;padding:5px 5px;text-align:right;vertical-align:middle;line-height:1.3;font-size:13px;direction:rtl;unicode-bidi:plaintext;white-space:normal;overflow-wrap:anywhere;word-break:normal}'+
+        'th{background:#d1d5db;color:#111827;font-weight:900;line-height:1.25}'+
+        'col.name{width:20%}col.date{width:14%}col.received{width:19%}col.paid{width:19%}col.notes{width:28%}'+
+        'td.person{font-weight:900;vertical-align:middle;background:#e9f8ef;color:#147a3e}td.date-cell{text-align:right!important;direction:rtl!important;unicode-bidi:isolate!important;white-space:nowrap}td.money{text-align:center;white-space:nowrap}.date,.report-date,.date-value{direction:rtl!important;text-align:right!important;unicode-bidi:isolate!important}td.notes{width:28%;white-space:normal;overflow-wrap:anywhere}'+
         'tr.debtor td{background:#f0fbf4}tr.creditor td{background:#fff1f1}tr.debtor td.person{background:#d9f3e2;color:#087334}tr.creditor td.person{background:#ffe0e0;color:#c62828}'+
         'tr.section td{font-weight:900;font-size:16px;padding:9px 10px}tr.section.debtor td{background:#168044;color:#fff}tr.section.creditor td{background:#c62828;color:#fff}'+
         'tr.debtor-summary td{background:#e9f8ef;color:#147a3e;font-weight:900}tr.creditor-summary td{background:#fff0f0;color:#c62828;font-weight:900}'+
