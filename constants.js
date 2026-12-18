@@ -431,15 +431,21 @@ function buildHtml({ data, report, label, searchTerm = '', cur, balances, cn }) 
 <h2>مصارف به تفکیک بخش</h2><table><thead><tr><th>دسته مصارف</th><th>مجموع</th></tr></thead><tbody>${catRows(report.expense.cats)}</tbody></table>
 <h2>انتقالات مالی به تفکیک نوع معامله</h2><table><thead><tr><th>نوع انتقال</th><th>مجموع</th></tr></thead><tbody>${catRows(report.transfers.cats)}</tbody></table>
 <h2>موجودی فعلی حساب‌ها</h2><table><thead><tr><th>پول</th><th>صندوق نقدی</th><th>موجودی نزد صرافی</th><th>موجودی بانک</th><th>مجموع موجودی</th></tr></thead><tbody>${balRows}</tbody></table>`;
-  const searchSummary = searchMode ? `
+  let searchSummary = '';
+  if (searchMode) {
+    searchSummary = `
 <h2>مجموع معاملات مربوط به «${esc(searchTerm)}»</h2>
 <table><thead><tr><th>شرح معاملات پیدا شده</th><th>مجموع</th></tr></thead><tbody>${searchTotalRows}
 <tr class="total"><td>مجموع گردش معاملات به ${esc(cn(cur))}</td><td class="n">${fmt(totalTurnover + report.openingTotal)} ${esc(cn(cur))}</td></tr>
 <tr><td>تعداد کل معاملات پیدا شده</td><td class="n">${toFa(totalTransactions)} مورد</td></tr>
-</tbody></table>` : `
-<h2>مجموع معاملات این بازه</h2><table><thead><tr><th>شرح</th><th>مجموع ${esc(cn(cur))}</th></tr></thead><tbody>
+</tbody></table>`;
+  } else {
+    searchSummary = `
+<h2>مجموع معاملات این بازه</h2>
+<table><thead><tr><th>شرح</th><th>مجموع ${esc(cn(cur))}</th></tr></thead><tbody>
 <tr><td>درآمد</td><td class="n">${fmt(report.income.total)}</td></tr><tr><td>مصارف</td><td class="n">${fmt(report.expense.total)}</td></tr><tr><td>پرداخت به صرافی</td><td class="n">${fmt(report.transfers.toSarafi)}</td></tr><tr><td>دریافت از صرافی</td><td class="n">${fmt(report.transfers.fromSarafi)}</td></tr><tr><td>واریز به بانک</td><td class="n">${fmt(report.transfers.toBank)}</td></tr><tr><td>برداشت از بانک</td><td class="n">${fmt(report.transfers.fromBank)}</td></tr><tr class="total"><td>مجموع گردش معاملات و انتقالات</td><td class="n">${fmt(totalTurnover)}</td></tr>
 </tbody></table>`;
+  }
   return `<!DOCTYPE html><html dir="rtl" lang="fa"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><title>${esc(reportTitle)}</title>
 <style>
  @page{
