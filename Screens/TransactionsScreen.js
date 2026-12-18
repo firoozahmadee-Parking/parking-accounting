@@ -11,7 +11,7 @@ import { S } from '../styles';
 import { T, Empty, TxItem, BackButton } from '../components';
 import { useLanguage, translate } from '../i18n';
 
-function Transactions({ data, sorted, onEdit, onDelete, initialFilter = 'all', listType = null, onBack, notify, allTransactions = false, balances }) {
+function Transactions({ companyName = 'پارکینگ', data, sorted, onEdit, onDelete, initialFilter = 'all', listType = null, onBack, notify, allTransactions = false, balances }) {
   const cn = useCur();
   const transferTitle = (tx) => { const from = tx.account || 'cash'; const to = tx.toAccount || (from === 'cash' ? 'exchange' : 'cash'); return ({ 'cash:exchange': 'پرداخت به صرافی', 'exchange:cash': 'دریافت از صرافی', 'cash:bank': 'واریز به بانک', 'bank:cash': 'برداشت از بانک' })[from + ':' + to] || 'انتقال مالی'; };
   const language = useLanguage();
@@ -136,7 +136,8 @@ function Transactions({ data, sorted, onEdit, onDelete, initialFilter = 'all', l
       }
       try {
         const exportRows = reportRowsFiltered;
-        const titleText = listType === 'income' ? 'لیست کامل درآمد پارکینگ' : listType === 'expense' ? 'لیست کامل مصارف پارکینگ' : 'لیست انتقالات مالی';
+        const organization = String(companyName || '').trim();
+        const titleText = listType === 'income' ? ('لیست کامل درآمد' + (organization ? ' ' + organization : '')) : listType === 'expense' ? ('لیست کامل مصارف' + (organization ? ' ' + organization : '')) : ('لیست انتقالات مالی' + (organization ? ' ' + organization : ''));
         const rows = exportRows.map((tx, index) => {
           const amount = fmt(tx.amount) + ' ' + cn(tx.currency || 'AFN');
           const topic = listType === 'transfer' ? transferTitle(tx) : (tx.category || (listType === 'income' ? 'درآمد' : 'مصارف'));
@@ -329,7 +330,7 @@ function Transactions({ data, sorted, onEdit, onDelete, initialFilter = 'all', l
   const periodTo = toDate || reportDateBounds[reportDateBounds.length - 1] || todayJ();
   const rangeLabel = rangeMode === 'week' ? ('هفتگی ماه ' + MONTHS[Number(periodTo.split('/')[1]) - 1]) : rangeMode === 'month' ? ('ماه ' + MONTHS[Number(todayJ().split('/')[1]) - 1] + ' ' + toFa(todayJ().split('/')[0])) : rangeMode === 'custom' ? ('از تاریخ ' + faDate(periodFrom) + ' تا تاریخ ' + faDate(periodTo)) : 'تمام دوره';
   const reportTypeLabel = typeF === 'income' ? 'درآمد' : typeF === 'expense' ? 'مصارف' : typeF === 'transfer' ? 'انتقالات مالی' : 'تمام معاملات';
-  const reportPeriodTitle = 'گزارش ' + reportTypeLabel + ' پارکینگ - ' + rangeLabel;
+  const reportPeriodTitle = 'گزارش ' + reportTypeLabel + (String(companyName || '').trim() ? ' ' + String(companyName).trim() : '') + ' - ' + rangeLabel;
   const reportFileName = reportPeriodTitle.replace(/[\\/:*?\"<>|]/g, '-');
   const reportTotals = useMemo(() => { const cur=data.mainCurrency; let income=0,expense=0,paid=0,received=0,bankDeposits=0,bankWithdrawals=0; reportRows.forEach((tx)=>{ if((tx.currency||'AFN')!==cur)return; const amount=Number(tx.amount)||0; if(tx.type==='income')income+=amount; if(tx.type==='expense')expense+=amount; if(tx.type==='transfer'){ const from=tx.account||'cash'; const to=tx.toAccount||(from==='cash'?'exchange':'cash'); if(from==='cash'&&to==='exchange')paid+=amount; else if(from==='exchange'&&to==='cash')received+=amount; else if(from==='cash'&&to==='bank')bankDeposits+=amount; else if(from==='bank'&&to==='cash')bankWithdrawals+=amount; } }); return {income,expense,paid,received,bankDeposits,bankWithdrawals,exchangeBalance:balances?.exchange?.[cur]||0,bankBalance:balances?.bank?.[cur]||0,currency:cn(cur)}; },[reportRows,data.mainCurrency,balances,cn]);
   const reportCategoryTotals = useMemo(() => {
