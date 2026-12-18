@@ -76,7 +76,7 @@ function Loans({ data, setData, balances, notify, confirm, onBack, personal = fa
     const n = name.trim(); const a = parseNum(amount); const d = parseJ(date);
     if (!n) { notify('نام شخص را وارد کنید.', 'error'); return; }
     if (!Number.isFinite(a) || a <= 0 || Math.floor(a) !== a) { notify('مبلغ معتبر و بدون اعشار وارد کنید.', 'error'); return; }
-    if (!d) { notify('تاریخ را به قالب روز/ماه/سال وارد کنید.', 'error'); return; }
+    if (!d) { notify('تاریخ را به قالب سال/ماه/روز وارد کنید.', 'error'); return; }
     const old = editing && editing.id ? editing : null;
     const normalizePersonName = (value) => String(value || '').normalize('NFC').replace(/[يى]/g, 'ی').replace(/ك/g, 'ک').replace(/\s+/g, ' ').trim().toLocaleLowerCase();
     const duplicatePerson = !old && loanData.some((x) => normalizePersonName(x.name) === normalizePersonName(n));
@@ -99,7 +99,7 @@ function Loans({ data, setData, balances, notify, confirm, onBack, personal = fa
     const a = parseNum(payAmount); const d = parseJ(payDate);
     if (!paying) return;
     if (!Number.isFinite(a) || a <= 0 || Math.floor(a) !== a) { notify('مبلغ پرداخت معتبر وارد کنید.', 'error'); return; }
-    if (!d) { notify('تاریخ پرداخت را به قالب روز/ماه/سال وارد کنید.', 'error'); return; }
+    if (!d) { notify('تاریخ پرداخت را به قالب سال/ماه/روز وارد کنید.', 'error'); return; }
     if (a > remaining(paying)) { notify('مبلغ پرداخت از باقی‌مانده قرض بیشتر است.', 'error'); return; }
     if (!personal && paying.kind === 'taken' && a > ((balances[payAccount] && balances[payAccount][paying.currency || currency]) || 0)) { notify('موجودی حساب برای بازپرداخت این قرض کافی نیست.', 'error'); return; }
     const payment = { id:uid(), amount:a, date:d, account: personal ? 'personal' : payAccount, note:payNote.trim(), createdAt:Date.now() };
@@ -334,7 +334,7 @@ function Loans({ data, setData, balances, notify, confirm, onBack, personal = fa
     <Field label="نام شخص"><Input value={name} onChangeText={setName} placeholder="نام شخص را بنویسید"/></Field>
     <Field label="شماره تماس"><Input value={phone} onChangeText={setPhone} keyboardType="phone-pad" placeholder="شماره تماس شخص (اختیاری)"/></Field>
     <Field label="مبلغ به پول اصلی برنامه"><Input value={toFa(amount)} onChangeText={(v)=>setAmount(toEn(v))} keyboardType="number-pad" placeholder="مثلاً ۵۰۰۰"/></Field>
-    <Field label="تاریخ ثبت (روز/ماه/سال)"><Input value={toFa(date)} onChangeText={(v)=>setDate(toEn(v))} keyboardType="numbers-and-punctuation" placeholder="روز/ماه/سال"/></Field>
+    <Field label="تاریخ ثبت (سال/ماه/روز)"><Input value={toFa(date)} onChangeText={(v)=>setDate(toEn(v))} keyboardType="numbers-and-punctuation" placeholder="سال/ماه/روز"/></Field>
     {!personal ? <Field label={editing.kind === 'given' ? 'حسابی که پول از آن پرداخت شد' : 'حسابی که پول به آن دریافت شد'}><Chips options={ACC_OPTS} value={account} onChange={setAccount}/></Field> : null}
     <Field label="توضیحات (اختیاری)"><Input value={note} onChangeText={setNote} multiline placeholder="توضیحات معامله"/></Field>
   </Card><Btn label="ذخیره قرض" icon="checkmark-circle" onPress={saveLoan} style={{marginTop:14,paddingVertical:14}}/>{editing && editing.id ? <Btn label={editing.kind === "given" ? `ثبت قرض جدید برای ${name.trim()}` : `ثبت قرض گرفتن جدید از ${name.trim()}`} icon="add-circle-outline" color={C.green} outline onPress={()=>startAdd(editing.kind,name.trim())} style={{marginTop:10,paddingVertical:13}}/> : null}</ScrollView></View>;
@@ -354,7 +354,7 @@ function Loans({ data, setData, balances, notify, confirm, onBack, personal = fa
   if (mode === 'payment') return <View style={{flex:1}}>{header('ثبت بازپرداخت')}<View style={{marginHorizontal:16,marginTop:12,marginBottom:2,padding:12,borderRadius:16,backgroundColor:C.card,borderWidth:1,borderColor:C.greenSoft,flexDirection:ROW,alignItems:'center',gap:11,shadowColor:'#14213D',shadowOpacity:0.07,shadowRadius:9,shadowOffset:{width:0,height:3},elevation:2}}><View style={{width:42,height:42,borderRadius:14,backgroundColor:C.greenSoft,alignItems:'center',justifyContent:'center'}}><Ionicons name="cash-outline" size={22} color={C.green}/></View><View style={{flex:1}}>{!(paying && paying.kind === 'given') ? <T style={{color:C.text,fontSize:14,fontWeight:'900',textAlign:'right'}}>ثبت بازپرداخت قرض</T> : null}<T style={{color:C.muted,fontSize:11,marginTop:3,textAlign:'right'}}>فرم ثبت مبلغ بازپرداخت</T></View><View style={{backgroundColor:C.greenSoft,paddingHorizontal:9,paddingVertical:5,borderRadius:20}}><T style={{color:C.green,fontSize:10,fontWeight:'900'}}>ثبت جدید</T></View></View><ScrollView contentContainerStyle={{padding:16,paddingBottom:30}} keyboardShouldPersistTaps="handled"><Card style={{padding:14}}>
     <T style={{fontWeight:'900',fontSize:16}}>{paying && paying.name}</T><T style={{color:C.muted,marginTop:4,marginBottom:14}}>باقی‌مانده: {fmt(remaining(paying||{}))} {cn(currency)}</T>
     <Field label="مبلغ بازپرداخت"><Input value={toFa(payAmount)} onChangeText={(v)=>setPayAmount(toEn(v))} keyboardType="number-pad" placeholder="مبلغ"/></Field>
-    <Field label="تاریخ بازپرداخت (روز/ماه/سال)"><Input value={toFa(payDate)} onChangeText={(v)=>setPayDate(toEn(v))} keyboardType="numbers-and-punctuation"/></Field>
+    <Field label="تاریخ بازپرداخت (سال/ماه/روز)"><Input value={toFa(payDate)} onChangeText={(v)=>setPayDate(toEn(v))} keyboardType="numbers-and-punctuation"/></Field>
     {!personal ? <Field label={paying && paying.kind === 'given' ? 'حساب دریافت پول' : 'حساب پرداخت پول'}><Chips options={ACC_OPTS} value={payAccount} onChange={setPayAccount}/></Field> : null}
     <Field label="توضیحات (اختیاری)"><Input value={payNote} onChangeText={setPayNote} multiline placeholder="توضیحات بازپرداخت"/></Field>
   </Card><Btn label="ثبت بازپرداخت" icon="checkmark-circle" onPress={savePayment} style={{marginTop:14,paddingVertical:14}}/></ScrollView></View>;
