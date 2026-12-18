@@ -397,10 +397,13 @@ function buildHtml({ data, report, label, cur, balances, cn }) {
   const reportTitle = `گزارش ${label}`;
   return `<!DOCTYPE html><html dir="rtl" lang="fa"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/>
 <style>
- @page{size:A4 landscape;margin:5mm}
+ @page{size:297mm 210mm;margin:5mm}
  *{box-sizing:border-box}
- html,body{margin:0;padding:0;font-family:"B Nazanin","BNazanin",Tahoma,serif;color:#172033;direction:rtl;font-size:14px}
+ html,body{margin:0;padding:0;width:100%;font-family:"B Nazanin","BNazanin",Tahoma,serif;color:#172033;direction:rtl;font-size:14px}
  body{padding:0}
+ @media print{
+   html,body{width:287mm!important;min-width:287mm!important;max-width:287mm!important;margin:0!important;padding:0!important}
+ }
  .head{text-align:center;padding:7px 8px 9px;margin-bottom:7px;border-bottom:2px solid #244b78}
  .bism{font-size:15px;font-weight:bold;margin-bottom:3px;color:#244b78}
  h1{font-size:20px;line-height:1.35;margin:0 0 3px;color:#173b63}
