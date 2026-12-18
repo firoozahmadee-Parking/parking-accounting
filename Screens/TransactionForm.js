@@ -16,7 +16,9 @@ function TxForm({ initialType, editing, data, sessionRecords = [], onSave, onClo
   const [date, setDate] = useState(e ? displayJ(e.date) : displayJ(todayJ()));
   const [calendarVisible, setCalendarVisible] = useState(false);
   const [calendarMonth, setCalendarMonth] = useState(() => { const p = parseJ(e ? e.date : todayJ()); return p ? p.slice(0, 7) : todayJ().slice(0, 7); });
-  const [account, setAccount] = useState(e ? (e.account || 'cash') : (initialType === 'transfer' ? 'cash' : 'cash'));
+  const [transferRoute, setTransferRoute] = useState(() => { const from = e && e.type === 'transfer' ? (e.account || 'cash') : 'cash'; const to = e && e.type === 'transfer' ? (e.toAccount || (from === 'cash' ? 'exchange' : 'cash')) : 'exchange'; return from + '_' + to; });
+  const account = transferRoute.split('_')[0];
+  const toAccount = transferRoute.split('_')[1] || (account === 'cash' ? 'exchange' : 'cash');
   const [amount, setAmount] = useState(e && e.amount != null ? String(e.amount) : '0');
   const [currency, setCurrency] = useState((e && e.currency) || data.mainCurrency || 'AFN');
   const [category, setCategory] = useState((e && e.category) || '');
@@ -33,7 +35,6 @@ function TxForm({ initialType, editing, data, sessionRecords = [], onSave, onClo
   const catList = [...(category && !cats.includes(category) ? [category, ...cats] : cats)].sort((a, b) => a.localeCompare(b, 'fa'));
   const catValue = category || cats[0] || '';
   const meta = TYPE_META[type] || TYPE_META.income;
-  const toAccount = account === 'cash' ? 'exchange' : 'cash';
   const a = parseNum(amount);
   const ga = parseNum(giveAmt);
   const ra = parseNum(getAmt);
@@ -140,8 +141,8 @@ function TxForm({ initialType, editing, data, sessionRecords = [], onSave, onClo
             </View>
 
             {type === 'transfer' ? (
-              <Field label="نوع انتقال صرافی" hint={account === 'cash' ? 'پول از صندوق نقدی به صرافی می‌رود.' : 'پول از صرافی به صندوق نقدی می‌آید.'}>
-                <Chips options={TRANSFER_OPTS} value={account} onChange={setAccount} color={meta.color} />
+              <Field label="نوع انتقال مالی" hint={transferRoute === 'cash_exchange' ? 'پول از صندوق نقدی به صرافی منتقل می‌شود.' : transferRoute === 'exchange_cash' ? 'پول از صرافی به صندوق نقدی منتقل می‌شود.' : transferRoute === 'cash_bank' ? 'پول از صندوق نقدی به حساب بانکی واریز می‌شود.' : 'پول از حساب بانکی به صندوق نقدی برداشت می‌شود.'}>
+                <Chips options={TRANSFER_OPTS} value={transferRoute} onChange={setTransferRoute} color={meta.color} />
               </Field>
             ) : null}
 
@@ -174,7 +175,7 @@ function TxForm({ initialType, editing, data, sessionRecords = [], onSave, onClo
               </Field>
             ) : null}
             <Field label="جزئیات (اختیاری)">
-              <Input ref={noteRef} value={note} onChangeText={setNote} onFocus={() => { const end = note.length; setTimeout(() => noteRef.current && noteRef.current.setNativeProps({ selection: { start: end, end } }), 0); }} placeholder={type === 'income' ? "مثلاً دریافتی بابت پارچه‌های امروز" : type === 'expense' ? "مثلاً پرداخت معاش" : type === 'transfer' ? (account === 'cash' ? "مثلاً پرداخت پول به صرافی جهت ذخیره" : "مثلاً دریافت پول جهت مصرف پارکینگ") : "مثلاً نام طرف حساب یا توضیحات معامله"} multiline />
+              <Input ref={noteRef} value={note} onChangeText={setNote} onFocus={() => { const end = note.length; setTimeout(() => noteRef.current && noteRef.current.setNativeProps({ selection: { start: end, end } }), 0); }} placeholder={type === 'income' ? "مثلاً دریافتی بابت پارچه‌های امروز" : type === 'expense' ? "مثلاً پرداخت معاش" : type === 'transfer' ? (transferRoute === 'cash_exchange' ? "مثلاً پرداخت پول به صرافی جهت ذخیره" : transferRoute === 'exchange_cash' ? "مثلاً دریافت پول از صرافی" : transferRoute === 'cash_bank' ? "مثلاً واریز درآمد به حساب بانکی" : "مثلاً برداشت پول از بانک") : "مثلاً نام طرف حساب یا توضیحات معامله"} multiline />
             </Field>
           </Card>
 
