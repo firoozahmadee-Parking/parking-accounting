@@ -80,15 +80,11 @@ function normalize(raw) {
   d.managerLoans = Array.isArray(d.managerLoans) ? d.managerLoans.filter((x) => x && typeof x.id === 'string' && ['given', 'taken'].includes(x.kind) && Number(x.amount) > 0 && !!parseJ(x.date)).map((x) => ({ ...x, date: parseJ(x.date), amount: Number(x.amount), currency: x.currency || 'AFN', account: 'personal', payments: Array.isArray(x.payments) ? x.payments.filter((p) => p && typeof p.id === 'string' && Number(p.amount) > 0 && !!parseJ(p.date)).map((p) => ({ ...p, date: parseJ(p.date), amount: Number(p.amount), account: 'personal' })) : [] })) : [];
   d.managerEntries = Array.isArray(d.managerEntries) ? d.managerEntries.filter((x) => x && typeof x.id === 'string' && ['income','expense'].includes(x.type) && Number(x.amount) > 0 && !!parseJ(x.date)).map((x) => ({ ...x, amount: Number(x.amount), date: parseJ(x.date), note: String(x.note || '') })) : [];
   d.currencies = Array.isArray(d.currencies) ? d.currencies.filter((c) => c && c.code && c.name) : [];
-  const standardCurrencies = [{ code: 'AFN', name: 'افغانی' }, { code: 'IRR', name: 'ریال' }, { code: 'USD', name: 'دالر' }, { code: 'PKR', name: 'کلدار' }];
-  standardCurrencies.forEach((currency) => {
-    if (!d.currencies.some((item) => item.code === currency.code)) d.currencies.push(currency);
-  });
-  if (!d.currencies.length) d.currencies = [...standardCurrencies];
+  if (!d.currencies.length) d.currencies = [...DEFAULT_DATA.currencies];
   if (!Array.isArray(d.incomeCats)) d.incomeCats = DEFAULT_DATA.incomeCats;
   d.incomeCats = d.incomeCats.filter((c) => c !== 'موجودی اول دوره');
   if (!Array.isArray(d.expenseCats)) d.expenseCats = DEFAULT_DATA.expenseCats;
-  if (!d.currencies.some((currency) => currency.code === d.mainCurrency)) d.mainCurrency = 'AFN';
+  if (!d.currencies.some((currency) => currency.code === d.mainCurrency)) d.mainCurrency = d.currencies[0]?.code || 'AFN';
   return d;
 }
 
@@ -392,7 +388,11 @@ function buildHtml({ data, report, label, searchTerm = '', cur, balances, cn }) 
       .sort((a, b) => b[1] - a[1])
       .map(([k, v]) => `<tr><td>${esc(k)}</td><td class="n">${fmt(v)} ${esc(cn(cur))}</td></tr>`)
       .join('') || '<tr><td colspan="2" class="empty">در این بازه موردی ثبت نشده است.</td></tr>';
+  const reportCurrencyCodes = new Set(report.list.flatMap((tx) => tx.type === 'exchange'
+    ? [tx.giveCurrency, tx.getCurrency].filter(Boolean)
+    : [tx.currency || 'AFN']));
   const balRows = data.currencies
+    .filter((currency) => reportCurrencyCodes.has(currency.code))
     .map((c) => `<tr><td>${esc(c.name)}</td><td class="n">${fmt(balances.cash[c.code] || 0)}</td><td class="n">${fmt(balances.exchange[c.code] || 0)}</td><td class="n">${fmt(balances.bank[c.code] || 0)}</td><td class="n">${fmt((balances.cash[c.code] || 0) + (balances.exchange[c.code] || 0) + (balances.bank[c.code] || 0))}</td></tr>` )
     .join('');
   const txRows = report.list.map((t) => {
