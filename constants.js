@@ -380,65 +380,76 @@ function buildHtml({ data, report, label, cur, balances, cn }) {
       .filter(([, v]) => Number(v) !== 0)
       .sort((a, b) => b[1] - a[1])
       .map(([k, v]) => `<tr><td>${esc(k)}</td><td class="n">${fmt(v)} ${esc(cn(cur))}</td></tr>`)
-      .join('') || '<tr><td colspan="2" class="m">در این بازه موردی ثبت نشده است.</td></tr>';
+      .join('') || '<tr><td colspan="2" class="empty">در این بازه موردی ثبت نشده است.</td></tr>';
   const balRows = data.currencies
     .map((c) => `<tr><td>${esc(c.name)}</td><td class="n">${fmt(balances.cash[c.code] || 0)}</td><td class="n">${fmt(balances.exchange[c.code] || 0)}</td><td class="n">${fmt((balances.cash[c.code] || 0) + (balances.exchange[c.code] || 0))}</td></tr>`)
     .join('');
   const txRows = report.list.map((t, i) => {
     const info = txInfo(t, cn);
     const kind = t.type === 'opening' ? 'ثبت قبلی' : (TYPE_META[t.type] ? TYPE_META[t.type].label : 'معامله');
-    const titleLabel = t.type === 'income' ? 'عنوان درآمد' : t.type === 'expense' ? 'عنوان مصرف' : t.type === 'transfer' ? 'نوع صرافی' : 'عنوان معامله';
+    const titleLabel = t.type === 'income' ? 'درآمد' : t.type === 'expense' ? 'مصرف' : t.type === 'transfer' ? 'صرافی' : 'معامله';
     const details = [t.note || '', info.extra || ''].filter(Boolean).join(' | ');
-    return `<tr><td class="num">${toFa(i + 1)}</td><td class="date-cell">${faDate(t.date)}</td><td>${kind}</td><td><span class="field-label">${titleLabel}:</span> ${esc(info.title)}</td><td>${esc(info.acc)}</td><td class="n">${info.lines.map((l) => esc(l.t)).join('<br/>')}</td><td class="details">${esc(details)}</td></tr>`;
-  }).join('') || '<tr><td colspan="7" class="m">در این بازه معامله‌ای ثبت نشده است.</td></tr>';
+    return `<tr><td class="num">${toFa(i + 1)}</td><td class="date-cell">${faDate(t.date)}</td><td>${kind}</td><td><b>${titleLabel}:</b> ${esc(info.title)}</td><td>${esc(info.acc)}</td><td class="n">${info.lines.map((l) => esc(l.t)).join('<br/>')}</td><td class="details">${esc(details)}</td></tr>`;
+  }).join('') || '<tr><td colspan="7" class="empty">در این بازه معامله‌ای ثبت نشده است.</td></tr>';
   const totalTransactions = report.list.length;
   const transferTotal = report.transfers.toSarafi + report.transfers.fromSarafi;
   const totalTurnover = report.income.total + report.expense.total + transferTotal;
   const reportTitle = `گزارش ${label}`;
   return `<!DOCTYPE html><html dir="rtl" lang="fa"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/>
 <style>
- body{font-family:Tahoma,'Noto Naskh Arabic','Noto Sans Arabic',sans-serif;direction:rtl;color:#0f172a;padding:22px;font-size:12px}
- .head{background:#1e3a8a;color:#fff;border-radius:16px;padding:18px;margin-bottom:14px;text-align:center}
- .bism{font-size:15px;font-weight:bold;margin-bottom:10px;color:#eaf1ff}
- h1{color:#fff;margin:0;font-size:23px} .date{color:#dbeafe;margin-top:8px;font-size:12px}
- h2{color:#1e3a8a;font-size:15px;margin:20px 0 6px;border-right:4px solid #1d4ed8;padding-right:8px}
- .sub{color:#64748b;margin-bottom:14px;line-height:2}
- table{width:100%;border-collapse:collapse;margin-bottom:8px;table-layout:fixed;direction:rtl}
- th{background:#1d4ed8;color:#fff;font-weight:700}
- td,th{border:1px solid #cbd5e1;padding:7px;text-align:right;vertical-align:top;overflow-wrap:anywhere;line-height:1.8}
- tr:nth-child(even) td{background:#f4f8ff}
- .n{white-space:nowrap;direction:rtl;unicode-bidi:plaintext;text-align:right}
- .date-cell{direction:rtl;unicode-bidi:isolate;text-align:right;white-space:nowrap}
- .num{direction:rtl;unicode-bidi:isolate;text-align:right}
+ @page{size:A4 portrait;margin:5mm}
+ *{box-sizing:border-box}
+ html,body{margin:0;padding:0;font-family:"B Nazanin","BNazanin",Tahoma,serif;color:#172033;direction:rtl;font-size:14px}
+ body{padding:0}
+ .head{text-align:center;padding:7px 8px 9px;margin-bottom:7px;border-bottom:2px solid #244b78}
+ .bism{font-size:15px;font-weight:bold;margin-bottom:3px;color:#244b78}
+ h1{font-size:20px;line-height:1.35;margin:0 0 3px;color:#173b63}
+ .date{font-size:12px;color:#475569}
+ .sub{font-size:12px;line-height:1.55;margin:5px 1px 7px;padding:5px 8px;background:#f1f5f9;border-right:3px solid #64748b}
+ .cards{display:flex;gap:5px;flex-wrap:nowrap;margin:6px 0 9px}
+ .c{flex:1;min-width:0;border:1px solid #cbd5e1;border-radius:4px;padding:5px 6px;text-align:center;font-size:11px;background:#f8fafc}
+ .c b{display:block;font-size:13px;margin-top:2px;white-space:nowrap}
+ .g{color:#047857}.r{color:#b91c1c}.b{color:#1d4ed8}
+ h2{font-size:14px;margin:9px 0 4px;padding:3px 7px;border-right:3px solid #315b85;background:#f1f5f9;color:#173b63}
+ table{width:100%;border-collapse:collapse;table-layout:fixed;direction:rtl;margin:0 0 7px;font-size:11px}
+ thead{display:table-header-group}
+ tfoot{display:table-footer-group}
+ tr{page-break-inside:avoid;break-inside:avoid}
+ th{background:#e6edf5;color:#173b63;font-weight:bold}
+ td,th{border:1px solid #aebdcd;padding:3px 4px;text-align:right;vertical-align:middle;line-height:1.45;overflow-wrap:anywhere;word-break:normal}
+ tbody tr:nth-child(even) td{background:#f8fafc}
+ .n,.date-cell,.num{white-space:nowrap;direction:rtl;unicode-bidi:plaintext}
  .details{white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word}
- .field-label{font-weight:bold;color:#1e3a8a}
- .m{text-align:center;color:#94a3b8}
- .cards{display:flex;gap:10px;margin:10px 0;flex-wrap:wrap} .c{flex:1;min-width:28%;border:1px solid #cbd5e1;border-radius:10px;padding:10px;background:#f8fbff}
- .c b{display:block;font-size:16px;margin-top:4px} .g{color:#059669}.r{color:#dc2626}.b{color:#1d4ed8}
- small{color:#7c3aed}
- .total{background:#eaf1ff;font-weight:bold}
- @media print{body{padding:10px}.head{break-inside:avoid}table{page-break-inside:auto}tr{page-break-inside:avoid}}
+ .empty{text-align:center;color:#64748b;padding:8px}
+ .total td{background:#e6edf5!important;font-weight:bold}
+ .small-note{font-size:10px;color:#64748b}
+ @media print{
+   html,body{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+   .head,h2,.cards{break-inside:avoid}
+   table{page-break-inside:auto}
+   tr{page-break-inside:avoid;break-inside:avoid}
+ }
 </style></head><body>
 <div class="head"><div class="bism">بسم الله الرحمن الرحیم</div><h1>${esc(reportTitle)}</h1><div class="date">تاریخ ترتیب: ${faDate(todayJ())} &nbsp; | &nbsp; پول گزارش: ${esc(cn(cur))}</div></div>
-<div class="sub">بازه انتخاب‌شده در گزارش‌گیری: <b>${esc(label)}</b><br/>تعداد معاملات در این بازه: <b>${toFa(totalTransactions)}</b></div>
+<div class="sub">بازه گزارش: <b>${esc(label)}</b> &nbsp; | &nbsp; تعداد معاملات: <b>${toFa(totalTransactions)}</b></div>
 <div class="cards">
  <div class="c">مجموع درآمد<b class="g">${fmt(report.income.total)} ${esc(cn(cur))}</b></div>
  <div class="c">مجموع مصارف<b class="r">${fmt(report.expense.total)} ${esc(cn(cur))}</b></div>
  <div class="c">فایده خالص<b class="${report.net < 0 ? 'r' : 'b'}">${fmt(report.net)} ${esc(cn(cur))}</b></div>
- <div class="c">مجموع گردش صرافی<b class="b">${fmt(transferTotal)} ${esc(cn(cur))}</b></div>
+ <div class="c">گردش صرافی<b class="b">${fmt(transferTotal)} ${esc(cn(cur))}</b></div>
 </div>
-<h2>درآمد به تفکیک بخش</h2><table><tr><th>دسته درآمد</th><th>مجموع</th></tr>${catRows(report.income.cats)}</table>
-<h2>مصارف به تفکیک بخش</h2><table><tr><th>دسته مصارف</th><th>مجموع</th></tr>${catRows(report.expense.cats)}</table>
-<h2>صرافی به تفکیک نوع معامله</h2><table><tr><th>نوع معامله صرافی</th><th>مجموع</th></tr>${catRows(report.transfers.cats)}</table>
-<h2>موجودی فعلی حساب‌ها</h2><table><tr><th>پول</th><th>صندوق نقدی</th><th>موجودی نزد صرافی</th><th>مجموع موجودی</th></tr>${balRows}</table>
-<h2>فهرست تمام معاملات این گزارش</h2>
-<table><colgroup><col style="width:5%"/><col style="width:12%"/><col style="width:9%"/><col style="width:19%"/><col style="width:14%"/><col style="width:15%"/><col style="width:26%"/></colgroup><thead><tr><th>شماره</th><th>تاریخ</th><th>نوع</th><th>عنوان درآمد / مصرف</th><th>حساب</th><th>مبلغ</th><th>توضیحات</th></tr></thead><tbody>${txRows}</tbody></table>
-<h2>مجموع معاملات این بازه</h2><table><tr><th>شرح</th><th>مجموع ${esc(cn(cur))}</th></tr>
+<h2>درآمد به تفکیک بخش</h2><table><thead><tr><th>دسته درآمد</th><th>مجموع</th></tr></thead><tbody>${catRows(report.income.cats)}</tbody></table>
+<h2>مصارف به تفکیک بخش</h2><table><thead><tr><th>دسته مصارف</th><th>مجموع</th></tr></thead><tbody>${catRows(report.expense.cats)}</tbody></table>
+<h2>صرافی به تفکیک نوع معامله</h2><table><thead><tr><th>نوع معامله صرافی</th><th>مجموع</th></tr></thead><tbody>${catRows(report.transfers.cats)}</tbody></table>
+<h2>موجودی فعلی حساب‌ها</h2><table><thead><tr><th>پول</th><th>صندوق نقدی</th><th>موجودی نزد صرافی</th><th>مجموع موجودی</th></tr></thead><tbody>${balRows}</tbody></table>
+<h2>فهرست معاملات این گزارش</h2>
+<div class="small-note">مشخصات گزارش در بالای جدول درج شده است؛ ردیف عنوان ستون‌ها در صفحات بعدی نیز تکرار می‌شود.</div>
+<table><colgroup><col style="width:5%"/><col style="width:11%"/><col style="width:9%"/><col style="width:18%"/><col style="width:13%"/><col style="width:16%"/><col style="width:28%"/></colgroup><thead><tr><th>شماره</th><th>تاریخ</th><th>نوع</th><th>عنوان</th><th>حساب</th><th>مبلغ</th><th>توضیحات</th></tr></thead><tbody>${txRows}</tbody></table>
+<h2>مجموع معاملات این بازه</h2><table><thead><tr><th>شرح</th><th>مجموع ${esc(cn(cur))}</th></tr></thead><tbody>
 <tr><td>درآمد</td><td class="n">${fmt(report.income.total)}</td></tr><tr><td>مصارف</td><td class="n">${fmt(report.expense.total)}</td></tr><tr><td>پرداخت به صرافی</td><td class="n">${fmt(report.transfers.toSarafi)}</td></tr><tr><td>دریافت از صرافی</td><td class="n">${fmt(report.transfers.fromSarafi)}</td></tr><tr class="total"><td>مجموع گردش معاملات و انتقالات</td><td class="n">${fmt(totalTurnover)}</td></tr>
-</table>
+</tbody></table>
 </body></html>`;
 }
-
 
 
 export {
