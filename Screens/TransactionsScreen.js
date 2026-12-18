@@ -82,7 +82,7 @@ function Transactions({ data, sorted, onEdit, onDelete, initialFilter = 'all', l
           try {
             if (nameInput) {
               const chosenName = nameInput.value.trim()
-                .replaceAll('/', '-').replaceAll('\\\\', '-').replaceAll(':', '-')
+                .replaceAll('/', '-').split(String.fromCharCode(92)).join('-').replaceAll(':', '-')
                 .replaceAll('*', '-').replaceAll('?', '-').replaceAll('"', '-')
                 .replaceAll('<', '-').replaceAll('>', '-').replaceAll('|', '-');
               if (chosenName) printWindow.document.title = chosenName.toLowerCase().endsWith('.pdf') ? chosenName.slice(0, -4) : chosenName;
