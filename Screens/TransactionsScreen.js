@@ -118,20 +118,21 @@ function Transactions({ data, sorted, onEdit, onDelete, initialFilter = 'all', o
       const totals = '<tr>' + summaryItems.map((item) => '<td style="background:' + item[2] + ';font-weight:700;text-align:center">' + item[0] + '</td>').join('') + '</tr><tr>' + summaryItems.map((item) => '<td style="background:' + item[2] + ';font-size:14px;font-weight:900;text-align:center;white-space:nowrap">' + fmt(item[1]) + ' ' + cur + '</td>').join('') + '</tr>';
       const html = '<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><title>' + title + '</title><style>@page{size:A4 portrait;margin:12mm 9mm 18mm}*{box-sizing:border-box}body{font-family:Tahoma,Arial,sans-serif;color:#172033;font-size:14px}header{background:#174b98;color:white;text-align:center;padding:18px;border-radius:10px;direction:rtl;unicode-bidi:plaintext}h2{margin:8px 0;font-size:22px;direction:rtl;unicode-bidi:plaintext;text-align:center}table{width:100%;border-collapse:collapse;margin-top:16px;table-layout:fixed}thead{display:table-header-group}tr{break-inside:avoid;page-break-inside:avoid}th{background:#1d4ed8;color:white;font-size:11px}td,th{border:1px solid #ccd5e1;padding:6px 4px;text-align:right;vertical-align:middle;line-height:1.55;font-size:11px;direction:rtl;unicode-bidi:plaintext;overflow:hidden}th:nth-child(1),td:nth-child(1){width:14%;white-space:nowrap}th:nth-child(2),td:nth-child(2){width:16%;white-space:normal;direction:ltr;text-align:center;overflow-wrap:normal;word-break:keep-all}th:nth-child(3),td:nth-child(3){width:18%;white-space:normal;word-break:normal;overflow-wrap:normal}th:nth-child(4),td:nth-child(4){width:20%;white-space:normal;word-break:normal;overflow-wrap:normal}th:nth-child(5),td.details{width:32%;white-space:normal;overflow-wrap:anywhere;word-break:normal}td:not(.details){overflow-wrap:normal;word-break:keep-all}tr:nth-child(even){background:#f1f6fc}.summary{margin-top:18px;table-layout:fixed;width:100%;border-collapse:separate;border-spacing:3px}.summary th{background:#e8eef7;color:#24344d;text-align:center;font-size:14px;padding:10px 5px}.summary td{width:20%!important;padding:12px 5px!important;text-align:center!important;vertical-align:middle!important;border:1px solid #dce4ef!important;border-radius:5px;font-size:14px!important;line-height:1.7!important}.report-date{text-align:center;margin-top:16px;color:#526078;font-size:14px}.page-footer{position:fixed;bottom:-12mm;left:0;right:0;text-align:center;color:#526078;font-size:14px}.page-footer:after{content:"صفحه " counter(page) " از " counter(pages)}</style></head><body><header><div>بسم الله الرحمن الرحیم</div><h2>' + title + '</h2></header><p>تعداد معاملات: ' + toFa(exportRows.length) + '</p><table><thead><tr><th>تاریخ</th><th>مقدار پول</th><th>نوع انتقال</th><th>موضوع انتقال</th><th>توضیحات</th></tr></thead><tbody>' + rows + '</tbody></table><table class="summary"><thead><tr><th colspan="5">خلاصه مجموع معاملات</th></tr></thead><tbody>' + totals + '</tbody></table><div class="report-date">تاریخ گزارش‌گیری: ' + longDate(todayJ()) + '</div><div class="page-footer"></div></body></html>';
       if (Platform.OS === 'web') {
-        // ساخت فایل PDF واقعی و دانلود مستقیم در مرورگر؛ بدون اتکا به window.print().
+        // html2pdf must receive the document BODY, not a nested <html><head><body> tree.
         const parsed = new DOMParser().parseFromString(html, 'text/html');
         const reportNode = document.createElement('div');
         reportNode.dir = 'rtl';
+        // Keep the report inside the visible viewport: html2canvas can capture
+        // an off-screen fixed node as a blank canvas on mobile browsers.
         reportNode.style.position = 'fixed';
         reportNode.style.left = '0';
         reportNode.style.top = '0';
         reportNode.style.width = '794px';
         reportNode.style.minHeight = '1123px';
-        reportNode.style.background = '#ffffff';
         reportNode.style.opacity = '1';
         reportNode.style.pointerEvents = 'none';
-        reportNode.style.zIndex = '-1';
-        reportNode.style.overflow = 'visible';
+        reportNode.style.zIndex = '99999';
+        reportNode.style.backgroundColor = '#ffffff';
         Array.from(parsed.head.querySelectorAll('style')).forEach((style) => {
           reportNode.appendChild(style.cloneNode(true));
         });
@@ -141,44 +142,25 @@ function Transactions({ data, sorted, onEdit, onDelete, initialFilter = 'all', o
         document.body.appendChild(reportNode);
         try {
           await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
-          const pdf = await html2pdf()
+          const pdfBlob = await html2pdf()
             .set({
-              filename: fileName + '.pdf',
-              margin: [5, 5, 8, 5],
+              margin: [10, 9, 12, 9],
               image: { type: 'jpeg', quality: 0.98 },
-              html2canvas: {
-                scale: 2,
-                useCORS: true,
-                backgroundColor: '#ffffff',
-                logging: false,
-                windowWidth: 794,
-                scrollX: 0,
-                scrollY: 0,
-              },
+              html2canvas: { scale: 2, useCORS: true, backgroundColor: '#ffffff', logging: false, windowWidth: 794, windowHeight: 1123, scrollX: 0, scrollY: 0 },
               jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
               pagebreak: { mode: ['css', 'legacy'] },
             })
             .from(reportNode)
             .toPdf()
-            .get('pdf');
-          const pdfBlob = pdf.output('blob');
-          if (!pdfBlob || pdfBlob.size < 1000) {
-            throw new Error('فایل PDF خالی ساخته شد؛ لطفاً دوباره تلاش کنید.');
-          }
-          const pdfUrl = URL.createObjectURL(pdfBlob);
-          const link = document.createElement('a');
-          link.href = pdfUrl;
-          link.download = fileName.replace(/\\.pdf$/i, '') + '.pdf';
-          link.style.display = 'none';
-          document.body.appendChild(link);
-          link.click();
-          link.remove();
-          setTimeout(() => URL.revokeObjectURL(pdfUrl), 120000);
-          if (notify) notify('فایل PDF ساخته شد؛ دانلود را در اعلان‌ها یا پوشه دانلودهای گوشی بررسی کنید.', 'success');
+            .get('pdf')
+            .then((pdf) => pdf.output('blob'));
+          if (!pdfBlob || pdfBlob.size < 1000) throw new Error('فایل PDF خالی ساخته شد؛ لطفاً دوباره تلاش کنید.');
+          setPendingPdf({ blob: pdfBlob, title, fileName, html });
+          setPdfActionsVisible(true);
         } finally {
-          if (reportNode.parentNode) reportNode.parentNode.removeChild(reportNode);
+          document.body.removeChild(reportNode);
         }
-      } else {
+      }      } else {
         const file = await Print.printToFileAsync({ html });
         setPendingPdf({ uri: file.uri, title, fileName, html });
         setPdfActionsVisible(true);
