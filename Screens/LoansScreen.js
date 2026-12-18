@@ -118,6 +118,39 @@ function Loans({ data, setData, balances, notify, confirm, onBack, personal = fa
     if (x.kind === 'given') s.givenPaid += paid; else s.takenPaid += paid;
     return s;
   }, {given:0,taken:0,givenPaid:0,takenPaid:0});
+  const installPdfSaveToolbar = (printWindow, defaultTitle) => {
+    const install = () => {
+      if (!printWindow || !printWindow.document.body || printWindow.document.getElementById('pdf-save-toolbar')) return;
+      const style = printWindow.document.createElement('style');
+      style.textContent = '#pdf-save-toolbar{position:fixed;top:10px;left:10px;right:10px;z-index:2147483647;display:flex;flex-direction:column;align-items:center;gap:5px;padding:10px;border-radius:12px;background:rgba(15,35,65,.96);font-family:Tahoma,Arial,sans-serif}#pdf-save-toolbar button{border:0;border-radius:8px;padding:11px 22px;color:#fff;background:#1769d2;font-size:15px;font-weight:700}#pdf-save-toolbar span{color:#fff;font-size:12px;text-align:center}@media print{#pdf-save-toolbar{display:none!important}}';
+      printWindow.document.head.appendChild(style);
+      const toolbar = printWindow.document.createElement('div'); toolbar.id = 'pdf-save-toolbar';
+      const button = printWindow.document.createElement('button'); button.type = 'button'; button.textContent = 'چاپ / ذخیره PDF';
+      button.addEventListener('click', () => {
+        if (printWindow.document.getElementById('pdf-name-dialog')) return;
+        const overlay = printWindow.document.createElement('div'); overlay.id = 'pdf-name-dialog';
+        overlay.style.cssText = 'position:fixed;inset:0;z-index:2147483648;background:rgba(15,23,42,.55);display:flex;align-items:center;justify-content:center;padding:18px;font-family:Tahoma,Arial,sans-serif;direction:rtl';
+        const panel = printWindow.document.createElement('div'); panel.style.cssText = 'width:min(420px,100%);background:#fff;border-radius:12px;padding:18px;box-shadow:0 12px 36px rgba(0,0,0,.25);color:#172033';
+        const label = printWindow.document.createElement('label'); label.textContent = 'نام فایل PDF'; label.style.cssText = 'display:block;font-size:15px;font-weight:700;margin-bottom:10px';
+        const input = printWindow.document.createElement('input'); input.type = 'text'; input.value = printWindow.document.title || defaultTitle || 'گزارش'; input.dir = 'auto'; input.style.cssText = 'width:100%;box-sizing:border-box;padding:11px;border:1px solid #aebdcd;border-radius:7px;font:14px Tahoma;margin-bottom:14px';
+        const actions = printWindow.document.createElement('div'); actions.style.cssText = 'display:flex;gap:8px;justify-content:flex-start';
+        const save = printWindow.document.createElement('button'); save.type = 'button'; save.textContent = 'ادامه و ذخیره'; save.style.cssText = 'background:#1769d2;color:#fff;border:0;border-radius:7px;padding:10px 16px;font-weight:700';
+        const cancel = printWindow.document.createElement('button'); cancel.type = 'button'; cancel.textContent = 'انصراف'; cancel.style.cssText = 'background:#e8edf3;color:#172033;border:0;border-radius:7px;padding:10px 16px';
+        save.addEventListener('click', () => {
+          const name = input.value.trim().replace(/[\\/:*?"<>|]/g, '-');
+          if (!name) { input.focus(); return; }
+          printWindow.document.title = name.toLowerCase().endsWith('.pdf') ? name.slice(0, -4) : name;
+          overlay.remove(); printWindow.focus(); printWindow.print();
+        });
+        cancel.addEventListener('click', () => overlay.remove());
+        label.appendChild(input); actions.appendChild(save); actions.appendChild(cancel); panel.appendChild(label); panel.appendChild(actions); overlay.appendChild(panel); printWindow.document.body.appendChild(overlay); input.focus(); input.select();
+      });
+      const note = printWindow.document.createElement('span'); note.textContent = 'برای دریافت فایل، دکمه را بزنید و گزینه «ذخیره به‌صورت PDF» را انتخاب کنید.';
+      toolbar.appendChild(button); toolbar.appendChild(note); printWindow.document.body.insertBefore(toolbar, printWindow.document.body.firstChild);
+    };
+    if (printWindow.document.readyState === 'complete') install();
+    else { printWindow.addEventListener('load', install, { once: true }); setTimeout(install, 300); }
+  };
   const deliverExtraPdf = async (html, title) => {
     let printWindow = null;
     try {
@@ -125,17 +158,7 @@ function Loans({ data, setData, balances, notify, confirm, onBack, personal = fa
         printWindow = window.open('', '_blank');
         if (!printWindow) throw new Error('اجازه بازشدن پنجره گزارش را بدهید.');
         printWindow.document.open(); printWindow.document.write(html); printWindow.document.close();
-        const install = () => {
-          if (!printWindow || !printWindow.document.body || printWindow.document.getElementById('pdf-save-toolbar')) return;
-          const style = printWindow.document.createElement('style');
-          style.textContent = '#pdf-save-toolbar{position:fixed;top:10px;left:10px;right:10px;z-index:99999;display:flex;flex-direction:column;align-items:center;gap:5px;padding:10px;background:#10284b;border-radius:10px;font-family:Tahoma}#pdf-save-toolbar button{border:0;border-radius:8px;padding:11px 22px;color:#fff;background:#1769d2;font-size:15px;font-weight:700}#pdf-save-toolbar span{color:#fff;font-size:12px}@media print{#pdf-save-toolbar{display:none!important}}';
-          printWindow.document.head.appendChild(style);
-          const bar=printWindow.document.createElement('div');bar.id='pdf-save-toolbar';
-          const btn=printWindow.document.createElement('button');btn.textContent='چاپ / ذخیره PDF';btn.onclick=()=>{printWindow.focus();printWindow.print();};
-          const tip=printWindow.document.createElement('span');tip.textContent='در صفحه چاپ، گزینه Save as PDF را انتخاب کنید.';
-          bar.appendChild(btn);bar.appendChild(tip);printWindow.document.body.appendChild(bar);
-        };
-        if(printWindow.document.readyState==='complete') install(); else printWindow.addEventListener('load',install,{once:true});
+        installPdfSaveToolbar(printWindow, title);
       } else {
         const file=await Print.printToFileAsync({html});
         if(await Sharing.isAvailableAsync()) await Sharing.shareAsync(file.uri,{mimeType:'application/pdf',UTI:'com.adobe.pdf',dialogTitle:title});
@@ -290,19 +313,7 @@ function Loans({ data, setData, balances, notify, confirm, onBack, personal = fa
         printWindow = window.open('', '_blank');
         if (!printWindow) throw new Error('مرورگر بازشدن صفحه گزارش را مسدود کرد؛ اجازه بازشدن پنجره را بدهید و دوباره بزنید.');
         printWindow.document.open(); printWindow.document.write(html); printWindow.document.close();
-        const installPrintControl = () => {
-          if (!printWindow || !printWindow.document.body || printWindow.document.getElementById('pdf-save-toolbar')) return;
-          const style = printWindow.document.createElement('style');
-          style.textContent = '#pdf-save-toolbar{position:fixed;top:10px;left:10px;right:10px;z-index:2147483647;display:flex;flex-direction:column;align-items:center;gap:5px;padding:10px;border-radius:12px;background:rgba(15,35,65,.96);font-family:Tahoma,Arial,sans-serif}#pdf-save-toolbar button{border:0;border-radius:8px;padding:11px 22px;color:#fff;background:#1769d2;font-size:15px;font-weight:700}#pdf-save-toolbar span{color:#fff;font-size:12px;text-align:center}@media print{#pdf-save-toolbar{display:none!important}}';
-          printWindow.document.head.appendChild(style);
-          const toolbar=printWindow.document.createElement('div');toolbar.id='pdf-save-toolbar';
-          const button=printWindow.document.createElement('button');button.type='button';button.textContent='چاپ / ذخیره PDF';
-          button.addEventListener('click',()=>{try{printWindow.focus();printWindow.print();}catch(_){}});
-          const note=printWindow.document.createElement('span');note.textContent='برای دریافت فایل، دکمه را بزنید و در صفحه چاپ گزینه «Save as PDF» را انتخاب کنید.';
-          toolbar.appendChild(button);toolbar.appendChild(note);printWindow.document.body.appendChild(toolbar);
-        };
-        if(printWindow.document.readyState==='complete') installPrintControl();
-        else {printWindow.addEventListener('load',installPrintControl,{once:true});setTimeout(installPrintControl,300);}
+        installPdfSaveToolbar(printWindow, title);
       } else {
         const file=await Print.printToFileAsync({html});
         if(await Sharing.isAvailableAsync()) await Sharing.shareAsync(file.uri,{mimeType:'application/pdf',UTI:'com.adobe.pdf',dialogTitle:title});
