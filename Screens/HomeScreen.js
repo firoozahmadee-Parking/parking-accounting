@@ -84,12 +84,12 @@ function Home({ data, balances, sorted, onAdd, onEdit, onDelete, setTab, onMenuS
           <View pointerEvents="none" style={{ position: 'absolute', bottom: -115, left: -38, width: 260, height: 260, borderRadius: 130, backgroundColor: '#0B2851', opacity: homeBackground ? 0.12 : 0.78 }} />
           <View pointerEvents="none" style={{ position: 'absolute', top: 68, left: 92, width: 92, height: 92, borderRadius: 46, backgroundColor: '#4B9ACB', opacity: homeBackground ? 0.05 : 0.16 }} />
           <View style={{ alignItems: 'center', justifyContent: 'center', minHeight: 40 }}>
-            <T numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.78} style={{ color: '#FFE8A3', fontSize: 20, fontWeight: '900', textAlign: 'center', letterSpacing: 0.2, textShadowColor: 'rgba(0,0,0,0.28)', textShadowOffset: { width: 0, height: 2 }, textShadowRadius: 5 }}>بسم الله الرحمن الرحیم</T>
+            <T numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.78} style={{ color: '#FFE8A3', fontSize: 20, fontWeight: '900', textAlign: 'center', letterSpacing: 0.2, textShadowColor: 'rgba(0,0,0,0.88)', textShadowOffset: { width: 0, height: 2 }, textShadowRadius: 7 }}>بسم الله الرحمن الرحیم</T>
           </View>
           <View style={{ alignItems: 'center', justifyContent: 'center', paddingTop: 1, paddingBottom: 1 }}>
             <View style={{ width: 46, height: 3, borderRadius: 3, backgroundColor: '#E7C46F', marginBottom: 9 }} />
-            <T numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.72} style={{ color: '#FFFFFF', fontSize: 23, fontWeight: '900', textAlign: 'center', textShadowColor: 'rgba(0,0,0,0.28)', textShadowOffset: { width: 0, height: 2 }, textShadowRadius: 5 }}>{appTitle || 'حسابداری پارکینگ'}</T>
-            <T numberOfLines={2} style={{ color: '#D9EAF8', fontSize: 12, fontWeight: '700', textAlign: 'center', marginTop: 6, lineHeight: 20 }}>سامانه مدیریت حساب‌ها</T>
+            <T numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.72} style={{ color: '#FFFFFF', fontSize: 23, fontWeight: '900', textAlign: 'center', textShadowColor: 'rgba(0,0,0,0.88)', textShadowOffset: { width: 0, height: 2 }, textShadowRadius: 7 }}>{appTitle || 'حسابداری پارکینگ'}</T>
+            <T numberOfLines={2} style={{ color: '#D9EAF8', fontSize: 12, fontWeight: '700', textAlign: 'center', marginTop: 6, lineHeight: 20, textShadowColor: 'rgba(0,0,0,0.88)', textShadowOffset: { width: 0, height: 1 }, textShadowRadius: 6 }}>سامانه مدیریت حساب‌ها</T>
           </View>
           <View style={{ flexDirection: 'row-reverse', alignItems: 'center', justifyContent: 'space-between', marginTop: 4 }}>
             <TouchableOpacity onPress={() => setTab('set')} activeOpacity={0.85} accessibilityRole="button" accessibilityLabel="نمایه استفاده‌کننده" style={{ flexDirection: 'row-reverse', alignItems: 'center', gap: 8, maxWidth: '58%', backgroundColor: 'transparent', borderWidth: 0, paddingVertical: 2, paddingHorizontal: 0, elevation: 0 }}>
