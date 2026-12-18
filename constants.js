@@ -508,6 +508,7 @@ ${searchMode ? `<div class="sub">عبارت جستجو: <b>${esc(searchTerm)}</b
  <div class="c">مجموع مصارف<b class="r">${fmt(report.expense.total)} ${esc(cn(cur))}</b></div>
  <div class="c">فایده خالص<b class="${report.net < 0 ? 'r' : 'b'}">${fmt(report.net)} ${esc(cn(cur))}</b></div>
  <div class="c">گردش انتقالات مالی<b class="b">${fmt(transferTotal)} ${esc(cn(cur))}</b></div>
+</div>
 `}${normalSummary}
 <h2>فهرست معاملات ${searchMode ? 'مطابق متن جستجو' : 'این گزارش'}</h2>
 <div class="small-note">مشخصات گزارش در بالای جدول درج شده است؛ ردیف عنوان ستون‌ها در صفحات بعدی نیز تکرار می‌شود.</div>
