@@ -58,7 +58,20 @@ function Settings({ data, setData, notify, confirm, onBack, backLabel = 'باز�
       const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
       if (!permission.granted) { notify('برای انتخاب عکس، اجازه دسترسی به گالری را فعال کنید.', 'error'); return; }
       const result = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], allowsEditing: true, aspect: [1, 1], quality: 0.8 });
-      if (!result.canceled && result.assets && result.assets[0]) {\n        let photoUri = result.assets[0].uri;\n        // Blob URLs expire after a browser reload; persist a data URL on web instead.\n        if (Platform.OS === 'web' && photoUri.startsWith('blob:')) {\n          const blob = await fetch(photoUri).then((response) => response.blob());\n          photoUri = await new Promise((resolve, reject) => {\n            const reader = new FileReader();\n            reader.onloadend = () => resolve(reader.result);\n            reader.onerror = reject;\n            reader.readAsDataURL(blob);\n          });\n        }\n        updateProfile({ photo: photoUri });\n      }
+      if (!result.canceled && result.assets && result.assets[0]) {
+        let photoUri = result.assets[0].uri;
+        // Blob URLs expire after a browser reload; persist a data URL on web instead.
+        if (Platform.OS === 'web' && photoUri.startsWith('blob:')) {
+          const blob = await fetch(photoUri).then((response) => response.blob());
+          photoUri = await new Promise((resolve, reject) => {
+            const reader = new FileReader();
+            reader.onloadend = () => resolve(reader.result);
+            reader.onerror = reject;
+            reader.readAsDataURL(blob);
+          });
+        }
+        updateProfile({ photo: photoUri });
+      }
     } catch (e) { notify('انتخاب تصویر انجام نشد.', 'error'); }
   };
   const updateNote = (value) => {
