@@ -31,79 +31,59 @@ function Transactions({ data, sorted, onEdit, onDelete, initialFilter = 'all', l
   const [pdfActionsVisible, setPdfActionsVisible] = useState(false);
   const [pdfPreviewVisible, setPdfPreviewVisible] = useState(false);
   const pageSize = 15;
-  const openPrintableReport = (reportHtml, printWindow, allowRename = false) => {
+  const openPrintableReport = (reportHtml, printWindow) => {
     if (Platform.OS !== 'web' || !printWindow) return false;
     try {
-
-      // Mobile Chrome may ignore window.print() when it is called automatically.
-      // Add a visible user-activated print button to the report tab instead.
       printWindow.document.open();
       printWindow.document.write(reportHtml);
       printWindow.document.close();
-
       const installPrintControl = () => {
         if (!printWindow.document.body || printWindow.document.getElementById('pdf-save-toolbar')) return;
         const style = printWindow.document.createElement('style');
         style.textContent = `
           #pdf-save-toolbar {
-            position: relative; z-index: 10; width: calc(100% - 20px); max-width: 520px; margin: 10px auto 12px;
-            display: flex; flex-direction: column; align-items: center; gap: 5px;
-            padding: 10px; border-radius: 12px; background: rgba(15, 35, 65, .96);
-            box-shadow: 0 3px 14px rgba(0,0,0,.22); font-family: Tahoma, Arial, sans-serif;
+            position: sticky; top: 0; z-index: 99; width: 100%;
+            display: flex; flex-direction: column; align-items: center; gap: 6px;
+            padding: 10px; margin: 0 0 8px; box-sizing: border-box;
+            background: #102f55; font-family: Tahoma, Arial, sans-serif;
           }
           #pdf-save-toolbar button {
-            border: 0; border-radius: 8px; padding: 11px 22px; color: #fff;
+            border: 0; border-radius: 8px; padding: 11px 24px; color: #fff;
             background: #1769d2; font-size: 15px; font-weight: 700; cursor: pointer;
           }
           #pdf-save-toolbar span { color: #fff; font-size: 12px; text-align: center; }
           @media print { #pdf-save-toolbar { display: none !important; } }
         `;
         printWindow.document.head.appendChild(style);
-
         const toolbar = printWindow.document.createElement('div');
         toolbar.id = 'pdf-save-toolbar';
-        let nameInput = null;
-        if (allowRename) {
-          nameInput = printWindow.document.createElement('input');
-          nameInput.type = 'text';
-          nameInput.value = (printWindow.document.title || 'گزارش').toLowerCase().endsWith('.pdf') ? printWindow.document.title.slice(0, -4) : (printWindow.document.title || 'گزارش');
-          nameInput.placeholder = 'نام فایل PDF';
-          nameInput.setAttribute('aria-label', 'نام فایل PDF');
-          nameInput.style.cssText = 'width:min(100%,360px);box-sizing:border-box;border:1px solid #cbd5e1;border-radius:8px;padding:9px 12px;font:14px Tahoma,Arial;text-align:center;direction:rtl;';
-          toolbar.appendChild(nameInput);
-          const nameHint = printWindow.document.createElement('span');
-          nameHint.textContent = 'نام دلخواه فایل را وارد کنید؛ همین نام هنگام ذخیره پیشنهاد می‌شود.';
-          toolbar.appendChild(nameHint);
-        }
         const button = printWindow.document.createElement('button');
         button.type = 'button';
         button.textContent = 'چاپ / ذخیره PDF';
         button.addEventListener('click', () => {
-          try {
-            if (nameInput) {
-              const chosenName = nameInput.value.trim()
-                .replaceAll('/', '-').split(String.fromCharCode(92)).join('-').replaceAll(':', '-')
-                .replaceAll('*', '-').replaceAll('?', '-').replaceAll('"', '-')
-                .replaceAll('<', '-').replaceAll('>', '-').replaceAll('|', '-');
-              if (chosenName) printWindow.document.title = chosenName.toLowerCase().endsWith('.pdf') ? chosenName.slice(0, -4) : chosenName;
-            }
-            printWindow.focus();
-            printWindow.print();
-          } catch (e) {
-            const note = toolbar.querySelector('span:last-child');
-            if (note) note.textContent = 'چاپ خودکار باز نشد؛ از منوی مرورگر گزینه چاپ را انتخاب کنید.';
+          const suggested = printWindow.document.title || 'گزارش';
+          const entered = printWindow.prompt('نام فایل PDF را وارد کنید:', suggested);
+          if (entered === null) return;
+          const name = entered.trim()
+            .replaceAll('/', '-').split(String.fromCharCode(92)).join('-')
+            .replaceAll(':', '-').replaceAll('*', '-').replaceAll('?', '-')
+            .replaceAll('"', '-').replaceAll('<', '-').replaceAll('>', '-').replaceAll('|', '-');
+          if (!name) {
+            printWindow.alert('نام فایل نمی‌تواند خالی باشد.');
+            return;
           }
+          printWindow.document.title = name.toLowerCase().endsWith('.pdf') ? name.slice(0, -4) : name;
+          printWindow.focus();
+          printWindow.print();
         });
         const note = printWindow.document.createElement('span');
-        note.textContent = 'برای دریافت فایل، دکمه را بزنید و در صفحه چاپ گزینه «Save as PDF» را انتخاب کنید.';
+        note.textContent = 'برای دریافت فایل، دکمه را بزنید و گزینه «ذخیره به‌صورت PDF» را انتخاب کنید.';
         toolbar.appendChild(button);
         toolbar.appendChild(note);
         printWindow.document.body.insertBefore(toolbar, printWindow.document.body.firstChild);
       };
-
-      if (printWindow.document.readyState === 'complete') {
-        installPrintControl();
-      } else {
+      if (printWindow.document.readyState === 'complete') installPrintControl();
+      else {
         printWindow.addEventListener('load', installPrintControl, { once: true });
         setTimeout(installPrintControl, 300);
       }
@@ -149,10 +129,10 @@ function Transactions({ data, sorted, onEdit, onDelete, initialFilter = 'all', l
         });
         const groupedSummaryHtml = Array.from(groupedTotals.entries()).sort((a,b) => a[0].localeCompare(b[0], 'fa')).map(([label,value]) => '<tr class="summary-category"><td>' + esc(label) + '</td><td>' + fmt(value) + ' ' + cur + '</td></tr>').join('');
         const title = reportPeriodTitle;
-        const reportTheme = { accent: '#174b98', pale: '#ffffff', stripe: '#ffffff', border: '#ccd5e1' };
-        const html = '<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>' + title + '</title><style>@page{size:A5 portrait;margin:7mm 6mm 13mm}*{box-sizing:border-box}body{font-family:"B Nazanin","Nazanin",Tahoma,Arial,sans-serif;color:#172033;font-size:14px}header{background:' + reportTheme.accent + ';color:#fff;text-align:center;padding:8px 10px;border-radius:9px;direction:rtl;unicode-bidi:plaintext}header>div{color:#fff}h2{margin:4px 0;font-size:21px;color:#fff;font-weight:900;text-align:center}table{width:100%;border-collapse:collapse;margin-top:7px;table-layout:fixed}thead{display:table-header-group}tr{break-inside:avoid;page-break-inside:avoid}.page-break-after{break-after:page;page-break-after:always}th,td{border:1px solid ' + reportTheme.border + ';padding:4px 5px;text-align:right;vertical-align:middle;line-height:1.3;font-size:14px;direction:rtl;unicode-bidi:plaintext;white-space:normal;overflow-wrap:anywhere;word-break:normal}table.report-table{table-layout:fixed}table.report-table th:nth-child(1),table.report-table td:nth-child(1){width:16%;white-space:nowrap}table.report-table th:nth-child(2),table.report-table td:nth-child(2){width:18%;white-space:nowrap}table.report-table th:nth-child(3),table.report-table td:nth-child(3){width:23%;white-space:normal;overflow-wrap:anywhere}table.report-table th:nth-child(4),table.report-table td:nth-child(4){width:43%;white-space:normal;overflow-wrap:anywhere;word-break:normal}th{background:' + reportTheme.accent + ';color:#fff;font-weight:900;white-space:normal}td:nth-child(2){text-align:center;direction:rtl}tr:nth-child(even){background:' + reportTheme.stripe + '}tr:nth-child(odd){background:#fff}.summary{margin-top:12px;width:auto;max-width:100%;margin-left:auto;margin-right:0;table-layout:auto;border-collapse:collapse}.summary td{font-weight:700;text-align:right;background:' + reportTheme.pale + ';border:1px solid ' + reportTheme.border + ';padding:5px 12px;white-space:nowrap}.summary td:first-child{min-width:145px}.summary tr.summary-section td{background:' + reportTheme.pale + '!important;font-weight:900!important;color:' + reportTheme.accent + '!important}.summary tr.summary-category td{background:#fff!important;color:#475569;font-weight:600}.summary tr.summary-category td:first-child{padding-right:28px}.footer{margin-top:8px;text-align:right;color:#475569;font-size:12px}.page-footer{position:fixed;bottom:-10mm;left:0;right:0;text-align:center;color:#526078;font-size:12px}.page-footer:after{content:"صفحه " counter(page) " از " counter(pages)}@media print{.page-break-after{break-after:page}}</style></head><body><header><div>بسم الله الرحمن الرحیم</div><h2>' + titleText + '</h2><div>بازه گزارش: ' + rangeLabel + ' | تعداد: ' + toFa(exportRows.length) + ' | تاریخ گزارش: ' + longDate(todayJ()) + '</div></header><table class="report-table"><thead><tr><th>تاریخ</th><th>مقدار پول</th><th>' + (listType === 'transfer' ? 'نوع انتقال' : listType === 'income' ? 'نوع درآمد' : 'نوع مصرف') + '</th><th>توضیحات</th></tr></thead><tbody>' + rows + '</tbody></table><table class="summary"><tbody><tr class="summary-section"><td>' + totalLabel + '</td><td>' + fmt(totalValue) + ' ' + cur + '</td></tr>' + groupedSummaryHtml + (listType === 'transfer' ? '<tr><td>موجودی صرافی</td><td>' + fmt(reportTotals.exchangeBalance) + ' ' + cur + '</td></tr><tr><td>موجودی بانک</td><td>' + fmt(reportTotals.bankBalance) + ' ' + cur + '</td></tr>' : '') + '</tbody></table><div class="footer">تاریخ گزارش‌گیری: ' + longDate(todayJ()) + '</div><div class="page-footer"></div></body></html>';
+        const reportTheme = { accent: '#244b78', pale: '#ffffff', stripe: '#ffffff', border: '#aebdcd' };
+        const html = '<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>' + title + '</title><style>@page{size:A5 portrait;margin:7mm 6mm 13mm;@bottom-center{content:"صفحه " counter(page) " از " counter(pages);font-family:"B Nazanin","BNazanin",Tahoma,serif;font-size:9pt;color:#334155;direction:rtl}}*{box-sizing:border-box}html,body{margin:0;padding:0;width:100%;max-width:none;font-family:"B Nazanin","BNazanin",Tahoma,serif;color:#172033;direction:rtl;font-size:14px}body{padding:0}header{background:#fff;color:#173b63;text-align:center;padding:7px 8px 9px;margin-bottom:7px;border-bottom:2px solid #244b78;direction:rtl;unicode-bidi:plaintext}header>div{color:#475569;font-size:12px}h2{margin:0 0 3px;font-size:20px;line-height:1.35;color:#173b63;font-weight:900;text-align:center}table{width:100%;border-collapse:collapse;margin-top:7px;table-layout:fixed}thead{display:table-header-group}tr{break-inside:avoid;page-break-inside:avoid}.page-break-after{break-after:page;page-break-after:always}th,td{border:1px solid #aebdcd;padding:2px 3px;text-align:right;vertical-align:middle;line-height:1.4;font-size:10px;direction:rtl;unicode-bidi:plaintext;white-space:normal;overflow-wrap:normal;word-break:normal}table.report-table{table-layout:fixed}table.report-table th:nth-child(1),table.report-table td:nth-child(1){width:16%;white-space:nowrap}table.report-table th:nth-child(2),table.report-table td:nth-child(2){width:18%;white-space:nowrap}table.report-table th:nth-child(3),table.report-table td:nth-child(3){width:23%;white-space:normal;overflow-wrap:anywhere}table.report-table th:nth-child(4),table.report-table td:nth-child(4){width:43%;white-space:normal;overflow-wrap:anywhere;word-break:normal}th{background:#e6edf5;color:#173b63;font-weight:900;white-space:normal}td:nth-child(2){text-align:center;direction:rtl}tbody tr{background:#fff!important}.summary{margin-top:12px;width:auto;max-width:100%;margin-left:auto;margin-right:0;table-layout:auto;border-collapse:collapse}.summary td{font-weight:700;text-align:right;background:#fff;border:1px solid #aebdcd;padding:3px 7px;white-space:nowrap;font-size:10px}.summary td:first-child{min-width:145px}.summary tr.summary-section td{background:#e6edf5!important;font-weight:900!important;color:#173b63!important}.summary tr.summary-category td{background:#fff!important;color:#475569;font-weight:600}.summary tr.summary-category td:first-child{padding-right:20px}.footer{margin-top:8px;text-align:right;color:#475569;font-size:10px}@media print{#pdf-save-toolbar{display:none!important}.page-break-after{break-after:page}*{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}}</style></head><body><header><div>بسم الله الرحمن الرحیم</div><h2>' + titleText + '</h2><div>بازه گزارش: ' + rangeLabel + ' | تعداد: ' + toFa(exportRows.length) + ' | تاریخ گزارش: ' + longDate(todayJ()) + '</div></header><table class="report-table"><thead><tr><th>تاریخ</th><th>مقدار پول</th><th>' + (listType === 'transfer' ? 'نوع انتقال' : listType === 'income' ? 'نوع درآمد' : 'نوع مصرف') + '</th><th>توضیحات</th></tr></thead><tbody>' + rows + '</tbody></table><table class="summary"><tbody><tr class="summary-section"><td>' + totalLabel + '</td><td>' + fmt(totalValue) + ' ' + cur + '</td></tr>' + groupedSummaryHtml + (listType === 'transfer' ? '<tr><td>موجودی صرافی</td><td>' + fmt(reportTotals.exchangeBalance) + ' ' + cur + '</td></tr><tr><td>موجودی بانک</td><td>' + fmt(reportTotals.bankBalance) + ' ' + cur + '</td></tr>' : '') + '</tbody></table><div class="footer">تاریخ گزارش‌گیری: ' + longDate(todayJ()) + '</div></body></html>';
         if (Platform.OS === 'web') {
-          if (!openPrintableReport(html, printWindow, true)) { try { printWindow.close(); } catch (_) {} return; }
+          if (!openPrintableReport(html, printWindow)) { try { printWindow.close(); } catch (_) {} return; }
         } else {
           const file = await Print.printToFileAsync({ html });
           if (await Sharing.isAvailableAsync()) await Sharing.shareAsync(file.uri, { mimeType: 'application/pdf', UTI: 'com.adobe.pdf', dialogTitle: 'ذخیره گزارش PDF' });
