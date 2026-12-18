@@ -167,7 +167,7 @@ function Reports({ data, balances, notify, onBack }) {
           <Bars obj={report.expense.cats} color={C.red} total={report.expense.total} />
         </Card>
 
-        <SectionTitle title="گردش صندوق و صرافی" />
+        <SectionTitle title="گردش صندوق و انتقالات مالی" />
         <Card style={{ padding: 14 }}>
           <View style={{ flexDirection: ROW, justifyContent: 'space-between', marginBottom: 8 }}>
             <T style={{ color: C.muted, fontSize: 12 }}>پرداخت از صندوق به صرافی</T>
@@ -177,9 +177,11 @@ function Reports({ data, balances, notify, onBack }) {
             <T style={{ color: C.muted, fontSize: 12 }}>دریافت از صرافی به صندوق</T>
             <T style={{ color: C.green, fontWeight: '800' }}>{fmt(report.transfers.fromSarafi)} {cn(curValid)}</T>
           </View>
+          <View style={{ flexDirection: ROW, justifyContent: 'space-between', marginBottom: 8 }}><T style={{ color: C.muted, fontSize: 12 }}>واریز از صندوق به بانک</T><T style={{ color: C.red, fontWeight: '800' }}>{fmt(report.transfers.toBank)} {cn(curValid)}</T></View>
+          <View style={{ flexDirection: ROW, justifyContent: 'space-between', marginBottom: 8 }}><T style={{ color: C.muted, fontSize: 12 }}>برداشت از بانک به صندوق</T><T style={{ color: C.green, fontWeight: '800' }}>{fmt(report.transfers.fromBank)} {cn(curValid)}</T></View>
           <T style={{ color: C.muted, fontSize: 11.5 }}>تعداد انتقال‌ها: {toFa(report.transfers.count)}</T>
           <View style={{ marginTop: 12, paddingTop: 10, borderTopWidth: 1, borderColor: C.border }}>
-            <T style={{ fontWeight: '800', marginBottom: 8 }}>صرافی به تفکیک نوع معامله</T>
+            <T style={{ fontWeight: '800', marginBottom: 8 }}>انتقالات مالی به تفکیک نوع معامله</T>
             <Bars obj={report.transfers.cats} color={C.violet} total={report.transfers.toSarafi + report.transfers.fromSarafi} />
           </View>
         </Card>
@@ -203,12 +205,14 @@ function Reports({ data, balances, notify, onBack }) {
             <T style={{ flex: 1, color: C.muted, fontSize: 12 }}>ارز</T>
             <T style={{ flex: 1.2, color: C.muted, fontSize: 12 }}>صندوق</T>
             <T style={{ flex: 1.2, color: C.muted, fontSize: 12 }}>صرافی</T>
+            <T style={{ flex: 1.2, color: C.muted, fontSize: 12 }}>بانک</T>
           </View>
           {data.currencies.filter((c) => c.code === 'AFN').map((c) => (
             <View key={c.code} style={{ flexDirection: ROW, paddingVertical: 7 }}>
               <T style={{ flex: 1, fontSize: 13 }}>{c.name}</T>
               <T style={{ flex: 1.2, fontWeight: '700', fontSize: 13 }}>{fmt(balances.cash[c.code] || 0)}</T>
               <T style={{ flex: 1.2, fontWeight: '700', fontSize: 13 }}>{fmt(balances.exchange[c.code] || 0)}</T>
+              <T style={{ flex: 1.2, fontWeight: '700', fontSize: 13 }}>{fmt(balances.bank[c.code] || 0)}</T>
             </View>
           ))}
         </Card>
