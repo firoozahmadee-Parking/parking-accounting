@@ -35,19 +35,22 @@ const C = {
 const TYPE_META = {
   income: { label: 'درآمد', color: C.green, soft: C.greenSoft, icon: 'arrow-down-circle' },
   expense: { label: 'مصارف', color: C.red, soft: C.redSoft, icon: 'arrow-up-circle' },
-  transfer: { label: 'صرافی', color: C.violet, soft: C.violetSoft, icon: 'swap-horizontal' },
+  transfer: { label: 'انتقال مالی', color: C.violet, soft: C.violetSoft, icon: 'swap-horizontal' },
   opening: { label: 'ثبت قبلی', color: C.sky, soft: C.skySoft, icon: 'wallet' }, // فقط برای نمایش پیشینه قدیمی
   // این نوع فقط برای نمایش و نگهداری معاملات تبدیل ارزِ ثبت‌شده در نسخه قدیمی است.
   exchange: { label: 'تبدیل ارز قدیمی', color: C.violet, soft: C.violetSoft, icon: 'swap-horizontal' },
 };
-const ACC = { cash: 'صندوق نقدی', exchange: 'موجودی نزد صرافی' };
+const ACC = { cash: 'صندوق نقدی', exchange: 'موجودی نزد صرافی', bank: 'موجودی بانکی' };
 const ACC_OPTS = [
   { v: 'cash', l: 'صندوق نقدی' },
   { v: 'exchange', l: 'موجودی نزد صرافی' },
+  { v: 'bank', l: 'موجودی بانکی' },
 ];
 const TRANSFER_OPTS = [
-  { v: 'cash', l: 'پرداخت به صرافی' },
-  { v: 'exchange', l: 'دریافت از صرافی' },
+  { v: 'cash_exchange', l: 'پرداخت به صرافی' },
+  { v: 'exchange_cash', l: 'دریافت از صرافی' },
+  { v: 'cash_bank', l: 'واریز به بانک' },
+  { v: 'bank_cash', l: 'برداشت از بانک' },
 ];
 
 // ------------------------------- داده‌ی پیش‌فرض -------------------------------
@@ -234,7 +237,7 @@ function effects(t) {
   }
 }
 function calcBalances(txs, excludeId, loans = []) {
-  const b = { cash: {}, exchange: {} };
+  const b = { cash: {}, exchange: {}, bank: {} };
   for (const t of txs) {
     if (excludeId && t.id === excludeId) continue;
     for (const [acc, cur, v] of effects(t)) {
@@ -296,12 +299,16 @@ function txInfo(t, cn) {
           { t: `${LRM}+${fmt(t.getAmount)} ${cn(t.getCurrency)}`, c: C.green },
         ],
       };
-    case 'transfer':
+    case 'transfer': {
+      const from = t.account || 'cash';
+      const to = t.toAccount || (from === 'cash' ? 'exchange' : 'cash');
+      const titles = { 'cash:exchange': 'پرداخت به صرافی', 'exchange:cash': 'دریافت از صرافی', 'cash:bank': 'واریز به بانک', 'bank:cash': 'برداشت از بانک' };
       return {
-        title: t.account === 'cash' ? 'پرداخت به صرافی' : 'دریافت از صرافی',
-        acc: `${ACC[t.account] || t.account} ← ${ACC[t.toAccount] || t.toAccount}`,
+        title: titles[from + ':' + to] || 'انتقال مالی',
+        acc: `${ACC[from] || from} ← ${ACC[to] || to}`,
         lines: [{ t: `${fmt(t.amount)} ${cn(t.currency || 'AFN')}`, c: C.violet }],
       };
+    }
     default:
       return { title: 'معامله نامشخص', acc: '', lines: [] };
   }
@@ -313,7 +320,7 @@ function buildReport(txs, from, to, cur) {
   const income = { total: 0, cats: {}, count: 0 };
   const expense = { total: 0, cats: {}, count: 0 };
   const legacyExchanges = {};
-  const transfers = { toSarafi: 0, fromSarafi: 0, count: 0, cats: { 'پرداخت به صرافی': 0, 'دریافت از صرافی': 0 } };
+  const transfers = { toSarafi: 0, fromSarafi: 0, toBank: 0, fromBank: 0, count: 0, cats: { 'پرداخت به صرافی': 0, 'دریافت از صرافی': 0, 'واریز به بانک': 0, 'برداشت از بانک': 0 } };
   let openingTotal = 0;
   for (const t of list) {
     if (t.type === 'income' && (t.currency || 'AFN') === cur) {
@@ -328,8 +335,13 @@ function buildReport(txs, from, to, cur) {
       openingTotal += Number(t.amount) || 0;
     } else if (t.type === 'transfer' && (t.currency || 'AFN') === cur) {
       transfers.count++;
-      if (t.account === 'cash') { transfers.toSarafi += Number(t.amount) || 0; transfers.cats['پرداخت به صرافی'] += Number(t.amount) || 0; }
-      else { transfers.fromSarafi += Number(t.amount) || 0; transfers.cats['دریافت از صرافی'] += Number(t.amount) || 0; }
+      const amount = Number(t.amount) || 0;
+      const from = t.account || 'cash';
+      const to = t.toAccount || (from === 'cash' ? 'exchange' : 'cash');
+      if (from === 'cash' && to === 'exchange') { transfers.toSarafi += amount; transfers.cats['پرداخت به صرافی'] += amount; }
+      else if (from === 'exchange' && to === 'cash') { transfers.fromSarafi += amount; transfers.cats['دریافت از صرافی'] += amount; }
+      else if (from === 'cash' && to === 'bank') { transfers.toBank += amount; transfers.cats['واریز به بانک'] += amount; }
+      else if (from === 'bank' && to === 'cash') { transfers.fromBank += amount; transfers.cats['برداشت از بانک'] += amount; }
     } else if (t.type === 'exchange') {
       const k = `${t.giveCurrency}>${t.getCurrency}`;
       if (!legacyExchanges[k]) legacyExchanges[k] = { give: t.giveCurrency, get: t.getCurrency, giveSum: 0, getSum: 0, count: 0 };
@@ -382,7 +394,7 @@ function buildHtml({ data, report, label, cur, balances, cn }) {
       .map(([k, v]) => `<tr><td>${esc(k)}</td><td class="n">${fmt(v)} ${esc(cn(cur))}</td></tr>`)
       .join('') || '<tr><td colspan="2" class="empty">در این بازه موردی ثبت نشده است.</td></tr>';
   const balRows = data.currencies
-    .map((c) => `<tr><td>${esc(c.name)}</td><td class="n">${fmt(balances.cash[c.code] || 0)}</td><td class="n">${fmt(balances.exchange[c.code] || 0)}</td><td class="n">${fmt((balances.cash[c.code] || 0) + (balances.exchange[c.code] || 0))}</td></tr>`)
+    .map((c) => `<tr><td>${esc(c.name)}</td><td class="n">${fmt(balances.cash[c.code] || 0)}</td><td class="n">${fmt(balances.exchange[c.code] || 0)}</td><td class="n">${fmt(balances.bank[c.code] || 0)}</td><td class="n">${fmt((balances.cash[c.code] || 0) + (balances.exchange[c.code] || 0) + (balances.bank[c.code] || 0))}</td></tr>` )
     .join('');
   const txRows = report.list.map((t, i) => {
     const info = txInfo(t, cn);
