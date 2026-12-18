@@ -102,10 +102,10 @@ function Empty({ icon = 'document-text-outline', text }) {
   );
 }
 
-function SectionTitle({ title, action, onAction }) {
+function SectionTitle({ title, action, onAction, color = C.text }) {
   return (
     <View style={{ flexDirection: ROW, justifyContent: 'space-between', alignItems: 'center', marginTop: 8, marginBottom: 10 }}>
-      <T style={{ fontSize: 16, fontWeight: '800', color: C.text }}>{title}</T>
+      <T style={{ fontSize: 16, fontWeight: '800', color }}>{title}</T>
       {action ? (
         <TouchableOpacity onPress={onAction}>
           <T style={{ color: C.primary, fontWeight: '700', fontSize: 13 }}>{action}</T>
