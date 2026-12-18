@@ -226,13 +226,13 @@ function Settings({ data, setData, notify, confirm, onBack, backLabel = 'باز�
       <View style={[S.pageHead, { paddingTop: insets.top + 7, paddingBottom: 13, gap: 0 }]}>
         <T style={{ color: '#FFFFFF', fontSize: 15, fontWeight: '900', textAlign: 'center', alignSelf: 'center', marginBottom: 9, textShadowColor: 'rgba(0,0,0,0.75)', textShadowOffset: { width: 1, height: 2 }, textShadowRadius: 4 }}>بسم الله الرحمن الرحیم</T>
         <View style={{ flexDirection: ROW, alignItems: 'center', justifyContent: 'space-between', minHeight: 76 }}>
-          <TouchableOpacity onPress={onBack} activeOpacity={0.75} style={{ flexDirection: ROW, alignItems: 'center', justifyContent: 'center', gap: 6, paddingVertical: 7, paddingHorizontal: 8, backgroundColor: 'transparent' }}>
-            <Ionicons name="arrow-forward-circle-outline" size={20} color="#FFFFFF" style={{ textShadowColor: '#000', textShadowOffset: { width: 1, height: 1 }, textShadowRadius: 4 }} />
-            <T style={{ color: '#FFFFFF', fontSize: 12, fontWeight: '900', textShadowColor: '#000', textShadowOffset: { width: 1, height: 1 }, textShadowRadius: 4 }}>{backLabel}</T>
-          </TouchableOpacity>
-          <View style={{ flex: 1, alignItems: 'flex-end', justifyContent: 'center' }}>
-            <T style={{ color: '#FFFFFF', fontSize: 18, lineHeight: 25, fontWeight: '900', textShadowColor: 'rgba(0,0,0,0.8)', textShadowOffset: { width: 1, height: 2 }, textShadowRadius: 4 }}>تنظیمات</T>
+          <View style={{ flex: 1, alignItems: 'flex-end', justifyContent: 'center', paddingRight: 8 }}>
+            <T style={{ color: '#FFFFFF', fontSize: 19, lineHeight: 27, fontWeight: '900', textShadowColor: 'rgba(0,0,0,0.85)', textShadowOffset: { width: 1, height: 2 }, textShadowRadius: 4 }}>تنظیمات</T>
           </View>
+          <TouchableOpacity onPress={onBack} activeOpacity={0.75} style={{ flexDirection: ROW, alignItems: 'center', justifyContent: 'center', gap: 7, minWidth: 108, paddingVertical: 8, paddingHorizontal: 10, borderRadius: 10, backgroundColor: 'rgba(255,255,255,0.13)' }}>
+            <Ionicons name="arrow-forward-circle-outline" size={19} color="#FFFFFF" style={{ textShadowColor: '#000', textShadowOffset: { width: 1, height: 1 }, textShadowRadius: 3 }} />
+            <T style={{ color: '#FFFFFF', fontSize: 12, fontWeight: '900', textShadowColor: '#000', textShadowOffset: { width: 1, height: 1 }, textShadowRadius: 3 }}>{backLabel}</T>
+          </TouchableOpacity>
         </View>
       </View>
       <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 30 }} keyboardShouldPersistTaps="handled">
