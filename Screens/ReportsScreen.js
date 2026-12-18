@@ -113,7 +113,7 @@ function Reports({ data, balances, notify, onBack }) {
             <View style={{ flexDirection: ROW, gap: 10 }}>
               <View style={{ flex: 1 }}>
                 <Field label="از تاریخ">
-                  <Input value={toFa(cf)} onChangeText={(x) => setCf(toEn(x))} placeholder="۰۱/۰۱/۱۴۰۵" keyboardType="numbers-and-punctuation" style={{ textAlign: 'center' }} />
+                  <Input value={toFa(cf)} onChangeText={(x) => setCf(toEn(x))} placeholder="۱۴۰۵/۰۱/۰۱" keyboardType="numbers-and-punctuation" style={{ textAlign: 'center' }} />
                 </Field>
               </View>
               <View style={{ flex: 1 }}>
@@ -123,7 +123,7 @@ function Reports({ data, balances, notify, onBack }) {
               </View>
             </View>
           ) : null}
-          {customErr ? <T style={{ color: C.red, fontSize: 12, marginBottom: 8 }}>تاریخ‌ها را به قالب روز/ماه/سال وارد کنید و تاریخ شروع نباید بعد از تاریخ پایان باشد.</T> : null}
+          {customErr ? <T style={{ color: C.red, fontSize: 12, marginBottom: 8 }}>تاریخ‌ها را به قالب سال/ماه/روز وارد کنید و تاریخ شروع نباید بعد از تاریخ پایان باشد.</T> : null}
           <Field label="جستجو در گزارش (نام مصرف‌کننده یا هر متن ذخیره‌شده)">
             <View style={S.searchBox}>
               <Ionicons name="search" size={18} color={C.muted} />
