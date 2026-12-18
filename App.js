@@ -202,7 +202,7 @@ function Main() {
                 {[
                   ['income', 'ثبت درآمد', 'عواید روزانه پارکینگ'],
                   ['expense', 'ثبت مصارف', 'مصارف و هزینه‌ها'],
-                  ['transfer', 'ثبت صرافی', 'پرداخت یا دریافت از صرافی'],
+                  ['transfer', 'انتقالات مالی', 'انتقال پول بین صندوق، بانک و صرافی'],
                 ].map(([k, l, d]) => (
                   <TouchableOpacity key={k} activeOpacity={0.85} onPress={() => openAdd(k)} style={[S.sheetItem, { backgroundColor: TYPE_META[k].soft }]}>
                     <Ionicons name={TYPE_META[k].icon} size={28} color={TYPE_META[k].color} />
