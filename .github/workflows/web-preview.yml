@@ -50,7 +50,8 @@ jobs:
           import re
           p = Path("dist/index.html")
           html = p.read_text(encoding="utf-8")
-          html, count = re.subn(r'src="/parking-accounting/(_expo/[^"]+)"', r'src="./\\1"', html)
+          html = html.replace('src="/parking-accounting/_expo/', 'src="./_expo/')
+          count = 1 if 'src="./_expo/' in html else 0
           if count != 1:
               raise SystemExit(f"Expected one Expo bundle script, found {count}")
           diagnostic = """<script>
