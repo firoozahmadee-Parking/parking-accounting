@@ -381,7 +381,7 @@ const esc = (s) =>
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;');
 
-function buildHtml({ data, report, label, searchTerm = '', cur, balances, cn, companyName = 'پارکینگ' }) {
+function buildHtml({ data, report, label, searchTerm = '', cur, balances, cn, companyName = 'پارکینگ', showBismillah = true }) {
   const catRows = (obj) =>
     Object.entries(obj)
       .filter(([, v]) => Number(v) !== 0)
@@ -500,7 +500,7 @@ function buildHtml({ data, report, label, searchTerm = '', cur, balances, cn, co
    tr{page-break-inside:avoid;break-inside:avoid}
  }
 </style></head><body>
-<div id="pdf-toolbar" style="position:sticky;top:0;z-index:99;background:#102f55;padding:10px;text-align:center;margin-bottom:8px"><button onclick="saveReportPdf()" style="border:0;border-radius:8px;background:#1769d2;color:#fff;font: bold 15px Tahoma;padding:11px 24px">چاپ / ذخیره PDF</button><script>function saveReportPdf(){const suggested=${JSON.stringify(reportTitle)};const entered=window.prompt("نام فایل PDF را وارد کنید:",suggested);if(entered===null)return;const name=entered.trim();if(!name){window.alert("نام فایل نمی‌تواند خالی باشد.");return;}document.title=name.replace(/\.pdf$/i,"");window.print();}</script><div style="color:#fff;font:12px Tahoma;margin-top:6px">برای دریافت فایل، دکمه را بزنید و گزینه «ذخیره به‌صورت PDF» را انتخاب کنید.</div></div><div class="head"><div class="bism">بسم الله الرحمن الرحیم</div><h1>${esc(reportTitle)}</h1><div class="date">تاریخ ترتیب: ${faDate(todayJ())} &nbsp; | &nbsp; پول گزارش: ${esc(cn(cur))}</div></div>
+<div id="pdf-toolbar" style="position:sticky;top:0;z-index:99;background:#102f55;padding:10px;text-align:center;margin-bottom:8px"><button onclick="saveReportPdf()" style="border:0;border-radius:8px;background:#1769d2;color:#fff;font: bold 15px Tahoma;padding:11px 24px">چاپ / ذخیره PDF</button><script>function saveReportPdf(){const suggested=${JSON.stringify(reportTitle)};const entered=window.prompt("نام فایل PDF را وارد کنید:",suggested);if(entered===null)return;const name=entered.trim();if(!name){window.alert("نام فایل نمی‌تواند خالی باشد.");return;}document.title=name.replace(/\.pdf$/i,"");window.print();}</script><div style="color:#fff;font:12px Tahoma;margin-top:6px">برای دریافت فایل، دکمه را بزنید و گزینه «ذخیره به‌صورت PDF» را انتخاب کنید.</div></div><div class="head">${showBismillah ? '<div class="bism">بسم الله الرحمن الرحیم</div>' : ''}<h1>${esc(reportTitle)}</h1><div class="date">تاریخ ترتیب: ${faDate(todayJ())} &nbsp; | &nbsp; پول گزارش: ${esc(cn(cur))}</div></div>
 <div class="sub">بازه گزارش: <b>${esc(searchMode ? reportRangeLabel : label)}</b> &nbsp; | &nbsp; تعداد معاملات: <b>${toFa(totalTransactions)}</b></div>
 ${searchMode ? `<div class="sub">عبارت جستجو: <b>${esc(searchTerm)}</b> &nbsp; | &nbsp; فقط معاملات مطابق این عبارت در بازه انتخاب‌شده نمایش داده می‌شود.</div>` : `
 <div class="cards">
