@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, Text, TextInput, TouchableOpacity } from 'react-native';
+import { View, Text, TextInput, TouchableOpacity, Modal, ScrollView } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { C, ROW, CurCtx, useCur, TYPE_META, txInfo, faDate } from './constants';
@@ -92,6 +92,34 @@ const Input = (props) => {
   />
   );
 };
+
+
+function CurrencyPicker({ currencies = [], value = 'AFN', onChange, disabled = false }) {
+  const [visible, setVisible] = React.useState(false);
+  const options = currencies.some(x=>x.code==='AFN') ? currencies : [{code:'AFN',name:'افغانی'}, ...currencies];
+  const selected = options.find(x => x.code === value) || options.find(x => x.code === 'AFN') || options[0];
+  return (
+    <>
+      <TouchableOpacity disabled={disabled} activeOpacity={0.8} onPress={() => setVisible(true)} style={{minHeight:42,minWidth:112,paddingHorizontal:11,borderRadius:10,borderWidth:1,borderColor:C.border,backgroundColor:disabled?C.bg:C.card,flexDirection:'row-reverse',alignItems:'center',justifyContent:'space-between',gap:8}}>
+        <T style={{fontSize:13,fontWeight:'900',color:C.primary}}>{selected ? selected.name : 'افغانی'}</T>
+        <Ionicons name="chevron-down" size={17} color={C.primary}/>
+      </TouchableOpacity>
+      <Modal visible={visible} transparent animationType="fade" onRequestClose={()=>setVisible(false)}>
+        <TouchableOpacity activeOpacity={1} onPress={()=>setVisible(false)} style={{flex:1,backgroundColor:'rgba(15,23,42,.42)',justifyContent:'center',padding:26}}>
+          <View style={{backgroundColor:C.card,borderRadius:16,padding:12,maxHeight:'70%',borderWidth:1,borderColor:C.border}}>
+            <T style={{fontSize:15,fontWeight:'900',marginBottom:10,textAlign:'center'}}>انتخاب واحد پولی</T>
+            <ScrollView keyboardShouldPersistTaps="handled">
+              {options.map(item=><TouchableOpacity key={item.code} onPress={()=>{onChange(item.code);setVisible(false);}} style={{minHeight:46,paddingHorizontal:12,borderRadius:10,marginBottom:5,backgroundColor:item.code===value?C.primarySoft:C.bg,flexDirection:'row-reverse',alignItems:'center',justifyContent:'space-between'}}>
+                <T style={{fontSize:14,fontWeight:item.code===value?'900':'600',color:item.code===value?C.primary:C.text}}>{item.name}</T>
+                {item.code===value?<Ionicons name="checkmark-circle" size={19} color={C.primary}/>:null}
+              </TouchableOpacity>)}
+            </ScrollView>
+          </View>
+        </TouchableOpacity>
+      </Modal>
+    </>
+  );
+}
 
 function Empty({ icon = 'document-text-outline', text }) {
   return (
@@ -212,4 +240,4 @@ function TabBar({ tab, setTab, onPlus, onManagement }) {
 }
 
 
-export { T, Card, Btn, BackButton, Chips, Field, Input, Empty, SectionTitle, ConfirmOverlay, TxItem, TabBar };
+export { T, Card, Btn, BackButton, Chips, Field, Input, CurrencyPicker, Empty, SectionTitle, ConfirmOverlay, TxItem, TabBar };

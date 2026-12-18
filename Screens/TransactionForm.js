@@ -4,7 +4,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { C, ROW, TYPE_META, TRANSFER_OPTS, parseNum, parseJ, displayJ, todayJ, addDaysJ, toFa, toEn, fmt, longDate, rateText, calcBalances, negativeWarning, uid, useCur, MONTHS, j2g } from '../constants';
 import { S } from '../styles';
-import { T, Card, Btn, Chips, Field, Input, ConfirmOverlay, TxItem, Empty } from '../components';
+import { T, Card, Btn, Chips, Field, Input, CurrencyPicker, ConfirmOverlay, TxItem, Empty } from '../components';
 
 function TxForm({ initialType, editing, data, sessionRecords = [], onSave, onClose, onEdit, onDelete, onSessionTypeChange }) {
   const cn = useCur();
@@ -20,7 +20,7 @@ function TxForm({ initialType, editing, data, sessionRecords = [], onSave, onClo
   const account = transferRoute.split('_')[0];
   const toAccount = transferRoute.split('_')[1] || (account === 'cash' ? 'exchange' : 'cash');
   const [amount, setAmount] = useState(e && e.amount != null ? String(e.amount) : '0');
-  const [currency, setCurrency] = useState((e && e.currency) || data.mainCurrency || 'AFN');
+  const [currency, setCurrency] = useState((e && e.currency) || 'AFN');
   const [category, setCategory] = useState((e && e.category) || '');
   const [note, setNote] = useState((e && e.note) || '');
   // فقط برای ویرایش ثبت‌های پیشین تبدیل ارز نسخه قبلی نگه داشته شده است.
@@ -162,8 +162,8 @@ function TxForm({ initialType, editing, data, sessionRecords = [], onSave, onClo
               </>
             ) : (
               <>
-              <Field label={`مبلغ به ${cn(currency)}`}>
-                <Input ref={amountRef} autoFocus={!e} selectTextOnFocus={!e} value={toFa(amount)} onChangeText={(v) => setAmount(toEn(v))} keyboardType="decimal-pad" placeholder="مثلاً ۲۵۰۰" />
+              <Field label="مقدار پول">
+                <View style={{flexDirection:ROW,alignItems:'center',gap:9}}><View style={{flex:1}}><Input ref={amountRef} autoFocus={!e} selectTextOnFocus={!e} value={toFa(amount)} onChangeText={(v) => setAmount(toEn(v))} keyboardType="decimal-pad" placeholder="مثلاً ۲۵۰۰" /></View><CurrencyPicker currencies={data.currencies} value={currency} onChange={setCurrency}/></View>
                 {a > 0 ? <T style={S.preview}>{fmt(a)} {cn(currency)}</T> : null}
               </Field>
               </>

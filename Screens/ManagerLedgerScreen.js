@@ -6,7 +6,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { C, ROW, uid, todayJ, displayJ, parseJ, toFa, toEn, parseNum, fmt, faDate, PERIODS, rangeFor, esc, j2g, MONTHS } from '../constants';
 import { S } from '../styles';
-import { T, Card, Btn, Chips, Field, Input, Empty, SectionTitle } from '../components';
+import { T, Card, Btn, Chips, Field, Input, CurrencyPicker, Empty, SectionTitle } from '../components';
 
 function ManagerLedger({ data, setData, notify, confirm, onBack, profile, onOpenLoans, showBismillah = true }) {
   const insets = useSafeAreaInsets();
@@ -16,6 +16,7 @@ function ManagerLedger({ data, setData, notify, confirm, onBack, profile, onOpen
   const [kind, setKind] = useState('income');
   const [editing, setEditing] = useState(null);
   const [amount, setAmount] = useState('');
+  const [entryCurrency, setEntryCurrency] = useState('AFN');
   const [note, setNote] = useState('');
   const [date, setDate] = useState(displayJ(todayJ()));
   const [period, setPeriod] = useState('all');
@@ -32,15 +33,15 @@ function ManagerLedger({ data, setData, notify, confirm, onBack, profile, onOpen
   const entries = useMemo(() => [...(data.managerEntries || [])].sort((a,b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : (b.createdAt || 0) - (a.createdAt || 0))), [data.managerEntries]);
   const totals = useMemo(() => entries.filter((x) => (x.currency || 'AFN') === currency).reduce((s,x) => { s[x.type] += Number(x.amount) || 0; return s; }, {income:0,expense:0}), [entries, currency]);
   const net = totals.income - totals.expense;
-  const resetForm = () => { setAmount(''); setNote(''); setDate(displayJ(todayJ())); setEditing(null); };
+  const resetForm = () => { setAmount(''); setNote(''); setDate(displayJ(todayJ())); setEditing(null); setEntryCurrency('AFN'); };
   const startAdd = (type) => { resetForm(); setKind(type); setView('form'); };
-  const startEdit = (item) => { setEditing(item); setKind(item.type); setAmount(String(item.amount)); setNote(item.note || ''); setDate(displayJ(item.date)); setView('form'); };
+  const startEdit = (item) => { setEditing(item); setKind(item.type); setEntryCurrency(item.currency || 'AFN'); setAmount(String(item.amount)); setNote(item.note || ''); setDate(displayJ(item.date)); setView('form'); };
   const save = () => {
     const a = parseNum(amount), d = parseJ(date);
     if (!Number.isFinite(a) || a <= 0 || Math.floor(a) !== a) { notify('مقدار پول را به‌صورت عدد صحیح و معتبر وارد کنید.', 'error'); return; }
     if (!note.trim()) { notify(kind === 'income' ? 'توضیحات درآمد را وارد کنید.' : 'توضیحات مصرف را وارد کنید.', 'error'); return; }
     if (!d) { notify('تاریخ را به قالب سال/ماه/روز وارد کنید.', 'error'); return; }
-    const item = { id: editing ? editing.id : uid(), type: kind, amount: a, note: note.trim(), date: d, currency: editing ? (editing.currency || 'AFN') : currency, createdAt: editing ? (editing.createdAt || Date.now()) : Date.now() };
+    const item = { id: editing ? editing.id : uid(), type: kind, amount: a, note: note.trim(), date: d, currency: entryCurrency, createdAt: editing ? (editing.createdAt || Date.now()) : Date.now() };
     setData(prev => ({...prev, managerEntries: editing ? (prev.managerEntries || []).map(x => x.id === editing.id ? item : x) : [item, ...(prev.managerEntries || [])]}));
     notify(editing ? 'ثبت شخصی ویرایش شد.' : (kind === 'income' ? 'درآمد شخصی ثبت شد.' : 'مصرف شخصی ثبت شد.'));
     resetForm(); setView('list');
@@ -127,7 +128,7 @@ function ManagerLedger({ data, setData, notify, confirm, onBack, profile, onOpen
         {view === 'form' ? (
           <Card style={{padding:15}}>
             <T style={{fontSize:17,fontWeight:'900',marginBottom:14,color:kind==='income'?C.green:C.red}}>{kind==='income'?'ثبت درآمد شخصی':'ثبت مصرف شخصی'}</T>
-            <Field label="مقدار پول"><Input value={toFa(amount)} onChangeText={v=>setAmount(toEn(v).replace(/[^0-9]/g,''))} keyboardType="numeric" placeholder="مقدار پول را وارد کنید"/></Field>
+            <Field label="مقدار پول"><View style={{flexDirection:ROW,alignItems:'center',gap:9}}><View style={{flex:1}}><Input value={toFa(amount)} onChangeText={v=>setAmount(toEn(v).replace(/[^0-9]/g,''))} keyboardType="numeric" placeholder="مقدار پول را وارد کنید"/></View><CurrencyPicker currencies={data.currencies} value={entryCurrency} onChange={setEntryCurrency}/></View></Field>
             <Field label={kind==='income'?'توضیحات (درآمد از بابت)':'توضیحات (مصرف بابت)'}><Input value={note} onChangeText={setNote} placeholder={kind==='income'?'درآمد از بابت چه چیزی است؟':'مصرف بابت چه چیزی است؟'} multiline/></Field>
             <Field label="تاریخ"><Input value={toFa(date)} onChangeText={v=>setDate(toEn(v))} placeholder="سال/ماه/روز" keyboardType="numbers-and-punctuation" style={{textAlign:'center'}}/></Field>
             <View style={{flexDirection:ROW,gap:10,marginTop:4}}>

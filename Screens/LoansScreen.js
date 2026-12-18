@@ -6,7 +6,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { C, ROW, uid, todayJ, displayJ, parseJ, toFa, toEn, parseNum, fmt, faDate, longDate, ACC_OPTS, PERIODS, rangeFor, esc, MONTHS, j2g } from '../constants';
 import { S } from '../styles';
-import { BackButton, T, Card, Btn, Chips, Field, Input, Empty, SectionTitle } from '../components';
+import { BackButton, T, Card, Btn, Chips, Field, Input, CurrencyPicker, Empty, SectionTitle } from '../components';
 
 const accountLabel = (v) => v === 'exchange' ? 'موجودی نزد صرافی' : 'صندوق نقدی';
 const remaining = (loan) => Math.max(0, (Number(loan.amount) || 0) - (loan.payments || []).reduce((s, p) => s + (Number(p.amount) || 0), 0));
@@ -26,6 +26,7 @@ function Loans({ data, setData, balances, notify, confirm, onBack, onOpenManager
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
   const [amount, setAmount] = useState('');
+  const [entryCurrency, setEntryCurrency] = useState('AFN');
   const [date, setDate] = useState(displayJ(todayJ()));
   const [account, setAccount] = useState(personal ? 'personal' : 'cash');
   const [note, setNote] = useState('');
@@ -70,9 +71,9 @@ function Loans({ data, setData, balances, notify, confirm, onBack, onOpenManager
       return s;
     }, {given:0,taken:0,givenLeft:0,takenPaid:0,givenPaid:0,takenLeft:0});
   }, [loanData, currency]);
-  const resetForm = () => { setName(''); setPhone(''); setAmount(''); setDate(displayJ(todayJ())); setAccount(personal ? 'personal' : 'cash'); setNote(''); setEditing(null); setLinkedCustomerName(''); };
+  const resetForm = () => { setName(''); setPhone(''); setAmount(''); setEntryCurrency('AFN'); setDate(displayJ(todayJ())); setAccount(personal ? 'personal' : 'cash'); setNote(''); setEditing(null); setLinkedCustomerName(''); };
   const startAdd = (kind, customerName = '') => { resetForm(); const existing = loanData.find((x) => String(x.name || '').trim().toLowerCase() === String(customerName || '').trim().toLowerCase() && x.phone); setName(customerName); setPhone(existing ? existing.phone : ''); setLinkedCustomerName(customerName); setEditing({ kind }); setMode('form'); };
-  const startEdit = (loan) => { setName(loan.name); setPhone(loan.phone || ''); setAmount(String(loan.amount)); setDate(displayJ(loan.date)); setAccount(loan.account || 'cash'); setNote(loan.note || ''); setEditing(loan); setMode('form'); };
+  const startEdit = (loan) => { setEntryCurrency(loan.currency || 'AFN'); setName(loan.name); setPhone(loan.phone || ''); setAmount(String(loan.amount)); setDate(displayJ(loan.date)); setAccount(loan.account || 'cash'); setNote(loan.note || ''); setEditing(loan); setMode('form'); };
   const saveLoan = () => {
     const n = name.trim(); const a = parseNum(amount); const d = parseJ(date);
     if (!n) { notify('نام شخص را وارد کنید.', 'error'); return; }
@@ -86,11 +87,11 @@ function Loans({ data, setData, balances, notify, confirm, onBack, onOpenManager
     if (old && a < (old.payments || []).reduce((s, p) => s + (Number(p.amount) || 0), 0)) { notify('مبلغ قرض نمی‌تواند از مجموع بازپرداخت‌های قبلی کمتر باشد.', 'error'); return; }
     if (!personal && old && (old.payments || []).length && (a !== Number(old.amount) || account !== old.account)) { notify('پس از ثبت بازپرداخت، مبلغ و حساب اصلی قرض قابل تغییر نیست؛ فقط نام، تاریخ و توضیحات را ویرایش کنید.', 'error'); return; }
     if (!personal && editing.kind === 'given') {
-      const current = (balances[account] && balances[account][currency]) || 0;
-      const available = old && old.kind === 'given' && old.account === account && old.currency === currency ? current + Number(old.amount) : current;
+      const current = (balances[account] && balances[account][entryCurrency]) || 0;
+      const available = old && old.kind === 'given' && old.account === account && (old.currency || 'AFN') === entryCurrency ? current + Number(old.amount) : current;
       if (a > available) { notify('موجودی حساب برای پرداخت این قرض کافی نیست.', 'error'); return; }
     }
-    const item = { id: old ? old.id : uid(), kind: editing.kind || old.kind, name:n, phone:phone.trim(), amount:a, date:d, account: personal ? 'personal' : account, note:note.trim(), currency:old ? old.currency : currency, payments:old ? (old.payments || []) : [], createdAt:old ? old.createdAt : Date.now() };
+    const item = { id: old ? old.id : uid(), kind: editing.kind || old.kind, name:n, phone:phone.trim(), amount:a, date:d, account: personal ? 'personal' : account, note:note.trim(), currency:entryCurrency, payments:old ? (old.payments || []) : [], createdAt:old ? old.createdAt : Date.now() };
     setData((prev) => ({...prev, [loanKey]: old ? (prev[loanKey] || []).map((x) => x.id === old.id ? item : x) : [item, ...(prev[loanKey] || [])]}));
     notify(old ? 'اطلاعات قرض ویرایش شد.' : (item.kind === 'given' ? 'قرض پرداخت‌شده ثبت شد.' : 'قرض دریافت‌شده ثبت شد.'));
     setMode('list'); resetForm();
@@ -355,7 +356,7 @@ function Loans({ data, setData, balances, notify, confirm, onBack, onOpenManager
   if (mode === 'form') return <View style={{flex:1}}>{header('ثبت قرض و طلب')}<ScrollView contentContainerStyle={{padding:16,paddingBottom:30}} keyboardShouldPersistTaps="handled"><Card style={{padding:14}}>
     <Field label="نام شخص"><Input value={name} onChangeText={setName} placeholder="نام شخص را بنویسید"/></Field>
     <Field label="شماره تماس"><Input value={phone} onChangeText={setPhone} keyboardType="phone-pad" placeholder="شماره تماس شخص (اختیاری)"/></Field>
-    <Field label="مبلغ به پول اصلی برنامه"><Input value={toFa(amount)} onChangeText={(v)=>setAmount(toEn(v))} keyboardType="number-pad" placeholder="مثلاً ۵۰۰۰"/></Field>
+    <Field label="مقدار پول"><View style={{flexDirection:ROW,alignItems:'center',gap:9}}><View style={{flex:1}}><Input value={toFa(amount)} onChangeText={(v)=>setAmount(toEn(v))} keyboardType="number-pad" placeholder="مثلاً ۵۰۰۰"/></View><CurrencyPicker currencies={data.currencies} value={entryCurrency} onChange={setEntryCurrency}/></View></Field>
     <Field label="تاریخ ثبت (سال/ماه/روز)"><Input value={toFa(date)} onChangeText={(v)=>setDate(toEn(v))} keyboardType="numbers-and-punctuation" placeholder="سال/ماه/روز"/></Field>
     {!personal ? <Field label={editing.kind === 'given' ? 'حسابی که پول از آن پرداخت شد' : 'حسابی که پول به آن دریافت شد'}><Chips options={ACC_OPTS} value={account} onChange={setAccount}/></Field> : null}
     <Field label="توضیحات (اختیاری)"><Input value={note} onChangeText={setNote} multiline placeholder="توضیحات معامله"/></Field>
@@ -375,7 +376,7 @@ function Loans({ data, setData, balances, notify, confirm, onBack, onOpenManager
   }
   if (mode === 'payment') return <View style={{flex:1}}>{header('ثبت بازپرداخت')}<View style={{marginHorizontal:16,marginTop:12,marginBottom:2,padding:12,borderRadius:16,backgroundColor:C.card,borderWidth:1,borderColor:C.greenSoft,flexDirection:ROW,alignItems:'center',gap:11,shadowColor:'#14213D',shadowOpacity:0.07,shadowRadius:9,shadowOffset:{width:0,height:3},elevation:2}}><View style={{width:42,height:42,borderRadius:14,backgroundColor:C.greenSoft,alignItems:'center',justifyContent:'center'}}><Ionicons name="cash-outline" size={22} color={C.green}/></View><View style={{flex:1}}>{!(paying && paying.kind === 'given') ? <T style={{color:C.text,fontSize:14,fontWeight:'900',textAlign:'right'}}>ثبت بازپرداخت قرض</T> : null}<T style={{color:C.muted,fontSize:11,marginTop:3,textAlign:'right'}}>فرم ثبت مبلغ بازپرداخت</T></View><View style={{backgroundColor:C.greenSoft,paddingHorizontal:9,paddingVertical:5,borderRadius:20}}><T style={{color:C.green,fontSize:10,fontWeight:'900'}}>ثبت جدید</T></View></View><ScrollView contentContainerStyle={{padding:16,paddingBottom:30}} keyboardShouldPersistTaps="handled"><Card style={{padding:14}}>
     <T style={{fontWeight:'900',fontSize:16}}>{paying && paying.name}</T><T style={{color:C.muted,marginTop:4,marginBottom:14}}>باقی‌مانده: {fmt(remaining(paying||{}))} {cn(currency)}</T>
-    <Field label="مبلغ بازپرداخت"><Input value={toFa(payAmount)} onChangeText={(v)=>setPayAmount(toEn(v))} keyboardType="number-pad" placeholder="مبلغ"/></Field>
+    <Field label="مقدار پول"><View style={{flexDirection:ROW,alignItems:'center',gap:9}}><View style={{flex:1}}><Input value={toFa(payAmount)} onChangeText={(v)=>setPayAmount(toEn(v))} keyboardType="number-pad" placeholder="مبلغ"/></View><CurrencyPicker currencies={data.currencies.filter(x=>x.code===(paying?.currency||'AFN'))} value={paying?.currency||'AFN'} onChange={()=>{}} disabled/></View></Field>
     <Field label="تاریخ بازپرداخت (سال/ماه/روز)"><Input value={toFa(payDate)} onChangeText={(v)=>setPayDate(toEn(v))} keyboardType="numbers-and-punctuation"/></Field>
     {!personal ? <Field label={paying && paying.kind === 'given' ? 'حساب دریافت پول' : 'حساب پرداخت پول'}><Chips options={ACC_OPTS} value={payAccount} onChange={setPayAccount}/></Field> : null}
     <Field label="توضیحات (اختیاری)"><Input value={payNote} onChangeText={setPayNote} multiline placeholder="توضیحات بازپرداخت"/></Field>
