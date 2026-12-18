@@ -404,7 +404,7 @@ function buildHtml({ data, report, label, cur, balances, cn }) {
     return `<tr><td class="num">${toFa(i + 1)}</td><td class="date-cell">${faDate(t.date)}</td><td>${kind}</td><td><b>${titleLabel}:</b> ${esc(info.title)}</td><td>${esc(info.acc)}</td><td class="n">${info.lines.map((l) => esc(l.t)).join('<br/>')}</td><td class="details">${esc(details)}</td></tr>`;
   }).join('') || '<tr><td colspan="7" class="empty">در این بازه معامله‌ای ثبت نشده است.</td></tr>';
   const totalTransactions = report.list.length;
-  const transferTotal = report.transfers.toSarafi + report.transfers.fromSarafi;
+  const transferTotal = report.transfers.toSarafi + report.transfers.fromSarafi + report.transfers.toBank + report.transfers.fromBank;
   const totalTurnover = report.income.total + report.expense.total + transferTotal;
   const reportTitle = `گزارش ${label}`;
   return `<!DOCTYPE html><html dir="rtl" lang="fa"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/>
