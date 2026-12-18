@@ -164,6 +164,28 @@ function Settings(props) {
     return () => subscription.remove();
   }, [hasChanges]);
 
+  // مرورگر: بازگشت با دکمه Chrome و بستن/بارگذاری دوباره صفحه را نیز محافظت می‌کنیم.
+  useEffect(() => {
+    if (Platform.OS !== 'web' || !hasChanges || typeof window === 'undefined') return undefined;
+    const armHistoryGuard = () => window.history.pushState({ settingsUnsavedGuard: true }, '');
+    armHistoryGuard();
+    const handlePopState = () => {
+      armHistoryGuard();
+      requestExit();
+    };
+    const handleBeforeUnload = (event) => {
+      event.preventDefault();
+      event.returnValue = '';
+      return '';
+    };
+    window.addEventListener('popstate', handlePopState);
+    window.addEventListener('beforeunload', handleBeforeUnload);
+    return () => {
+      window.removeEventListener('popstate', handlePopState);
+      window.removeEventListener('beforeunload', handleBeforeUnload);
+    };
+  }, [hasChanges]);
+
   const insets = useSafeAreaInsets();
   const [restoreOpen, setRestoreOpen] = useState(false);
   const [restoreText, setRestoreText] = useState('');
