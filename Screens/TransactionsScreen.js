@@ -11,7 +11,7 @@ import { S } from '../styles';
 import { T, Empty, TxItem, BackButton } from '../components';
 import { useLanguage, translate } from '../i18n';
 
-function Transactions({ companyName = 'پارکینگ', data, sorted, onEdit, onDelete, initialFilter = 'all', listType = null, onBack, notify, allTransactions = false, balances }) {
+function Transactions({ showBismillah = true, companyName = 'پارکینگ', data, sorted, onEdit, onDelete, initialFilter = 'all', listType = null, onBack, notify, allTransactions = false, balances }) {
   const cn = useCur();
   const transferTitle = (tx) => { const from = tx.account || 'cash'; const to = tx.toAccount || (from === 'cash' ? 'exchange' : 'cash'); return ({ 'cash:exchange': 'پرداخت به صرافی', 'exchange:cash': 'دریافت از صرافی', 'cash:bank': 'واریز به بانک', 'bank:cash': 'برداشت از بانک' })[from + ':' + to] || 'انتقال مالی'; };
   const language = useLanguage();
