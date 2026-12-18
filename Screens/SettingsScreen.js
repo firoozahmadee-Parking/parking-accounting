@@ -346,25 +346,29 @@ function Settings(props) {
     <View style={{ flex: 1 }}>
       <View style={[S.pageHead, { paddingTop: insets.top + 7, paddingBottom: 13, gap: 0 }]}>
         <T style={{ color: '#FFFFFF', fontSize: 15, fontWeight: '900', textAlign: 'center', alignSelf: 'center', marginBottom: 9, textShadowColor: 'rgba(0,0,0,0.75)', textShadowOffset: { width: 1, height: 2 }, textShadowRadius: 4 }}>بسم الله الرحمن الرحیم</T>
-        <View style={{ flexDirection: ROW, alignItems: 'center', justifyContent: 'space-between', minHeight: 76 }}>
-          <View style={{ flex: 1, alignItems: 'flex-end', justifyContent: 'center', paddingRight: 8 }}>
-            <T style={{ color: '#FFFFFF', fontSize: 19, lineHeight: 27, fontWeight: '900', textShadowColor: 'rgba(0,0,0,0.85)', textShadowOffset: { width: 1, height: 2 }, textShadowRadius: 4 }}>{language === 'en' ? "Settings" : "تنظیمات"}</T>
+        <View style={{ flexDirection: ROW, alignItems: 'center', justifyContent: 'space-between', minHeight: 76, gap: 6 }}>
+          <View style={{ flex: 1, minWidth: 52, alignItems: 'flex-end', justifyContent: 'center', paddingRight: 4 }}>
+            <T style={{ color: '#FFFFFF', fontSize: 17, lineHeight: 25, fontWeight: '900', textShadowColor: 'rgba(0,0,0,0.85)', textShadowOffset: { width: 1, height: 2 }, textShadowRadius: 4 }}>{language === 'en' ? "Settings" : "تنظیمات"}</T>
           </View>
-          <TouchableOpacity onPress={requestExit} activeOpacity={0.75} style={{ flexDirection: ROW, alignItems: 'center', justifyContent: 'center', gap: 7, minWidth: 108, paddingVertical: 8, paddingHorizontal: 10, borderRadius: 10, backgroundColor: 'rgba(255,255,255,0.13)' }}>
-            <Ionicons name="arrow-forward-circle-outline" size={19} color="#FFFFFF" style={{ textShadowColor: '#000', textShadowOffset: { width: 1, height: 1 }, textShadowRadius: 3 }} />
-            <T style={{ color: '#FFFFFF', fontSize: 12, fontWeight: '900', textShadowColor: '#000', textShadowOffset: { width: 1, height: 1 }, textShadowRadius: 3 }}>{language === 'en' ? 'Back' : backLabel}</T>
+          {hasChanges ? (
+            <View style={{ flexDirection: ROW, alignItems: 'center', gap: 5 }}>
+              <TouchableOpacity onPress={saveSettings} activeOpacity={0.8} style={{ flexDirection: ROW, alignItems: 'center', justifyContent: 'center', gap: 4, paddingVertical: 8, paddingHorizontal: 8, borderRadius: 9, backgroundColor: '#16834A' }}>
+                <Ionicons name="save-outline" size={15} color="#FFFFFF" />
+                <T style={{ color: '#FFFFFF', fontSize: 10.5, fontWeight: '900' }}>{language === 'en' ? 'Save' : 'ذخیره تغییرات'}</T>
+              </TouchableOpacity>
+              <TouchableOpacity onPress={discardAndExit} activeOpacity={0.8} style={{ flexDirection: ROW, alignItems: 'center', justifyContent: 'center', gap: 3, paddingVertical: 8, paddingHorizontal: 7, borderRadius: 9, backgroundColor: '#A83232' }}>
+                <Ionicons name="close-circle-outline" size={14} color="#FFFFFF" />
+                <T style={{ color: '#FFFFFF', fontSize: 10.5, fontWeight: '900' }}>{language === 'en' ? 'Cancel' : 'انصراف'}</T>
+              </TouchableOpacity>
+            </View>
+          ) : null}
+          <TouchableOpacity onPress={requestExit} activeOpacity={0.75} style={{ flexDirection: ROW, alignItems: 'center', justifyContent: 'center', gap: 5, minWidth: 58, paddingVertical: 8, paddingHorizontal: 7, borderRadius: 10, backgroundColor: 'rgba(255,255,255,0.13)' }}>
+            <Ionicons name="arrow-forward-circle-outline" size={17} color="#FFFFFF" style={{ textShadowColor: '#000', textShadowOffset: { width: 1, height: 1 }, textShadowRadius: 3 }} />
+            <T style={{ color: '#FFFFFF', fontSize: 11, fontWeight: '900', textShadowColor: '#000', textShadowOffset: { width: 1, height: 1 }, textShadowRadius: 3 }}>{language === 'en' ? 'Back' : backLabel}</T>
           </TouchableOpacity>
         </View>
       </View>
       <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 30 }} keyboardShouldPersistTaps="handled">
-        <Card style={{ padding: 12, margin: 12, marginBottom: 2 }}>
-          <View style={{ flexDirection: ROW, gap: 9 }}>
-            <Btn label={language === 'en' ? "Save Changes" : "ذخیره تغییرات"} icon="save-outline" style={{ flex: 1 }} onPress={saveSettings} />
-            <Btn label={language === 'en' ? "Cancel" : "انصراف"} icon="close-circle-outline" color={C.red} outline style={{ flex: 1 }} onPress={requestExit} />
-          </View>
-          <T style={{ color: C.muted, fontSize: 10.5, textAlign: 'center', marginTop: 7 }}>{language === 'en' ? "Changes will not be applied until you save." : "تغییرات تا زمان ذخیره، در برنامه ثبت نمی‌شوند."}</T>
-        </Card>
-
         <Card style={{ padding: 14, marginBottom: 12 }}>
           <T style={{ fontWeight: '900', fontSize: 15, marginBottom: 10 }}>{language === 'en' ? "App Language" : "زبان برنامه"}</T>
           <T style={{ color: C.muted, fontSize: 11.5, marginBottom: 10 }}>{language === 'en' ? "Choose your preferred language. The language change applies throughout the app." : "زبان دلخواه را انتخاب کنید. تغییر زبان در تمام بخش‌های برنامه اعمال می‌شود."}</T>
