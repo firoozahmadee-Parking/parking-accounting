@@ -390,10 +390,10 @@ function Loans({ data, setData, balances, notify, confirm, onBack, onOpenManager
   </Card><Btn label="ثبت بازپرداخت" icon="checkmark-circle" onPress={savePayment} style={{marginTop:14,paddingVertical:14}}/></ScrollView></View>;
   const reportHeading = (reportScope==='given'?'گزارش طلب‌ها':reportScope==='taken'?'گزارش بدهی‌ها':'گزارش کامل قرض و طلب') + (personal ? ' شخصی مدیر' : (String(companyName || '').trim() ? ' ' + String(companyName).trim() : ''));
   const reportHeader = <View style={[S.pageHead,{paddingTop:insets.top+7,paddingBottom:13,gap:0}]}>
-    {showBismillah ? <T style={{color:'#FFFFFF',fontSize:15,fontWeight:'900',textAlign:'center',alignSelf:'center',marginBottom:9,textShadowColor:'rgba(0,0,0,0.75)',textShadowOffset:{width:1,height:2},textShadowRadius:4}}>بسم الله الرحمن الرحیم</T> : null}
+    {showBismillah ? <T style={{color:'#FFFFFF',fontSize:15,fontWeight:'900',textAlign:'center',alignSelf:'center',marginBottom:9,textShadowColor:'rgba(0,0,0,0.8)',textShadowOffset:{width:1,height:1},textShadowRadius:3}}>بسم الله الرحمن الرحیم</T> : null}
     <View style={{flexDirection:ROW,alignItems:'center',justifyContent:'space-between',minHeight:76}}>
       <View style={{flex:1,alignItems:'flex-end',justifyContent:'center',paddingRight:8,paddingLeft:12}}>
-        <T style={{color:'#FFFFFF',fontSize:19,lineHeight:27,fontWeight:'900',textShadowColor:'rgba(0,0,0,0.85)',textShadowOffset:{width:1,height:2},textShadowRadius:4}}>گزارش‌گیری</T>
+        <T style={{color:'#FFFFFF',fontSize:19,lineHeight:27,fontWeight:'900',textAlign:'right',textShadowColor:'rgba(0,0,0,0.85)',textShadowOffset:{width:1,height:1},textShadowRadius:3}}>گزارش‌گیری</T>
         <T numberOfLines={2} style={{color:'#FFFFFF',fontSize:11,marginTop:3,textAlign:'right',writingDirection:'rtl',alignSelf:'stretch',textShadowColor:'rgba(0,0,0,0.9)',textShadowOffset:{width:1,height:1},textShadowRadius:4}}>{reportHeading}</T>
       </View>
       <View style={{alignItems:'flex-start',justifyContent:'center',gap:3,minWidth:132,paddingLeft:5}}>
