@@ -419,7 +419,7 @@ function Transactions({ data, sorted, onEdit, onDelete, initialFilter = 'all', l
           <T style={{ color: '#FFFFFF', fontSize: 15, fontWeight: '900', textAlign: 'center', alignSelf: 'center', marginBottom: 9, textShadowColor: 'rgba(0,0,0,0.75)', textShadowOffset: { width: 1, height: 2 }, textShadowRadius: 4 }}>بسم الله الرحمن الرحیم</T>
           <View style={{ flexDirection: ROW, alignItems: 'center', justifyContent: 'space-between', minHeight: 76 }}>
             <View style={{ flex: 1, alignItems: 'flex-end', justifyContent: 'center', paddingRight: 8 }}>
-              <T style={{ color: '#FFFFFF', fontSize: 19, lineHeight: 27, fontWeight: '900', textShadowColor: 'rgba(0,0,0,0.85)', textShadowOffset: { width: 1, height: 2 }, textShadowRadius: 4 }}>{listType === 'income' ? 'لیست کامل درآمد' : listType === 'expense' ? 'لیست کامل مصارف' : listType === 'transfer' ? 'لیست معاملات صرافی' : 'لیست کامل معاملات'}</T>
+              <T numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.72} style={{ color: '#FFFFFF', fontSize: 16, lineHeight: 22, fontWeight: '900', textAlign: 'right', includeFontPadding: false, textShadowColor: 'rgba(0,0,0,0.85)', textShadowOffset: { width: 1, height: 2 }, textShadowRadius: 4 }}>{listType === 'income' ? 'لیست کامل درآمد' : listType === 'expense' ? 'لیست کامل مصارف' : listType === 'transfer' ? 'لیست معاملات صرافی' : 'لیست کامل معاملات'}</T>
               <T style={{ color: '#FFFFFF', fontSize: 10.5, marginTop: 2, textShadowColor: 'rgba(0,0,0,0.75)', textShadowOffset: { width: 1, height: 1 }, textShadowRadius: 3 }}>{listType ? 'فهرست تفکیکی با جزئیات کامل' : 'درآمد، مصارف و انتقالات صرافی'}</T>
             </View>
             <View style={{ flexDirection: ROW, alignItems: 'center', gap: 6 }}>
