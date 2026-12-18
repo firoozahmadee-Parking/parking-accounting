@@ -268,7 +268,7 @@ function Loans({ data, setData, balances, notify, confirm, onBack, personal = fa
         '<tr class="creditor-summary"><td>مجموع بدهی باقی‌مانده به طلبکارها</td><td>'+fmt(totalCreditorBalance)+' '+cur+'</td></tr>';
       const title = personal ? 'گزارش قرض و طلب شخصی مدیر' : 'گزارش قرض و طلب پارکینگ';
       const html = '<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><title>'+esc(title)+'</title><style>'+
-        '@page{size:A4 landscape;margin:7mm}*{box-sizing:border-box}body{font-family:"B Nazanin","Nazanin",Tahoma,Arial,sans-serif;color:#172033;font-size:14px;margin:0}'+
+        '@page{size:A5 portrait;margin:7mm 6mm 13mm}*{box-sizing:border-box}body{font-family:"B Nazanin","Nazanin",Tahoma,Arial,sans-serif;color:#172033;font-size:14px;margin:0}'+
         'header{background:#174b98;color:#fff;text-align:right;padding:9px 14px}h2{margin:3px 0;font-size:21px}.report-info{font-size:13px;line-height:1.6}'+
         'table{width:100%;border-collapse:collapse;margin-top:9px;table-layout:fixed}thead{display:table-header-group}tr{break-inside:avoid;page-break-inside:avoid}'+
         'th,td{border:1px solid #bfc8d4;padding:6px 7px;text-align:right;vertical-align:middle;line-height:1.4;font-size:13px;direction:rtl;unicode-bidi:plaintext;overflow-wrap:anywhere}'+
