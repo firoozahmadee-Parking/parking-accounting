@@ -343,7 +343,8 @@ function Loans({ data, setData, balances, notify, confirm, onBack, onOpenManager
       {showBismillah ? <T style={{color:'#FFFFFF',fontSize:15,fontWeight:'900',textAlign:'center',alignSelf:'center',marginBottom:9,textShadowColor:'rgba(0,0,0,0.8)',textShadowOffset:{width:1,height:1},textShadowRadius:3}}>بسم الله الرحمن الرحیم</T> : null}
       <View style={{flexDirection:ROW,alignItems:'center',justifyContent:'space-between',minHeight:76}}>
         <View style={{flex:1,alignItems:'flex-end',justifyContent:'center',paddingRight:7,paddingLeft:9}}>
-          <T numberOfLines={2} style={{color:'#FFFFFF',fontSize:19,lineHeight:27,fontWeight:'900',textAlign:'right',textShadowColor:'rgba(0,0,0,0.85)',textShadowOffset:{width:1,height:1},textShadowRadius:3}}>{title}</T>
+          <T numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.82} style={{color:'#FFFFFF',fontSize:17,lineHeight:23,fontWeight:'900',textAlign:'right',textShadowColor:'rgba(0,0,0,0.85)',textShadowOffset:{width:1,height:2},textShadowRadius:4}}>{title}</T>
+          {personal ? <T numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.78} style={{color:'#FFFFFF',fontSize:10,marginTop:3,textAlign:'right',writingDirection:'rtl',alignSelf:'stretch',textShadowColor:'rgba(0,0,0,0.9)',textShadowOffset:{width:1,height:1},textShadowRadius:4}}>بخش ثبت قرض و بدهی شخصی</T> : null}
         </View>
         <View style={{alignItems:'stretch',justifyContent:'center',gap:4,width:126,paddingLeft:4}}>
           {right || null}
