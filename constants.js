@@ -381,7 +381,7 @@ const esc = (s) =>
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;');
 
-function buildHtml({ data, report, label, searchTerm = '', cur, balances, cn }) {
+function buildHtml({ data, report, label, searchTerm = '', cur, balances, cn, companyName = 'پارکینگ' }) {
   const catRows = (obj) =>
     Object.entries(obj)
       .filter(([, v]) => Number(v) !== 0)
