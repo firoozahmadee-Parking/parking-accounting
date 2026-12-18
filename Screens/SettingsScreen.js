@@ -120,6 +120,10 @@ function Settings({ data, setData, notify, confirm, onBack, backLabel = 'باز�
   const [pinConfirm, setPinConfirm] = useState('');
   const [pinError, setPinError] = useState('');
   const [cropRequest, setCropRequest] = useState(null);
+  const [currencyEditor, setCurrencyEditor] = useState(null);
+  const [currencyCode, setCurrencyCode] = useState('');
+  const [currencyName, setCurrencyName] = useState('');
+
   useEffect(() => { AsyncStorage.getItem('parking_accounting_delete_guard').then((value) => setDeleteGuard(value || '')).catch(() => {}); }, []);
   const updateProfile = (patch) => onProfileChange && onProfileChange({ ...profile, ...patch });
   const chooseHomeBackground = async () => {
@@ -169,6 +173,67 @@ function Settings({ data, setData, notify, confirm, onBack, backLabel = 'باز�
     return true;
   };
   const removeCat = (key) => (val) => confirm({ title:'حذف دسته‌بندی', message:`دسته «${val}» از فهرست حذف شود؟ معاملات قبلی حذف نمی‌شوند.`, confirmText:'حذف', danger:true, onConfirm:()=>{ setData((d) => ({ ...d, [key]: d[key].filter((x) => x !== val) })); notify('دسته‌بندی حذف شد.'); } });
+  const openCurrencyEditor = (item = null) => {
+    setCurrencyEditor(item ? { originalCode: item.code } : { originalCode: '' });
+    setCurrencyCode(item ? item.code : '');
+    setCurrencyName(item ? item.name : '');
+  };
+  const saveCurrency = () => {
+    const code = String(currencyCode || '').trim().toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 8);
+    const name = String(currencyName || '').trim();
+    if (!code || !name) { notify('کد و نام واحد پول را وارد کنید.', 'error'); return; }
+    if (data.currencies.some((item) => item.code === code && item.code !== currencyEditor?.originalCode)) {
+      notify('این کد واحد پول قبلاً ثبت شده است.', 'error'); return;
+    }
+    if (data.currencies.some((item) => item.name.trim().toLowerCase() === name.toLowerCase() && item.code !== currencyEditor?.originalCode)) {
+      notify('این نام واحد پول قبلاً ثبت شده است.', 'error'); return;
+    }
+    const oldCode = currencyEditor?.originalCode || '';
+    setData((d) => {
+      const currencies = oldCode
+        ? d.currencies.map((item) => item.code === oldCode ? { code, name } : item)
+        : [...d.currencies, { code, name }];
+      const migrate = (item) => {
+        if (!oldCode || oldCode === code) return item;
+        const next = { ...item };
+        if (next.currency === oldCode) next.currency = code;
+        if (next.giveCurrency === oldCode) next.giveCurrency = code;
+        if (next.getCurrency === oldCode) next.getCurrency = code;
+        return next;
+      };
+      return {
+        ...d,
+        currencies,
+        transactions: d.transactions.map(migrate),
+        loans: d.loans.map((item) => item.currency === oldCode && oldCode ? { ...item, currency: code } : item),
+        managerLoans: d.managerLoans.map((item) => item.currency === oldCode && oldCode ? { ...item, currency: code } : item),
+        mainCurrency: d.mainCurrency === oldCode && oldCode ? code : d.mainCurrency,
+      };
+    });
+    setCurrencyEditor(null);
+    notify(oldCode ? 'واحد پول و ثبت‌های مربوط به آن ویرایش شد.' : 'واحد پول جدید اضافه شد.');
+  };
+  const removeCurrency = (item) => {
+    if (data.currencies.length <= 1) { notify('حداقل یک واحد پول باید باقی بماند.', 'error'); return; }
+    const used = data.transactions.some((tx) => (tx.currency || 'AFN') === item.code || tx.giveCurrency === item.code || tx.getCurrency === item.code)
+      || data.loans.some((loan) => (loan.currency || 'AFN') === item.code)
+      || data.managerLoans.some((loan) => (loan.currency || 'AFN') === item.code);
+    if (used) { notify('این واحد پول در معاملات یا قرض و طلب ثبت شده است؛ برای حفظ سوابق، ابتدا ثبت‌های مربوط را اصلاح کنید.', 'error'); return; }
+    confirm({
+      title: 'حذف واحد پول',
+      message: `واحد پول «${item.name}» حذف شود؟`,
+      confirmText: 'حذف',
+      danger: true,
+      onConfirm: () => {
+        setData((d) => {
+          const currencies = d.currencies.filter((x) => x.code !== item.code);
+          return { ...d, currencies, mainCurrency: d.mainCurrency === item.code ? currencies[0].code : d.mainCurrency };
+        });
+        notify('واحد پول حذف شد.');
+      },
+    });
+  };
+
 
   const backup = async () => {
     try {
@@ -345,11 +410,24 @@ function Settings({ data, setData, notify, confirm, onBack, backLabel = 'باز�
           </View>
         </Card>
         <Card style={{ padding: 14, marginBottom: 12 }}>
-          <T style={{ fontWeight: '800', marginBottom: 8 }}>واحد پول اصلی</T>
-          <T style={{ color: C.muted, fontSize: 12, marginBottom: 10, lineHeight: 20 }}>واحد پول اصلی را انتخاب کنید. از این پس هنگام ثبت درآمد، مصارف و انتقال صرافی، همین واحد پول به‌صورت خودکار استفاده می‌شود و گزینه‌های دیگر در صفحه ثبت نمایش داده نمی‌شوند.</T>
+          <T style={{ fontWeight: '800', marginBottom: 8 }}>واحدهای پولی</T>
+          <T style={{ color: C.muted, fontSize: 12, marginBottom: 10, lineHeight: 20 }}>واحد پول اصلی را انتخاب کنید. برای حفظ سوابق، واحد پولی که در معاملات یا قرض و طلب استفاده شده باشد حذف نمی‌شود؛ اما نام و کد آن قابل ویرایش است.</T>
           <Chips options={data.currencies.map((item) => ({ v: item.code, l: item.name }))} value={data.mainCurrency} onChange={(value) => setData((d) => ({ ...d, mainCurrency: value }))} />
+          {data.currencies.map((item) => (
+            <View key={item.code} style={{ flexDirection: ROW, alignItems: 'center', justifyContent: 'space-between', paddingVertical: 8, borderTopWidth: 1, borderColor: C.border, marginTop: 8 }}>
+              <View style={{ flex: 1 }}>
+                <T style={{ fontWeight: '800', fontSize: 13 }}>{item.name}{item.code === data.mainCurrency ? ' • اصلی' : ''}</T>
+                <T style={{ color: C.muted, fontSize: 10.5, marginTop: 2 }}>{item.code}</T>
+              </View>
+              <View style={{ flexDirection: ROW, gap: 7 }}>
+                <Btn label="ویرایش" small outline icon="create-outline" onPress={() => openCurrencyEditor(item)} />
+                <Btn label="حذف" small outline color={C.red} icon="trash-outline" onPress={() => removeCurrency(item)} />
+              </View>
+            </View>
+          ))}
+          <Btn label="افزودن واحد پول" icon="add-circle-outline" style={{ marginTop: 10 }} onPress={() => openCurrencyEditor()} />
           <View style={{ marginTop: 12, padding: 10, borderRadius: 12, backgroundColor: C.primarySoft }}>
-            <T style={{ color: C.primary, fontSize: 11.5, lineHeight: 19 }}>توجه: مبالغ ارزهای مختلف با هم جمع یا تبدیل نمی‌شوند؛ موجودی هر ارز جداگانه نگهداری می‌شود.</T>
+            <T style={{ color: C.primary, fontSize: 11.5, lineHeight: 19 }}>مبالغ ارزهای مختلف با هم جمع یا تبدیل نمی‌شوند؛ هر واحد پول جداگانه نگهداری می‌شود.</T>
           </View>
         </Card>
         <ListEditor title="دسته‌بندی درآمدها" items={data.incomeCats} onAdd={addCat('incomeCats')} onRemove={removeCat('incomeCats')} placeholder="دسته جدید درآمد" />
@@ -375,6 +453,21 @@ function Settings({ data, setData, notify, confirm, onBack, backLabel = 'باز�
         <T style={{ color: C.muted, fontSize: 11.5, textAlign: 'center', marginTop: 4 }}>حسابداری پارکینگ • نسخه ۲</T>
       </ScrollView>
 
+      <Modal visible={!!currencyEditor} animationType="fade" transparent onRequestClose={() => setCurrencyEditor(null)}>
+        <View style={{ flex: 1, backgroundColor: 'rgba(15,23,42,0.58)', justifyContent: 'center', padding: 20 }}>
+          <Card style={{ padding: 18 }}>
+            <T style={{ fontSize: 17, fontWeight: '900', marginBottom: 12 }}>{currencyEditor?.originalCode ? 'ویرایش واحد پول' : 'افزودن واحد پول'}</T>
+            <T style={{ color: C.muted, fontSize: 11.5, marginBottom: 5 }}>کد واحد پول (مانند AFN یا USD)</T>
+            <Input value={currencyCode} onChangeText={setCurrencyCode} placeholder="کد واحد پول" autoCapitalize="characters" maxLength={8} />
+            <T style={{ color: C.muted, fontSize: 11.5, marginTop: 10, marginBottom: 5 }}>نام واحد پول</T>
+            <Input value={currencyName} onChangeText={setCurrencyName} placeholder="مثلاً افغانی" maxLength={30} />
+            <View style={{ flexDirection: ROW, gap: 9, marginTop: 16 }}>
+              <Btn label="ذخیره" style={{ flex: 1 }} onPress={saveCurrency} />
+              <Btn label="انصراف" outline color={C.muted} style={{ flex: 1 }} onPress={() => setCurrencyEditor(null)} />
+            </View>
+          </Card>
+        </View>
+      </Modal>
       <Modal visible={pinModal} animationType="fade" transparent onRequestClose={() => setPinModal(false)}>
         <View style={{ flex: 1, backgroundColor: 'rgba(15,23,42,0.58)', justifyContent: 'center', padding: 20 }}>
           <Card style={{ padding: 18 }}>
