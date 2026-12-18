@@ -269,7 +269,7 @@ function Loans({ data, setData, balances, notify, confirm, onBack, personal = fa
       const title = personal ? 'گزارش قرض و طلب شخصی مدیر' : 'گزارش قرض و طلب پارکینگ';
       const html = '<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>'+esc(title)+'</title><style>'+
         '@page{size:A5 portrait;margin:7mm 6mm 13mm}*{box-sizing:border-box}body{font-family:"B Nazanin","Nazanin",Tahoma,Arial,sans-serif;color:#172033;font-size:14px;margin:0}'+
-        'header{background:#e5e7eb;color:#111827;text-align:right;padding:9px 14px}h2{margin:3px 0;font-size:21px;color:#000;font-weight:900}.report-info{font-size:13px;line-height:1.6;color:#111827}'+
+        'header{background:#e5e7eb;color:#111827;text-align:right;padding:9px 14px}h2{margin:3px 0;font-size:21px;color:#000;font-weight:900;text-align:center}.report-info{font-size:13px;line-height:1.6;color:#111827}'+
         'table{width:100%;border-collapse:collapse;margin-top:9px;table-layout:fixed}thead{display:table-header-group}tr{break-inside:avoid;page-break-inside:avoid}'+
         'th,td{border:1px solid #aeb8c5;padding:5px 5px;text-align:right;vertical-align:middle;line-height:1.3;font-size:13px;direction:rtl;unicode-bidi:plaintext;white-space:normal;overflow-wrap:anywhere;word-break:normal}'+
         'th{background:#d1d5db;color:#111827;font-weight:900;line-height:1.25}'+
