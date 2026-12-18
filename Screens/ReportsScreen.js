@@ -69,7 +69,7 @@ function Reports({ data, balances, notify, onBack }) {
   const exportPdf = async () => {
     setBusy(true);
     try {
-      const html = buildHtml({ data, report, label, cur: curValid, balances, cn });
+      const html = buildHtml({ data, report, label, searchTerm: searchText.trim(), cur: curValid, balances, cn });
       if (Platform.OS === 'web') {
         const printWindow = window.open('', '_blank');
         if (!printWindow) throw new Error('مرورگر پنجرهٔ چاپ را مسدود کرد؛ اجازهٔ بازشدن پنجرهٔ جدید را فعال کنید.');
