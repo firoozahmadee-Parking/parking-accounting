@@ -30,14 +30,9 @@ function Transactions({ data, sorted, onEdit, onDelete, initialFilter = 'all', o
   const [pdfActionsVisible, setPdfActionsVisible] = useState(false);
   const [pdfPreviewVisible, setPdfPreviewVisible] = useState(false);
   const pageSize = 15;
-  const openPrintableReport = (reportHtml) => {
-    if (Platform.OS !== 'web') return false;
+  const openPrintableReport = (reportHtml, printWindow) => {
+    if (Platform.OS !== 'web' || !printWindow) return false;
     try {
-      const printWindow = window.open('', '_blank');
-      if (!printWindow) {
-        if (notify) notify('مرورگر پنجره گزارش را مسدود کرد؛ اجازه بازشدن پنجره جدید را بدهید و دوباره تلاش کنید.', 'error');
-        return false;
-      }
 
       // Mobile Chrome may ignore window.print() when it is called automatically.
       // Add a visible user-activated print button to the report tab instead.
@@ -98,6 +93,20 @@ function Transactions({ data, sorted, onEdit, onDelete, initialFilter = 'all', o
     }
   };
   const exportPdf = async () => {
+    // Open the tab immediately inside the user's tap so mobile browsers do not block it.
+    let printWindow = null;
+    if (Platform.OS === 'web') {
+      try {
+        printWindow = window.open('', '_blank');
+        if (!printWindow) {
+          if (notify) notify('مرورگر بازشدن صفحه گزارش را مسدود کرد؛ اجازه بازشدن پنجره را بدهید و دوباره بزنید.', 'error');
+          return;
+        }
+      } catch (e) {
+        if (notify) notify('بازکردن صفحه گزارش ممکن نشد: ' + (e.message || 'خطا'), 'error');
+        return;
+      }
+    }
     try {
       const exportRows = reportRowsFiltered;
       const rows = exportRows.map((tx, index) => {
@@ -118,8 +127,8 @@ function Transactions({ data, sorted, onEdit, onDelete, initialFilter = 'all', o
       const totals = '<tr>' + summaryItems.map((item) => '<td style="background:' + item[2] + ';font-weight:700;text-align:center">' + item[0] + '</td>').join('') + '</tr><tr>' + summaryItems.map((item) => '<td style="background:' + item[2] + ';font-size:14px;font-weight:900;text-align:center;white-space:nowrap">' + fmt(item[1]) + ' ' + cur + '</td>').join('') + '</tr>';
       const html = '<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><title>' + title + '</title><style>@page{size:A4 portrait;margin:5mm 5mm 8mm}*{box-sizing:border-box}body{font-family:"B Nazanin","Nazanin",Tahoma,Arial,sans-serif;color:#172033;font-size:14px}header{background:#174b98;color:white;text-align:center;padding:8px;border-radius:10px;direction:rtl;unicode-bidi:plaintext}h2{margin:5px 0;font-size:20px;direction:rtl;unicode-bidi:plaintext;text-align:center}table{width:100%;border-collapse:collapse;margin-top:6px;table-layout:fixed}thead{display:table-header-group}tr{break-inside:avoid;page-break-inside:avoid}.page-break-after{break-after:page;page-break-after:always}th{background:#1d4ed8;color:white;font-size:14px;padding:2px 4px;line-height:1.15}td,th{border:1px solid #ccd5e1;padding:2px 4px;text-align:right;vertical-align:middle;line-height:1.15;font-size:14px;direction:rtl;unicode-bidi:plaintext;overflow:hidden}th:nth-child(1),td:nth-child(1){width:14%;white-space:nowrap}th:nth-child(2),td:nth-child(2){width:16%;white-space:normal;direction:ltr;text-align:center;overflow-wrap:normal;word-break:keep-all}th:nth-child(3),td:nth-child(3){width:18%;white-space:normal;word-break:normal;overflow-wrap:normal}th:nth-child(4),td:nth-child(4){width:20%;white-space:normal;word-break:normal;overflow-wrap:normal}th:nth-child(5),td.details{width:32%;white-space:normal;overflow-wrap:anywhere;word-break:normal}td:not(.details){overflow-wrap:normal;word-break:keep-all}tr:nth-child(even){background:#f1f6fc}.summary{margin-top:18px;table-layout:fixed;width:100%;border-collapse:separate;border-spacing:3px}.summary th{background:#e8eef7;color:#24344d;text-align:center;font-size:14px;padding:6px 4px;line-height:1.35}.summary td{width:20%!important;padding:6px 4px!important;text-align:center!important;vertical-align:middle!important;border:1px solid #dce4ef!important;border-radius:5px;font-size:14px!important;line-height:1.2!important}.report-date{text-align:center;margin-top:16px;color:#526078;font-size:14px}.page-footer{position:fixed;bottom:-12mm;left:0;right:0;text-align:center;color:#526078;font-size:14px}.page-footer:after{content:"صفحه " counter(page) " از " counter(pages)}</style></head><body><header><div>بسم الله الرحمن الرحیم</div><h2>' + title + '</h2></header><table><thead><tr><th colspan="5" style="background:#eef3fa;color:#24344d;text-align:right;font-size:14px;line-height:1.2;padding:3px 5px">بازه گزارش: ' + title + ' | تعداد معاملات: ' + toFa(exportRows.length) + ' | تاریخ گزارش‌گیری: ' + longDate(todayJ()) + '</th></tr><tr><th>تاریخ</th><th>مقدار پول</th><th>نوع انتقال</th><th>موضوع انتقال</th><th>توضیحات</th></tr></thead><tbody>' + rows + '</tbody></table><table class="summary"><thead><tr><th colspan="5">خلاصه مجموع معاملات</th></tr></thead><tbody>' + totals + '</tbody></table><div class="report-date">تاریخ گزارش‌گیری: ' + longDate(todayJ()) + '</div><div class="page-footer"></div></body></html>';
       if (Platform.OS === 'web') {
-        const opened = openPrintableReport(html);
-        if (!opened) return;
+        const opened = openPrintableReport(html, printWindow);
+        if (!opened) { try { printWindow.close(); } catch (_) {} return; }
       } else {
         const file = await Print.printToFileAsync({ html });
         if (await Sharing.isAvailableAsync()) {
@@ -128,7 +137,10 @@ function Transactions({ data, sorted, onEdit, onDelete, initialFilter = 'all', o
           notify('فایل PDF ساخته شد، اما امکان بازکردن گزینه ذخیره در این دستگاه موجود نیست.', 'error');
         }
       }
-    } catch (e) { if (notify) notify('ساخت گزارش PDF ناموفق بود: ' + (e.message || 'خطا'), 'error'); }
+    } catch (e) {
+      if (printWindow && !printWindow.closed) { try { printWindow.close(); } catch (_) {} }
+      if (notify) notify('ساخت گزارش PDF ناموفق بود: ' + (e.message || 'خطا'), 'error');
+    }
   };
 
 
