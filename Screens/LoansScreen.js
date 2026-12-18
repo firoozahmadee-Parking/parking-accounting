@@ -249,7 +249,7 @@ function Loans({ data, setData, balances, notify, onBack, personal = false }) {
     <Field label="تاریخ ثبت (روز/ماه/سال)"><Input value={toFa(date)} onChangeText={(v)=>setDate(toEn(v))} keyboardType="numbers-and-punctuation" placeholder="روز/ماه/سال"/></Field>
     {!personal ? <Field label={editing.kind === 'given' ? 'حسابی که پول از آن پرداخت شد' : 'حسابی که پول به آن دریافت شد'}><Chips options={ACC_OPTS} value={account} onChange={setAccount}/></Field> : null}
     <Field label="توضیحات (اختیاری)"><Input value={note} onChangeText={setNote} multiline placeholder="توضیحات معامله"/></Field>
-  </Card><Btn label="ذخیره قرض" icon="checkmark-circle" onPress={saveLoan} style={{marginTop:14,paddingVertical:14}}/></ScrollView></View>;
+  </Card><Btn label="ذخیره قرض" icon="checkmark-circle" onPress={saveLoan} style={{marginTop:14,paddingVertical:14}}/>{editing && editing.id && editing.kind === "given" ? <Btn label="ثبت قرض جدید برای همین شخص" icon="add-circle-outline" color={C.green} outline onPress={()=>startAdd("given",name.trim())} style={{marginTop:10,paddingVertical:13}}/> : null}</ScrollView></View>;
   if (mode === 'detail') {
     const customerLoans = loanData.filter((x) => String(x.name || '').trim().toLowerCase() === selectedCustomer.trim().toLowerCase());
     const customerGiven = customerLoans.filter((x) => x.kind === 'given').reduce((s,x)=>s+remaining(x),0);
