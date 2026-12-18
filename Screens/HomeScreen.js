@@ -5,7 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { C, ROW, fmt, toFa, todayJ, longDate, useCur } from '../constants';
 import { T, Card, Empty, SectionTitle, TxItem } from '../components';
 
-function Home({ data, balances, sorted, onAdd, onEdit, onDelete, setTab, onMenuSelect, language, onLanguageChange, appTitle = 'حسابداری پارکینگ', homeBackground = '', theme = 'blue', isDark = false, iconStyle = 'classic', profile = { name: 'مدیر پارکینگ', photo: '', note: '' }, managementMenuSignal = 0, homeTabSignal = 0, onManagementMenuOpened }) {
+function Home({ data, balances, sorted, onAdd, onEdit, onDelete, setTab, onMenuSelect, language, onLanguageChange, appTitle = 'حسابداری پارکینگ', homeSubtitle = 'سامانه مدیریت حساب‌ها', homeBackground = '', theme = 'blue', isDark = false, iconStyle = 'classic', profile = { name: 'مدیر پارکینگ', photo: '', note: '' }, managementMenuSignal = 0, homeTabSignal = 0, onManagementMenuOpened }) {
   const cn = useCur();
   const insets = useSafeAreaInsets();
   const [menuOpen, setMenuOpen] = useState(false);
@@ -89,7 +89,7 @@ function Home({ data, balances, sorted, onAdd, onEdit, onDelete, setTab, onMenuS
           <View style={{ alignItems: 'center', justifyContent: 'center', paddingTop: 1, paddingBottom: 1 }}>
             <View style={{ width: 46, height: 3, borderRadius: 3, backgroundColor: '#E7C46F', marginBottom: 9 }} />
             <T numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.72} style={{ color: '#FFFFFF', fontSize: 23, fontWeight: '900', textAlign: 'center', textShadowColor: 'rgba(0,0,0,0.88)', textShadowOffset: { width: 0, height: 2 }, textShadowRadius: 7 }}>{appTitle || 'حسابداری پارکینگ'}</T>
-            <T numberOfLines={2} style={{ color: '#D9EAF8', fontSize: 12, fontWeight: '700', textAlign: 'center', marginTop: 6, lineHeight: 20, textShadowColor: 'rgba(0,0,0,0.88)', textShadowOffset: { width: 0, height: 1 }, textShadowRadius: 6 }}>سامانه مدیریت حساب‌ها</T>
+            {homeSubtitle ? <T numberOfLines={2} style={{ color: '#D9EAF8', fontSize: 12, fontWeight: '700', textAlign: 'center', marginTop: 6, lineHeight: 20, textShadowColor: 'rgba(0,0,0,0.88)', textShadowOffset: { width: 0, height: 1 }, textShadowRadius: 6 }}>{homeSubtitle}</T> : null}
           </View>
           <View style={{ flexDirection: 'row-reverse', alignItems: 'center', justifyContent: 'space-between', marginTop: 4 }}>
             <TouchableOpacity onPress={() => setTab('set')} activeOpacity={0.85} accessibilityRole="button" accessibilityLabel="نمایه استفاده‌کننده" style={{ flexDirection: 'row-reverse', alignItems: 'center', gap: 8, maxWidth: '58%', backgroundColor: 'transparent', borderWidth: 0, paddingVertical: 2, paddingHorizontal: 0, elevation: 0 }}>
