@@ -173,9 +173,8 @@ function ManagerLedger({ data, setData, notify, confirm, onBack, profile, onOpen
               </View>
               <Ionicons name="chevron-back" size={18} color={C.primary}/>
             </TouchableOpacity>
-            <View style={{flexDirection:ROW,justifyContent:'space-between',alignItems:'center',marginTop:18,marginBottom:8}}>
+            <View style={{flexDirection:ROW,justifyContent:'flex-start',alignItems:'center',marginTop:18,marginBottom:8}}>
               <T style={{fontSize:16,fontWeight:'900'}}>ثبت‌های شخصی</T>
-              <TouchableOpacity onPress={()=>setView('report')} style={{flexDirection:ROW,alignItems:'center',gap:5}}><Ionicons name="bar-chart-outline" size={18} color={C.primary}/><T style={{color:C.primary,fontWeight:'800',fontSize:12}}>گزارش‌گیری</T></TouchableOpacity>
             </View>
             <View style={{marginBottom:10}}><Chips options={[{v:'all',l:'همه'},{v:'income',l:'درآمدها'},{v:'expense',l:'مصارف'}]} value={filter} onChange={setFilter}/></View>
             {entries.filter(x=>filter==='all'||x.type===filter).length ? entries.filter(x=>filter==='all'||x.type===filter).map(x=><LedgerRow key={x.id} item={x} cn={cn} onEdit={startEdit} onDelete={remove}/>) : <Empty icon="wallet-outline" text="هنوز درآمد یا مصرف شخصی ثبت نشده است."/>}
