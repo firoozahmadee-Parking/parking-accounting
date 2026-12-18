@@ -88,19 +88,19 @@ function Reports({ data, balances, notify, onBack }) {
       <View style={[S.pageHead, { paddingTop: insets.top + 7, paddingBottom: 13, gap: 0 }]}>
         <T style={{ color: '#FFFFFF', fontSize: 15, fontWeight: '900', textAlign: 'center', alignSelf: 'center', marginBottom: 9, textShadowColor: 'rgba(0,0,0,0.75)', textShadowOffset: { width: 1, height: 2 }, textShadowRadius: 4 }}>بسم الله الرحمن الرحیم</T>
         <View style={{ flexDirection: ROW, alignItems: 'center', justifyContent: 'space-between', minHeight: 76 }}>
-          <View style={{ alignItems: 'center', justifyContent: 'center', gap: 5, minWidth: 112 }}>
-            <TouchableOpacity onPress={exportPdf} disabled={busy || customErr} activeOpacity={0.75} style={{ flexDirection: ROW, alignItems: 'center', justifyContent: 'center', gap: 6, paddingVertical: 5, paddingHorizontal: 7, backgroundColor: 'transparent', opacity: busy || customErr ? 0.55 : 1 }}>
-              <Ionicons name="document-text-outline" size={19} color="#FFFFFF" style={{ textShadowColor: '#000', textShadowOffset: { width: 1, height: 1 }, textShadowRadius: 4 }} />
-              <T style={{ color: '#FFFFFF', fontSize: 11.5, fontWeight: '900', textShadowColor: '#000', textShadowOffset: { width: 1, height: 1 }, textShadowRadius: 4 }}>{busy ? 'در حال آماده‌سازی...' : 'دریافت گزارش PDF'}</T>
-            </TouchableOpacity>
-            <TouchableOpacity onPress={onBack} activeOpacity={0.75} style={{ flexDirection: ROW, alignItems: 'center', justifyContent: 'center', gap: 6, paddingVertical: 5, paddingHorizontal: 7, backgroundColor: 'transparent' }}>
-              <Ionicons name="arrow-forward-circle-outline" size={19} color="#FFFFFF" style={{ textShadowColor: '#000', textShadowOffset: { width: 1, height: 1 }, textShadowRadius: 4 }} />
-              <T style={{ color: '#FFFFFF', fontSize: 11.5, fontWeight: '900', textShadowColor: '#000', textShadowOffset: { width: 1, height: 1 }, textShadowRadius: 4 }}>بازگشت</T>
-            </TouchableOpacity>
+          <View style={{ flex: 1, alignItems: 'flex-end', justifyContent: 'center', paddingRight: 8, paddingLeft: 12 }}>
+            <T style={{ color: '#FFFFFF', fontSize: 19, lineHeight: 27, fontWeight: '900', textShadowColor: 'rgba(0,0,0,0.85)', textShadowOffset: { width: 1, height: 2 }, textShadowRadius: 4 }}>گزارش‌گیری</T>
+            <T numberOfLines={2} style={{ color: '#FFFFFF', fontSize: 11, marginTop: 3, textAlign: 'right', textShadowColor: 'rgba(0,0,0,0.9)', textShadowOffset: { width: 1, height: 1 }, textShadowRadius: 4 }}>{label}</T>
           </View>
-          <View style={{ flex: 1, alignItems: 'flex-end', justifyContent: 'center', paddingLeft: 5 }}>
-            <T style={{ color: '#FFFFFF', fontSize: 18, lineHeight: 25, fontWeight: '900', textShadowColor: 'rgba(0,0,0,0.8)', textShadowOffset: { width: 1, height: 2 }, textShadowRadius: 4 }}>گزارش‌گیری</T>
-            <T numberOfLines={2} style={{ color: '#FFFFFF', fontSize: 11, marginTop: 3, textAlign: 'right', textShadowColor: 'rgba(0,0,0,0.85)', textShadowOffset: { width: 1, height: 1 }, textShadowRadius: 4 }}>{label}</T>
+          <View style={{ alignItems: 'flex-start', justifyContent: 'center', gap: 3, minWidth: 132, paddingLeft: 5 }}>
+            <TouchableOpacity onPress={exportPdf} disabled={busy || customErr} activeOpacity={0.75} style={{ flexDirection: ROW, alignItems: 'center', justifyContent: 'center', gap: 7, minWidth: 126, paddingVertical: 7, paddingHorizontal: 9, borderRadius: 10, backgroundColor: 'rgba(255,255,255,0.13)', opacity: busy || customErr ? 0.55 : 1 }}>
+              <Ionicons name="document-text-outline" size={18} color="#FFFFFF" style={{ textShadowColor: '#000', textShadowOffset: { width: 1, height: 1 }, textShadowRadius: 3 }} />
+              <T style={{ color: '#FFFFFF', fontSize: 11.5, fontWeight: '900', textShadowColor: '#000', textShadowOffset: { width: 1, height: 1 }, textShadowRadius: 3 }}>{busy ? 'در حال آماده‌سازی...' : 'دریافت گزارش PDF'}</T>
+            </TouchableOpacity>
+            <TouchableOpacity onPress={onBack} activeOpacity={0.75} style={{ flexDirection: ROW, alignItems: 'center', justifyContent: 'center', gap: 7, minWidth: 126, paddingVertical: 7, paddingHorizontal: 9, borderRadius: 10, backgroundColor: 'rgba(255,255,255,0.13)' }}>
+              <Ionicons name="arrow-forward-circle-outline" size={18} color="#FFFFFF" style={{ textShadowColor: '#000', textShadowOffset: { width: 1, height: 1 }, textShadowRadius: 3 }} />
+              <T style={{ color: '#FFFFFF', fontSize: 11.5, fontWeight: '900', textShadowColor: '#000', textShadowOffset: { width: 1, height: 1 }, textShadowRadius: 3 }}>بازگشت</T>
+            </TouchableOpacity>
           </View>
         </View>
       </View>
