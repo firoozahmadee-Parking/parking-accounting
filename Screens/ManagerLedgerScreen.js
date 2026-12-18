@@ -34,7 +34,7 @@ function ManagerLedger({ data, setData, notify, confirm, onBack, profile, onOpen
     const a = parseNum(amount), d = parseJ(date);
     if (!Number.isFinite(a) || a <= 0 || Math.floor(a) !== a) { notify('مقدار پول را به‌صورت عدد صحیح و معتبر وارد کنید.', 'error'); return; }
     if (!note.trim()) { notify(kind === 'income' ? 'توضیحات درآمد را وارد کنید.' : 'توضیحات مصرف را وارد کنید.', 'error'); return; }
-    if (!d) { notify('تاریخ را به قالب روز/ماه/سال وارد کنید.', 'error'); return; }
+    if (!d) { notify('تاریخ را به قالب سال/ماه/روز وارد کنید.', 'error'); return; }
     const item = { id: editing ? editing.id : uid(), type: kind, amount: a, note: note.trim(), date: d, createdAt: editing ? (editing.createdAt || Date.now()) : Date.now() };
     setData(prev => ({...prev, managerEntries: editing ? (prev.managerEntries || []).map(x => x.id === editing.id ? item : x) : [item, ...(prev.managerEntries || [])]}));
     notify(editing ? 'ثبت شخصی ویرایش شد.' : (kind === 'income' ? 'درآمد شخصی ثبت شد.' : 'مصرف شخصی ثبت شد.'));
@@ -86,7 +86,7 @@ function ManagerLedger({ data, setData, notify, confirm, onBack, profile, onOpen
             <T style={{fontSize:17,fontWeight:'900',marginBottom:14,color:kind==='income'?C.green:C.red}}>{kind==='income'?'ثبت درآمد شخصی':'ثبت مصرف شخصی'}</T>
             <Field label="مقدار پول"><Input value={toFa(amount)} onChangeText={v=>setAmount(toEn(v).replace(/[^0-9]/g,''))} keyboardType="numeric" placeholder="مقدار پول را وارد کنید"/></Field>
             <Field label={kind==='income'?'توضیحات (درآمد از بابت)':'توضیحات (مصرف بابت)'}><Input value={note} onChangeText={setNote} placeholder={kind==='income'?'درآمد از بابت چه چیزی است؟':'مصرف بابت چه چیزی است؟'} multiline/></Field>
-            <Field label="تاریخ"><Input value={toFa(date)} onChangeText={v=>setDate(toEn(v))} placeholder="روز/ماه/سال" keyboardType="numbers-and-punctuation" style={{textAlign:'center'}}/></Field>
+            <Field label="تاریخ"><Input value={toFa(date)} onChangeText={v=>setDate(toEn(v))} placeholder="سال/ماه/روز" keyboardType="numbers-and-punctuation" style={{textAlign:'center'}}/></Field>
             <View style={{flexDirection:ROW,gap:10,marginTop:4}}>
               <Btn label={editing?'ذخیره تغییرات':'ثبت'} icon="checkmark" onPress={save} style={{flex:1}}/>
               <Btn label="انصراف" outline color={C.muted} onPress={()=>{resetForm();setView('list');}} style={{flex:1}}/>
@@ -96,7 +96,7 @@ function ManagerLedger({ data, setData, notify, confirm, onBack, profile, onOpen
           <>
             <Card style={{padding:14}}>
               <Field label="بازه گزارش"><Chips options={PERIODS} value={period} onChange={setPeriod}/></Field>
-              {period==='custom' ? <View style={{flexDirection:ROW,gap:10}}><View style={{flex:1}}><Field label="از تاریخ"><Input value={toFa(cf)} onChangeText={v=>setCf(toEn(v))} placeholder="روز/ماه/سال" style={{textAlign:'center'}}/></Field></View><View style={{flex:1}}><Field label="تا تاریخ"><Input value={toFa(ct)} onChangeText={v=>setCt(toEn(v))} placeholder="روز/ماه/سال" style={{textAlign:'center'}}/></Field></View></View> : null}
+              {period==='custom' ? <View style={{flexDirection:ROW,gap:10}}><View style={{flex:1}}><Field label="از تاریخ"><Input value={toFa(cf)} onChangeText={v=>setCf(toEn(v))} placeholder="سال/ماه/روز" style={{textAlign:'center'}}/></Field></View><View style={{flex:1}}><Field label="تا تاریخ"><Input value={toFa(ct)} onChangeText={v=>setCt(toEn(v))} placeholder="سال/ماه/روز" style={{textAlign:'center'}}/></Field></View></View> : null}
               {customErr ? <T style={{color:C.red,fontSize:12,marginBottom:8}}>تاریخ شروع و پایان را درست وارد کنید.</T> : null}
               <Field label="جستجو در توضیحات"><View style={S.searchBox}><Ionicons name="search" size={18} color={C.muted}/><TextInput value={toFa(query)} onChangeText={v=>setQuery(toEn(v))} placeholder="جستجو..." placeholderTextColor="#94A3B8" style={{flex:1,textAlign:'right',color:C.text,paddingVertical:8}}/>{query?<TouchableOpacity onPress={()=>setQuery('')}><Ionicons name="close-circle" size={18} color={C.muted}/></TouchableOpacity>:null}</View></Field>
               <Field label="نوع ثبت"><Chips options={[{v:'all',l:'همه'},{v:'income',l:'درآمدها'},{v:'expense',l:'مصارف'}]} value={filter} onChange={setFilter}/></Field>
