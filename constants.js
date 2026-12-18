@@ -433,7 +433,8 @@ function buildHtml({ data, report, label, searchTerm = '', cur, balances, cn }) 
   const searchSummary = searchMode ? `
 <h2>مجموع معاملات مربوط به «${esc(searchTerm)}»</h2>
 <table><thead><tr><th>شرح معاملات پیدا شده</th><th>مجموع</th></tr></thead><tbody>${searchTotalRows}
-<tr class="total"><td>تعداد کل معاملات پیدا شده</td><td class="n">${toFa(totalTransactions)} مورد</td></tr>
+<tr class="total"><td>مجموع گردش معاملات به ${esc(cn(cur))}</td><td class="n">${fmt(totalTurnover + report.openingTotal)} ${esc(cn(cur))}</td></tr>
+<tr><td>تعداد کل معاملات پیدا شده</td><td class="n">${toFa(totalTransactions)} مورد</td></tr>
 </tbody></table>` : `
 ${searchSummary}`;
   return `<!DOCTYPE html><html dir="rtl" lang="fa"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><title>${esc(reportTitle)}</title>
