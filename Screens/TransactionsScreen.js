@@ -100,10 +100,10 @@ function Transactions({ data, sorted, onEdit, onDelete, initialFilter = 'all', o
   const exportPdf = async () => {
     try {
       const exportRows = reportRowsFiltered;
-      const rows = exportRows.map((tx, index) => {
+      const rows = exportRows.map((tx) => {
         const type = tx.type === 'income' ? 'درآمد' : tx.type === 'expense' ? 'مصارف' : (tx.account === 'cash' ? 'پرداخت به صرافی' : 'دریافت از صرافی');
         const topic = tx.type === 'transfer' ? 'انتقال بین صندوق و صرافی' : (tx.category || (tx.type === 'income' ? 'درآمد' : 'مصرف'));
-        return '<tr' + (((index + 1) % 30 === 0 && index < exportRows.length - 1) ? ' class="page-break-after"' : '') + '><td>' + faDate(tx.date) + '</td><td>' + esc(fmt(tx.amount) + ' ' + cn(tx.currency || 'AFN')) + '</td><td>' + esc(type) + '</td><td>' + esc(topic) + '</td><td class="details">' + esc(tx.note || '—') + '</td></tr>';
+        return '<tr><td>' + faDate(tx.date) + '</td><td>' + esc(fmt(tx.amount) + ' ' + cn(tx.currency || 'AFN')) + '</td><td>' + esc(type) + '</td><td>' + esc(topic) + '</td><td class="details">' + esc(tx.note || '—') + '</td></tr>';
       }).join('');
       const title = reportPeriodTitle;
       const fileName = reportFileName;
@@ -116,17 +116,54 @@ function Transactions({ data, sorted, onEdit, onDelete, initialFilter = 'all', o
         ['موجودی صرافی', reportTotals.exchangeBalance, '#eaf3ff'],
       ];
       const totals = '<tr>' + summaryItems.map((item) => '<td style="background:' + item[2] + ';font-weight:700;text-align:center">' + item[0] + '</td>').join('') + '</tr><tr>' + summaryItems.map((item) => '<td style="background:' + item[2] + ';font-size:14px;font-weight:900;text-align:center;white-space:nowrap">' + fmt(item[1]) + ' ' + cur + '</td>').join('') + '</tr>';
-      const html = '<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><title>' + title + '</title><style>@page{size:A4 portrait;margin:5mm 5mm 8mm}*{box-sizing:border-box}body{font-family:"B Nazanin","Nazanin",Tahoma,Arial,sans-serif;color:#172033;font-size:14px}header{background:#174b98;color:white;text-align:center;padding:8px;border-radius:10px;direction:rtl;unicode-bidi:plaintext}h2{margin:5px 0;font-size:20px;direction:rtl;unicode-bidi:plaintext;text-align:center}table{width:100%;border-collapse:collapse;margin-top:6px;table-layout:fixed}thead{display:table-header-group}tr{break-inside:avoid;page-break-inside:avoid}.page-break-after{break-after:page;page-break-after:always}th{background:#1d4ed8;color:white;font-size:14px;padding:2px 4px;line-height:1.15}td,th{border:1px solid #ccd5e1;padding:2px 4px;text-align:right;vertical-align:middle;line-height:1.15;font-size:14px;direction:rtl;unicode-bidi:plaintext;overflow:hidden}th:nth-child(1),td:nth-child(1){width:14%;white-space:nowrap}th:nth-child(2),td:nth-child(2){width:16%;white-space:normal;direction:ltr;text-align:center;overflow-wrap:normal;word-break:keep-all}th:nth-child(3),td:nth-child(3){width:18%;white-space:normal;word-break:normal;overflow-wrap:normal}th:nth-child(4),td:nth-child(4){width:20%;white-space:normal;word-break:normal;overflow-wrap:normal}th:nth-child(5),td.details{width:32%;white-space:normal;overflow-wrap:anywhere;word-break:normal}td:not(.details){overflow-wrap:normal;word-break:keep-all}tr:nth-child(even){background:#f1f6fc}.summary{margin-top:18px;table-layout:fixed;width:100%;border-collapse:separate;border-spacing:3px}.summary th{background:#e8eef7;color:#24344d;text-align:center;font-size:14px;padding:6px 4px;line-height:1.35}.summary td{width:20%!important;padding:6px 4px!important;text-align:center!important;vertical-align:middle!important;border:1px solid #dce4ef!important;border-radius:5px;font-size:14px!important;line-height:1.2!important}.report-date{text-align:center;margin-top:16px;color:#526078;font-size:14px}.page-footer{position:fixed;bottom:-12mm;left:0;right:0;text-align:center;color:#526078;font-size:14px}.page-footer:after{content:"صفحه " counter(page) " از " counter(pages)}</style></head><body><header><div>بسم الله الرحمن الرحیم</div><h2>' + title + '</h2></header><table><thead><tr><th colspan="5" style="background:#eef3fa;color:#24344d;text-align:right;font-size:14px;line-height:1.2;padding:3px 5px">بازه گزارش: ' + title + ' | تعداد معاملات: ' + toFa(exportRows.length) + ' | تاریخ گزارش‌گیری: ' + longDate(todayJ()) + '</th></tr><tr><th>تاریخ</th><th>مقدار پول</th><th>نوع انتقال</th><th>موضوع انتقال</th><th>توضیحات</th></tr></thead><tbody>' + rows + '</tbody></table><table class="summary"><thead><tr><th colspan="5">خلاصه مجموع معاملات</th></tr></thead><tbody>' + totals + '</tbody></table><div class="report-date">تاریخ گزارش‌گیری: ' + longDate(todayJ()) + '</div><div class="page-footer"></div></body></html>';
+      const html = '<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><title>' + title + '</title><style>@page{size:A4 portrait;margin:12mm 9mm 18mm}*{box-sizing:border-box}body{font-family:Tahoma,Arial,sans-serif;color:#172033;font-size:14px}header{background:#174b98;color:white;text-align:center;padding:18px;border-radius:10px;direction:rtl;unicode-bidi:plaintext}h2{margin:8px 0;font-size:22px;direction:rtl;unicode-bidi:plaintext;text-align:center}table{width:100%;border-collapse:collapse;margin-top:16px;table-layout:fixed}thead{display:table-header-group}tr{break-inside:avoid;page-break-inside:avoid}th{background:#1d4ed8;color:white;font-size:11px}td,th{border:1px solid #ccd5e1;padding:6px 4px;text-align:right;vertical-align:middle;line-height:1.55;font-size:11px;direction:rtl;unicode-bidi:plaintext;overflow:hidden}th:nth-child(1),td:nth-child(1){width:14%;white-space:nowrap}th:nth-child(2),td:nth-child(2){width:16%;white-space:normal;direction:ltr;text-align:center;overflow-wrap:normal;word-break:keep-all}th:nth-child(3),td:nth-child(3){width:18%;white-space:normal;word-break:normal;overflow-wrap:normal}th:nth-child(4),td:nth-child(4){width:20%;white-space:normal;word-break:normal;overflow-wrap:normal}th:nth-child(5),td.details{width:32%;white-space:normal;overflow-wrap:anywhere;word-break:normal}td:not(.details){overflow-wrap:normal;word-break:keep-all}tr:nth-child(even){background:#f1f6fc}.summary{margin-top:18px;table-layout:fixed;width:100%;border-collapse:separate;border-spacing:3px}.summary th{background:#e8eef7;color:#24344d;text-align:center;font-size:14px;padding:10px 5px}.summary td{width:20%!important;padding:12px 5px!important;text-align:center!important;vertical-align:middle!important;border:1px solid #dce4ef!important;border-radius:5px;font-size:14px!important;line-height:1.7!important}.report-date{text-align:center;margin-top:16px;color:#526078;font-size:14px}.page-footer{position:fixed;bottom:-12mm;left:0;right:0;text-align:center;color:#526078;font-size:14px}.page-footer:after{content:"صفحه " counter(page) " از " counter(pages)}</style></head><body><header><div>بسم الله الرحمن الرحیم</div><h2>' + title + '</h2></header><p>تعداد معاملات: ' + toFa(exportRows.length) + '</p><table><thead><tr><th>تاریخ</th><th>مقدار پول</th><th>نوع انتقال</th><th>موضوع انتقال</th><th>توضیحات</th></tr></thead><tbody>' + rows + '</tbody></table><table class="summary"><thead><tr><th colspan="5">خلاصه مجموع معاملات</th></tr></thead><tbody>' + totals + '</tbody></table><div class="report-date">تاریخ گزارش‌گیری: ' + longDate(todayJ()) + '</div><div class="page-footer"></div></body></html>';
       if (Platform.OS === 'web') {
-        const opened = openPrintableReport(html);
-        if (!opened) return;
+        // html2pdf must receive the document BODY, not a nested <html><head><body> tree.
+        const parsed = new DOMParser().parseFromString(html, 'text/html');
+        const reportNode = document.createElement('div');
+        reportNode.dir = 'rtl';
+        // Keep the report inside the visible viewport: html2canvas can capture
+        // an off-screen fixed node as a blank canvas on mobile browsers.
+        reportNode.style.position = 'fixed';
+        reportNode.style.left = '0';
+        reportNode.style.top = '0';
+        reportNode.style.width = '794px';
+        reportNode.style.minHeight = '1123px';
+        reportNode.style.opacity = '1';
+        reportNode.style.pointerEvents = 'none';
+        reportNode.style.zIndex = '99999';
+        reportNode.style.backgroundColor = '#ffffff';
+        Array.from(parsed.head.querySelectorAll('style')).forEach((style) => {
+          reportNode.appendChild(style.cloneNode(true));
+        });
+        Array.from(parsed.body.childNodes).forEach((node) => {
+          reportNode.appendChild(node.cloneNode(true));
+        });
+        document.body.appendChild(reportNode);
+        try {
+          await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+          const pdfBlob = await html2pdf()
+            .set({
+              margin: [10, 9, 12, 9],
+              image: { type: 'jpeg', quality: 0.98 },
+              html2canvas: { scale: 2, useCORS: true, backgroundColor: '#ffffff', logging: false, windowWidth: 794, windowHeight: 1123, scrollX: 0, scrollY: 0 },
+              jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
+              pagebreak: { mode: ['css', 'legacy'] },
+            })
+            .from(reportNode)
+            .toPdf()
+            .get('pdf')
+            .then((pdf) => pdf.output('blob'));
+          if (!pdfBlob || pdfBlob.size < 1000) throw new Error('فایل PDF خالی ساخته شد؛ لطفاً دوباره تلاش کنید.');
+          setPendingPdf({ blob: pdfBlob, title, fileName, html });
+          setPdfActionsVisible(true);
+        } finally {
+          document.body.removeChild(reportNode);
+        }
       } else {
         const file = await Print.printToFileAsync({ html });
-        if (await Sharing.isAvailableAsync()) {
-          await Sharing.shareAsync(file.uri, { mimeType: 'application/pdf', UTI: 'com.adobe.pdf', dialogTitle: 'ذخیره گزارش PDF' });
-        } else if (notify) {
-          notify('فایل PDF ساخته شد، اما امکان بازکردن گزینه ذخیره در این دستگاه موجود نیست.', 'error');
-        }
+        setPendingPdf({ uri: file.uri, title, fileName, html });
+        setPdfActionsVisible(true);
       }
     } catch (e) { if (notify) notify('ساخت گزارش PDF ناموفق بود: ' + (e.message || 'خطا'), 'error'); }
   };
@@ -136,25 +173,19 @@ function Transactions({ data, sorted, onEdit, onDelete, initialFilter = 'all', o
   const savePreviewPdf = async () => {
     if (!pendingPdf) return;
     try {
-      if (Platform.OS === 'web' && pendingPdf.blob) {
-        const pdfBlob = pendingPdf.blob;
-        if (!(pdfBlob instanceof Blob) || pdfBlob.size < 1000) {
-          throw new Error('فایل PDF معتبر یا کامل نیست؛ گزارش را دوباره بسازید.');
-        }
-        const fileName = (pendingPdf.fileName || 'parking-report').replace(/\.pdf$/i, '') + '.pdf';
-        const url = URL.createObjectURL(pdfBlob);
-        const link = document.createElement('a');
-        link.href = url;
-        link.download = fileName;
-        link.type = 'application/pdf';
-        link.style.display = 'none';
-        document.body.appendChild(link);
-        link.click();
-        link.remove();
-        setTimeout(() => URL.revokeObjectURL(url), 5 * 60 * 1000);
-        if (notify) notify('دانلود فایل PDF آغاز شد؛ پوشه دانلودها را بررسی کن.', 'success');
+      if (Platform.OS === 'web' && pendingPdf.html) {
+        // Use the browser's native print-to-PDF flow on mobile.
+        // This prints the same HTML that is already visible in the working preview,
+        // instead of downloading the html2canvas-generated blank PDF blob.
+        const opened = openPrintableReport(pendingPdf.html);
+        if (!opened) return;
+        if (notify) notify('پنجره چاپ باز شد؛ از فهرست چاپگرها گزینه «ذخیره به‌صورت PDF» را انتخاب کن.', 'info');
       } else if (pendingPdf.uri) {
-        await Sharing.shareAsync(pendingPdf.uri, { mimeType: 'application/pdf', UTI: 'com.adobe.pdf', dialogTitle: 'ذخیره گزارش PDF' });
+        await Sharing.shareAsync(pendingPdf.uri, {
+          mimeType: 'application/pdf',
+          UTI: 'com.adobe.pdf',
+          dialogTitle: 'ذخیره گزارش PDF',
+        });
       } else if (notify) {
         notify('فایل PDF برای ذخیره آماده نیست.', 'error');
       }
