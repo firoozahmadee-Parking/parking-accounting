@@ -66,7 +66,7 @@ function Transactions({ data, sorted, onEdit, onDelete, initialFilter = 'all', l
         if (allowRename) {
           nameInput = printWindow.document.createElement('input');
           nameInput.type = 'text';
-          nameInput.value = (printWindow.document.title || 'گزارش').replace(/\\.pdf$/i, '');
+          nameInput.value = (printWindow.document.title || 'گزارش').toLowerCase().endsWith('.pdf') ? printWindow.document.title.slice(0, -4) : (printWindow.document.title || 'گزارش');
           nameInput.placeholder = 'نام فایل PDF';
           nameInput.setAttribute('aria-label', 'نام فایل PDF');
           nameInput.style.cssText = 'width:min(100%,360px);box-sizing:border-box;border:1px solid #cbd5e1;border-radius:8px;padding:9px 12px;font:14px Tahoma,Arial;text-align:center;direction:rtl;';
@@ -81,8 +81,11 @@ function Transactions({ data, sorted, onEdit, onDelete, initialFilter = 'all', l
         button.addEventListener('click', () => {
           try {
             if (nameInput) {
-              const chosenName = nameInput.value.trim().replace(/[\\\\/:*?\\"<>|]/g, '-');
-              if (chosenName) printWindow.document.title = chosenName.replace(/\\.pdf$/i, '');
+              const chosenName = nameInput.value.trim()
+                .replaceAll('/', '-').replaceAll('\\\\', '-').replaceAll(':', '-')
+                .replaceAll('*', '-').replaceAll('?', '-').replaceAll('"', '-')
+                .replaceAll('<', '-').replaceAll('>', '-').replaceAll('|', '-');
+              if (chosenName) printWindow.document.title = chosenName.toLowerCase().endsWith('.pdf') ? chosenName.slice(0, -4) : chosenName;
             }
             printWindow.focus();
             printWindow.print();
