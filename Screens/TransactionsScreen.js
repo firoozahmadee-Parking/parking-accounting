@@ -1,7 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import * as Print from 'expo-print';
 import * as Sharing from 'expo-sharing';
-import html2pdf from 'html2pdf.js';
 import { Platform, useWindowDimensions } from 'react-native';
 import PdfDocumentPreview from '../components/PdfDocumentPreview';
 import { View, TextInput, TouchableOpacity, ScrollView, FlatList, Modal } from 'react-native';
