@@ -416,10 +416,13 @@ function buildHtml({ data, report, label, cur, balances, cn }) {
  tfoot{display:table-footer-group}
  tr{page-break-inside:avoid;break-inside:avoid}
  th{background:#e6edf5;color:#173b63;font-weight:bold}
- td,th{border:1px solid #aebdcd;padding:2px 3px;text-align:right;vertical-align:middle;line-height:1.35;overflow-wrap:anywhere;word-break:normal}
+ td,th{border:1px solid #aebdcd;padding:2px 3px;text-align:right;vertical-align:middle;line-height:1.4;overflow-wrap:normal;word-break:normal}
  tbody tr:nth-child(even) td{background:#f8fafc}
- .n,.date-cell,.num{white-space:nowrap;direction:rtl;unicode-bidi:plaintext}
- .details{white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word}
+ .n,.date-cell,.num{white-space:nowrap;direction:rtl;unicode-bidi:embed}
+ .details{white-space:pre-wrap;overflow-wrap:break-word;word-break:normal}
+ .tx-table td,.tx-table th{white-space:normal;overflow-wrap:break-word;word-break:normal}
+ .tx-table .n,.tx-table .date-cell,.tx-table .num{white-space:nowrap}
+ .tx-table .details{white-space:pre-wrap;overflow-wrap:break-word;word-break:normal}
  .empty{text-align:center;color:#64748b;padding:8px}
  .total td{background:#e6edf5!important;font-weight:bold}
  .small-note{font-size:10px;color:#64748b}
@@ -444,7 +447,7 @@ function buildHtml({ data, report, label, cur, balances, cn }) {
 <h2>موجودی فعلی حساب‌ها</h2><table><thead><tr><th>پول</th><th>صندوق نقدی</th><th>موجودی نزد صرافی</th><th>مجموع موجودی</th></tr></thead><tbody>${balRows}</tbody></table>
 <h2>فهرست معاملات این گزارش</h2>
 <div class="small-note">مشخصات گزارش در بالای جدول درج شده است؛ ردیف عنوان ستون‌ها در صفحات بعدی نیز تکرار می‌شود.</div>
-<table><colgroup><col style="width:5%"/><col style="width:10%"/><col style="width:8%"/><col style="width:17%"/><col style="width:12%"/><col style="width:16%"/><col style="width:32%"/></colgroup><thead><tr><th>شماره</th><th>تاریخ</th><th>نوع</th><th>عنوان</th><th>حساب</th><th>مبلغ</th><th>توضیحات</th></tr></thead><tbody>${txRows}</tbody></table>
+<table class="tx-table"><colgroup><col style="width:5%"/><col style="width:10%"/><col style="width:8%"/><col style="width:17%"/><col style="width:12%"/><col style="width:16%"/><col style="width:32%"/></colgroup><thead><tr><th>شماره</th><th>تاریخ</th><th>نوع</th><th>عنوان</th><th>حساب</th><th>مبلغ</th><th>توضیحات</th></tr></thead><tbody>${txRows}</tbody></table>
 <h2>مجموع معاملات این بازه</h2><table><thead><tr><th>شرح</th><th>مجموع ${esc(cn(cur))}</th></tr></thead><tbody>
 <tr><td>درآمد</td><td class="n">${fmt(report.income.total)}</td></tr><tr><td>مصارف</td><td class="n">${fmt(report.expense.total)}</td></tr><tr><td>پرداخت به صرافی</td><td class="n">${fmt(report.transfers.toSarafi)}</td></tr><tr><td>دریافت از صرافی</td><td class="n">${fmt(report.transfers.fromSarafi)}</td></tr><tr class="total"><td>مجموع گردش معاملات و انتقالات</td><td class="n">${fmt(totalTurnover)}</td></tr>
 </tbody></table>
