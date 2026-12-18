@@ -4,7 +4,7 @@ import * as Print from 'expo-print';
 import * as Sharing from 'expo-sharing';
 import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { C, ROW, PERIODS, rangeFor, parseJ, todayJ, addDaysJ, displayJ, toFa, toEn, fmt, faDate, longDate, txInfo, TYPE_META, buildReport, buildHtml, useCur } from '../constants';
+import { C, ROW, PERIODS, rangeFor, parseJ, todayJ, displayJ, toFa, toEn, fmt, faDate, longDate, txInfo, TYPE_META, buildReport, buildHtml, useCur, MONTHS, j2g } from '../constants';
 import { S } from '../styles';
 import { BackButton, T, Card, Btn, Chips, Field, Input, SectionTitle } from '../components';
 
@@ -33,6 +33,8 @@ function Reports({ data, balances, notify, onBack }) {
   const [period, setPeriod] = useState('month');
   const [cf, setCf] = useState(displayJ(`${t.slice(0, 7)}/01`));
   const [ct, setCt] = useState(displayJ(t));
+  const [rangePicking, setRangePicking] = useState(null);
+  const [calendarMonth, setCalendarMonth] = useState(t.slice(0, 7));
   const [searchText, setSearchText] = useState('');
   const cur = 'AFN';
   const [busy, setBusy] = useState(false);
@@ -107,22 +109,71 @@ function Reports({ data, balances, notify, onBack }) {
       <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 30 }} keyboardShouldPersistTaps="handled">
         <Card style={{ padding: 14 }}>
           <Field label="بازه زمانی">
-            <Chips options={PERIODS} value={period} onChange={setPeriod} />
+            <Chips options={PERIODS} value={period} onChange={(v) => { setPeriod(v); setRangePicking(v === 'custom' ? 'from' : null); if (v === 'custom') setCalendarMonth((parseJ(cf) || t).slice(0, 7)); }} />
           </Field>
-          {period === 'custom' ? (
-            <View style={{ flexDirection: ROW, gap: 10 }}>
-              <View style={{ flex: 1 }}>
-                <Field label="از تاریخ">
-                  <Input value={toFa(cf)} onChangeText={(x) => setCf(toEn(x))} placeholder="۱۴۰۵/۰۱/۰۱" keyboardType="numbers-and-punctuation" style={{ textAlign: 'center' }} />
-                </Field>
+          {period === 'custom' ? (() => {
+            const [jy, jm] = calendarMonth.split('/').map(Number);
+            const [gy, gm, gd] = j2g(jy, jm, 1);
+            const offset = (new Date(gy, gm - 1, gd).getDay() + 1) % 7;
+            const monthStart = j2g(jy, jm, 1);
+            const nextMonth = j2g(jm === 12 ? jy + 1 : jy, jm === 12 ? 1 : jm + 1, 1);
+            const daysInMonth = Math.round((Date.UTC(nextMonth[0], nextMonth[1] - 1, nextMonth[2]) - Date.UTC(monthStart[0], monthStart[1] - 1, monthStart[2])) / 86400000);
+            const cells = [...Array(offset).fill(null), ...Array.from({ length: daysInMonth }, (_, i) => i + 1)];
+            const startDate = parseJ(cf);
+            const endDate = parseJ(ct);
+            const changeMonth = (delta) => {
+              let y = jy, m = jm + delta;
+              if (m < 1) { m = 12; y--; } else if (m > 12) { m = 1; y++; }
+              setCalendarMonth(y + '/' + String(m).padStart(2, '0'));
+            };
+            const chooseDay = (day) => {
+              const value = jy + '/' + String(jm).padStart(2, '0') + '/' + String(day).padStart(2, '0');
+              if (rangePicking === 'from') {
+                setCf(displayJ(value));
+                setRangePicking('to');
+                return;
+              }
+              if (rangePicking === 'to') {
+                if (value < startDate) { notify('تاریخ پایان نمی‌تواند قبل از تاریخ شروع باشد.', 'error'); return; }
+                setCt(displayJ(value));
+                setRangePicking(null);
+              }
+            };
+            return <View style={{ marginTop: 8 }}>
+              <View style={{ flexDirection: ROW, gap: 8 }}>
+                <TouchableOpacity onPress={() => { setRangePicking('from'); setCalendarMonth((parseJ(cf) || t).slice(0, 7)); }} activeOpacity={0.75} style={{ flex: 1, backgroundColor: rangePicking === 'from' ? C.primary : C.bg, borderRadius: 10, borderWidth: 1, borderColor: rangePicking === 'from' ? C.primary : C.border, padding: 10 }}>
+                  <T style={{ fontSize: 10, color: rangePicking === 'from' ? '#FFFFFF' : C.muted, textAlign: 'right' }}>تاریخ شروع</T>
+                  <T style={{ fontWeight: '900', fontSize: 13, color: rangePicking === 'from' ? '#FFFFFF' : C.text, textAlign: 'right', marginTop: 3 }}>{cf}</T>
+                </TouchableOpacity>
+                <TouchableOpacity onPress={() => { setRangePicking('to'); setCalendarMonth((parseJ(ct) || t).slice(0, 7)); }} activeOpacity={0.75} style={{ flex: 1, backgroundColor: rangePicking === 'to' ? C.primary : C.bg, borderRadius: 10, borderWidth: 1, borderColor: rangePicking === 'to' ? C.primary : C.border, padding: 10 }}>
+                  <T style={{ fontSize: 10, color: rangePicking === 'to' ? '#FFFFFF' : C.muted, textAlign: 'right' }}>تاریخ پایان</T>
+                  <T style={{ fontWeight: '900', fontSize: 13, color: rangePicking === 'to' ? '#FFFFFF' : C.text, textAlign: 'right', marginTop: 3 }}>{ct}</T>
+                </TouchableOpacity>
               </View>
-              <View style={{ flex: 1 }}>
-                <Field label="تا تاریخ">
-                  <Input value={toFa(ct)} onChangeText={(x) => setCt(toEn(x))} placeholder="۲۹/۱۲/۱۴۰۵" keyboardType="numbers-and-punctuation" style={{ textAlign: 'center' }} />
-                </Field>
-              </View>
-            </View>
-          ) : null}
+              {rangePicking ? <View style={{ marginTop: 12 }}>
+                <View style={{ flexDirection: ROW, alignItems: 'center', justifyContent: 'space-between', marginBottom: 9 }}>
+                  <TouchableOpacity onPress={() => changeMonth(-1)} activeOpacity={0.7} style={{ width: 34, height: 32, borderRadius: 9, backgroundColor: C.bg, alignItems: 'center', justifyContent: 'center' }}><Ionicons name="chevron-forward" size={20} color={C.primary} /></TouchableOpacity>
+                  <T style={{ fontWeight: '900', fontSize: 14, textAlign: 'center' }}>{MONTHS[jm - 1]} {toFa(jy)}</T>
+                  <TouchableOpacity onPress={() => changeMonth(1)} activeOpacity={0.7} style={{ width: 34, height: 32, borderRadius: 9, backgroundColor: C.bg, alignItems: 'center', justifyContent: 'center' }}><Ionicons name="chevron-back" size={20} color={C.primary} /></TouchableOpacity>
+                </View>
+                <View style={{ flexDirection: ROW, justifyContent: 'space-between', marginBottom: 6 }}>
+                  {['ش', 'ی', 'د', 'س', 'چ', 'پ', 'ج'].map((d, i) => <View key={i} style={{ width: '13.5%', alignItems: 'center' }}><T style={{ fontSize: 10, color: C.muted, fontWeight: '800' }}>{d}</T></View>)}
+                </View>
+                <View style={{ flexDirection: ROW, flexWrap: 'wrap', justifyContent: 'flex-start', gap: 5 }}>
+                  {cells.map((day, i) => {
+                    if (!day) return <View key={'blank' + i} style={{ width: '13%', height: 38 }} />;
+                    const value = jy + '/' + String(jm).padStart(2, '0') + '/' + String(day).padStart(2, '0');
+                    const selected = startDate && endDate && value >= startDate && value <= endDate;
+                    const edge = value === startDate || value === endDate;
+                    return <TouchableOpacity key={day} onPress={() => chooseDay(day)} activeOpacity={0.75} style={{ width: '13%', height: 38, borderRadius: 9, alignItems: 'center', justifyContent: 'center', backgroundColor: edge ? C.primary : selected ? 'rgba(37,99,235,0.13)' : C.bg, borderWidth: edge ? 1 : 0, borderColor: C.primary }}>
+                      <T style={{ fontSize: 12, fontWeight: edge ? '900' : '700', color: edge ? '#FFFFFF' : C.text }}>{toFa(day)}</T>
+                    </TouchableOpacity>;
+                  })}
+                </View>
+                <T style={{ fontSize: 10, color: C.muted, marginTop: 8, textAlign: 'center' }}>{rangePicking === 'from' ? 'روز شروع را انتخاب کنید.' : 'روز پایان را انتخاب کنید.'}</T>
+              </View> : null}
+            </View>;
+          })() : null}
           {customErr ? <T style={{ color: C.red, fontSize: 12, marginBottom: 8 }}>تاریخ‌ها را به قالب سال/ماه/روز وارد کنید و تاریخ شروع نباید بعد از تاریخ پایان باشد.</T> : null}
           <Field label="جستجو در گزارش (نام مصرف‌کننده یا هر متن ذخیره‌شده)">
             <View style={S.searchBox}>
