@@ -41,7 +41,7 @@ function ListEditor({ title, items, onAdd, onRemove, placeholder }) {
   );
 }
 
-function Settings({ data, setData, notify, confirm, onBack, backLabel = 'بازگشت', language = 'fa', onLanguageChange, theme = 'blue', onThemeChange, isDark = false, onAppearanceChange, iconStyle = 'classic', onIconStyleChange, profile = { name: 'مدیر پارکینگ', photo: '', note: '' }, onProfileChange }) {
+function Settings({ data, setData, notify, confirm, onBack, backLabel = 'بازگشت', appTitle = 'حسابداری پارکینگ', onAppTitleChange, language = 'fa', onLanguageChange, theme = 'blue', onThemeChange, isDark = false, onAppearanceChange, iconStyle = 'classic', onIconStyleChange, profile = { name: 'مدیر پارکینگ', photo: '', note: '' }, onProfileChange }) {
   const insets = useSafeAreaInsets();
   const [restoreOpen, setRestoreOpen] = useState(false);
   const [restoreText, setRestoreText] = useState('');
@@ -164,6 +164,12 @@ function Settings({ data, setData, notify, confirm, onBack, backLabel = 'باز�
           <T style={{ fontWeight: '900', fontSize: 15, marginBottom: 10 }}>زبان برنامه</T>
           <T style={{ color: C.muted, fontSize: 11.5, marginBottom: 10 }}>زبان دلخواه را انتخاب کنید. تغییر زبان در تمام بخش‌های برنامه اعمال می‌شود.</T>
           <Chips options={[{ v: 'fa', l: 'دری' }, { v: 'en', l: 'English' }]} value={language} onChange={(value) => onLanguageChange && onLanguageChange(value)} />
+        </Card>
+
+        <Card style={{ padding: 14, marginBottom: 12 }}>
+          <T style={{ fontWeight: '900', fontSize: 15, marginBottom: 8 }}>عنوان صفحه اصلی</T>
+          <T style={{ color: C.muted, fontSize: 11.5, marginBottom: 9 }}>عنوان دلخواه خود را وارد کنید تا در بالای صفحه اصلی نمایش داده شود.</T>
+          <Input value={appTitle} onChangeText={(value) => onAppTitleChange && onAppTitleChange(value)} maxLength={40} placeholder="مثلاً حسابداری پارکینگ" />
         </Card>
 
         <Card style={{ padding: 14, marginBottom: 12 }}>
