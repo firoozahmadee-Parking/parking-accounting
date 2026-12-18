@@ -160,8 +160,8 @@ function Transactions({ data, sorted, onEdit, onDelete, initialFilter = 'all', l
     try {
       const exportRows = reportRowsFiltered;
       const rows = exportRows.map((tx, index) => {
-        const type = tx.type === 'income' ? 'درآمد' : tx.type === 'expense' ? 'مصارف' : transferTitle(tx);
-        const topic = tx.type === 'transfer' ? 'انتقال مالی: ' + transferTitle(tx) : (tx.category || (tx.type === 'income' ? 'درآمد' : 'مصرف'));
+        const type = tx.type === 'transfer' || tx.type === 'exchange' ? 'انتقالات مالی' : tx.type === 'income' ? 'درآمد' : 'مصارف';
+        const topic = tx.type === 'transfer' || tx.type === 'exchange' ? transferTitle(tx) : (tx.category || (tx.type === 'income' ? 'درآمد' : 'مصرف'));
         return '<tr' + (((index + 1) % 30 === 0 && index < exportRows.length - 1) ? ' class="page-break-after"' : '') + '><td>' + faDate(tx.date) + '</td><td>' + esc(fmt(tx.amount) + ' ' + cn(tx.currency || 'AFN')) + '</td><td>' + esc(type) + '</td><td>' + esc(topic) + '</td><td class="details">' + esc(tx.note || '—') + '</td></tr>';
       }).join('');
       const title = reportPeriodTitle;
@@ -384,8 +384,8 @@ function Transactions({ data, sorted, onEdit, onDelete, initialFilter = 'all', l
     setPage(0);
   };
 
-  const typeLabel = (tx) => tx.type === 'income' ? 'درآمد' : tx.type === 'expense' ? 'مصارف' : transferTitle(tx);
-  const topicLabel = (tx) => tx.type === 'transfer' ? 'انتقال مالی' : (tx.category || (tx.type === 'income' ? 'درآمد' : 'مصرف'));
+  const typeLabel = (tx) => tx.type === 'transfer' || tx.type === 'exchange' ? 'انتقالات مالی' : tx.type === 'income' ? 'درآمد' : 'مصارف';
+  const topicLabel = (tx) => tx.type === 'transfer' || tx.type === 'exchange' ? transferTitle(tx) : (tx.category || (tx.type === 'income' ? 'درآمد' : 'مصرف'));
 
   if (allTransactions || listType) {
     const listTableWidth = Math.max(280, screenWidth - 20);
