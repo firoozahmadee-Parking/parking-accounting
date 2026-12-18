@@ -151,7 +151,7 @@ function Loans({ data, setData, balances, notify, onBack, personal = false }) {
     const rows=list.map(x=>'<tr><td>'+esc(x.kind==='given'?'قرض داده‌شده':'قرض گرفته‌شده')+'</td><td>'+faDate(x.date)+'</td><td>'+fmt(x.amount)+' '+esc(cn(x.currency||'AFN'))+'</td><td>'+fmt((x.payments||[]).reduce((a,p)=>a+(Number(p.amount)||0),0))+'</td><td>'+fmt(remaining(x))+'</td><td>'+esc(x.note||'—')+'</td></tr>'+((x.payments||[]).map(p=>'<tr><td>بازپرداخت</td><td>'+faDate(p.date)+'</td><td>—</td><td>'+fmt(p.amount)+'</td><td>—</td><td>'+esc(p.note||'—')+'</td></tr>').join(''))).join('');
     const title='تاریخچه قرض و طلب: '+selectedCustomer;
     const summary='<tr><td>مجموع اصل قرض‌ها</td><td>'+fmt(totalPrincipal)+' '+esc(cn(currency))+'</td></tr><tr><td>مجموع بازپرداخت‌ها</td><td>'+fmt(totalPaid)+' '+esc(cn(currency))+'</td></tr><tr><td>مانده خالص (طلب منهای بدهی)</td><td>'+fmt(list.filter(x=>x.kind==='given').reduce((s,x)=>s+remaining(x),0)-list.filter(x=>x.kind==='taken').reduce((s,x)=>s+remaining(x),0))+' '+esc(cn(currency))+'</td></tr>';
-    const html=makeExtraReportHtml(title,'تعداد معاملات: '+toFa(list.length),rows,summary);
+    const html=makeExtraReportHtml(title,'نام شخص: '+esc(selectedCustomer)+' | تعداد معاملات: '+toFa(list.length),rows,summary);
     setBusy(true);await deliverExtraPdf(html,title);setBusy(false);
   };
   const exportGroupHistory = async (kind) => {
