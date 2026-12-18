@@ -182,7 +182,7 @@ function Reports({ data, balances, notify, onBack }) {
           <T style={{ color: C.muted, fontSize: 11.5 }}>تعداد انتقال‌ها: {toFa(report.transfers.count)}</T>
           <View style={{ marginTop: 12, paddingTop: 10, borderTopWidth: 1, borderColor: C.border }}>
             <T style={{ fontWeight: '800', marginBottom: 8 }}>انتقالات مالی به تفکیک نوع معامله</T>
-            <Bars obj={report.transfers.cats} color={C.violet} total={report.transfers.toSarafi + report.transfers.fromSarafi} />
+            <Bars obj={report.transfers.cats} color={C.violet} total={report.transfers.toSarafi + report.transfers.fromSarafi + report.transfers.toBank + report.transfers.fromBank} />
           </View>
         </Card>
         {report.exchanges.length ? (
