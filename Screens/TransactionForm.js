@@ -42,7 +42,7 @@ function TxForm({ initialType, editing, data, sessionRecords = [], onSave, onClo
   const submit = () => {
     setErr('');
     const d = parseJ(date);
-    if (!d) return setErr('تاریخ نامعتبر است. قالب درست: روز/ماه/سال؛ نمونه ۰۱/۰۱/۱۴۰۵');
+    if (!d) return setErr('تاریخ نامعتبر است. قالب درست: سال/ماه/روز؛ نمونه ۱۴۰۵/۰۱/۰۱');
 
     const transactionAccount = type === 'transfer' ? account : (e && e.account ? e.account : 'cash');
     let tx = { id: e ? e.id : uid(), createdAt: e ? e.createdAt : Date.now(), type, date: d, account: transactionAccount, note: note.trim() };
@@ -120,7 +120,7 @@ function TxForm({ initialType, editing, data, sessionRecords = [], onSave, onClo
           <Card style={{ padding: 14 }}>
             <View style={{ marginBottom: 14 }}>
               <View style={{ flexDirection: ROW, justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 }}>
-                <T style={{ color: C.muted, fontSize: 12, fontWeight: '600' }}>تاریخ شمسی (روز/ماه/سال)</T>
+                <T style={{ color: C.muted, fontSize: 12, fontWeight: '600' }}>تاریخ شمسی (سال/ماه/روز)</T>
                 {parseJ(date) ? <T style={{ color: C.primary, fontSize: 12, fontWeight: '600' }}>{longDate(date)}</T> : null}
               </View>
               <View style={{ flexDirection: ROW, gap: 8, alignItems: 'center' }}>
