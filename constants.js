@@ -415,11 +415,8 @@ function buildHtml({ data, report, label, cur, balances, cn }) {
  body{padding:0}
  @media print{
    #pdf-toolbar{display:none!important}
-   html,body{width:100%!important;min-width:0!important;max-width:none!important;margin:0!important;padding:0!important}
-   body{zoom:1!important}
-   .head,.sub,.cards,h2,.small-note,table{width:100%!important;max-width:100%!important}
-   table{display:table!important;table-layout:fixed!important}
-   .cards{display:flex!important;flex-wrap:nowrap!important}
+   /* در PDF همان چیدمان و اندازه‌های صفحهٔ گزارش حفظ می‌شود؛ فقط نوار ابزار چاپ پنهان می‌گردد. */
+   *{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}
  }
  .head{text-align:center;padding:7px 8px 9px;margin-bottom:7px;border-bottom:2px solid #244b78}
  .bism{font-size:15px;font-weight:bold;margin-bottom:3px;color:#244b78}
