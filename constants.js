@@ -397,12 +397,16 @@ function buildHtml({ data, report, label, cur, balances, cn }) {
   const reportTitle = `گزارش ${label}`;
   return `<!DOCTYPE html><html dir="rtl" lang="fa"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/>
 <style>
- @page{size:297mm 210mm;margin:5mm}
+ @page{size:A4 landscape;margin:5mm}
  *{box-sizing:border-box}
- html,body{margin:0;padding:0;width:100%;font-family:"B Nazanin","BNazanin",Tahoma,serif;color:#172033;direction:rtl;font-size:14px}
+ html,body{margin:0;padding:0;width:100%;max-width:none;font-family:"B Nazanin","BNazanin",Tahoma,serif;color:#172033;direction:rtl;font-size:14px}
  body{padding:0}
  @media print{
-   html,body{width:287mm!important;min-width:287mm!important;max-width:287mm!important;margin:0!important;padding:0!important}
+   html,body{width:100%!important;min-width:0!important;max-width:none!important;margin:0!important;padding:0!important}
+   body{zoom:1!important}
+   .head,.sub,.cards,h2,.small-note,table{width:100%!important;max-width:100%!important}
+   table{display:table!important;table-layout:fixed!important}
+   .cards{display:flex!important;flex-wrap:nowrap!important}
  }
  .head{text-align:center;padding:7px 8px 9px;margin-bottom:7px;border-bottom:2px solid #244b78}
  .bism{font-size:15px;font-weight:bold;margin-bottom:3px;color:#244b78}
