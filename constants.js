@@ -385,7 +385,7 @@ const esc = (s) =>
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;');
 
-function buildHtml({ data, report, label, cur, balances, cn }) {
+function buildHtml({ data, report, label, searchTerm = '', cur, balances, cn }) {
   const catRows = (obj) =>
     Object.entries(obj)
       .filter(([, v]) => Number(v) !== 0)
@@ -406,7 +406,36 @@ function buildHtml({ data, report, label, cur, balances, cn }) {
   const totalTransactions = report.list.length;
   const transferTotal = report.transfers.toSarafi + report.transfers.fromSarafi + report.transfers.toBank + report.transfers.fromBank;
   const totalTurnover = report.income.total + report.expense.total + transferTotal;
-  const reportTitle = label === 'همه معاملات' ? 'گزارش تمام معاملات' : `گزارش تمام معاملات (${label})`;
+  const searchMode = Boolean(String(searchTerm || '').trim());
+  const reportTitle = searchMode
+    ? `گزارش متن «${searchTerm}» در بازه ${label}`
+    : label === 'همه معاملات' ? 'گزارش تمام معاملات' : `گزارش تمام معاملات (${label})`;
+  const searchTotalRows = [
+    ['مجموع درآمدهای مرتبط', report.income.total, cn(cur)],
+    ['مجموع مصارف مرتبط', report.expense.total, cn(cur)],
+    ['پرداخت به صرافی', report.transfers.toSarafi, cn(cur)],
+    ['دریافت از صرافی', report.transfers.fromSarafi, cn(cur)],
+    ['واریز به بانک', report.transfers.toBank, cn(cur)],
+    ['برداشت از بانک', report.transfers.fromBank, cn(cur)],
+    ['ثبت‌های قبلی', report.openingTotal, cn(cur)],
+    ...report.exchanges.flatMap((x) => [
+      [`تبدیل: پرداخت ${cn(x.give)}`, x.giveSum, cn(x.give)],
+      [`تبدیل: دریافت ${cn(x.get)}`, x.getSum, cn(x.get)],
+    ]),
+  ].filter(([, amount]) => Number(amount) !== 0)
+    .map(([title, amount, currency]) => `<tr><td>${esc(title)}</td><td class="n">${fmt(amount)} ${esc(currency)}</td></tr>`)
+    .join('') || '<tr><td colspan="2" class="empty">برای این متن در بازه انتخاب‌شده معامله‌ای ثبت نشده است.</td></tr>';
+  const normalSummary = searchMode ? '' : `
+<h2>درآمد به تفکیک بخش</h2><table><thead><tr><th>دسته درآمد</th><th>مجموع</th></tr></thead><tbody>${catRows(report.income.cats)}</tbody></table>
+<h2>مصارف به تفکیک بخش</h2><table><thead><tr><th>دسته مصارف</th><th>مجموع</th></tr></thead><tbody>${catRows(report.expense.cats)}</tbody></table>
+<h2>انتقالات مالی به تفکیک نوع معامله</h2><table><thead><tr><th>نوع انتقال</th><th>مجموع</th></tr></thead><tbody>${catRows(report.transfers.cats)}</tbody></table>
+<h2>موجودی فعلی حساب‌ها</h2><table><thead><tr><th>پول</th><th>صندوق نقدی</th><th>موجودی نزد صرافی</th><th>موجودی بانک</th><th>مجموع موجودی</th></tr></thead><tbody>${balRows}</tbody></table>`;
+  const searchSummary = searchMode ? `
+<h2>مجموع معاملات مربوط به «${esc(searchTerm)}»</h2>
+<table><thead><tr><th>شرح معاملات پیدا شده</th><th>مجموع</th></tr></thead><tbody>${searchTotalRows}
+<tr class="total"><td>تعداد کل معاملات پیدا شده</td><td class="n">${toFa(totalTransactions)} مورد</td></tr>
+</tbody></table>` : `
+${searchSummary}`;
   return `<!DOCTYPE html><html dir="rtl" lang="fa"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><title>${esc(reportTitle)}</title>
 <style>
  @page{
@@ -463,17 +492,14 @@ function buildHtml({ data, report, label, cur, balances, cn }) {
 </style></head><body>
 <div id="pdf-toolbar" style="position:sticky;top:0;z-index:99;background:#102f55;padding:10px;text-align:center;margin-bottom:8px"><button onclick="saveReportPdf()" style="border:0;border-radius:8px;background:#1769d2;color:#fff;font: bold 15px Tahoma;padding:11px 24px">چاپ / ذخیره PDF</button><script>function saveReportPdf(){const suggested=${JSON.stringify(reportTitle)};const entered=window.prompt("نام فایل PDF را وارد کنید:",suggested);if(entered===null)return;const name=entered.trim();if(!name){window.alert("نام فایل نمی‌تواند خالی باشد.");return;}document.title=name.replace(/\.pdf$/i,"");window.print();}</script><div style="color:#fff;font:12px Tahoma;margin-top:6px">برای دریافت فایل، دکمه را بزنید و گزینه «ذخیره به‌صورت PDF» را انتخاب کنید.</div></div><div class="head"><div class="bism">بسم الله الرحمن الرحیم</div><h1>${esc(reportTitle)}</h1><div class="date">تاریخ ترتیب: ${faDate(todayJ())} &nbsp; | &nbsp; پول گزارش: ${esc(cn(cur))}</div></div>
 <div class="sub">بازه گزارش: <b>${esc(label)}</b> &nbsp; | &nbsp; تعداد معاملات: <b>${toFa(totalTransactions)}</b></div>
+${searchMode ? `<div class="sub">عبارت جستجو: <b>${esc(searchTerm)}</b> &nbsp; | &nbsp; فقط معاملات مطابق این عبارت در بازه انتخاب‌شده نمایش داده می‌شود.</div>` : `
 <div class="cards">
  <div class="c">مجموع درآمد<b class="g">${fmt(report.income.total)} ${esc(cn(cur))}</b></div>
  <div class="c">مجموع مصارف<b class="r">${fmt(report.expense.total)} ${esc(cn(cur))}</b></div>
  <div class="c">فایده خالص<b class="${report.net < 0 ? 'r' : 'b'}">${fmt(report.net)} ${esc(cn(cur))}</b></div>
  <div class="c">گردش انتقالات مالی<b class="b">${fmt(transferTotal)} ${esc(cn(cur))}</b></div>
-</div>
-<h2>درآمد به تفکیک بخش</h2><table><thead><tr><th>دسته درآمد</th><th>مجموع</th></tr></thead><tbody>${catRows(report.income.cats)}</tbody></table>
-<h2>مصارف به تفکیک بخش</h2><table><thead><tr><th>دسته مصارف</th><th>مجموع</th></tr></thead><tbody>${catRows(report.expense.cats)}</tbody></table>
-<h2>انتقالات مالی به تفکیک نوع معامله</h2><table><thead><tr><th>نوع انتقال</th><th>مجموع</th></tr></thead><tbody>${catRows(report.transfers.cats)}</tbody></table>
-<h2>موجودی فعلی حساب‌ها</h2><table><thead><tr><th>پول</th><th>صندوق نقدی</th><th>موجودی نزد صرافی</th><th>موجودی بانک</th><th>مجموع موجودی</th></tr></thead><tbody>${balRows}</tbody></table>
-<h2>فهرست معاملات این گزارش</h2>
+`}${normalSummary}
+<h2>فهرست معاملات ${searchMode ? 'مطابق متن جستجو' : 'این گزارش'}</h2>
 <div class="small-note">مشخصات گزارش در بالای جدول درج شده است؛ ردیف عنوان ستون‌ها در صفحات بعدی نیز تکرار می‌شود.</div>
 <table class="tx-table"><colgroup><col style="width:13%"/><col style="width:17%"/><col style="width:15%"/><col style="width:20%"/><col style="width:35%"/></colgroup><thead><tr><th>تاریخ</th><th>مقدار پول</th><th>نوع انتقال</th><th>موضوع انتقال</th><th>توضیحات</th></tr></thead><tbody>${txRows}</tbody></table>
 <h2>مجموع معاملات این بازه</h2><table><thead><tr><th>شرح</th><th>مجموع ${esc(cn(cur))}</th></tr></thead><tbody>
