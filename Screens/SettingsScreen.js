@@ -109,7 +109,53 @@ function ImageCropEditor({ request, onCancel, onSave }) {
   );
 }
 
-function Settings({ data, setData, notify, confirm, onBack, backLabel = 'بازگشت', companyName = 'پارکینگ', onCompanyNameChange, appTitle = 'حسابداری پارکینگ', onAppTitleChange, homeSubtitle = 'سامانه مدیریت حساب‌ها', onHomeSubtitleChange, language = 'fa', onLanguageChange, theme = 'blue', onThemeChange, isDark = false, onAppearanceChange, iconStyle = 'classic', onIconStyleChange, profile = { name: 'مدیر پارکینگ', photo: '', note: '' }, onProfileChange, homeBackground = '', onHomeBackgroundChange }) {
+function Settings(props) {
+  const { notify, confirm, onBack, backLabel = 'بازگشت' } = props;
+  const [data, setData] = useState(props.data);
+  const [companyName, setCompanyName] = useState(props.companyName || 'پارکینگ');
+  const [appTitle, setAppTitle] = useState(props.appTitle || 'حسابداری پارکینگ');
+  const [homeSubtitle, setHomeSubtitle] = useState(props.homeSubtitle || 'سامانه مدیریت حساب‌ها');
+  const [language, setLanguage] = useState(props.language || 'fa');
+  const [theme, setTheme] = useState(props.theme || 'blue');
+  const [isDark, setIsDark] = useState(!!props.isDark);
+  const [iconStyle, setIconStyle] = useState(props.iconStyle || 'classic');
+  const [profile, setProfile] = useState(props.profile || { name: 'مدیر پارکینگ', photo: '', note: '' });
+  const [homeBackground, setHomeBackground] = useState(props.homeBackground || '');
+  const [exitPrompt, setExitPrompt] = useState(false);
+  const initialSnapshot = useRef(JSON.stringify({
+    data: props.data, companyName: props.companyName || 'پارکینگ', appTitle: props.appTitle || 'حسابداری پارکینگ',
+    homeSubtitle: props.homeSubtitle || 'سامانه مدیریت حساب‌ها', language: props.language || 'fa',
+    theme: props.theme || 'blue', isDark: !!props.isDark, iconStyle: props.iconStyle || 'classic',
+    profile: props.profile || { name: 'مدیر پارکینگ', photo: '', note: '' }, homeBackground: props.homeBackground || ''
+  }));
+  const currentSnapshot = JSON.stringify({ data, companyName, appTitle, homeSubtitle, language, theme, isDark, iconStyle, profile, homeBackground });
+  const hasChanges = currentSnapshot !== initialSnapshot.current;
+  const onCompanyNameChange = setCompanyName;
+  const onAppTitleChange = setAppTitle;
+  const onHomeSubtitleChange = setHomeSubtitle;
+  const onLanguageChange = setLanguage;
+  const onThemeChange = setTheme;
+  const onAppearanceChange = setIsDark;
+  const onIconStyleChange = setIconStyle;
+  const onProfileChange = setProfile;
+  const onHomeBackgroundChange = setHomeBackground;
+  const saveSettings = () => {
+    props.setData(data);
+    if (props.onCompanyNameChange) props.onCompanyNameChange(companyName);
+    if (props.onAppTitleChange) props.onAppTitleChange(appTitle);
+    if (props.onHomeSubtitleChange) props.onHomeSubtitleChange(homeSubtitle);
+    if (props.onLanguageChange) props.onLanguageChange(language);
+    if (props.onThemeChange) props.onThemeChange(theme);
+    if (props.onAppearanceChange) props.onAppearanceChange(isDark);
+    if (props.onIconStyleChange) props.onIconStyleChange(iconStyle);
+    if (props.onProfileChange) props.onProfileChange(profile);
+    if (props.onHomeBackgroundChange) props.onHomeBackgroundChange(homeBackground);
+    initialSnapshot.current = currentSnapshot;
+    notify('همه تغییرات تنظیمات ذخیره شد.');
+  };
+  const requestExit = () => { if (hasChanges) setExitPrompt(true); else onBack(); };
+  const discardAndExit = () => { setExitPrompt(false); onBack(); };
+
   const insets = useSafeAreaInsets();
   const [restoreOpen, setRestoreOpen] = useState(false);
   const [restoreText, setRestoreText] = useState('');
@@ -296,13 +342,20 @@ function Settings({ data, setData, notify, confirm, onBack, backLabel = 'باز�
           <View style={{ flex: 1, alignItems: 'flex-end', justifyContent: 'center', paddingRight: 8 }}>
             <T style={{ color: '#FFFFFF', fontSize: 19, lineHeight: 27, fontWeight: '900', textShadowColor: 'rgba(0,0,0,0.85)', textShadowOffset: { width: 1, height: 2 }, textShadowRadius: 4 }}>تنظیمات</T>
           </View>
-          <TouchableOpacity onPress={onBack} activeOpacity={0.75} style={{ flexDirection: ROW, alignItems: 'center', justifyContent: 'center', gap: 7, minWidth: 108, paddingVertical: 8, paddingHorizontal: 10, borderRadius: 10, backgroundColor: 'rgba(255,255,255,0.13)' }}>
+          <TouchableOpacity onPress={requestExit} activeOpacity={0.75} style={{ flexDirection: ROW, alignItems: 'center', justifyContent: 'center', gap: 7, minWidth: 108, paddingVertical: 8, paddingHorizontal: 10, borderRadius: 10, backgroundColor: 'rgba(255,255,255,0.13)' }}>
             <Ionicons name="arrow-forward-circle-outline" size={19} color="#FFFFFF" style={{ textShadowColor: '#000', textShadowOffset: { width: 1, height: 1 }, textShadowRadius: 3 }} />
             <T style={{ color: '#FFFFFF', fontSize: 12, fontWeight: '900', textShadowColor: '#000', textShadowOffset: { width: 1, height: 1 }, textShadowRadius: 3 }}>{backLabel}</T>
           </TouchableOpacity>
         </View>
       </View>
       <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 30 }} keyboardShouldPersistTaps="handled">
+        <Card style={{ padding: 12, margin: 12, marginBottom: 2 }}>
+          <View style={{ flexDirection: ROW, gap: 9 }}>
+            <Btn label="ذخیره تغییرات" icon="save-outline" style={{ flex: 1 }} onPress={saveSettings} />
+            <Btn label="انصراف" icon="close-circle-outline" color={C.red} outline style={{ flex: 1 }} onPress={requestExit} />
+          </View>
+          <T style={{ color: C.muted, fontSize: 10.5, textAlign: 'center', marginTop: 7 }}>تغییرات تا زمان ذخیره، در برنامه ثبت نمی‌شوند.</T>
+        </Card>
 
         <Card style={{ padding: 14, marginBottom: 12 }}>
           <T style={{ fontWeight: '900', fontSize: 15, marginBottom: 10 }}>زبان برنامه</T>
@@ -461,6 +514,19 @@ function Settings({ data, setData, notify, confirm, onBack, backLabel = 'باز�
         <T style={{ color: C.muted, fontSize: 11.5, textAlign: 'center', marginTop: 4 }}>حسابداری پارکینگ • نسخه ۲</T>
       </ScrollView>
 
+      <Modal visible={exitPrompt} animationType="fade" transparent onRequestClose={() => setExitPrompt(false)}>
+        <View style={{ flex: 1, backgroundColor: 'rgba(15,23,42,0.62)', justifyContent: 'center', padding: 22 }}>
+          <Card style={{ padding: 18 }}>
+            <T style={{ fontSize: 17, fontWeight: '900', marginBottom: 9 }}>ذخیره تغییرات؟</T>
+            <T style={{ color: C.muted, fontSize: 12.5, lineHeight: 21, marginBottom: 16 }}>تغییراتی در تنظیمات انجام داده‌اید. می‌خواهید پیش از خروج آن‌ها را ذخیره کنید؟</T>
+            <View style={{ flexDirection: ROW, gap: 8, flexWrap: 'wrap' }}>
+              <Btn label="ذخیره و خروج" style={{ flex: 1 }} onPress={() => { saveSettings(); setExitPrompt(false); onBack(); }} />
+              <Btn label="خروج بدون ذخیره" color={C.red} outline style={{ flex: 1 }} onPress={discardAndExit} />
+            </View>
+            <Btn label="ادامه تنظیمات" color={C.muted} outline style={{ marginTop: 9 }} onPress={() => setExitPrompt(false)} />
+          </Card>
+        </View>
+      </Modal>
       <Modal visible={!!currencyEditor} animationType="fade" transparent onRequestClose={() => setCurrencyEditor(null)}>
         <View style={{ flex: 1, backgroundColor: 'rgba(15,23,42,0.58)', justifyContent: 'center', padding: 20 }}>
           <Card style={{ padding: 18 }}>
