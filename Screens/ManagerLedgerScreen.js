@@ -24,8 +24,10 @@ function ManagerLedger({ data, setData, notify, confirm, onBack, profile, onOpen
   const [busy, setBusy] = useState(false);
   const managerName = String((profile && profile.name) || 'مدیر').trim();
   const title = 'حساب شخصی ' + managerName;
+  const currency = data.mainCurrency || 'AFN';
+  const cn = (code) => (data.currencies.find((item) => item.code === code) || {}).name || code;
   const entries = useMemo(() => [...(data.managerEntries || [])].sort((a,b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : (b.createdAt || 0) - (a.createdAt || 0))), [data.managerEntries]);
-  const totals = useMemo(() => entries.reduce((s,x) => { s[x.type] += Number(x.amount) || 0; return s; }, {income:0,expense:0}), [entries]);
+  const totals = useMemo(() => entries.filter((x) => (x.currency || 'AFN') === currency).reduce((s,x) => { s[x.type] += Number(x.amount) || 0; return s; }, {income:0,expense:0}), [entries, currency]);
   const net = totals.income - totals.expense;
   const resetForm = () => { setAmount(''); setNote(''); setDate(displayJ(todayJ())); setEditing(null); };
   const startAdd = (type) => { resetForm(); setKind(type); setView('form'); };
@@ -35,7 +37,7 @@ function ManagerLedger({ data, setData, notify, confirm, onBack, profile, onOpen
     if (!Number.isFinite(a) || a <= 0 || Math.floor(a) !== a) { notify('مقدار پول را به‌صورت عدد صحیح و معتبر وارد کنید.', 'error'); return; }
     if (!note.trim()) { notify(kind === 'income' ? 'توضیحات درآمد را وارد کنید.' : 'توضیحات مصرف را وارد کنید.', 'error'); return; }
     if (!d) { notify('تاریخ را به قالب سال/ماه/روز وارد کنید.', 'error'); return; }
-    const item = { id: editing ? editing.id : uid(), type: kind, amount: a, note: note.trim(), date: d, createdAt: editing ? (editing.createdAt || Date.now()) : Date.now() };
+    const item = { id: editing ? editing.id : uid(), type: kind, amount: a, note: note.trim(), date: d, currency: editing ? (editing.currency || 'AFN') : currency, createdAt: editing ? (editing.createdAt || Date.now()) : Date.now() };
     setData(prev => ({...prev, managerEntries: editing ? (prev.managerEntries || []).map(x => x.id === editing.id ? item : x) : [item, ...(prev.managerEntries || [])]}));
     notify(editing ? 'ثبت شخصی ویرایش شد.' : (kind === 'income' ? 'درآمد شخصی ثبت شد.' : 'مصرف شخصی ثبت شد.'));
     resetForm(); setView('list');
@@ -45,8 +47,8 @@ function ManagerLedger({ data, setData, notify, confirm, onBack, profile, onOpen
   const customErr = period === 'custom' && (!parseJ(cf) || !parseJ(ct) || parseJ(cf)>parseJ(ct));
   const reportRows = useMemo(() => {
     const q = toEn(query).trim().toLowerCase();
-    return entries.filter(x => x.date >= from && x.date <= to && (filter === 'all' || x.type === filter) && (!q || toEn([x.note,x.date,faDate(x.date),x.amount].join(' ')).toLowerCase().includes(q)));
-  }, [entries, from, to, filter, query]);
+    return entries.filter(x => (x.currency || 'AFN') === currency && x.date >= from && x.date <= to && (filter === 'all' || x.type === filter) && (!q || toEn([x.note,x.date,faDate(x.date),x.amount].join(' ')).toLowerCase().includes(q)));
+  }, [entries, from, to, filter, query, currency]);
   const reportTotals = useMemo(() => reportRows.reduce((s,x) => { s[x.type] += Number(x.amount)||0; return s; }, {income:0,expense:0}), [reportRows]);
   const reportNet = reportTotals.income - reportTotals.expense;
   const reportLabel = period === 'all' ? 'همه ثبت‌ها' : (faDate(from) + ' تا ' + faDate(to));
@@ -54,8 +56,8 @@ function ManagerLedger({ data, setData, notify, confirm, onBack, profile, onOpen
     if (customErr) return;
     setBusy(true);
     try {
-      const rows = reportRows.map((x,i) => '<tr><td>'+toFa(i+1)+'</td><td class="date-cell">'+faDate(x.date)+'</td><td>'+(x.type==='income'?'درآمد':'مصرف')+'</td><td>'+fmt(x.amount)+'</td><td>'+esc(x.note)+'</td></tr>').join('');
-      const html = '<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><style>body{font-family:Tahoma,Arial;padding:20px;color:#172033}h1{text-align:center;color:#174b98;font-size:20px}p{text-align:center;color:#64748b}.sum{display:flex;gap:12px;margin:18px 0}.sum div{flex:1;border:1px solid #dbe4f0;border-radius:8px;padding:10px;text-align:center}table{width:100%;border-collapse:collapse;margin-top:16px}th,td{border:1px solid #dbe4f0;padding:8px;text-align:right;font-size:12px}td.date-cell{direction:rtl!important;text-align:right!important;unicode-bidi:isolate!important;white-space:nowrap}th{background:#edf4ff}</style></head><body><h1>'+esc(title)+'</h1><p>گزارش درآمد و مصارف شخصی — '+esc(reportLabel)+'</p><div class="sum"><div>مجموع درآمد<br><b>'+fmt(reportTotals.income)+'</b></div><div>مجموع مصارف<br><b>'+fmt(reportTotals.expense)+'</b></div><div>تفاوت / موجودی خالص<br><b>'+fmt(reportNet)+'</b></div></div><table><thead><tr><th>شماره</th><th>تاریخ</th><th>نوع</th><th>مقدار پول</th><th>توضیحات</th></tr></thead><tbody>'+(rows || '<tr><td colspan="5">در این گزارش هیچ موردی ثبت نشده است.</td></tr>')+'</tbody></table></body></html>';
+      const rows = reportRows.map((x,i) => '<tr><td>'+toFa(i+1)+'</td><td class="date-cell">'+faDate(x.date)+'</td><td>'+(x.type==='income'?'درآمد':'مصرف')+'</td><td>'+fmt(x.amount)+' '+esc(cn(x.currency || currency))+'</td><td>'+esc(x.note)+'</td></tr>').join('');
+      const html = '<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><style>body{font-family:Tahoma,Arial;padding:20px;color:#172033}h1{text-align:center;color:#174b98;font-size:20px}p{text-align:center;color:#64748b}.sum{display:flex;gap:12px;margin:18px 0}.sum div{flex:1;border:1px solid #dbe4f0;border-radius:8px;padding:10px;text-align:center}table{width:100%;border-collapse:collapse;margin-top:16px}th,td{border:1px solid #dbe4f0;padding:8px;text-align:right;font-size:12px}td.date-cell{direction:rtl!important;text-align:right!important;unicode-bidi:isolate!important;white-space:nowrap}th{background:#edf4ff}</style></head><body><h1>'+esc(title)+'</h1><p>گزارش درآمد و مصارف شخصی — '+esc(reportLabel)+'</p><div class="sum"><div>مجموع درآمد<br><b>'+fmt(reportTotals.income)+' '+esc(cn(currency))+'</b></div><div>مجموع مصارف<br><b>'+fmt(reportTotals.expense)+' '+esc(cn(currency))+'</b></div><div>تفاوت / موجودی خالص<br><b>'+fmt(reportNet)+' '+esc(cn(currency))+'</b></div></div><table><thead><tr><th>شماره</th><th>تاریخ</th><th>نوع</th><th>مقدار پول</th><th>توضیحات</th></tr></thead><tbody>'+(rows || '<tr><td colspan="5">در این گزارش هیچ موردی ثبت نشده است.</td></tr>')+'</tbody></table></body></html>';
       if (Platform.OS === 'web') {
         const w = window.open('', '_blank');
         if (!w) throw new Error('اجازه بازشدن پنجره چاپ را در مرورگر فعال کنید.');
@@ -153,7 +155,7 @@ function LedgerRow({item,onEdit,onDelete}) {
         <T style={{fontSize:11,color:C.muted,marginTop:2}}>{faDate(item.date)}</T>
         <T style={{fontSize:12,color:C.text,marginTop:4}}>{item.note}</T>
       </View>
-      <T style={{fontWeight:'900',fontSize:14,color:income?C.green:C.red}}>{fmt(item.amount)}</T>
+      <T style={{fontWeight:'900',fontSize:14,color:income?C.green:C.red,textAlign:'left'}}>{fmt(item.amount)} <T style={{fontSize:10,color:C.muted}}>{cn(item.currency || 'AFN')}</T></T>
     </View>
     <View style={S.txActions}>
       <TouchableOpacity style={S.miniBtn} onPress={()=>onEdit(item)}><Ionicons name="create-outline" size={16} color={C.primary}/><T style={{color:C.primary,fontSize:12,fontWeight:'700'}}>ویرایش</T></TouchableOpacity>
