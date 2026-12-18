@@ -11,7 +11,7 @@ import { BackButton, T, Card, Btn, Chips, Field, Input, Empty, SectionTitle } fr
 const accountLabel = (v) => v === 'exchange' ? 'موجودی نزد صرافی' : 'صندوق نقدی';
 const remaining = (loan) => Math.max(0, (Number(loan.amount) || 0) - (loan.payments || []).reduce((s, p) => s + (Number(p.amount) || 0), 0));
 
-function Loans({ data, setData, balances, notify, confirm, onBack, personal = false }) {
+function Loans({ data, setData, balances, notify, confirm, onBack, personal = false, companyName = 'پارکینگ' }) {
   const loanKey = personal ? 'managerLoans' : 'loans';
   const loanData = data[loanKey] || [];
   const displayAccountLabel = (value) => personal ? 'حساب شخصی' : accountLabel(value);
@@ -266,7 +266,7 @@ function Loans({ data, setData, balances, notify, confirm, onBack, personal = fa
         '<tr class="debtor-summary"><td>مجموع طلب باقی‌مانده از قرض‌دارها</td><td>'+fmt(totalDebtorBalance)+' '+cur+'</td></tr>'+
         '<tr class="creditor-summary"><td>تعداد طلبکارها</td><td>'+toFa(creditors.length)+' نفر</td></tr>'+
         '<tr class="creditor-summary"><td>مجموع بدهی باقی‌مانده به طلبکارها</td><td>'+fmt(totalCreditorBalance)+' '+cur+'</td></tr>';
-      const title = personal ? 'گزارش قرض و طلب شخصی مدیر' : 'گزارش قرض و طلب پارکینگ';
+      const title = personal ? 'گزارش قرض و طلب شخصی مدیر' : ('گزارش قرض و طلب' + (String(companyName || '').trim() ? ' ' + String(companyName).trim() : ''));
       const html = '<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>'+esc(title)+'</title><style>'+
         '@page{size:A5 portrait;margin:7mm 6mm 13mm}*{box-sizing:border-box}body{font-family:"B Nazanin","Nazanin",Tahoma,Arial,sans-serif;color:#172033;font-size:14px;margin:0}'+
         'header{background:#e5e7eb;color:#111827;text-align:right;padding:9px 14px}h2{margin:3px 0;font-size:21px;color:#000;font-weight:900;text-align:center}.report-info{font-size:13px;line-height:1.6;color:#111827}'+
