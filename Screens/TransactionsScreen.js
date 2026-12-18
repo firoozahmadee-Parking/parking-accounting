@@ -69,9 +69,15 @@ function Transactions({ data, sorted, onEdit, onDelete, initialFilter = 'all', o
         const button = printWindow.document.createElement('button');
         button.type = 'button';
         button.textContent = 'چاپ / ذخیره PDF';
-        // Run the handler in the report tab's own browsing context.
-        // This preserves the tap's user activation for Android Chrome printing.
-        button.setAttribute('onclick', 'window.focus(); window.print();');
+        button.addEventListener('click', () => {
+          try {
+            printWindow.focus();
+            printWindow.print();
+          } catch (e) {
+            const note = toolbar.querySelector('span');
+            if (note) note.textContent = 'چاپ خودکار باز نشد؛ از منوی مرورگر گزینه چاپ را انتخاب کنید.';
+          }
+        });
         const note = printWindow.document.createElement('span');
         note.textContent = 'برای دریافت فایل، دکمه را بزنید و در صفحه چاپ گزینه «Save as PDF» را انتخاب کنید.';
         toolbar.appendChild(button);
@@ -112,47 +118,8 @@ function Transactions({ data, sorted, onEdit, onDelete, initialFilter = 'all', o
       const totals = '<tr>' + summaryItems.map((item) => '<td style="background:' + item[2] + ';font-weight:700;text-align:center">' + item[0] + '</td>').join('') + '</tr><tr>' + summaryItems.map((item) => '<td style="background:' + item[2] + ';font-size:14px;font-weight:900;text-align:center;white-space:nowrap">' + fmt(item[1]) + ' ' + cur + '</td>').join('') + '</tr>';
       const html = '<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><title>' + title + '</title><style>@page{size:A4 portrait;margin:5mm 5mm 8mm}*{box-sizing:border-box}body{font-family:"B Nazanin","Nazanin",Tahoma,Arial,sans-serif;color:#172033;font-size:14px}header{background:#174b98;color:white;text-align:center;padding:8px;border-radius:10px;direction:rtl;unicode-bidi:plaintext}h2{margin:5px 0;font-size:20px;direction:rtl;unicode-bidi:plaintext;text-align:center}table{width:100%;border-collapse:collapse;margin-top:6px;table-layout:fixed}thead{display:table-header-group}tr{break-inside:avoid;page-break-inside:avoid}.page-break-after{break-after:page;page-break-after:always}th{background:#1d4ed8;color:white;font-size:14px;padding:2px 4px;line-height:1.15}td,th{border:1px solid #ccd5e1;padding:2px 4px;text-align:right;vertical-align:middle;line-height:1.15;font-size:14px;direction:rtl;unicode-bidi:plaintext;overflow:hidden}th:nth-child(1),td:nth-child(1){width:14%;white-space:nowrap}th:nth-child(2),td:nth-child(2){width:16%;white-space:normal;direction:ltr;text-align:center;overflow-wrap:normal;word-break:keep-all}th:nth-child(3),td:nth-child(3){width:18%;white-space:normal;word-break:normal;overflow-wrap:normal}th:nth-child(4),td:nth-child(4){width:20%;white-space:normal;word-break:normal;overflow-wrap:normal}th:nth-child(5),td.details{width:32%;white-space:normal;overflow-wrap:anywhere;word-break:normal}td:not(.details){overflow-wrap:normal;word-break:keep-all}tr:nth-child(even){background:#f1f6fc}.summary{margin-top:18px;table-layout:fixed;width:100%;border-collapse:separate;border-spacing:3px}.summary th{background:#e8eef7;color:#24344d;text-align:center;font-size:14px;padding:6px 4px;line-height:1.35}.summary td{width:20%!important;padding:6px 4px!important;text-align:center!important;vertical-align:middle!important;border:1px solid #dce4ef!important;border-radius:5px;font-size:14px!important;line-height:1.2!important}.report-date{text-align:center;margin-top:16px;color:#526078;font-size:14px}.page-footer{position:fixed;bottom:-12mm;left:0;right:0;text-align:center;color:#526078;font-size:14px}.page-footer:after{content:"صفحه " counter(page) " از " counter(pages)}</style></head><body><header><div>بسم الله الرحمن الرحیم</div><h2>' + title + '</h2></header><table><thead><tr><th colspan="5" style="background:#eef3fa;color:#24344d;text-align:right;font-size:14px;line-height:1.2;padding:3px 5px">بازه گزارش: ' + title + ' | تعداد معاملات: ' + toFa(exportRows.length) + ' | تاریخ گزارش‌گیری: ' + longDate(todayJ()) + '</th></tr><tr><th>تاریخ</th><th>مقدار پول</th><th>نوع انتقال</th><th>موضوع انتقال</th><th>توضیحات</th></tr></thead><tbody>' + rows + '</tbody></table><table class="summary"><thead><tr><th colspan="5">خلاصه مجموع معاملات</th></tr></thead><tbody>' + totals + '</tbody></table><div class="report-date">تاریخ گزارش‌گیری: ' + longDate(todayJ()) + '</div><div class="page-footer"></div></body></html>';
       if (Platform.OS === 'web') {
-        // Restore the previously working PDF generation flow:
-        // render the report with html2pdf, then show the in-app PDF actions.
-        const parsed = new DOMParser().parseFromString(html, 'text/html');
-        const reportNode = document.createElement('div');
-        reportNode.dir = 'rtl';
-        reportNode.style.position = 'fixed';
-        reportNode.style.left = '0';
-        reportNode.style.top = '0';
-        reportNode.style.width = '794px';
-        reportNode.style.minHeight = '1123px';
-        reportNode.style.opacity = '1';
-        reportNode.style.pointerEvents = 'none';
-        reportNode.style.zIndex = '99999';
-        reportNode.style.backgroundColor = '#ffffff';
-        Array.from(parsed.head.querySelectorAll('style')).forEach((style) => {
-          reportNode.appendChild(style.cloneNode(true));
-        });
-        Array.from(parsed.body.childNodes).forEach((node) => {
-          reportNode.appendChild(node.cloneNode(true));
-        });
-        document.body.appendChild(reportNode);
-        try {
-          await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
-          const pdfBlob = await html2pdf()
-            .set({
-              margin: [5, 5, 8, 5],
-              image: { type: 'jpeg', quality: 0.98 },
-              html2canvas: { scale: 2, useCORS: true, backgroundColor: '#ffffff', logging: false, windowWidth: 794, windowHeight: 1123, scrollX: 0, scrollY: 0 },
-              jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
-              pagebreak: { mode: ['css', 'legacy'] },
-            })
-            .from(reportNode)
-            .toPdf()
-            .get('pdf')
-            .then((pdf) => pdf.output('blob'));
-          if (!pdfBlob || pdfBlob.size < 1000) throw new Error('فایل PDF خالی ساخته شد؛ لطفاً دوباره تلاش کنید.');
-          setPendingPdf({ blob: pdfBlob, title, fileName, html });
-          setPdfActionsVisible(true);
-        } finally {
-          document.body.removeChild(reportNode);
-        }
+        const opened = openPrintableReport(html);
+        if (!opened) return;
       } else {
         const file = await Print.printToFileAsync({ html });
         if (await Sharing.isAvailableAsync()) {
