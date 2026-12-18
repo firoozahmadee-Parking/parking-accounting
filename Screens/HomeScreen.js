@@ -91,7 +91,7 @@ function Home({ data, balances, sorted, onAdd, onEdit, onDelete, setTab, onMenuS
           </View>
           <View style={{ flexDirection: 'row-reverse', alignItems: 'center', justifyContent: 'space-between', marginTop: 4 }}>
             <TouchableOpacity onPress={() => setTab('set')} activeOpacity={0.85} accessibilityRole="button" accessibilityLabel="نمایه استفاده‌کننده" style={{ flexDirection: 'row-reverse', alignItems: 'center', gap: 8, maxWidth: '58%', backgroundColor: 'rgba(255,255,255,0.97)', borderRadius: 23, paddingVertical: 5, paddingHorizontal: 9, borderWidth: 1, borderColor: 'rgba(255,232,163,0.85)', elevation: 3 }}>
-              {profile.photo ? <Image source={{ uri: profile.photo }} style={{ width: 34, height: 34, borderRadius: 17, borderWidth: 1.5, borderColor: '#E5B95C' }} /> : <View style={{ width: 34, height: 34, borderRadius: 17, backgroundColor: '#E8F2FA', alignItems: 'center', justifyContent: 'center' }}><Ionicons name="person" size={18} color="#173B63" /></View>}
+              {profile.photo && !profile.photo.startsWith('blob:') ? <Image source={{ uri: profile.photo }} style={{ width: 34, height: 34, borderRadius: 17, borderWidth: 1.5, borderColor: '#E5B95C' }} /> : <View style={{ width: 34, height: 34, borderRadius: 17, backgroundColor: '#E8F2FA', alignItems: 'center', justifyContent: 'center' }}><Ionicons name="person" size={18} color="#173B63" /></View>}
               <T numberOfLines={1} style={{ color: '#173B63', fontSize: 12, fontWeight: '900', maxWidth: 112 }}>{profile.name || 'مدیر پارکینگ'}</T>
             </TouchableOpacity>
             <View style={{ flex: 1, alignItems: 'flex-start', paddingLeft: 8 }}>
