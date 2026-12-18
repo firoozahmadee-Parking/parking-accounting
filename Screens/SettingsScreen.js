@@ -110,7 +110,7 @@ function ImageCropEditor({ request, onCancel, onSave, language = 'fa' }) {
 }
 
 function Settings(props) {
-  const { notify, confirm, onBack, backLabel = 'بازگشت' } = props;
+  const { notify, confirm, onBack, backLabel = 'Back' } = props;
   const [data, setData] = useState(props.data);
   const [companyName, setCompanyName] = useState(props.companyName || 'پارکینگ');
   const [appTitle, setAppTitle] = useState(props.appTitle || 'حسابداری پارکینگ');
@@ -429,7 +429,7 @@ function Settings(props) {
           <Input value={profile.name} onChangeText={(v) => updateProfile({ name: v.slice(0, 24) })} maxLength={24} placeholder={language === 'en' ? "Enter your name" : "نام خود را بنویسید"} />
           <View style={{ flexDirection: ROW, justifyContent: 'space-between', alignItems: 'center', marginTop: 12, marginBottom: 6 }}>
             <T style={{ fontWeight: '700', fontSize: 12 }}>{language === 'en' ? "Home Screen Message" : "پیام دلخواه در صفحه اصلی"}</T>
-            <T style={{ color: C.muted, fontSize: 10 }}>{(profile.note || '').trim() ? (profile.note || '').trim().split(/\s+/).length : 0} از ۱۰ کلمه</T>
+            <T style={{ color: C.muted, fontSize: 10 }}>{(profile.note || '').trim() ? (profile.note || '').trim().split(/\s+/).length : 0} {language === 'en' ? 'of 10 words' : 'از ۱۰ کلمه'}</T>
           </View>
           <Input value={profile.note} onChangeText={updateNote} multiline maxLength={90} placeholder={language === 'en' ? "A short message to always display on the home screen..." : "یک پیام کوتاه برای نمایش همیشگی در صفحه اصلی..."} style={{ minHeight: 66, textAlignVertical: 'top' }} />
           <T style={{ color: C.muted, fontSize: 10.5, marginTop: 5 }}>{language === 'en' ? "This message is limited to 10 words to keep the home screen neat and readable." : "این پیام حداکثر ۱۰ کلمه دارد تا در صفحه اصلی مرتب و خوانا نمایش داده شود."}</T>
