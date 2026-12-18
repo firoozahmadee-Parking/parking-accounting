@@ -221,10 +221,37 @@ function Main() {
   );
 }
 
+class WebRuntimeErrorBoundary extends React.Component {
+  constructor(props) {
+    super(props);
+    this.state = { error: null };
+  }
+  static getDerivedStateFromError(error) {
+    return { error };
+  }
+  componentDidCatch(error, info) {
+    console.error('Application render failed:', error, info);
+  }
+  render() {
+    if (this.state.error) {
+      return (
+        <View style={{ flex: 1, padding: 22, justifyContent: 'center', backgroundColor: '#FFF7ED' }}>
+          <T style={{ color: '#9A3412', fontSize: 20, fontWeight: '900', marginBottom: 12 }}>خطای اجرای برنامه</T>
+          <T style={{ color: '#7C2D12', fontSize: 14, lineHeight: 22 }}>{String(this.state.error && this.state.error.message ? this.state.error.message : this.state.error)}</T>
+          <T style={{ color: '#7C2D12', fontSize: 12, marginTop: 14 }}>این پیام برای شناسایی خطای نسخهٔ پیش‌نمایش است. اطلاعات ذخیره‌شده پاک نشده است.</T>
+        </View>
+      );
+    }
+    return this.props.children;
+  }
+}
+
 export default function App() {
   return (
     <SafeAreaProvider>
-      <Main />
+      <WebRuntimeErrorBoundary>
+        <Main />
+      </WebRuntimeErrorBoundary>
     </SafeAreaProvider>
   );
 }
