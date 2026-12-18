@@ -109,7 +109,7 @@ function ImageCropEditor({ request, onCancel, onSave }) {
   );
 }
 
-function Settings({ data, setData, notify, confirm, onBack, backLabel = 'بازگشت', appTitle = 'حسابداری پارکینگ', onAppTitleChange, language = 'fa', onLanguageChange, theme = 'blue', onThemeChange, isDark = false, onAppearanceChange, iconStyle = 'classic', onIconStyleChange, profile = { name: 'مدیر پارکینگ', photo: '', note: '' }, onProfileChange, homeBackground = '', onHomeBackgroundChange }) {
+function Settings({ data, setData, notify, confirm, onBack, backLabel = 'بازگشت', appTitle = 'حسابداری پارکینگ', onAppTitleChange, homeSubtitle = 'سامانه مدیریت حساب‌ها', onHomeSubtitleChange, language = 'fa', onLanguageChange, theme = 'blue', onThemeChange, isDark = false, onAppearanceChange, iconStyle = 'classic', onIconStyleChange, profile = { name: 'مدیر پارکینگ', photo: '', note: '' }, onProfileChange, homeBackground = '', onHomeBackgroundChange }) {
   const insets = useSafeAreaInsets();
   const [restoreOpen, setRestoreOpen] = useState(false);
   const [restoreText, setRestoreText] = useState('');
@@ -247,6 +247,13 @@ function Settings({ data, setData, notify, confirm, onBack, backLabel = 'باز�
           <T style={{ fontWeight: '900', fontSize: 15, marginBottom: 8 }}>عنوان صفحه اصلی</T>
           <T style={{ color: C.muted, fontSize: 11.5, marginBottom: 9 }}>عنوان دلخواه خود را وارد کنید تا در بالای صفحه اصلی نمایش داده شود.</T>
           <Input value={appTitle} onChangeText={(value) => onAppTitleChange && onAppTitleChange(value)} maxLength={40} placeholder="مثلاً حسابداری پارکینگ" />
+        </Card>
+
+        <Card style={{ padding: 14, marginBottom: 12 }}>
+          <T style={{ fontWeight: '900', fontSize: 15, marginBottom: 8 }}>متن زیر عنوان صفحه اصلی</T>
+          <T style={{ color: C.muted, fontSize: 11.5, marginBottom: 9 }}>این متن زیر عنوان اصلی نمایش داده می‌شود. می‌توانید آن را تغییر دهید یا کاملاً حذف کنید.</T>
+          <Input value={homeSubtitle} onChangeText={(value) => onHomeSubtitleChange && onHomeSubtitleChange(value)} maxLength={80} placeholder="متن دلخواه را وارد کنید" />
+          {homeSubtitle ? <Btn label="حذف کامل متن" icon="trash-outline" color={C.red} outline style={{ marginTop: 9 }} onPress={() => confirm({ title: 'حذف متن زیر عنوان', message: 'متن «' + homeSubtitle + '» از صفحه اصلی کاملاً حذف شود؟', confirmText: 'حذف متن', danger: true, onConfirm: () => { if (onHomeSubtitleChange) onHomeSubtitleChange(''); notify('متن زیر عنوان حذف شد.'); } })} /> : <T style={{ color: C.muted, fontSize: 11, marginTop: 8 }}>متن زیر عنوان حذف شده است.</T>}
         </Card>
 
         <Card style={{ padding: 14, marginBottom: 12 }}>
