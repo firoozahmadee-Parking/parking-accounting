@@ -153,7 +153,7 @@ function Loans({ data, setData, balances, notify, confirm, onBack, personal = fa
       (x.payments||[]).forEach(p=>historyRows.push({date:p.date,paid:x.kind==='taken'?Number(p.amount)||0:0,received:x.kind==='given'?Number(p.amount)||0:0,note:p.note||'بازپرداخت'}));
     });
     historyRows.sort((a,b)=>String(a.date||'').localeCompare(String(b.date||'')));
-    const rows=historyRows.map(x=>'<tr><td>'+faDate(x.date)+'</td><td>'+(x.paid?fmt(x.paid)+' '+esc(cn(currency)):'—')+'</td><td>'+(x.received?fmt(x.received)+' '+esc(cn(currency)):'—')+'</td><td>'+esc(x.note||'—')+'</td></tr>').join('');
+    const rows=historyRows.map(x=>'<tr><td class="date-cell">'+faDate(x.date)+'</td><td>'+(x.paid?fmt(x.paid)+' '+esc(cn(currency)):'—')+'</td><td>'+(x.received?fmt(x.received)+' '+esc(cn(currency)):'—')+'</td><td>'+esc(x.note||'—')+'</td></tr>').join('');
     const totalPaidTo=list.filter(x=>x.kind==='given').reduce((s,x)=>s+(Number(x.amount)||0),0)+list.filter(x=>x.kind==='taken').reduce((s,x)=>s+(x.payments||[]).reduce((a,p)=>a+(Number(p.amount)||0),0),0);
     const totalReceivedFrom=list.filter(x=>x.kind==='taken').reduce((s,x)=>s+(Number(x.amount)||0),0)+list.filter(x=>x.kind==='given').reduce((s,x)=>s+(x.payments||[]).reduce((a,p)=>a+(Number(p.amount)||0),0),0);
     const netBalance=totalPaidTo-totalReceivedFrom;
@@ -272,7 +272,7 @@ function Loans({ data, setData, balances, notify, confirm, onBack, personal = fa
         'th,td{border:1px solid #bfc8d4;padding:6px 7px;text-align:right;vertical-align:middle;line-height:1.4;font-size:13px;direction:rtl;unicode-bidi:plaintext;overflow-wrap:anywhere}'+
         'th{background:#1d4ed8;color:#fff;font-weight:900}'+
         'col.name{width:17%}col.date{width:13%}col.received{width:20%}col.paid{width:20%}col.notes{width:30%}'+
-        'td.person{font-weight:900;vertical-align:middle;background:#e9f8ef;color:#147a3e}td.date-cell,td.money{text-align:center;white-space:nowrap}td.notes{width:30%;white-space:normal}'+
+        'td.person{font-weight:900;vertical-align:middle;background:#e9f8ef;color:#147a3e}td.date-cell{text-align:right!important;direction:rtl!important;unicode-bidi:isolate!important;white-space:nowrap}td.money{text-align:center;white-space:nowrap}.date,.report-date,.date-value{direction:rtl!important;text-align:right!important;unicode-bidi:isolate!important}td.notes{width:30%;white-space:normal}'+
         'tr.debtor td{background:#f0fbf4}tr.creditor td{background:#fff1f1}tr.debtor td.person{background:#d9f3e2;color:#087334}tr.creditor td.person{background:#ffe0e0;color:#c62828}'+
         'tr.section td{font-weight:900;font-size:16px;padding:9px 10px}tr.section.debtor td{background:#168044;color:#fff}tr.section.creditor td{background:#c62828;color:#fff}'+
         'tr.debtor-summary td{background:#e9f8ef;color:#147a3e;font-weight:900}tr.creditor-summary td{background:#fff0f0;color:#c62828;font-weight:900}'+
