@@ -43,6 +43,43 @@ jobs:
       - name: Export web application
         run: npx expo export --platform web
 
+      - name: Fix Pages script path and expose browser errors
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          p = Path("dist/index.html")
+          html = p.read_text(encoding="utf-8")
+          html, count = re.subn(r'src="/parking-accounting/(_expo/[^"]+)"', r'src="./\\1"', html)
+          if count != 1:
+              raise SystemExit(f"Expected one Expo bundle script, found {count}")
+          diagnostic = """<script>
+          (function () {
+            function showError(message) {
+              var root = document.getElementById('root');
+              if (!root) return;
+              var panel = document.getElementById('preview-runtime-error');
+              if (!panel) {
+                panel = document.createElement('pre');
+                panel.id = 'preview-runtime-error';
+                panel.style.cssText = 'position:fixed;inset:12px;z-index:2147483647;overflow:auto;white-space:pre-wrap;direction:ltr;text-align:left;background:#fff7ed;color:#9a3412;border:2px solid #ea580c;border-radius:12px;padding:16px;font:14px/1.5 monospace';
+                document.body.appendChild(panel);
+              }
+              panel.textContent = 'Preview JavaScript error\\n\\n' + String(message);
+            }
+            window.addEventListener('error', function (e) {
+              showError(e.message || (e.target && e.target.src) || 'Unknown script loading error');
+            }, true);
+            window.addEventListener('unhandledrejection', function (e) {
+              showError(e.reason && (e.reason.stack || e.reason.message) || e.reason || 'Unhandled promise rejection');
+            });
+          })();
+          </script>"""
+          html = html.replace('<div id="root"></div>', '<div id="root"></div>\\n' + diagnostic)
+          p.write_text(html, encoding="utf-8")
+          print("Patched Expo bundle URL and installed runtime diagnostics.")
+          PY
+
       - name: Upload GitHub Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:
