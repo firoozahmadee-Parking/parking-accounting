@@ -52,6 +52,33 @@ function ManagerLedger({ data, setData, notify, confirm, onBack, profile, onOpen
   const reportTotals = useMemo(() => reportRows.reduce((s,x) => { s[x.type] += Number(x.amount)||0; return s; }, {income:0,expense:0}), [reportRows]);
   const reportNet = reportTotals.income - reportTotals.expense;
   const reportLabel = period === 'all' ? 'همه ثبت‌ها' : (faDate(from) + ' تا ' + faDate(to));
+  const installManagerPdfToolbar = (printWindow, defaultTitle) => {
+    const install = () => {
+      if (!printWindow || !printWindow.document.body || printWindow.document.getElementById('pdf-save-toolbar')) return;
+      const style = printWindow.document.createElement('style');
+      style.textContent = '#pdf-save-toolbar{position:fixed;top:10px;left:10px;right:10px;z-index:2147483647;display:flex;flex-direction:column;align-items:center;gap:5px;padding:10px;border-radius:12px;background:rgba(15,35,65,.96);font-family:Tahoma,Arial,sans-serif}#pdf-save-toolbar button{border:0;border-radius:8px;padding:11px 22px;color:#fff;background:#1769d2;font-size:15px;font-weight:700}#pdf-save-toolbar span{color:#fff;font-size:12px;text-align:center}@media print{#pdf-save-toolbar{display:none!important}}';
+      printWindow.document.head.appendChild(style);
+      const toolbar=printWindow.document.createElement('div'); toolbar.id='pdf-save-toolbar';
+      const button=printWindow.document.createElement('button'); button.type='button'; button.textContent='چاپ / ذخیره PDF';
+      button.addEventListener('click',()=>{
+        if(printWindow.document.getElementById('pdf-name-dialog')) return;
+        const overlay=printWindow.document.createElement('div'); overlay.id='pdf-name-dialog';
+        overlay.style.cssText='position:fixed;inset:0;z-index:2147483648;background:rgba(15,23,42,.55);display:flex;align-items:center;justify-content:center;padding:18px;font-family:Tahoma,Arial,sans-serif;direction:rtl';
+        const panel=printWindow.document.createElement('div'); panel.style.cssText='width:min(420px,100%);background:#fff;border-radius:12px;padding:18px;box-shadow:0 12px 36px rgba(0,0,0,.25);color:#172033';
+        const label=printWindow.document.createElement('label'); label.textContent='نام فایل PDF'; label.style.cssText='display:block;font-size:15px;font-weight:700;margin-bottom:10px';
+        const input=printWindow.document.createElement('input'); input.type='text'; input.value=printWindow.document.title||defaultTitle||'گزارش'; input.dir='auto'; input.style.cssText='width:100%;box-sizing:border-box;padding:11px;border:1px solid #aebdcd;border-radius:7px;font:14px Tahoma;margin-bottom:14px';
+        const actions=printWindow.document.createElement('div'); actions.style.cssText='display:flex;gap:8px;justify-content:flex-start';
+        const save=printWindow.document.createElement('button'); save.type='button'; save.textContent='ادامه و ذخیره'; save.style.cssText='background:#1769d2;color:#fff;border:0;border-radius:7px;padding:10px 16px;font-weight:700';
+        const cancel=printWindow.document.createElement('button'); cancel.type='button'; cancel.textContent='انصراف'; cancel.style.cssText='background:#e8edf3;color:#172033;border:0;border-radius:7px;padding:10px 16px';
+        save.addEventListener('click',()=>{const name=input.value.trim().replace(/[\\/:*?"<>|]/g,'-');if(!name){input.focus();return;}printWindow.document.title=name.toLowerCase().endsWith('.pdf')?name.slice(0,-4):name;overlay.remove();printWindow.focus();printWindow.print();});
+        cancel.addEventListener('click',()=>overlay.remove());
+        label.appendChild(input);actions.appendChild(save);actions.appendChild(cancel);panel.appendChild(label);panel.appendChild(actions);overlay.appendChild(panel);printWindow.document.body.appendChild(overlay);input.focus();input.select();
+      });
+      const note=printWindow.document.createElement('span');note.textContent='برای دریافت فایل، دکمه را بزنید و گزینه «ذخیره به‌صورت PDF» را انتخاب کنید.';
+      toolbar.appendChild(button);toolbar.appendChild(note);printWindow.document.body.insertBefore(toolbar,printWindow.document.body.firstChild);
+    };
+    if(printWindow.document.readyState==='complete') install(); else {printWindow.addEventListener('load',install,{once:true});setTimeout(install,300);}
+  };
   const exportPdf = async () => {
     if (customErr) return;
     setBusy(true);
@@ -60,8 +87,9 @@ function ManagerLedger({ data, setData, notify, confirm, onBack, profile, onOpen
       const html = '<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><style>body{font-family:Tahoma,Arial;padding:20px;color:#172033}h1{text-align:center;color:#174b98;font-size:20px}p{text-align:center;color:#64748b}.sum{display:flex;gap:12px;margin:18px 0}.sum div{flex:1;border:1px solid #dbe4f0;border-radius:8px;padding:10px;text-align:center}table{width:100%;border-collapse:collapse;margin-top:16px}th,td{border:1px solid #dbe4f0;padding:8px;text-align:right;font-size:12px}td.date-cell{direction:rtl!important;text-align:right!important;unicode-bidi:isolate!important;white-space:nowrap}th{background:#edf4ff}</style></head><body><h1>'+esc(title)+'</h1><p>گزارش درآمد و مصارف شخصی — '+esc(reportLabel)+'</p><div class="sum"><div>مجموع درآمد<br><b>'+fmt(reportTotals.income)+' '+esc(cn(currency))+'</b></div><div>مجموع مصارف<br><b>'+fmt(reportTotals.expense)+' '+esc(cn(currency))+'</b></div><div>تفاوت / موجودی خالص<br><b>'+fmt(reportNet)+' '+esc(cn(currency))+'</b></div></div><table><thead><tr><th>شماره</th><th>تاریخ</th><th>نوع</th><th>مقدار پول</th><th>توضیحات</th></tr></thead><tbody>'+(rows || '<tr><td colspan="5">در این گزارش هیچ موردی ثبت نشده است.</td></tr>')+'</tbody></table></body></html>';
       if (Platform.OS === 'web') {
         const w = window.open('', '_blank');
-        if (!w) throw new Error('اجازه بازشدن پنجره چاپ را در مرورگر فعال کنید.');
-        w.document.open(); w.document.write(html); w.document.close(); w.onload = () => { w.focus(); w.print(); };
+        if (!w) throw new Error('اجازه بازشدن پنجره گزارش را در مرورگر فعال کنید.');
+        w.document.open(); w.document.write(html); w.document.close();
+        installManagerPdfToolbar(w, title);
       } else {
         const file = await Print.printToFileAsync({html});
         if (await Sharing.isAvailableAsync()) await Sharing.shareAsync(file.uri, {mimeType:'application/pdf', dialogTitle:'گزارش حساب شخصی مدیر', UTI:'com.adobe.pdf'});
@@ -76,7 +104,10 @@ function ManagerLedger({ data, setData, notify, confirm, onBack, profile, onOpen
       <View style={[S.pageHead,{paddingTop:insets.top+5,paddingBottom:10,gap:2}]}>
         <View style={{flexDirection:ROW,alignItems:'center',justifyContent:'space-between',marginBottom:2}}>
           <BackButton onPress={view === 'list' ? onBack : () => { resetForm(); setView('list'); }} />
-          <Ionicons name="person-circle-outline" size={27} color="#fff"/>
+          <View style={{flexDirection:ROW,alignItems:'center',gap:9}}>
+            {view === 'report' ? <TouchableOpacity onPress={exportPdf} disabled={busy||customErr} activeOpacity={0.75} style={{flexDirection:ROW,alignItems:'center',justifyContent:'center',gap:6,paddingVertical:7,paddingHorizontal:10,borderRadius:9,backgroundColor:'rgba(255,255,255,0.13)',opacity:busy||customErr?0.55:1}}><Ionicons name="document-text-outline" size={17} color="#FFFFFF"/><T style={{color:'#FFFFFF',fontSize:11,fontWeight:'900'}}>{busy?'در حال آماده‌سازی':'گزارش PDF'}</T></TouchableOpacity> : null}
+            <Ionicons name="person-circle-outline" size={27} color="#fff"/>
+          </View>
         </View>
         <T style={[S.bismillah,{fontSize:11,marginBottom:1}]}>بسم الله الرحمن الرحیم</T>
         <T style={[S.pageTitle,{fontSize:17,lineHeight:22}]} numberOfLines={1}>{title}</T>
@@ -110,8 +141,7 @@ function ManagerLedger({ data, setData, notify, confirm, onBack, profile, onOpen
             </View>
             <SectionTitle title={'فهرست گزارش ('+toFa(reportRows.length)+' مورد)'}/>
             {reportRows.length ? reportRows.map(x=><LedgerRow key={x.id} item={x} cn={cn} onEdit={startEdit} onDelete={remove}/>) : <Empty icon="document-text-outline" text="در این بازه چیزی ثبت نشده است."/>}
-            <Btn label={busy?'در حال آماده‌سازی...':'چاپ / دریافت گزارش چاپی'} icon="document-text-outline" disabled={busy||customErr} onPress={exportPdf} style={{marginTop:14}}/>
-            <Btn label="بازگشت به پیشینه" outline color={C.muted} onPress={()=>setView('list')} style={{marginTop:9}}/>
+
           </>
         ) : (
           <>
