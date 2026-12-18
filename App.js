@@ -25,6 +25,7 @@ function Main() {
   const [tab, setTab] = useState('home');
   const navigationStack = useRef([]);
   const [transactionFilter, setTransactionFilter] = useState('all');
+  const [transactionListType, setTransactionListType] = useState(null);
   const [form, setForm] = useState(null);
   const [sessionRecords, setSessionRecords] = useState([]);
   const [sheet, setSheet] = useState(false);
@@ -58,8 +59,8 @@ function Main() {
     if (next === 'logout') { notify('ورود و خروج کاربری هنوز در برنامه پیاده‌سازی نشده است.'); return; }
     navigationStack.current.push({ tab: 'home', reopenMenu: true });
     if (next === 'set' || next === 'password') { setSettingsFromMenu(true); setTab('set'); return; }
-    if (['income','expense','transfer'].includes(next)) { setTransactionFilter(next); setTab('tx'); return; }
-    if (next === 'tx') { setTransactionFilter('all'); setTab('tx'); return; }
+    if (['income','expense','transfer'].includes(next)) { setTransactionFilter(next); setTransactionListType(next); setTab('tx'); return; }
+    if (next === 'tx') { setTransactionFilter('all'); setTransactionListType(null); setTab('tx'); return; }
     if (next === 'rep' || next === 'loans' || next === 'manager') { setTab(next); return; }
   };
   const [dlg, setDlg] = useState(null);
@@ -173,7 +174,7 @@ function Main() {
         <StatusBar barStyle="light-content" backgroundColor={C.primaryDark} />
         <View style={{ flex: 1 }}>
           {tab === 'home' && <Home data={data} balances={balances} sorted={sorted} onAdd={openAdd} onEdit={openEdit} onDelete={askDelete} setTab={setTab} theme={theme} isDark={isDark} iconStyle={iconStyle} profile={profile} managementMenuSignal={managementMenuSignal} homeTabSignal={homeTabSignal} onMenuSelect={handleMenuSelect} onManagementMenuOpened={() => setManagementMenuSignal(0)} language={language} />}
-          {tab === 'tx' && <Transactions data={data} sorted={sorted} onEdit={openEdit} onDelete={askDelete} initialFilter={transactionFilter} onBack={backToPrevious} notify={notify} allTransactions={transactionFilter === "all"} balances={balances} />}
+          {tab === 'tx' && <Transactions data={data} sorted={sorted} onEdit={openEdit} onDelete={askDelete} initialFilter={transactionFilter} listType={transactionListType} onBack={backToPrevious} notify={notify} allTransactions={transactionFilter === "all"} balances={balances} />}
           {tab === 'rep' && <Reports data={data} balances={balances} notify={notify} onBack={backToPrevious} />}
           {tab === 'loans' && <Loans data={data} setData={setData} balances={balances} notify={notify} onBack={backToPrevious} />}
           {tab === 'managerLoans' && <Loans personal data={data} setData={setData} balances={balances} notify={notify} onBack={backToPrevious} />}
