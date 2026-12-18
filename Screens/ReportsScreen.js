@@ -45,13 +45,7 @@ function Reports({ data, balances, notify, onBack }) {
   // جستجو در تمام متن‌های ثبت‌شده: جزئیات، دسته، نوع معامله، تاریخ و حساب.
   const reportTransactions = useMemo(() => {
     const q = toEn(searchText).trim().toLowerCase();
-    const activeCurrency = data.mainCurrency || 'AFN';
-    const inPeriod = data.transactions.filter((tx) => {
-      if (tx.date < from || tx.date > to) return false;
-      return tx.type === 'exchange'
-        ? tx.giveCurrency === activeCurrency || tx.getCurrency === activeCurrency
-        : (tx.currency || 'AFN') === activeCurrency;
-    });
+    const inPeriod = data.transactions.filter((tx) => tx.date >= from && tx.date <= to);
     if (!q) return inPeriod;
     return inPeriod.filter((tx) => {
       const info = txInfo(tx, cn);
