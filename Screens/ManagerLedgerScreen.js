@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { View, ScrollView, TextInput, TouchableOpacity, Alert, Platform } from 'react-native';
+import { View, ScrollView, TextInput, TouchableOpacity, Platform } from 'react-native';
 import * as Print from 'expo-print';
 import * as Sharing from 'expo-sharing';
 import { Ionicons } from '@expo/vector-icons';
@@ -8,7 +8,7 @@ import { C, ROW, uid, todayJ, displayJ, parseJ, toFa, toEn, parseNum, fmt, faDat
 import { S } from '../styles';
 import { BackButton, T, Card, Btn, Chips, Field, Input, Empty, SectionTitle } from '../components';
 
-function ManagerLedger({ data, setData, notify, onBack, profile, onOpenLoans }) {
+function ManagerLedger({ data, setData, notify, confirm, onBack, profile, onOpenLoans }) {
   const insets = useSafeAreaInsets();
   const [view, setView] = useState('list');
   const [filter, setFilter] = useState('all');
@@ -40,7 +40,7 @@ function ManagerLedger({ data, setData, notify, onBack, profile, onOpenLoans }) 
     notify(editing ? 'ثبت شخصی ویرایش شد.' : (kind === 'income' ? 'درآمد شخصی ثبت شد.' : 'مصرف شخصی ثبت شد.'));
     resetForm(); setView('list');
   };
-  const remove = (item) => Alert.alert('حذف ثبت', 'این ثبت از حساب شخصی مدیر حذف شود؟', [{text:'لغو',style:'cancel'},{text:'حذف',style:'destructive',onPress:()=>setData(prev=>({...prev,managerEntries:(prev.managerEntries||[]).filter(x=>x.id!==item.id)}))}]);
+  const remove = (item) => confirm({ title:'حذف ثبت شخصی', message:`ثبت «${item.note || (item.type === 'income' ? 'درآمد' : 'مصرف')}» به تاریخ ${faDate(item.date)} حذف شود؟ این کار قابل بازگشت نیست.`, confirmText:'حذف', danger:true, onConfirm:()=>{ setData(prev=>({...prev,managerEntries:(prev.managerEntries||[]).filter(x=>x.id!==item.id)})); notify('ثبت شخصی حذف شد.'); } });
   const [from,to] = rangeFor(period, cf, ct);
   const customErr = period === 'custom' && (!parseJ(cf) || !parseJ(ct) || parseJ(cf)>parseJ(ct));
   const reportRows = useMemo(() => {
