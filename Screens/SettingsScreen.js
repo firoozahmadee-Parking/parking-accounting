@@ -41,6 +41,62 @@ function ListEditor({ title, items, onAdd, onRemove, placeholder }) {
   );
 }
 
+
+function ImageCropEditor({ request, onCancel, onSave }) {
+  const [zoom, setZoom] = useState(1);
+  const [offset, setOffset] = useState({ x: 0, y: 0 });
+  const [metrics, setMetrics] = useState(null);
+  const drag = useRef(null);
+  if (Platform.OS !== 'web' || !request) return null;
+  const frameWidth = request.aspect === 1 ? 280 : 340;
+  const frameHeight = frameWidth / request.aspect;
+  const clampOffset = (x, y, z = zoom) => {
+    if (!metrics) return { x, y };
+    const w = metrics.baseW * z, h = metrics.baseH * z;
+    return { x: Math.max(-(w-frameWidth)/2, Math.min((w-frameWidth)/2, x)), y: Math.max(-(h-frameHeight)/2, Math.min((h-frameHeight)/2, y)) };
+  };
+  const saveCrop = () => {
+    const img = new window.Image();
+    img.onload = () => {
+      const shownW = metrics.baseW * zoom, shownH = metrics.baseH * zoom;
+      const left = (frameWidth - shownW) / 2 + offset.x;
+      const top = (frameHeight - shownH) / 2 + offset.y;
+      const sx = Math.max(0, -left / shownW * img.naturalWidth);
+      const sy = Math.max(0, -top / shownH * img.naturalHeight);
+      const sw = Math.min(img.naturalWidth - sx, frameWidth / shownW * img.naturalWidth);
+      const sh = Math.min(img.naturalHeight - sy, frameHeight / shownH * img.naturalHeight);
+      const canvas = document.createElement('canvas');
+      canvas.width = request.aspect === 1 ? 900 : 1200;
+      canvas.height = Math.round(canvas.width / request.aspect);
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(img, sx, sy, sw, sh, 0, 0, canvas.width, canvas.height);
+      onSave(canvas.toDataURL('image/jpeg', 0.88));
+    };
+    img.onerror = () => onCancel();
+    img.src = request.uri;
+  };
+  return (
+    <div style={{ position:'fixed', inset:0, zIndex:99999, background:'rgba(5,12,25,.92)', display:'flex', alignItems:'center', justifyContent:'center', padding:14, direction:'rtl' }}>
+      <div style={{ width:'100%', maxWidth:390, color:'#fff', fontFamily:'sans-serif', textAlign:'center' }}>
+        <div style={{ fontSize:18, fontWeight:800, marginBottom:8 }}>{request.kind === 'background' ? 'تنظیم کادر تصویر پس‌زمینه' : 'تنظیم کادر عکس مدیر'}</div>
+        <div style={{ fontSize:12, opacity:.82, marginBottom:14 }}>با کشیدن تصویر جابه‌جا کنید و با نوار زیر آن بزرگ‌نمایی را تنظیم کنید.</div>
+        <div onPointerDown={(e) => { drag.current = { x:e.clientX, y:e.clientY, ox:offset.x, oy:offset.y }; if(e.currentTarget.setPointerCapture) e.currentTarget.setPointerCapture(e.pointerId); }} onPointerMove={(e) => { if(!drag.current) return; setOffset(clampOffset(drag.current.ox + e.clientX-drag.current.x, drag.current.oy + e.clientY-drag.current.y)); }} onPointerUp={() => { drag.current=null; }} onPointerCancel={() => { drag.current=null; }} style={{ position:'relative', width:frameWidth, height:frameHeight, maxWidth:'100%', margin:'0 auto', overflow:'hidden', border:'2px solid #fff', borderRadius:request.aspect===1?'50%':12, background:'#263449', touchAction:'none', cursor:'grab' }}>
+          <img src={request.uri} draggable="false" onLoad={(e) => { const im=e.currentTarget; const scale=Math.max(frameWidth/im.naturalWidth,frameHeight/im.naturalHeight); setMetrics({ naturalW:im.naturalWidth,naturalH:im.naturalHeight,baseW:im.naturalWidth*scale,baseH:im.naturalHeight*scale }); setOffset({x:0,y:0}); setZoom(1); }} style={{ position:'absolute', left:'50%', top:'50%', width:metrics?metrics.baseW*zoom:'100%', height:metrics?metrics.baseH*zoom:'100%', maxWidth:'none', transform:'translate(-50%,-50%)', pointerEvents:'none', userSelect:'none' }} />
+        </div>
+        <div style={{ display:'flex', alignItems:'center', gap:10, margin:'18px 0' }}>
+          <span style={{fontSize:12}}>−</span>
+          <input aria-label="بزرگ‌نمایی" type="range" min="1" max="3" step="0.01" value={zoom} onChange={(e)=>{ const z=Number(e.target.value); setZoom(z); setOffset(o=>clampOffset(o.x,o.y,z)); }} style={{flex:1,accentColor:'#60A5FA'}} />
+          <span style={{fontSize:12}}>＋</span>
+        </div>
+        <div style={{ display:'flex', gap:10 }}>
+          <button onClick={saveCrop} disabled={!metrics} style={{flex:1,padding:12,border:0,borderRadius:10,background:'#1976D2',color:'#fff',fontWeight:800}}>تأیید و ذخیره</button>
+          <button onClick={onCancel} style={{flex:1,padding:12,border:'1px solid #94A3B8',borderRadius:10,background:'transparent',color:'#fff',fontWeight:700}}>انصراف</button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 function Settings({ data, setData, notify, confirm, onBack, backLabel = 'بازگشت', appTitle = 'حسابداری پارکینگ', onAppTitleChange, language = 'fa', onLanguageChange, theme = 'blue', onThemeChange, isDark = false, onAppearanceChange, iconStyle = 'classic', onIconStyleChange, profile = { name: 'مدیر پارکینگ', photo: '', note: '' }, onProfileChange, homeBackground = '', onHomeBackgroundChange }) {
   const insets = useSafeAreaInsets();
   const [restoreOpen, setRestoreOpen] = useState(false);
@@ -51,26 +107,18 @@ function Settings({ data, setData, notify, confirm, onBack, backLabel = 'باز�
   const [pinValue, setPinValue] = useState('');
   const [pinConfirm, setPinConfirm] = useState('');
   const [pinError, setPinError] = useState('');
+  const [cropRequest, setCropRequest] = useState(null);
   useEffect(() => { AsyncStorage.getItem('parking_accounting_delete_guard').then((value) => setDeleteGuard(value || '')).catch(() => {}); }, []);
   const updateProfile = (patch) => onProfileChange && onProfileChange({ ...profile, ...patch });
   const chooseHomeBackground = async () => {
     try {
       const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
       if (!permission.granted) { notify('برای انتخاب تصویر، اجازه دسترسی به گالری را فعال کنید.', 'error'); return; }
-      const result = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], allowsEditing: true, aspect: [16, 9], quality: 0.72 });
+      const result = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], allowsEditing: Platform.OS !== 'web', aspect: [16, 9], quality: 0.9 });
       if (!result.canceled && result.assets && result.assets[0]) {
-        let imageUri = result.assets[0].uri;
-        if (Platform.OS === 'web' && imageUri.startsWith('blob:')) {
-          const blob = await fetch(imageUri).then((response) => response.blob());
-          imageUri = await new Promise((resolve, reject) => {
-            const reader = new FileReader();
-            reader.onloadend = () => resolve(reader.result);
-            reader.onerror = reject;
-            reader.readAsDataURL(blob);
-          });
-        }
-        if (onHomeBackgroundChange) onHomeBackgroundChange(imageUri);
-        notify('تصویر پس‌زمینه ذخیره شد.');
+        const imageUri = result.assets[0].uri;
+        if (Platform.OS === 'web') setCropRequest({ uri: imageUri, aspect: 16 / 9, kind: 'background' });
+        else { if (onHomeBackgroundChange) onHomeBackgroundChange(imageUri); notify('تصویر پس‌زمینه ذخیره شد.'); }
       }
     } catch (e) { notify('انتخاب تصویر پس‌زمینه انجام نشد.', 'error'); }
   };
@@ -78,20 +126,11 @@ function Settings({ data, setData, notify, confirm, onBack, backLabel = 'باز�
     try {
       const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
       if (!permission.granted) { notify('برای انتخاب عکس، اجازه دسترسی به گالری را فعال کنید.', 'error'); return; }
-      const result = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], allowsEditing: true, aspect: [1, 1], quality: 0.8 });
+      const result = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], allowsEditing: Platform.OS !== 'web', aspect: [1, 1], quality: 0.9 });
       if (!result.canceled && result.assets && result.assets[0]) {
-        let photoUri = result.assets[0].uri;
-        // Blob URLs expire after a browser reload; persist a data URL on web instead.
-        if (Platform.OS === 'web' && photoUri.startsWith('blob:')) {
-          const blob = await fetch(photoUri).then((response) => response.blob());
-          photoUri = await new Promise((resolve, reject) => {
-            const reader = new FileReader();
-            reader.onloadend = () => resolve(reader.result);
-            reader.onerror = reject;
-            reader.readAsDataURL(blob);
-          });
-        }
-        updateProfile({ photo: photoUri });
+        const photoUri = result.assets[0].uri;
+        if (Platform.OS === 'web') setCropRequest({ uri: photoUri, aspect: 1, kind: 'profile' });
+        else updateProfile({ photo: photoUri });
       }
     } catch (e) { notify('انتخاب تصویر انجام نشد.', 'error'); }
   };
@@ -327,6 +366,7 @@ function Settings({ data, setData, notify, confirm, onBack, backLabel = 'باز�
           </Card>
         </View>
       </Modal>
+      <ImageCropEditor request={cropRequest} onCancel={() => setCropRequest(null)} onSave={(uri) => { if (cropRequest && cropRequest.kind === 'background') { if (onHomeBackgroundChange) onHomeBackgroundChange(uri); notify('تصویر پس‌زمینه با کادر انتخابی ذخیره شد.'); } else if (cropRequest) { updateProfile({ photo: uri }); notify('عکس نمایه با کادر انتخابی ذخیره شد.'); } setCropRequest(null); }} />
       <Modal visible={restoreOpen} animationType="slide" onRequestClose={() => setRestoreOpen(false)}>
         <View style={{ flex: 1, backgroundColor: C.bg, padding: 16, paddingTop: insets.top + 16 }}>
           <T style={[S.bismillah, { color: C.primary }]}>بسم الله الرحمن الرحیم</T>
