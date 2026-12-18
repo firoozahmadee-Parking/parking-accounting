@@ -29,7 +29,7 @@ function Home({ data, balances, sorted, onAdd, onEdit, onDelete, setTab, onMenuS
     });
     return { inc, exp, transfer };
   }, [data.transactions, main]);
-  const totalMain = (balances.cash[main] || 0) + (balances.exchange[main] || 0);
+  const totalMain = (balances.cash[main] || 0) + (balances.exchange[main] || 0) + (balances.bank[main] || 0);
   const homeTransactions = useMemo(() => {
     const cutoff = Date.now() - 24 * 60 * 60 * 1000;
     const recent = sorted.filter((tx) => Number(tx.createdAt) >= cutoff);
@@ -38,7 +38,7 @@ function Home({ data, balances, sorted, onAdd, onEdit, onDelete, setTab, onMenuS
   const menuItems = [
     { title: 'لیست کامل درآمد', sub: 'مشاهده و ویرایش تمام درآمدها', icon: 'trending-up-outline', color: '#16A36A', soft: '#E8F7EF', action: 'income' },
     { title: 'لیست کامل مصارف', sub: 'مشاهده و ویرایش تمام مصارف', icon: 'wallet-outline', color: '#E05A54', soft: '#FCEFED', action: 'expense' },
-    { title: 'لیست معاملات\nصرافی', sub: 'مشاهده پرداخت‌ها و دریافت‌های صرافی', icon: 'swap-horizontal-outline', color: '#7042C5', soft: '#F1ECFC', action: 'transfer' },
+    { title: 'لیست انتقالات مالی', sub: 'مشاهده انتقال‌های بانکی و صرافی', icon: 'swap-horizontal-outline', color: '#7042C5', soft: '#F1ECFC', action: 'transfer' },
     { title: 'لیست کامل معاملات', sub: 'فهرست یک‌جای تمام معاملات', icon: 'receipt-outline', color: '#2878C8', soft: '#EAF3FC', action: 'tx' },
     { title: 'گزارشات', sub: 'گزارش‌گیری و بررسی عملکرد حساب‌ها', icon: 'bar-chart-outline', color: '#0F8B8D', soft: '#E7F7F6', action: 'rep' },
     { title: 'قرض و طلب', sub: 'ثبت قرض دادن، قرض گرفتن و بازپرداخت‌ها', icon: 'hand-left-outline', color: '#0875D1', soft: '#EAF3FC', action: 'loans' },
@@ -110,13 +110,14 @@ function Home({ data, balances, sorted, onAdd, onEdit, onDelete, setTab, onMenuS
             <View style={{ flexDirection: ROW, flexWrap: 'wrap', justifyContent: 'space-between', rowGap: 11 }}>
               {action('income', 'ثبت درآمد', 'wallet', '#13A34A', () => onAdd('income'))}
               {action('expense', 'ثبت مصارف', 'receipt', '#E3343F', () => onAdd('expense'))}
-              {action('transfer', 'ثبت صرافی', 'swap-horizontal', '#6039C8', () => onAdd('transfer'))}
+              {action('transfer', 'انتقالات مالی', 'swap-horizontal', '#6039C8', () => onAdd('transfer'))}
               {action('loans', 'قرض و طلب', 'hand-left', '#0875D1', () => go('loans'))}
             </View>
           </View>
           <View style={{ flexDirection: ROW, flexWrap: 'wrap', justifyContent: 'space-between', rowGap: 11 }}>
             {tile('موجودی صندوق', balances.cash[main] || 0, 'wallet', '#13A34A', cn(main))}
             {tile('موجودی صرافی', balances.exchange[main] || 0, 'swap-horizontal', '#6039C8', cn(main))}
+            {tile('موجودی بانک', balances.bank[main] || 0, 'business', '#0875D1', cn(main))}
             {tile('تمام درآمدها', sum.inc, 'download', '#0875D1', 'از آغاز ثبت اطلاعات')}
             {tile('تمام مصارف', sum.exp, 'receipt', '#E3343F', 'از آغاز ثبت اطلاعات')}
           </View>
