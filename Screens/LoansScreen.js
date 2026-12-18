@@ -321,9 +321,10 @@ function Loans({ data, setData, balances, notify, confirm, onBack, personal = fa
         </View>
         <View style={{alignItems:'flex-start',justifyContent:'center',gap:3,minWidth:right?126:92,paddingLeft:4}}>
           {right || null}
-          <View style={{alignSelf:'flex-start'}}>
-            <BackButton onPress={mode === 'list' ? onBack : () => setMode('list')} />
-          </View>
+          <TouchableOpacity onPress={mode === 'list' ? onBack : () => setMode('list')} activeOpacity={0.75} style={{flexDirection:ROW,alignItems:'center',justifyContent:'center',gap:7,minWidth:92,paddingVertical:7,paddingHorizontal:9,borderRadius:10,backgroundColor:'rgba(255,255,255,0.13)'}}>
+            <Ionicons name="arrow-forward-circle-outline" size={18} color="#FFFFFF" style={{textShadowColor:'#000',textShadowOffset:{width:1,height:1},textShadowRadius:3}}/>
+            <T style={{color:'#FFFFFF',fontSize:11.5,fontWeight:'900',textShadowColor:'#000',textShadowOffset:{width:1,height:1},textShadowRadius:3}}>بازگشت</T>
+          </TouchableOpacity>
         </View>
       </View>
     </View>
