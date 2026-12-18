@@ -45,7 +45,13 @@ function Reports({ data, balances, notify, onBack }) {
   // جستجو در تمام متن‌های ثبت‌شده: جزئیات، دسته، نوع معامله، تاریخ و حساب.
   const reportTransactions = useMemo(() => {
     const q = toEn(searchText).trim().toLowerCase();
-    const inPeriod = data.transactions.filter((tx) => tx.date >= from && tx.date <= to);
+    const activeCurrency = data.mainCurrency || 'AFN';
+    const inPeriod = data.transactions.filter((tx) => {
+      if (tx.date < from || tx.date > to) return false;
+      return tx.type === 'exchange'
+        ? tx.giveCurrency === activeCurrency || tx.getCurrency === activeCurrency
+        : (tx.currency || 'AFN') === activeCurrency;
+    });
     if (!q) return inPeriod;
     return inPeriod.filter((tx) => {
       const info = txInfo(tx, cn);
@@ -58,6 +64,11 @@ function Reports({ data, balances, notify, onBack }) {
     });
   }, [data.transactions, from, to, searchText, cn]);
   const report = useMemo(() => buildReport(reportTransactions, from, to, curValid), [reportTransactions, from, to, curValid]);
+  const reportCurrencies = data.currencies.filter((item) => reportTransactions.some((tx) =>
+    tx.type === 'exchange'
+      ? tx.giveCurrency === item.code || tx.getCurrency === item.code
+      : (tx.currency || 'AFN') === item.code
+  ));
   const periodLabel =
     customErr ? 'بازه تاریخ نادرست' :
     period === 'all' ? 'همه معاملات' :
@@ -263,7 +274,7 @@ function Reports({ data, balances, notify, onBack }) {
             <T style={{ flex: 1.2, color: C.muted, fontSize: 12 }}>صرافی</T>
             <T style={{ flex: 1.2, color: C.muted, fontSize: 12 }}>بانک</T>
           </View>
-          {data.currencies.filter((c) => c.code === 'AFN').map((c) => (
+          {reportCurrencies.map((c) => (
             <View key={c.code} style={{ flexDirection: ROW, paddingVertical: 7 }}>
               <T style={{ flex: 1, fontSize: 13 }}>{c.name}</T>
               <T style={{ flex: 1.2, fontWeight: '700', fontSize: 13 }}>{fmt(balances.cash[c.code] || 0)}</T>
