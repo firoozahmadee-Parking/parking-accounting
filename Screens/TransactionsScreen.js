@@ -114,8 +114,22 @@ function Transactions({ data, sorted, onEdit, onDelete, initialFilter = 'all', l
         const cur = cn(data.mainCurrency);
         const totalLabel = listType === 'income' ? 'مجموع درآمد' : listType === 'expense' ? 'مجموع مصارف' : 'مجموع انتقالات';
         const totalValue = exportRows.reduce((sum, tx) => sum + (((tx.currency || 'AFN') === data.mainCurrency) ? (Number(tx.amount) || 0) : 0), 0);
+        const groupedTotals = new Map();
+        exportRows.forEach((tx) => {
+          if ((tx.currency || 'AFN') !== data.mainCurrency) return;
+          let label;
+          if (listType === 'transfer') {
+            if (tx.type !== 'transfer' && tx.type !== 'exchange') return;
+            label = tx.account === 'cash' ? 'پرداخت به صرافی' : 'دریافت از صرافی';
+          } else {
+            if (tx.type !== listType) return;
+            label = String(tx.category || (listType === 'income' ? 'درآمد' : 'مصارف')).trim();
+          }
+          groupedTotals.set(label, (groupedTotals.get(label) || 0) + (Number(tx.amount) || 0));
+        });
+        const groupedSummaryHtml = Array.from(groupedTotals.entries()).sort((a,b) => a[0].localeCompare(b[0], 'fa')).map(([label,value]) => '<tr><td>مجموع ' + esc(label) + '</td><td>' + fmt(value) + ' ' + cur + '</td></tr>').join('');
         const title = reportPeriodTitle;
-        const html = '<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><title>' + title + '</title><style>@page{size:A4 portrait;margin:5mm 5mm 7mm}*{box-sizing:border-box}body{font-family:"B Nazanin","Nazanin",Tahoma,Arial,sans-serif;color:#172033;font-size:14px}header{background:#174b98;color:#fff;text-align:right;padding:8px 14px;direction:rtl}h2{margin:3px 0;font-size:21px}table{width:100%;border-collapse:collapse;margin-top:7px;table-layout:auto}thead{display:table-header-group}tr{break-inside:avoid;page-break-inside:avoid}.page-break-after{break-after:page;page-break-after:always}th,td{border:1px solid #bfc8d4;padding:3px 6px;text-align:right;vertical-align:middle;line-height:1.2;font-size:14px;direction:rtl;unicode-bidi:plaintext}th{background:#eaf0f8;font-weight:900;white-space:nowrap}th:nth-child(-n+3),td:nth-child(-n+3){white-space:nowrap;width:1%}th:last-child,td.details{width:55%;white-space:normal;overflow-wrap:anywhere;word-break:normal}td:nth-child(2){text-align:center;direction:rtl}tr:nth-child(even){background:#f1f3f6}.summary{margin-top:12px;width:100%;table-layout:auto}.summary td{font-weight:900;text-align:center;background:#edf3fb;padding:7px}.footer{margin-top:8px;text-align:left;color:#475569;font-size:12px}@media print{.page-break-after{break-after:page}}</style></head><body><header><div>بسم الله الرحمن الرحیم</div><h2>' + titleText + '</h2><div>بازه گزارش: ' + rangeLabel + ' | تعداد: ' + toFa(exportRows.length) + ' | تاریخ گزارش: ' + longDate(todayJ()) + '</div></header><table><thead><tr><th>تاریخ</th><th>مقدار پول</th><th>' + (listType === 'transfer' ? 'نوع انتقال' : listType === 'income' ? 'نوع درآمد' : 'نوع مصرف') + '</th><th>توضیحات</th></tr></thead><tbody>' + rows + '</tbody></table><table class="summary"><tbody><tr><td>' + totalLabel + '</td><td>' + fmt(totalValue) + ' ' + cur + '</td></tr></tbody></table><div class="footer">تاریخ گزارش‌گیری: ' + longDate(todayJ()) + '</div></body></html>';
+        const html = '<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><title>' + title + '</title><style>@page{size:A4 portrait;margin:5mm 5mm 7mm}*{box-sizing:border-box}body{font-family:"B Nazanin","Nazanin",Tahoma,Arial,sans-serif;color:#172033;font-size:14px}header{background:#174b98;color:#fff;text-align:right;padding:8px 14px;direction:rtl}h2{margin:3px 0;font-size:21px}table{width:100%;border-collapse:collapse;margin-top:7px;table-layout:auto}thead{display:table-header-group}tr{break-inside:avoid;page-break-inside:avoid}.page-break-after{break-after:page;page-break-after:always}th,td{border:1px solid #bfc8d4;padding:3px 6px;text-align:right;vertical-align:middle;line-height:1.2;font-size:14px;direction:rtl;unicode-bidi:plaintext}th{background:#eaf0f8;font-weight:900;white-space:nowrap}th:nth-child(-n+3),td:nth-child(-n+3){white-space:nowrap;width:1%}th:last-child,td.details{width:55%;white-space:normal;overflow-wrap:anywhere;word-break:normal}td:nth-child(2){text-align:center;direction:rtl}tr:nth-child(even){background:#f1f3f6}.summary{margin-top:12px;width:100%;table-layout:auto}.summary td{font-weight:900;text-align:center;background:#edf3fb;padding:7px}.footer{margin-top:8px;text-align:left;color:#475569;font-size:12px}@media print{.page-break-after{break-after:page}}</style></head><body><header><div>بسم الله الرحمن الرحیم</div><h2>' + titleText + '</h2><div>بازه گزارش: ' + rangeLabel + ' | تعداد: ' + toFa(exportRows.length) + ' | تاریخ گزارش: ' + longDate(todayJ()) + '</div></header><table><thead><tr><th>تاریخ</th><th>مقدار پول</th><th>' + (listType === 'transfer' ? 'نوع انتقال' : listType === 'income' ? 'نوع درآمد' : 'نوع مصرف') + '</th><th>توضیحات</th></tr></thead><tbody>' + rows + '</tbody></table><table class="summary"><tbody><tr><td>' + totalLabel + '</td><td>' + fmt(totalValue) + ' ' + cur + '</td></tr>' + groupedSummaryHtml + '</tbody></table><div class="footer">تاریخ گزارش‌گیری: ' + longDate(todayJ()) + '</div></body></html>';
         if (Platform.OS === 'web') {
           if (!openPrintableReport(html, printWindow)) { try { printWindow.close(); } catch (_) {} return; }
         } else {
@@ -275,6 +289,23 @@ function Transactions({ data, sorted, onEdit, onDelete, initialFilter = 'all', l
   const reportPeriodTitle = 'گزارش ' + reportTypeLabel + ' پارکینگ - ' + rangeLabel;
   const reportFileName = reportPeriodTitle.replace(/[\\/:*?\"<>|]/g, '-');
   const reportTotals = useMemo(() => { const cur=data.mainCurrency; let income=0,expense=0,paid=0,received=0; reportRows.forEach((tx)=>{ if((tx.currency||'AFN')!==cur)return; const amount=Number(tx.amount)||0; if(tx.type==='income')income+=amount; if(tx.type==='expense')expense+=amount; if(tx.type==='transfer'&&tx.account==='cash')paid+=amount; if(tx.type==='transfer'&&tx.account==='exchange')received+=amount; }); return {income,expense,paid,received,exchangeBalance:balances?.exchange?.[cur]||0,currency:cn(cur)}; },[reportRows,data.mainCurrency,balances,cn]);
+  const reportCategoryTotals = useMemo(() => {
+    if (!listType) return [];
+    const grouped = new Map();
+    reportRowsFiltered.forEach((tx) => {
+      if ((tx.currency || 'AFN') !== data.mainCurrency) return;
+      let label;
+      if (listType === 'transfer') {
+        if (tx.type !== 'transfer' && tx.type !== 'exchange') return;
+        label = tx.account === 'cash' ? 'پرداخت به صرافی' : 'دریافت از صرافی';
+      } else {
+        if (tx.type !== listType) return;
+        label = String(tx.category || (listType === 'income' ? 'درآمد' : 'مصارف')).trim();
+      }
+      grouped.set(label, (grouped.get(label) || 0) + (Number(tx.amount) || 0));
+    });
+    return Array.from(grouped.entries()).sort((a,b) => a[0].localeCompare(b[0], 'fa'));
+  }, [listType, reportRowsFiltered, data.mainCurrency]);
 
 
   const setQuickRange = (mode) => { setRangeMode(mode); setShowDateCalendar(mode === 'custom'); setPage(0); if (mode === 'all') { setFromDate(''); setToDate(''); } if (mode === 'week') { setFromDate(addDaysJ(todayJ(), -6)); setToDate(todayJ()); } if (mode === 'month') { const p=todayJ().split('/'); setFromDate(p[0]+'/'+p[1]+'/01'); setToDate(todayJ()); } if (mode === 'custom') { setFromDate(''); setToDate(''); } };
@@ -381,6 +412,7 @@ function Transactions({ data, sorted, onEdit, onDelete, initialFilter = 'all', l
             <T style={{fontSize:15,fontWeight:'900',marginBottom:10}}>{listType ? 'خلاصه گزارش' : 'خلاصه مجموع معاملات'}</T>
             {listType ? <>
               <View style={{flexDirection:ROW,justifyContent:'space-between',paddingVertical:8,borderTopWidth:1,borderColor:C.border}}><T style={{color:C.text,fontSize:12,fontWeight:'700'}}>{listType === 'income' ? 'مجموع درآمد' : listType === 'expense' ? 'مجموع مصارف' : 'مجموع انتقالات'}</T><T style={{color:listType === 'income' ? C.green : listType === 'expense' ? C.red : C.violet,fontSize:13,fontWeight:'900'}}>{fmt(reportRowsFiltered.reduce((sum,tx)=>sum+(((tx.currency||'AFN')===data.mainCurrency)?(Number(tx.amount)||0):0),0))} {cn(data.mainCurrency)}</T></View>
+              {reportCategoryTotals.map(([label,value]) => <View key={label} style={{flexDirection:ROW,justifyContent:'space-between',paddingVertical:7,paddingHorizontal:8,borderTopWidth:1,borderColor:C.border}}><T style={{color:C.muted,fontSize:11,fontWeight:'700'}}>مجموع {label}</T><T style={{color:C.text,fontSize:12,fontWeight:'800'}}>{fmt(value)} {cn(data.mainCurrency)}</T></View>)}
 
             </> : [['مجموع درآمد',reportTotals.income,C.green],['مجموع مصارف',reportTotals.expense,C.red],['مجموع دریافت از صرافی',reportTotals.received,C.violet],['مجموع پرداخت به صرافی',reportTotals.paid,C.violet],['موجودی فعلی صرافی',reportTotals.exchangeBalance,C.primary]].map(([label,value,color])=><View key={label} style={{flexDirection:ROW,justifyContent:'space-between',paddingVertical:8,borderTopWidth:1,borderColor:C.border}}><T style={{color:C.text,fontSize:12,fontWeight:'700'}}>{label}</T><T style={{color,fontSize:13,fontWeight:'900'}}>{fmt(value)} {reportTotals.currency}</T></View>)}
           </View>
