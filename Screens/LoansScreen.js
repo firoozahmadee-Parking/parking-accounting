@@ -24,6 +24,7 @@ function Loans({ data, setData, balances, notify, confirm, onBack, personal = fa
   const [linkedCustomerName, setLinkedCustomerName] = useState('');
   const [paying, setPaying] = useState(null);
   const [name, setName] = useState('');
+  const [phone, setPhone] = useState('');
   const [amount, setAmount] = useState('');
   const [date, setDate] = useState(displayJ(todayJ()));
   const [account, setAccount] = useState(personal ? 'personal' : 'cash');
@@ -40,7 +41,7 @@ function Loans({ data, setData, balances, notify, confirm, onBack, personal = fa
   const cn = (code) => (data.currencies.find((x) => x.code === code) || {}).name || code;
   const records = useMemo(() => {
     const q = toEn(query).trim().toLowerCase();
-    return [...loanData].sort((a,b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : (b.createdAt || 0) - (a.createdAt || 0))).filter((x) => (kindFilter === 'all' || x.kind === kindFilter) && (!q || [x.name,x.note,x.date,faDate(x.date)].join(' ').toLowerCase().includes(q)));
+    return [...loanData].sort((a,b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : (b.createdAt || 0) - (a.createdAt || 0))).filter((x) => (kindFilter === 'all' || x.kind === kindFilter) && (!q || [x.name,x.phone,x.note,x.date,faDate(x.date)].join(' ').toLowerCase().includes(q)));
   }, [loanData, kindFilter, query]);
   const groupedRecords = useMemo(() => {
     const groups = [];
@@ -67,9 +68,9 @@ function Loans({ data, setData, balances, notify, confirm, onBack, personal = fa
       return s;
     }, {given:0,taken:0,givenLeft:0,takenPaid:0,givenPaid:0,takenLeft:0});
   }, [loanData, currency]);
-  const resetForm = () => { setName(''); setAmount(''); setDate(displayJ(todayJ())); setAccount(personal ? 'personal' : 'cash'); setNote(''); setEditing(null); setLinkedCustomerName(''); };
-  const startAdd = (kind, customerName = '') => { resetForm(); setName(customerName); setLinkedCustomerName(customerName); setEditing({ kind }); setMode('form'); };
-  const startEdit = (loan) => { setName(loan.name); setAmount(String(loan.amount)); setDate(displayJ(loan.date)); setAccount(loan.account || 'cash'); setNote(loan.note || ''); setEditing(loan); setMode('form'); };
+  const resetForm = () => { setName(''); setPhone(''); setAmount(''); setDate(displayJ(todayJ())); setAccount(personal ? 'personal' : 'cash'); setNote(''); setEditing(null); setLinkedCustomerName(''); };
+  const startAdd = (kind, customerName = '') => { resetForm(); const existing = loanData.find((x) => String(x.name || '').trim().toLowerCase() === String(customerName || '').trim().toLowerCase() && x.phone); setName(customerName); setPhone(existing ? existing.phone : ''); setLinkedCustomerName(customerName); setEditing({ kind }); setMode('form'); };
+  const startEdit = (loan) => { setName(loan.name); setPhone(loan.phone || ''); setAmount(String(loan.amount)); setDate(displayJ(loan.date)); setAccount(loan.account || 'cash'); setNote(loan.note || ''); setEditing(loan); setMode('form'); };
   const saveLoan = () => {
     const n = name.trim(); const a = parseNum(amount); const d = parseJ(date);
     if (!n) { notify('نام شخص را وارد کنید.', 'error'); return; }
@@ -87,7 +88,7 @@ function Loans({ data, setData, balances, notify, confirm, onBack, personal = fa
       const available = old && old.kind === 'given' && old.account === account && old.currency === currency ? current + Number(old.amount) : current;
       if (a > available) { notify('موجودی حساب برای پرداخت این قرض کافی نیست.', 'error'); return; }
     }
-    const item = { id: old ? old.id : uid(), kind: editing.kind || old.kind, name:n, amount:a, date:d, account: personal ? 'personal' : account, note:note.trim(), currency:old ? old.currency : currency, payments:old ? (old.payments || []) : [], createdAt:old ? old.createdAt : Date.now() };
+    const item = { id: old ? old.id : uid(), kind: editing.kind || old.kind, name:n, phone:phone.trim(), amount:a, date:d, account: personal ? 'personal' : account, note:note.trim(), currency:old ? old.currency : currency, payments:old ? (old.payments || []) : [], createdAt:old ? old.createdAt : Date.now() };
     setData((prev) => ({...prev, [loanKey]: old ? (prev[loanKey] || []).map((x) => x.id === old.id ? item : x) : [item, ...(prev[loanKey] || [])]}));
     notify(old ? 'اطلاعات قرض ویرایش شد.' : (item.kind === 'given' ? 'قرض پرداخت‌شده ثبت شد.' : 'قرض دریافت‌شده ثبت شد.'));
     setMode('list'); resetForm();
@@ -288,6 +289,7 @@ function Loans({ data, setData, balances, notify, confirm, onBack, personal = fa
   );
   if (mode === 'form') return <View style={{flex:1}}>{header('ثبت قرض و طلب')}<ScrollView contentContainerStyle={{padding:16,paddingBottom:30}} keyboardShouldPersistTaps="handled"><Card style={{padding:14}}>
     <Field label="نام شخص"><Input value={name} onChangeText={setName} placeholder="نام شخص را بنویسید"/></Field>
+    <Field label="شماره تماس"><Input value={phone} onChangeText={setPhone} keyboardType="phone-pad" placeholder="شماره تماس شخص (اختیاری)"/></Field>
     <Field label="مبلغ به پول اصلی برنامه"><Input value={toFa(amount)} onChangeText={(v)=>setAmount(toEn(v))} keyboardType="number-pad" placeholder="مثلاً ۵۰۰۰"/></Field>
     <Field label="تاریخ ثبت (روز/ماه/سال)"><Input value={toFa(date)} onChangeText={(v)=>setDate(toEn(v))} keyboardType="numbers-and-punctuation" placeholder="روز/ماه/سال"/></Field>
     {!personal ? <Field label={editing.kind === 'given' ? 'حسابی که پول از آن پرداخت شد' : 'حسابی که پول به آن دریافت شد'}><Chips options={ACC_OPTS} value={account} onChange={setAccount}/></Field> : null}
@@ -299,7 +301,8 @@ function Loans({ data, setData, balances, notify, confirm, onBack, personal = fa
     const customerTaken = customerLoans.filter((x) => x.kind === 'taken').reduce((s,x)=>s+remaining(x),0);
     return <View style={{flex:1}}>{header(selectedCustomer)}<ScrollView contentContainerStyle={{padding:16,paddingBottom:30}}>
       <View style={{flexDirection:ROW,gap:9}}><Card style={{flex:1,padding:12}}><T style={{color:C.muted,fontSize:11}}>طلب باقی‌مانده</T><T style={{color:C.green,fontWeight:'900',fontSize:17}}>{fmt(customerGiven)}</T></Card><Card style={{flex:1,padding:12}}><T style={{color:C.muted,fontSize:11}}>بدهی باقی‌مانده</T><T style={{color:C.red,fontWeight:'900',fontSize:17}}>{fmt(customerTaken)}</T></Card></View>
-      <SectionTitle title={`ثبت معامله جدید برای ${selectedCustomer}`}/><View style={{flexDirection:ROW,gap:9}}><Btn label="ثبت قرض جدید" icon="arrow-up-right" color={C.green} onPress={()=>startAdd('given',selectedCustomer)} style={{flex:1}}/><Btn label="قرض گرفتن جدید" icon="arrow-down-left" color={C.primary} onPress={()=>startAdd('taken',selectedCustomer)} style={{flex:1}}/></View>
+      <SectionTitle title={`ثبت معامله جدید برای ${selectedCustomer}`}/>
+      {customerLoans.find(x=>x.phone)?.phone ? <T style={{color:C.muted,fontSize:12,marginBottom:8}}>شماره تماس: {customerLoans.find(x=>x.phone).phone}</T> : null}<View style={{flexDirection:ROW,gap:9}}><Btn label="ثبت قرض جدید" icon="arrow-up-right" color={C.green} onPress={()=>startAdd('given',selectedCustomer)} style={{flex:1}}/><Btn label="قرض گرفتن جدید" icon="arrow-down-left" color={C.primary} onPress={()=>startAdd('taken',selectedCustomer)} style={{flex:1}}/></View>
       <SectionTitle title={`تمام قرض‌ها و بازپرداخت‌های ${selectedCustomer}`}/>
       <Btn label={`گزارش PDF تاریخچه ${selectedCustomer}`} icon="document-text" onPress={exportCustomerHistory} disabled={busy} style={{marginBottom:12}}/>
       {customerLoans.map((loan)=>{const paid=loan.amount-remaining(loan);return <Card key={loan.id} style={{padding:13,marginBottom:10}}><View style={{flexDirection:ROW,justifyContent:'space-between',alignItems:'center'}}><T style={{fontWeight:'900',color:loan.kind==='given'?C.green:C.red}}>{loan.kind==='given'?'قرض داده‌شده / طلب ما':'قرض گرفته‌شده / بدهی ما'}</T><T style={{fontWeight:'900'}}>{fmt(loan.amount)} {cn(loan.currency||currency)}</T></View><T style={{color:C.muted,fontSize:11,marginTop:5}}>{faDate(loan.date)}{!personal?' • '+accountLabel(loan.account):''}</T><View style={{flexDirection:ROW,justifyContent:'space-between',marginTop:9}}><T style={{color:C.muted,fontSize:12}}>بازپرداخت: {fmt(paid)}</T><T style={{fontWeight:'900',fontSize:13}}>مانده: {fmt(remaining(loan))}</T></View>{loan.note?<T style={{color:C.muted,fontSize:12,marginTop:5}}>{loan.note}</T>:null}{(loan.payments||[]).length?<View style={{borderTopWidth:1,borderColor:C.border,marginTop:9,paddingTop:7}}><T style={{fontWeight:'800',fontSize:12,marginBottom:4}}>تاریخچه بازپرداخت‌ها</T>{loan.payments.map((p)=><T key={p.id} style={{fontSize:11.5,color:C.muted,marginTop:3}}>{faDate(p.date)} • {fmt(p.amount)} {cn(loan.currency||currency)}{!personal?' • '+accountLabel(p.account):''}{p.note?' • '+p.note:''}</T>)}</View>:null}<View style={{flexDirection:ROW,gap:8,marginTop:10,flexWrap:'wrap'}}>{remaining(loan)>0?<Btn small label="ثبت بازپرداخت" icon="cash-outline" color={C.green} onPress={()=>startPayment(loan)}/>:<T style={{color:C.green,fontWeight:'800',fontSize:12}}>تسویه شده</T>}<Btn small label="ویرایش" icon="create-outline" outline onPress={()=>startEdit(loan)}/></View></Card>;})}
@@ -327,6 +330,7 @@ function Loans({ data, setData, balances, notify, confirm, onBack, personal = fa
       <SectionTitle title="فهرست قرض‌ها و طلب‌ها"/>
       {!groupedRecords.length?<Empty icon="hand-left-outline" text="هنوز قرض یا طلبی ثبت نشده است."/>:groupedRecords.map((group)=>{const personGiven=group.loans.filter(x=>x.kind==='given').reduce((s,x)=>s+remaining(x),0);const personTaken=group.loans.filter(x=>x.kind==='taken').reduce((s,x)=>s+remaining(x),0);return <Card key={group.name.toLocaleLowerCase()} style={{padding:13,marginBottom:10}}>
         <TouchableOpacity onPress={()=>{setSelectedCustomer(group.name);setMode('detail');}}><T style={{fontWeight:'900',fontSize:16,color:C.primary}}>{group.name}</T></TouchableOpacity>
+        {group.loans.find(x=>x.phone)?.phone ? <T style={{color:C.muted,fontSize:12,marginTop:4}}>شماره تماس: {group.loans.find(x=>x.phone).phone}</T> : null}
         <View style={{flexDirection:ROW,justifyContent:'space-between',marginTop:8,flexWrap:'wrap',gap:8}}><T style={{color:C.green,fontWeight:'800',fontSize:12}}>طلب باقی‌مانده: {fmt(personGiven)}</T><T style={{color:C.red,fontWeight:'800',fontSize:12}}>بدهی باقی‌مانده: {fmt(personTaken)}</T></View>
         <View style={{borderTopWidth:1,borderColor:C.border,marginTop:10,paddingTop:7}}>{group.loans.map((loan)=>{const paid=loan.amount-remaining(loan);return <View key={loan.id} style={{paddingVertical:9,borderBottomWidth:1,borderBottomColor:C.border}}>
           <View style={{flexDirection:ROW,justifyContent:'space-between',alignItems:'center'}}><T style={{fontWeight:'800',fontSize:12,color:loan.kind==='given'?C.green:C.red}}>{loan.kind==='given'?'قرض داده‌شده':'قرض گرفته‌شده'} • {faDate(loan.date)}{!personal?' • '+accountLabel(loan.account):''}</T><T style={{fontWeight:'900',fontSize:13}}>{fmt(loan.amount)} {cn(loan.currency||currency)}</T></View>
