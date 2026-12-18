@@ -41,7 +41,7 @@ function ListEditor({ title, items, onAdd, onRemove, placeholder }) {
   );
 }
 
-function Settings({ data, setData, notify, confirm, onBack, backLabel = 'بازگشت', appTitle = 'حسابداری پارکینگ', onAppTitleChange, language = 'fa', onLanguageChange, theme = 'blue', onThemeChange, isDark = false, onAppearanceChange, iconStyle = 'classic', onIconStyleChange, profile = { name: 'مدیر پارکینگ', photo: '', note: '' }, onProfileChange }) {
+function Settings({ data, setData, notify, confirm, onBack, backLabel = 'بازگشت', appTitle = 'حسابداری پارکینگ', onAppTitleChange, language = 'fa', onLanguageChange, theme = 'blue', onThemeChange, isDark = false, onAppearanceChange, iconStyle = 'classic', onIconStyleChange, profile = { name: 'مدیر پارکینگ', photo: '', note: '' }, onProfileChange, homeBackground = '', onHomeBackgroundChange }) {
   const insets = useSafeAreaInsets();
   const [restoreOpen, setRestoreOpen] = useState(false);
   const [restoreText, setRestoreText] = useState('');
@@ -53,6 +53,27 @@ function Settings({ data, setData, notify, confirm, onBack, backLabel = 'باز�
   const [pinError, setPinError] = useState('');
   useEffect(() => { AsyncStorage.getItem('parking_accounting_delete_guard').then((value) => setDeleteGuard(value || '')).catch(() => {}); }, []);
   const updateProfile = (patch) => onProfileChange && onProfileChange({ ...profile, ...patch });
+  const chooseHomeBackground = async () => {
+    try {
+      const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
+      if (!permission.granted) { notify('برای انتخاب تصویر، اجازه دسترسی به گالری را فعال کنید.', 'error'); return; }
+      const result = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], allowsEditing: true, aspect: [16, 9], quality: 0.72 });
+      if (!result.canceled && result.assets && result.assets[0]) {
+        let imageUri = result.assets[0].uri;
+        if (Platform.OS === 'web' && imageUri.startsWith('blob:')) {
+          const blob = await fetch(imageUri).then((response) => response.blob());
+          imageUri = await new Promise((resolve, reject) => {
+            const reader = new FileReader();
+            reader.onloadend = () => resolve(reader.result);
+            reader.onerror = reject;
+            reader.readAsDataURL(blob);
+          });
+        }
+        if (onHomeBackgroundChange) onHomeBackgroundChange(imageUri);
+        notify('تصویر پس‌زمینه ذخیره شد.');
+      }
+    } catch (e) { notify('انتخاب تصویر پس‌زمینه انجام نشد.', 'error'); }
+  };
   const chooseProfilePhoto = async () => {
     try {
       const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
@@ -170,6 +191,16 @@ function Settings({ data, setData, notify, confirm, onBack, backLabel = 'باز�
           <T style={{ fontWeight: '900', fontSize: 15, marginBottom: 8 }}>عنوان صفحه اصلی</T>
           <T style={{ color: C.muted, fontSize: 11.5, marginBottom: 9 }}>عنوان دلخواه خود را وارد کنید تا در بالای صفحه اصلی نمایش داده شود.</T>
           <Input value={appTitle} onChangeText={(value) => onAppTitleChange && onAppTitleChange(value)} maxLength={40} placeholder="مثلاً حسابداری پارکینگ" />
+        </Card>
+
+        <Card style={{ padding: 14, marginBottom: 12 }}>
+          <T style={{ fontWeight: '900', fontSize: 15, marginBottom: 8 }}>تصویر پس‌زمینه صفحه اصلی</T>
+          <T style={{ color: C.muted, fontSize: 11.5, marginBottom: 10, lineHeight: 19 }}>تصویر انتخابی پشت بسم‌الله، عنوان برنامه و مشخصات مدیر نمایش داده می‌شود؛ سایر بخش‌های صفحه تغییر نمی‌کنند.</T>
+          {homeBackground ? <Image source={{ uri: homeBackground }} resizeMode="cover" style={{ width: '100%', height: 112, borderRadius: 12, marginBottom: 10 }} /> : null}
+          <View style={{ flexDirection: ROW, gap: 9 }}>
+            <Btn label={homeBackground ? 'تغییر تصویر' : 'انتخاب تصویر'} icon="image-outline" style={{ flex: 1 }} onPress={chooseHomeBackground} />
+            {homeBackground ? <Btn label="حذف تصویر" icon="trash-outline" color={C.red} outline style={{ flex: 1 }} onPress={() => { if (onHomeBackgroundChange) onHomeBackgroundChange(''); notify('تصویر پس‌زمینه حذف شد.'); }} /> : null}
+          </View>
         </Card>
 
         <Card style={{ padding: 14, marginBottom: 12 }}>
