@@ -111,7 +111,6 @@ function Transactions({ data, sorted, onEdit, onDelete, initialFilter = 'all', l
           return '<tr' + (((index + 1) % 25 === 0 && index < exportRows.length - 1) ? ' class="page-break-after"' : '') + '><td>' + faDate(tx.date) + '</td><td>' + esc(amount) + '</td><td>' + esc(topic) + '</td><td class="details">' + esc(tx.note || '—') + '</td></tr>';
         }).join('');
         const cur = cn(data.mainCurrency);
-        const total = exportRows.reduce((sum, tx) => sum + (tx.currency || 'AFN') === data.mainCurrency ? Number(tx.amount) || 0 : 0, 0);
         const exchangeBalance = balances?.exchange?.[data.mainCurrency] || 0;
         const totalLabel = listType === 'income' ? 'مجموع درآمد' : listType === 'expense' ? 'مجموع مصارف' : 'مجموع انتقالات';
         const totalValue = exportRows.reduce((sum, tx) => sum + (((tx.currency || 'AFN') === data.mainCurrency) ? (Number(tx.amount) || 0) : 0), 0);
@@ -321,7 +320,7 @@ function Transactions({ data, sorted, onEdit, onDelete, initialFilter = 'all', l
   };
 
   if (allTransactions || listType) {
-    const widths = listType ? [112, 130, 170, 340] : [112, 130, 125, 165, 220];
+    const widths = listType ? [Math.max(100, ...reportRowsFiltered.map(tx => Math.min(190, String(faDate(tx.date)).length * 8 + 22))), Math.max(125, ...reportRowsFiltered.map(tx => Math.min(190, String(fmt(tx.amount) + ' ' + cn(tx.currency || 'AFN')).length * 7 + 24))), Math.max(145, ...reportRowsFiltered.map(tx => Math.min(220, String(listType === 'transfer' ? (tx.account === 'cash' ? 'پرداخت به صرافی' : 'دریافت از صرافی') : (tx.category || (listType === 'income' ? 'درآمد' : 'مصارف'))).length * 8 + 24))), 360] : [112, 130, 125, 165, 220];
     const cell = (value, width, extra = {}) => <View style={{ width, minHeight: 48, paddingHorizontal: 9, paddingVertical: 8, justifyContent: 'center', borderLeftWidth: 1, borderBottomWidth: 1, borderColor: C.border }}><T style={{ color: extra.color || C.text, fontSize: 11.5, lineHeight: 19, fontWeight: extra.fontWeight || '500' }}>{value || '—'}</T></View>;
     const headerCell = (label, width) => <View style={{ width, minHeight: 43, paddingHorizontal: 9, justifyContent: 'center', backgroundColor: C.primary, borderLeftWidth: 1, borderColor: 'rgba(255,255,255,0.25)' }}><T style={{ color: '#fff', fontSize: 11.5, fontWeight: '900', textAlign: 'center' }}>{label}</T></View>;
     const typeLabel = (tx) => tx.type === 'income' ? 'درآمد' : tx.type === 'expense' ? 'مصارف' : (tx.account === 'cash' ? 'پرداخت به صرافی' : 'دریافت از صرافی');
@@ -378,8 +377,11 @@ function Transactions({ data, sorted, onEdit, onDelete, initialFilter = 'all', l
           </View>
           <T style={{color:C.muted,fontSize:11,marginTop:5,textAlign:'center'}}>تعداد معاملات: {toFa(reportRowsFiltered.length)}</T>
           <View style={{marginTop:14,padding:13,borderRadius:15,backgroundColor:C.card,borderWidth:1,borderColor:C.border}}>
-            <T style={{fontSize:15,fontWeight:'900',marginBottom:10}}>خلاصه مجموع معاملات</T>
-            {[['مجموع درآمد',reportTotals.income,C.green],['مجموع مصارف',reportTotals.expense,C.red],['مجموع دریافت از صرافی',reportTotals.received,C.violet],['مجموع پرداخت به صرافی',reportTotals.paid,C.violet],['موجودی فعلی صرافی',reportTotals.exchangeBalance,C.primary]].map(([label,value,color])=><View key={label} style={{flexDirection:ROW,justifyContent:'space-between',paddingVertical:8,borderTopWidth:1,borderColor:C.border}}><T style={{color:C.text,fontSize:12,fontWeight:'700'}}>{label}</T><T style={{color,fontSize:13,fontWeight:'900'}}>{fmt(value)} {reportTotals.currency}</T></View>)}
+            <T style={{fontSize:15,fontWeight:'900',marginBottom:10}}>{listType ? 'خلاصه گزارش' : 'خلاصه مجموع معاملات'}</T>
+            {listType ? <>
+              <View style={{flexDirection:ROW,justifyContent:'space-between',paddingVertical:8,borderTopWidth:1,borderColor:C.border}}><T style={{color:C.text,fontSize:12,fontWeight:'700'}}>{listType === 'income' ? 'مجموع درآمد' : listType === 'expense' ? 'مجموع مصارف' : 'مجموع انتقالات'}</T><T style={{color:listType === 'income' ? C.green : listType === 'expense' ? C.red : C.violet,fontSize:13,fontWeight:'900'}}>{fmt(reportRowsFiltered.reduce((sum,tx)=>sum+(((tx.currency||'AFN')===data.mainCurrency)?(Number(tx.amount)||0):0),0))} {cn(data.mainCurrency)}</T></View>
+              <View style={{flexDirection:ROW,justifyContent:'space-between',paddingVertical:8,borderTopWidth:1,borderColor:C.border}}><T style={{color:C.text,fontSize:12,fontWeight:'700'}}>موجودی فعلی صرافی</T><T style={{color:C.primary,fontSize:13,fontWeight:'900'}}>{fmt(reportTotals.exchangeBalance)} {reportTotals.currency}</T></View>
+            </> : [['مجموع درآمد',reportTotals.income,C.green],['مجموع مصارف',reportTotals.expense,C.red],['مجموع دریافت از صرافی',reportTotals.received,C.violet],['مجموع پرداخت به صرافی',reportTotals.paid,C.violet],['موجودی فعلی صرافی',reportTotals.exchangeBalance,C.primary]].map(([label,value,color])=><View key={label} style={{flexDirection:ROW,justifyContent:'space-between',paddingVertical:8,borderTopWidth:1,borderColor:C.border}}><T style={{color:C.text,fontSize:12,fontWeight:'700'}}>{label}</T><T style={{color,fontSize:13,fontWeight:'900'}}>{fmt(value)} {reportTotals.currency}</T></View>)}
           </View>
           <T style={{color:C.muted,fontSize:11,textAlign:'right',writingDirection:'rtl',marginTop:12}}>بازه گزارش: {reportPeriodTitle} • تاریخ گزارش‌گیری: {longDate(todayJ())}</T>
         </ScrollView>
