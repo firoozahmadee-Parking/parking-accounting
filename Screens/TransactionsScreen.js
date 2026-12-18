@@ -61,20 +61,51 @@ function Transactions({ data, sorted, onEdit, onDelete, initialFilter = 'all', l
         button.type = 'button';
         button.textContent = 'چاپ / ذخیره PDF';
         button.addEventListener('click', () => {
-          const suggested = printWindow.document.title || 'گزارش';
-          const entered = printWindow.prompt('نام فایل PDF را وارد کنید:', suggested);
-          if (entered === null) return;
-          const name = entered.trim()
-            .replaceAll('/', '-').split(String.fromCharCode(92)).join('-')
-            .replaceAll(':', '-').replaceAll('*', '-').replaceAll('?', '-')
-            .replaceAll('"', '-').replaceAll('<', '-').replaceAll('>', '-').replaceAll('|', '-');
-          if (!name) {
-            printWindow.alert('نام فایل نمی‌تواند خالی باشد.');
-            return;
-          }
-          printWindow.document.title = name.toLowerCase().endsWith('.pdf') ? name.slice(0, -4) : name;
-          printWindow.focus();
-          printWindow.print();
+          if (printWindow.document.getElementById('pdf-name-dialog')) return;
+          const overlay = printWindow.document.createElement('div');
+          overlay.id = 'pdf-name-dialog';
+          overlay.style.cssText = 'position:fixed;inset:0;z-index:1000;background:rgba(15,23,42,.55);display:flex;align-items:center;justify-content:center;padding:18px;font-family:Tahoma,Arial,sans-serif;direction:rtl';
+          const panel = printWindow.document.createElement('div');
+          panel.style.cssText = 'width:min(420px,100%);background:#fff;border-radius:12px;padding:18px;box-shadow:0 12px 36px rgba(0,0,0,.25);color:#172033';
+          const label = printWindow.document.createElement('label');
+          label.textContent = 'نام فایل PDF';
+          label.style.cssText = 'display:block;font-size:15px;font-weight:700;margin-bottom:10px';
+          const input = printWindow.document.createElement('input');
+          input.type = 'text';
+          input.value = printWindow.document.title || 'گزارش';
+          input.dir = 'auto';
+          input.style.cssText = 'width:100%;box-sizing:border-box;padding:11px;border:1px solid #aebdcd;border-radius:7px;font:14px Tahoma;margin-bottom:14px';
+          const actions = printWindow.document.createElement('div');
+          actions.style.cssText = 'display:flex;gap:8px;justify-content:flex-start';
+          const save = printWindow.document.createElement('button');
+          save.type = 'button';
+          save.textContent = 'ادامه و ذخیره';
+          save.style.cssText = 'background:#1769d2;color:#fff;border:0;border-radius:7px;padding:10px 16px;font-weight:700';
+          const cancel = printWindow.document.createElement('button');
+          cancel.type = 'button';
+          cancel.textContent = 'انصراف';
+          cancel.style.cssText = 'background:#e8edf3;color:#172033;border:0;border-radius:7px;padding:10px 16px';
+          save.addEventListener('click', () => {
+            const name = input.value.trim()
+              .replaceAll('/', '-').split(String.fromCharCode(92)).join('-')
+              .replaceAll(':', '-').replaceAll('*', '-').replaceAll('?', '-')
+              .replaceAll('"', '-').replaceAll('<', '-').replaceAll('>', '-').replaceAll('|', '-');
+            if (!name) { input.focus(); return; }
+            printWindow.document.title = name.toLowerCase().endsWith('.pdf') ? name.slice(0, -4) : name;
+            overlay.remove();
+            printWindow.focus();
+            printWindow.print();
+          });
+          cancel.addEventListener('click', () => overlay.remove());
+          label.appendChild(input);
+          actions.appendChild(save);
+          actions.appendChild(cancel);
+          panel.appendChild(label);
+          panel.appendChild(actions);
+          overlay.appendChild(panel);
+          printWindow.document.body.appendChild(overlay);
+          input.focus();
+          input.select();
         });
         const note = printWindow.document.createElement('span');
         note.textContent = 'برای دریافت فایل، دکمه را بزنید و گزینه «ذخیره به‌صورت PDF» را انتخاب کنید.';
