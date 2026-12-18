@@ -38,7 +38,7 @@ function Home({ data, balances, sorted, onAdd, onEdit, onDelete, setTab, onMenuS
   const menuItems = [
     { title: 'لیست کامل درآمد', sub: 'مشاهده و ویرایش تمام درآمدها', icon: 'trending-up-outline', color: '#16A36A', soft: '#E8F7EF', action: 'income' },
     { title: 'لیست کامل مصارف', sub: 'مشاهده و ویرایش تمام مصارف', icon: 'wallet-outline', color: '#E05A54', soft: '#FCEFED', action: 'expense' },
-    { title: 'لیست معاملات صرافی', sub: 'مشاهده پرداخت‌ها و دریافت‌های صرافی', icon: 'swap-horizontal-outline', color: '#7042C5', soft: '#F1ECFC', action: 'transfer' },
+    { title: 'لیست معاملات\nصرافی', sub: 'مشاهده پرداخت‌ها و دریافت‌های صرافی', icon: 'swap-horizontal-outline', color: '#7042C5', soft: '#F1ECFC', action: 'transfer' },
     { title: 'لیست کامل معاملات', sub: 'فهرست یک‌جای تمام معاملات', icon: 'receipt-outline', color: '#2878C8', soft: '#EAF3FC', action: 'tx' },
     { title: 'گزارشات', sub: 'گزارش‌گیری و بررسی عملکرد حساب‌ها', icon: 'bar-chart-outline', color: '#0F8B8D', soft: '#E7F7F6', action: 'rep' },
     { title: 'قرض و طلب', sub: 'ثبت قرض دادن، قرض گرفتن و بازپرداخت‌ها', icon: 'hand-left-outline', color: '#0875D1', soft: '#EAF3FC', action: 'loans' },
@@ -143,12 +143,12 @@ function Home({ data, balances, sorted, onAdd, onEdit, onDelete, setTab, onMenuS
             </View>
             <ScrollView style={{ flexShrink: 1 }} contentContainerStyle={{ paddingBottom: 4 }} showsVerticalScrollIndicator={true} keyboardShouldPersistTaps="handled" nestedScrollEnabled>
               {menuItems.map((item, index) => (
-                <TouchableOpacity key={item.action} activeOpacity={0.7} onPress={() => go(item.action)} style={{ flexDirection: ROW, alignItems: 'center', paddingVertical: 9, paddingHorizontal: 7, borderTopWidth: index === 0 ? 0 : 1, borderColor: palette.border, gap: 12, minHeight: 57 }}>
+                <TouchableOpacity key={item.action} activeOpacity={0.7} onPress={() => go(item.action)} style={{ flexDirection: ROW, alignItems: 'center', paddingVertical: 9, paddingHorizontal: 7, borderTopWidth: index === 0 ? 0 : 1, borderColor: palette.border, gap: 12, minHeight: item.action === 'transfer' ? 70 : 57 }}>
                   <View style={{ width: 34, height: 34, borderRadius: 10, backgroundColor: isDark ? ({ income: '#123B32', expense: '#3B2028', transfer: '#2A2142', tx: '#123047', rep: '#123B3B', password: '#3A2D18', set: '#263244', logout: '#3B2028' }[item.action] || '#263244') : item.soft, alignItems: 'center', justifyContent: 'center' }}>
                     <Ionicons name={item.icon} size={20} color={item.color} />
                   </View>
                   <View style={{ flex: 1 }}>
-                    <T style={{ color: palette.text, fontWeight: '800', fontSize: 12.5 }}>{item.title}</T>
+                    <T numberOfLines={item.action === 'transfer' ? 2 : 1} style={{ color: palette.text, fontWeight: '800', fontSize: 12.5, lineHeight: 18 }}>{item.title}</T>
                     <T style={{ color: palette.muted, fontSize: 10, marginTop: 2 }}>{item.sub}</T>
                   </View>
                   <Ionicons name="chevron-back" size={17} color="#94A3B8" />
