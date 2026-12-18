@@ -83,7 +83,7 @@ function Settings({ data, setData, notify, confirm, onBack, backLabel = 'باز�
     setData((d) => ({ ...d, [key]: [...d[key], clean].sort((a, b) => a.localeCompare(b, 'fa')) }));
     return true;
   };
-  const removeCat = (key) => (val) => setData((d) => ({ ...d, [key]: d[key].filter((x) => x !== val) }));
+  const removeCat = (key) => (val) => confirm({ title:'حذف دسته‌بندی', message:`دسته «${val}» از فهرست حذف شود؟ معاملات قبلی حذف نمی‌شوند.`, confirmText:'حذف', danger:true, onConfirm:()=>{ setData((d) => ({ ...d, [key]: d[key].filter((x) => x !== val) })); notify('دسته‌بندی حذف شد.'); } });
 
   const backup = async () => {
     try {
