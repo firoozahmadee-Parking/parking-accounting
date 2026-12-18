@@ -409,7 +409,17 @@ function buildHtml({ data, report, label, cur, balances, cn }) {
   const reportTitle = `گزارش ${label}`;
   return `<!DOCTYPE html><html dir="rtl" lang="fa"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/>
 <style>
- @page{size:A4 landscape;margin:5mm}
+ @page{
+   size:A5 portrait;
+   margin:7mm 6mm 13mm;
+   @bottom-center{
+     content:"صفحه " counter(page) " از " counter(pages);
+     font-family:"B Nazanin","BNazanin",Tahoma,serif;
+     font-size:9pt;
+     color:#334155;
+     direction:rtl;
+   }
+ }
  *{box-sizing:border-box}
  html,body{margin:0;padding:0;width:100%;max-width:none;font-family:"B Nazanin","BNazanin",Tahoma,serif;color:#172033;direction:rtl;font-size:14px}
  body{padding:0}
