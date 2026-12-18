@@ -59,7 +59,11 @@ function Reports({ data, balances, notify, onBack }) {
   }, [data.transactions, from, to, searchText, cn]);
   const report = useMemo(() => buildReport(reportTransactions, from, to, curValid), [reportTransactions, from, to, curValid]);
   const periodLabel =
-    customErr ? 'بازه تاریخ نادرست' : period === 'all' ? 'همه معاملات' : from === to ? longDate(from) : `${from === '0000/00/00' ? 'ابتدا' : faDate(from)} تا ${to === '9999/99/99' ? 'اکنون' : faDate(to)}`;
+    customErr ? 'بازه تاریخ نادرست' :
+    period === 'all' ? 'همه معاملات' :
+    period === 'custom' ? `از تاریخ ${faDate(from)} تا تاریخ ${faDate(to)}` :
+    from === to ? longDate(from) :
+    `${from === '0000/00/00' ? 'ابتدا' : faDate(from)} تا ${to === '9999/99/99' ? 'اکنون' : faDate(to)}`;
   const label = searchText.trim() ? `${periodLabel} | جستجو: ${searchText.trim()}` : periodLabel;
 
   const exportPdf = async () => {
@@ -69,10 +73,10 @@ function Reports({ data, balances, notify, onBack }) {
       if (Platform.OS === 'web') {
         const printWindow = window.open('', '_blank');
         if (!printWindow) throw new Error('مرورگر پنجرهٔ چاپ را مسدود کرد؛ اجازهٔ بازشدن پنجرهٔ جدید را فعال کنید.');
-        printWindow.onload = () => { printWindow.focus(); printWindow.print(); };
         printWindow.document.open();
         printWindow.document.write(html);
         printWindow.document.close();
+        // صفحه گزارش ابتدا کامل و خوانا نمایش داده می‌شود؛ کاربر از نوار بالای همان صفحه چاپ/PDF را آغاز می‌کند.
       } else {
         const { uri } = await Print.printToFileAsync({ html });
         if (await Sharing.isAvailableAsync()) {
