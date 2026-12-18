@@ -313,13 +313,19 @@ function Loans({ data, setData, balances, notify, confirm, onBack, personal = fa
     setBusy(false);
   };
   const header = (title, right) => (
-    <View style={[S.pageHead,{paddingTop:insets.top+10}]}>
-      <View style={{flexDirection:ROW,alignItems:'center',justifyContent:'space-between',marginBottom:8}}>
-        <BackButton onPress={mode === 'list' ? onBack : () => setMode('list')} />
-        {right || <View/>}
+    <View style={[S.pageHead,{paddingTop:insets.top+5,paddingBottom:8,gap:0}]}>
+      <T style={{color:'#FFFFFF',fontSize:13,fontWeight:'900',textAlign:'center',alignSelf:'center',marginBottom:5,textShadowColor:'rgba(0,0,0,0.8)',textShadowOffset:{width:1,height:1},textShadowRadius:3}}>بسم الله الرحمن الرحیم</T>
+      <View style={{flexDirection:ROW,alignItems:'center',justifyContent:'space-between',minHeight:52}}>
+        <View style={{flex:1,alignItems:'flex-end',justifyContent:'center',paddingRight:7,paddingLeft:9}}>
+          <T numberOfLines={2} style={{color:'#FFFFFF',fontSize:16,lineHeight:21,fontWeight:'900',textAlign:'right',textShadowColor:'rgba(0,0,0,0.85)',textShadowOffset:{width:1,height:1},textShadowRadius:3}}>{title}</T>
+        </View>
+        <View style={{alignItems:'flex-start',justifyContent:'center',gap:3,minWidth:right?126:92,paddingLeft:4}}>
+          {right || null}
+          <View style={{alignSelf:'flex-start'}}>
+            <BackButton onPress={mode === 'list' ? onBack : () => setMode('list')} />
+          </View>
+        </View>
       </View>
-      <T style={S.bismillah}>بسم الله الرحمن الرحیم</T>
-      <T style={S.pageTitle}>{title}</T>
     </View>
   );
   if (mode === 'form') return <View style={{flex:1}}>{header('ثبت قرض و طلب')}<ScrollView contentContainerStyle={{padding:16,paddingBottom:30}} keyboardShouldPersistTaps="handled"><Card style={{padding:14}}>
@@ -350,7 +356,7 @@ function Loans({ data, setData, balances, notify, confirm, onBack, personal = fa
     {!personal ? <Field label={paying && paying.kind === 'given' ? 'حساب دریافت پول' : 'حساب پرداخت پول'}><Chips options={ACC_OPTS} value={payAccount} onChange={setPayAccount}/></Field> : null}
     <Field label="توضیحات (اختیاری)"><Input value={payNote} onChangeText={setPayNote} multiline placeholder="توضیحات بازپرداخت"/></Field>
   </Card><Btn label="ثبت بازپرداخت" icon="checkmark-circle" onPress={savePayment} style={{marginTop:14,paddingVertical:14}}/></ScrollView></View>;
-  if (mode === 'report') return <View style={{flex:1}}>{header(personal ? 'گزارش قرض و طلب شخصی' : 'گزارش قرض و طلب',<TouchableOpacity onPress={exportPdf} disabled={busy||customErr} style={{backgroundColor:C.card,borderRadius:11,padding:10,opacity:busy||customErr?0.5:1}}><T style={{color:C.primary,fontWeight:'900',fontSize:12}}>{busy?'در حال آماده‌سازی':'دریافت گزارش چاپی'}</T></TouchableOpacity>)}<ScrollView contentContainerStyle={{padding:16,paddingBottom:30}}><Card style={{padding:14}}><Field label="بازه زمانی"><Chips options={PERIODS} value={period} onChange={setPeriod}/></Field>{period==='custom'?<View style={{flexDirection:ROW,gap:10}}><View style={{flex:1}}><Field label="از تاریخ"><Input value={toFa(cf)} onChangeText={(v)=>setCf(toEn(v))} placeholder="روز/ماه/سال"/></Field></View><View style={{flex:1}}><Field label="تا تاریخ"><Input value={toFa(ct)} onChangeText={(v)=>setCt(toEn(v))} placeholder="روز/ماه/سال"/></Field></View></View>:null}{customErr?<T style={{color:C.red}}>بازه تاریخ درست نیست.</T>:null}</Card>
+  if (mode === 'report') return <View style={{flex:1}}>{header(personal ? 'گزارش قرض و طلب شخصی' : 'گزارش قرض و طلب',<TouchableOpacity onPress={exportPdf} disabled={busy||customErr} activeOpacity={0.75} style={{flexDirection:ROW,alignItems:'center',justifyContent:'center',gap:5,backgroundColor:'rgba(255,255,255,0.13)',borderRadius:9,paddingVertical:6,paddingHorizontal:8,opacity:busy||customErr?0.5:1}}><Ionicons name="document-text-outline" size={16} color="#FFFFFF"/><T style={{color:'#FFFFFF',fontWeight:'900',fontSize:10.5,textShadowColor:'#000',textShadowOffset:{width:1,height:1},textShadowRadius:3}}>{busy?'در حال آماده‌سازی':'دریافت گزارش PDF'}</T></TouchableOpacity>)}<ScrollView contentContainerStyle={{padding:16,paddingBottom:30}}><Card style={{padding:14}}><Field label="بازه زمانی"><Chips options={PERIODS} value={period} onChange={setPeriod}/></Field>{period==='custom'?<View style={{flexDirection:ROW,gap:10}}><View style={{flex:1}}><Field label="از تاریخ"><Input value={toFa(cf)} onChangeText={(v)=>setCf(toEn(v))} placeholder="روز/ماه/سال"/></Field></View><View style={{flex:1}}><Field label="تا تاریخ"><Input value={toFa(ct)} onChangeText={(v)=>setCt(toEn(v))} placeholder="روز/ماه/سال"/></Field></View></View>:null}{customErr?<T style={{color:C.red}}>بازه تاریخ درست نیست.</T>:null}</Card>
     <View style={{flexDirection:ROW,gap:9,marginTop:12}}><Card style={{flex:1,padding:12}}><T style={{color:C.muted,fontSize:11}}>قرض داده‌شده</T><T style={{color:C.green,fontWeight:'900',fontSize:16}}>{fmt(reportStats.given)}</T><T style={{color:C.muted,fontSize:10}}>مانده: {fmt(totals.givenLeft)}</T></Card><Card style={{flex:1,padding:12}}><T style={{color:C.muted,fontSize:11}}>قرض گرفته‌شده</T><T style={{color:C.red,fontWeight:'900',fontSize:16}}>{fmt(reportStats.taken)}</T><T style={{color:C.muted,fontSize:10}}>مانده: {fmt(totals.takenLeft)}</T></Card></View>
     <SectionTitle title="خلاصه بازپرداخت‌ها در بازه انتخاب‌شده"/><Card style={{padding:14}}><T>بازپرداخت‌های دریافت‌شده: {fmt(reportStats.givenPaid)} {cn(currency)}</T><T style={{marginTop:8}}>بازپرداخت‌های پرداخت‌شده: {fmt(reportStats.takenPaid)} {cn(currency)}</T></Card>
     <Btn label="گرفتن گزارش قرض و طلب" icon="document-text" onPress={exportPdf} disabled={busy||customErr} style={{marginTop:16}}/>
