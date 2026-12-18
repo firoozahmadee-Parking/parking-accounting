@@ -69,18 +69,9 @@ function Transactions({ data, sorted, onEdit, onDelete, initialFilter = 'all', o
         const button = printWindow.document.createElement('button');
         button.type = 'button';
         button.textContent = 'چاپ / ذخیره PDF';
-        button.addEventListener('click', () => {
-          const note = toolbar.querySelector('span');
-          try {
-            if (note) note.textContent = 'در حال بازکردن صفحه چاپ...';
-            // Call print directly from the user's tap. On Android Chrome,
-            // focusing the auxiliary window first can cancel the print gesture.
-            printWindow.print();
-            if (note) note.textContent = 'اگر صفحه چاپ باز نشد، از منوی Chrome گزینه «چاپ» را انتخاب کنید.';
-          } catch (e) {
-            if (note) note.textContent = 'چاپ باز نشد؛ از منوی Chrome گزینه «چاپ» را انتخاب کنید.';
-          }
-        });
+        // Run the handler in the report tab's own browsing context.
+        // This preserves the tap's user activation for Android Chrome printing.
+        button.setAttribute('onclick', 'window.focus(); window.print();');
         const note = printWindow.document.createElement('span');
         note.textContent = 'برای دریافت فایل، دکمه را بزنید و در صفحه چاپ گزینه «Save as PDF» را انتخاب کنید.';
         toolbar.appendChild(button);
