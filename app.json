@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "حسابداری پارکینگ",
+    "name": "ثبت دخل و خرج",
     "slug": "snack-f75a1a36-e090-46b9-abeb-4986c6954093",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -9,7 +9,11 @@
     "android": {
       "package": "com.firoozahmadee.parkingaccounting",
       "versionCode": 1,
-      "edgeToEdgeEnabled": true
+      "edgeToEdgeEnabled": true,
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/app-icon.png",
+        "backgroundColor": "#F8F6EB"
+      }
     },
     "extra": {
       "eas": {
@@ -25,6 +29,7 @@
     "plugins": [
       "@config-plugins/react-native-blob-util",
       "@config-plugins/react-native-pdf"
-    ]
+    ],
+    "icon": "./assets/app-icon.png"
   }
 }
