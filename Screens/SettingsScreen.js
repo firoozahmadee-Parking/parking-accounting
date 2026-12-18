@@ -207,6 +207,7 @@ function Settings({ data, setData, notify, confirm, onBack, backLabel = 'باز�
         transactions: d.transactions.map(migrate),
         loans: d.loans.map((item) => item.currency === oldCode && oldCode ? { ...item, currency: code } : item),
         managerLoans: d.managerLoans.map((item) => item.currency === oldCode && oldCode ? { ...item, currency: code } : item),
+        managerEntries: (d.managerEntries || []).map((item) => item.currency === oldCode && oldCode ? { ...item, currency: code } : item),
         mainCurrency: d.mainCurrency === oldCode && oldCode ? code : d.mainCurrency,
       };
     });
@@ -217,7 +218,8 @@ function Settings({ data, setData, notify, confirm, onBack, backLabel = 'باز�
     if (data.currencies.length <= 1) { notify('حداقل یک واحد پول باید باقی بماند.', 'error'); return; }
     const used = data.transactions.some((tx) => (tx.currency || 'AFN') === item.code || tx.giveCurrency === item.code || tx.getCurrency === item.code)
       || data.loans.some((loan) => (loan.currency || 'AFN') === item.code)
-      || data.managerLoans.some((loan) => (loan.currency || 'AFN') === item.code);
+      || data.managerLoans.some((loan) => (loan.currency || 'AFN') === item.code)
+      || (data.managerEntries || []).some((entry) => (entry.currency || 'AFN') === item.code);
     if (used) { notify('این واحد پول در معاملات یا قرض و طلب ثبت شده است؛ برای حفظ سوابق، ابتدا ثبت‌های مربوط را اصلاح کنید.', 'error'); return; }
     confirm({
       title: 'حذف واحد پول',
