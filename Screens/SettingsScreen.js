@@ -8,7 +8,7 @@ import { C, ROW, toFa, normalize, parseJ } from '../constants';
 import { S } from '../styles';
 import { BackButton, T, Card, Btn, Chips, Input } from '../components';
 
-function ListEditor({ title, items, onAdd, onRemove, placeholder }) {
+function ListEditor({ title, items, onAdd, onRemove, placeholder, language = 'fa' }) {
   const [v, setV] = useState('');
   const inputRef = useRef(null);
   return (
@@ -27,7 +27,7 @@ function ListEditor({ title, items, onAdd, onRemove, placeholder }) {
       <View style={{ flexDirection: ROW, gap: 8 }}>
         <Input ref={inputRef} value={v} onChangeText={setV} placeholder={placeholder} style={{ flex: 1 }} />
         <Btn
-          label="اضافه کردن"
+          label={language === 'en' ? "Add" : "اضافه کردن"}
           small
           onPress={() => {
             if (onAdd(v.trim())) {
@@ -42,7 +42,7 @@ function ListEditor({ title, items, onAdd, onRemove, placeholder }) {
 }
 
 
-function ImageCropEditor({ request, onCancel, onSave }) {
+function ImageCropEditor({ request, onCancel, onSave, language = 'fa' }) {
   const [zoom, setZoom] = useState(1);
   const [offset, setOffset] = useState({ x: 0, y: 0 });
   const [metrics, setMetrics] = useState(null);
@@ -78,8 +78,8 @@ function ImageCropEditor({ request, onCancel, onSave }) {
   return (
     <div style={{ position:'fixed', inset:0, zIndex:99999, background:'rgba(5,12,25,.92)', display:'flex', alignItems:'center', justifyContent:'center', padding:14, direction:'rtl' }}>
       <div style={{ width:'100%', maxWidth:390, color:'#fff', fontFamily:'sans-serif', textAlign:'center' }}>
-        <div style={{ fontSize:18, fontWeight:800, marginBottom:8 }}>{request.kind === 'background' ? 'تنظیم کادر تصویر پس‌زمینه' : 'تنظیم کادر عکس مدیر'}</div>
-        <div style={{ fontSize:12, opacity:.82, marginBottom:14 }}>با کشیدن تصویر جابه‌جا کنید و با نوار زیر آن بزرگ‌نمایی را تنظیم کنید.</div>
+        <div style={{ fontSize:18, fontWeight:800, marginBottom:8 }}>{request.kind === 'background' ? (language === 'en' ? 'Adjust Background Image' : 'تنظیم کادر تصویر پس‌زمینه') : (language === 'en' ? 'Adjust Profile Photo' : 'تنظیم کادر عکس مدیر')}</div>
+        <div style={{ fontSize:12, opacity:.82, marginBottom:14 }}>{language === 'en' ? 'Drag the image to reposition it and use the slider below to zoom.' : 'با کشیدن تصویر جابه‌جا کنید و با نوار زیر آن بزرگ‌نمایی را تنظیم کنید.'}</div>
         <div
           onPointerDown={(e) => { drag.current = { x:e.clientX, y:e.clientY, ox:offset.x, oy:offset.y }; }}
           onPointerMove={(e) => { if(!drag.current) return; setOffset(clampOffset(drag.current.ox + e.clientX-drag.current.x, drag.current.oy + e.clientY-drag.current.y)); }}
@@ -97,12 +97,12 @@ function ImageCropEditor({ request, onCancel, onSave }) {
         </div>
         <div style={{ display:'flex', alignItems:'center', gap:10, margin:'18px 0' }}>
           <span style={{fontSize:12}}>−</span>
-          <input aria-label="بزرگ‌نمایی" type="range" min="1" max="3" step="0.01" value={zoom} onChange={(e)=>{ const z=Number(e.target.value); setZoom(z); setOffset(o=>clampOffset(o.x,o.y,z)); }} style={{flex:1,accentColor:'#60A5FA'}} />
+          <input aria-label={language === 'en' ? 'Zoom' : 'بزرگ‌نمایی'} type="range" min="1" max="3" step="0.01" value={zoom} onChange={(e)=>{ const z=Number(e.target.value); setZoom(z); setOffset(o=>clampOffset(o.x,o.y,z)); }} style={{flex:1,accentColor:'#60A5FA'}} />
           <span style={{fontSize:12}}>＋</span>
         </div>
         <div style={{ display:'flex', gap:10 }}>
-          <button onClick={saveCrop} disabled={!metrics} style={{flex:1,padding:12,border:0,borderRadius:10,background:'#1976D2',color:'#fff',fontWeight:800}}>تأیید و ذخیره</button>
-          <button onClick={onCancel} style={{flex:1,padding:12,border:'1px solid #94A3B8',borderRadius:10,background:'transparent',color:'#fff',fontWeight:700}}>انصراف</button>
+          <button onClick={saveCrop} disabled={!metrics} style={{flex:1,padding:12,border:0,borderRadius:10,background:'#1976D2',color:'#fff',fontWeight:800}} >{language === 'en' ? 'Confirm & Save' : 'تأیید و ذخیره'}</button>
+          <button onClick={onCancel} style={{flex:1,padding:12,border:'1px solid #94A3B8',borderRadius:10,background:'transparent',color:'#fff',fontWeight:700}}>{language === 'en' ? "Cancel" : "انصراف"}</button>
         </div>
       </div>
     </div>
@@ -226,7 +226,7 @@ function Settings(props) {
     setData((d) => ({ ...d, [key]: [...d[key], clean].sort((a, b) => a.localeCompare(b, 'fa')) }));
     return true;
   };
-  const removeCat = (key) => (val) => confirm({ title:'حذف دسته‌بندی', message:`دسته «${val}» از فهرست حذف شود؟ معاملات قبلی حذف نمی‌شوند.`, confirmText:'حذف', danger:true, onConfirm:()=>{ setData((d) => ({ ...d, [key]: d[key].filter((x) => x !== val) })); notify('دسته‌بندی حذف شد.'); } });
+  const removeCat = (key) => (val) => confirm({ title:'حذف دسته‌بندی', message:`دسته «${val}» از فهرست حذف شود؟ معاملات قبلی حذف نمی‌شوند.`, confirmText:(language === 'en' ? "Delete" : "حذف"), danger:true, onConfirm:()=>{ setData((d) => ({ ...d, [key]: d[key].filter((x) => x !== val) })); notify('دسته‌بندی حذف شد.'); } });
   const openCurrencyEditor = (item = null) => {
     setCurrencyEditor(item ? { originalCode: item.code } : { originalCode: '' });
     setCurrencyCode(item ? item.code : '');
@@ -278,7 +278,7 @@ function Settings(props) {
     confirm({
       title: 'حذف واحد پول',
       message: `واحد پول «${item.name}» حذف شود؟`,
-      confirmText: 'حذف',
+      confirmText: (language === 'en' ? "Delete" : "حذف"),
       danger: true,
       onConfirm: () => {
         setData((d) => {
@@ -348,7 +348,7 @@ function Settings(props) {
         <T style={{ color: '#FFFFFF', fontSize: 15, fontWeight: '900', textAlign: 'center', alignSelf: 'center', marginBottom: 9, textShadowColor: 'rgba(0,0,0,0.75)', textShadowOffset: { width: 1, height: 2 }, textShadowRadius: 4 }}>بسم الله الرحمن الرحیم</T>
         <View style={{ flexDirection: ROW, alignItems: 'center', justifyContent: 'space-between', minHeight: 76 }}>
           <View style={{ flex: 1, alignItems: 'flex-end', justifyContent: 'center', paddingRight: 8 }}>
-            <T style={{ color: '#FFFFFF', fontSize: 19, lineHeight: 27, fontWeight: '900', textShadowColor: 'rgba(0,0,0,0.85)', textShadowOffset: { width: 1, height: 2 }, textShadowRadius: 4 }}>تنظیمات</T>
+            <T style={{ color: '#FFFFFF', fontSize: 19, lineHeight: 27, fontWeight: '900', textShadowColor: 'rgba(0,0,0,0.85)', textShadowOffset: { width: 1, height: 2 }, textShadowRadius: 4 }}>{language === 'en' ? "Settings" : "تنظیمات"}</T>
           </View>
           <TouchableOpacity onPress={requestExit} activeOpacity={0.75} style={{ flexDirection: ROW, alignItems: 'center', justifyContent: 'center', gap: 7, minWidth: 108, paddingVertical: 8, paddingHorizontal: 10, borderRadius: 10, backgroundColor: 'rgba(255,255,255,0.13)' }}>
             <Ionicons name="arrow-forward-circle-outline" size={19} color="#FFFFFF" style={{ textShadowColor: '#000', textShadowOffset: { width: 1, height: 1 }, textShadowRadius: 3 }} />
@@ -359,53 +359,53 @@ function Settings(props) {
       <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 30 }} keyboardShouldPersistTaps="handled">
         <Card style={{ padding: 12, margin: 12, marginBottom: 2 }}>
           <View style={{ flexDirection: ROW, gap: 9 }}>
-            <Btn label="ذخیره تغییرات" icon="save-outline" style={{ flex: 1 }} onPress={saveSettings} />
-            <Btn label="انصراف" icon="close-circle-outline" color={C.red} outline style={{ flex: 1 }} onPress={requestExit} />
+            <Btn label={language === 'en' ? "Save Changes" : "ذخیره تغییرات"} icon="save-outline" style={{ flex: 1 }} onPress={saveSettings} />
+            <Btn label={language === 'en' ? "Cancel" : "انصراف"} icon="close-circle-outline" color={C.red} outline style={{ flex: 1 }} onPress={requestExit} />
           </View>
-          <T style={{ color: C.muted, fontSize: 10.5, textAlign: 'center', marginTop: 7 }}>تغییرات تا زمان ذخیره، در برنامه ثبت نمی‌شوند.</T>
+          <T style={{ color: C.muted, fontSize: 10.5, textAlign: 'center', marginTop: 7 }}>{language === 'en' ? "Changes will not be applied until you save." : "تغییرات تا زمان ذخیره، در برنامه ثبت نمی‌شوند."}</T>
         </Card>
 
         <Card style={{ padding: 14, marginBottom: 12 }}>
-          <T style={{ fontWeight: '900', fontSize: 15, marginBottom: 10 }}>زبان برنامه</T>
-          <T style={{ color: C.muted, fontSize: 11.5, marginBottom: 10 }}>زبان دلخواه را انتخاب کنید. تغییر زبان در تمام بخش‌های برنامه اعمال می‌شود.</T>
+          <T style={{ fontWeight: '900', fontSize: 15, marginBottom: 10 }}>{language === 'en' ? "App Language" : "زبان برنامه"}</T>
+          <T style={{ color: C.muted, fontSize: 11.5, marginBottom: 10 }}>{language === 'en' ? "Choose your preferred language. The language change applies throughout the app." : "زبان دلخواه را انتخاب کنید. تغییر زبان در تمام بخش‌های برنامه اعمال می‌شود."}</T>
           <Chips options={[{ v: 'fa', l: 'دری' }, { v: 'en', l: 'English' }]} value={language} onChange={(value) => onLanguageChange && onLanguageChange(value)} />
         </Card>
 
         <Card style={{ padding: 14, marginBottom: 12 }}>
-          <T style={{ fontWeight: '900', fontSize: 15, marginBottom: 8 }}>نام شرکت</T>
-          <T style={{ color: C.muted, fontSize: 11.5, marginBottom: 9 }}>این نام در سربرگ تمام گزارش‌های مربوط به شرکت نمایش داده می‌شود.</T>
-          <Input value={companyName} onChangeText={(value) => onCompanyNameChange && onCompanyNameChange(value)} maxLength={60} placeholder="مثلاً پارکینگ، فروشگاه یا شرکت شما" />
+          <T style={{ fontWeight: '900', fontSize: 15, marginBottom: 8 }}>{language === 'en' ? "Company Name" : "نام شرکت"}</T>
+          <T style={{ color: C.muted, fontSize: 11.5, marginBottom: 9 }}>{language === 'en' ? "This name appears in the headings of all company reports." : "این نام در سربرگ تمام گزارش‌های مربوط به شرکت نمایش داده می‌شود."}</T>
+          <Input value={companyName} onChangeText={(value) => onCompanyNameChange && onCompanyNameChange(value)} maxLength={60} placeholder={language === 'en' ? "e.g. Parking, Store, or Your Company" : "مثلاً پارکینگ، فروشگاه یا شرکت شما"} />
         </Card>
 
         <Card style={{ padding: 14, marginBottom: 12 }}>
-          <T style={{ fontWeight: '900', fontSize: 15, marginBottom: 8 }}>عنوان صفحه اصلی</T>
-          <T style={{ color: C.muted, fontSize: 11.5, marginBottom: 9 }}>عنوان دلخواه خود را وارد کنید تا در بالای صفحه اصلی نمایش داده شود.</T>
-          <Input value={appTitle} onChangeText={(value) => onAppTitleChange && onAppTitleChange(value)} maxLength={40} placeholder="مثلاً حسابداری پارکینگ" />
+          <T style={{ fontWeight: '900', fontSize: 15, marginBottom: 8 }}>{language === 'en' ? "Home Screen Title" : "عنوان صفحه اصلی"}</T>
+          <T style={{ color: C.muted, fontSize: 11.5, marginBottom: 9 }}>{language === 'en' ? "Enter a title to display at the top of the home screen." : "عنوان دلخواه خود را وارد کنید تا در بالای صفحه اصلی نمایش داده شود."}</T>
+          <Input value={appTitle} onChangeText={(value) => onAppTitleChange && onAppTitleChange(value)} maxLength={40} placeholder={language === 'en' ? "e.g. Parking Accounts" : "مثلاً حسابداری پارکینگ"} />
         </Card>
 
         <Card style={{ padding: 14, marginBottom: 12 }}>
-          <T style={{ fontWeight: '900', fontSize: 15, marginBottom: 8 }}>متن زیر عنوان صفحه اصلی</T>
-          <T style={{ color: C.muted, fontSize: 11.5, marginBottom: 9 }}>این متن زیر عنوان اصلی نمایش داده می‌شود. می‌توانید آن را تغییر دهید یا کاملاً حذف کنید.</T>
-          <Input value={homeSubtitle} onChangeText={(value) => onHomeSubtitleChange && onHomeSubtitleChange(value)} maxLength={80} placeholder="متن دلخواه را وارد کنید" />
-          {homeSubtitle ? <Btn label="حذف کامل متن" icon="trash-outline" color={C.red} outline style={{ marginTop: 9 }} onPress={() => confirm({ title: 'حذف متن زیر عنوان', message: 'متن «' + homeSubtitle + '» از صفحه اصلی کاملاً حذف شود؟', confirmText: 'حذف متن', danger: true, onConfirm: () => { if (onHomeSubtitleChange) onHomeSubtitleChange(''); notify('متن زیر عنوان حذف شد.'); } })} /> : <T style={{ color: C.muted, fontSize: 11, marginTop: 8 }}>متن زیر عنوان حذف شده است.</T>}
+          <T style={{ fontWeight: '900', fontSize: 15, marginBottom: 8 }}>{language === 'en' ? "Home Screen Subtitle" : "متن زیر عنوان صفحه اصلی"}</T>
+          <T style={{ color: C.muted, fontSize: 11.5, marginBottom: 9 }}>{language === 'en' ? "This text appears below the main title. You can edit or remove it." : "این متن زیر عنوان اصلی نمایش داده می‌شود. می‌توانید آن را تغییر دهید یا کاملاً حذف کنید."}</T>
+          <Input value={homeSubtitle} onChangeText={(value) => onHomeSubtitleChange && onHomeSubtitleChange(value)} maxLength={80} placeholder={language === 'en' ? "Enter your text" : "متن دلخواه را وارد کنید"} />
+          {homeSubtitle ? <Btn label={language === 'en' ? "Remove Text" : "حذف کامل متن"} icon="trash-outline" color={C.red} outline style={{ marginTop: 9 }} onPress={() => confirm({ title: 'حذف متن زیر عنوان', message: 'متن «' + homeSubtitle + '» از صفحه اصلی کاملاً حذف شود؟', confirmText: 'حذف متن', danger: true, onConfirm: () => { if (onHomeSubtitleChange) onHomeSubtitleChange(''); notify('متن زیر عنوان حذف شد.'); } })} /> : <T style={{ color: C.muted, fontSize: 11, marginTop: 8 }}>{language === 'en' ? "The subtitle has been removed." : "متن زیر عنوان حذف شده است."}</T>}
         </Card>
 
         <Card style={{ padding: 14, marginBottom: 12 }}>
-          <T style={{ fontWeight: '900', fontSize: 15, marginBottom: 8 }}>تصویر پس‌زمینه صفحه اصلی</T>
-          <T style={{ color: C.muted, fontSize: 11.5, marginBottom: 10, lineHeight: 19 }}>تصویر انتخابی پشت بسم‌الله، عنوان برنامه و مشخصات مدیر نمایش داده می‌شود؛ سایر بخش‌های صفحه تغییر نمی‌کنند.</T>
+          <T style={{ fontWeight: '900', fontSize: 15, marginBottom: 8 }}>{language === 'en' ? "Home Screen Background" : "تصویر پس‌زمینه صفحه اصلی"}</T>
+          <T style={{ color: C.muted, fontSize: 11.5, marginBottom: 10, lineHeight: 19 }}>{language === 'en' ? "The selected image appears behind the Bismillah, app title, and manager details. Other parts of the screen remain unchanged." : "تصویر انتخابی پشت بسم‌الله، عنوان برنامه و مشخصات مدیر نمایش داده می‌شود؛ سایر بخش‌های صفحه تغییر نمی‌کنند."}</T>
           {homeBackground ? <Image source={{ uri: homeBackground }} resizeMode="cover" style={{ width: '100%', height: 112, borderRadius: 12, marginBottom: 10 }} /> : null}
           <View style={{ flexDirection: ROW, gap: 9 }}>
-            <Btn label={homeBackground ? 'تغییر تصویر' : 'انتخاب تصویر'} icon="image-outline" style={{ flex: 1 }} onPress={chooseHomeBackground} />
-            {homeBackground ? <Btn label="حذف تصویر" icon="trash-outline" color={C.red} outline style={{ flex: 1 }} onPress={() => { if (onHomeBackgroundChange) onHomeBackgroundChange(''); notify('تصویر پس‌زمینه حذف شد.'); }} /> : null}
+            <Btn label={homeBackground ? (language === 'en' ? "Change Image" : "تغییر تصویر") : (language === 'en' ? "Choose Image" : "انتخاب تصویر")} icon="image-outline" style={{ flex: 1 }} onPress={chooseHomeBackground} />
+            {homeBackground ? <Btn label={language === 'en' ? "Remove Image" : "حذف تصویر"} icon="trash-outline" color={C.red} outline style={{ flex: 1 }} onPress={() => { if (onHomeBackgroundChange) onHomeBackgroundChange(''); notify('تصویر پس‌زمینه حذف شد.'); }} /> : null}
           </View>
         </Card>
 
         <Card style={{ padding: 14, marginBottom: 12 }}>
-          <T style={{ fontWeight: '900', fontSize: 15, marginBottom: 10 }}>حالت نمایش</T>
+          <T style={{ fontWeight: '900', fontSize: 15, marginBottom: 10 }}>{language === 'en' ? "Display Mode" : "حالت نمایش"}</T>
           <View style={{ flexDirection: ROW, gap: 10 }}>
             {[
-              { value: false, label: 'حالت روز', icon: 'sunny', color: '#D97706', bg: '#FFF7E6' },
-              { value: true, label: 'حالت شب', icon: 'moon', color: '#6477D8', bg: '#E9EDFF' },
+              { value: false, label: (language === 'en' ? "Light Mode" : "حالت روز"), icon: 'sunny', color: '#D97706', bg: '#FFF7E6' },
+              { value: true, label: (language === 'en' ? "Dark Mode" : "حالت شب"), icon: 'moon', color: '#6477D8', bg: '#E9EDFF' },
             ].map((item) => (
               <TouchableOpacity key={item.label} onPress={() => onAppearanceChange && onAppearanceChange(item.value)} style={{ flex: 1, padding: 13, borderRadius: 15, borderWidth: 2, borderColor: isDark === item.value ? item.color : C.border, backgroundColor: isDark ? '#1E293B' : item.bg, flexDirection: ROW, alignItems: 'center', justifyContent: 'center', gap: 8 }}>
                 <Ionicons name={item.icon} size={22} color={item.color} />
@@ -417,34 +417,34 @@ function Settings(props) {
         </Card>
 
         <Card style={{ padding: 14, marginBottom: 12 }}>
-          <T style={{ fontWeight: '900', fontSize: 15, marginBottom: 12 }}>نمایه استفاده‌کننده</T>
+          <T style={{ fontWeight: '900', fontSize: 15, marginBottom: 12 }}>{language === 'en' ? "User Profile" : "نمایه استفاده‌کننده"}</T>
           <View style={{ flexDirection: ROW, alignItems: 'center', gap: 13, marginBottom: 14 }}>
             {profile.photo ? <Image source={{ uri: profile.photo }} style={{ width: 76, height: 76, borderRadius: 40, borderWidth: 2, borderColor: C.primary }} /> : <View style={{ width: 76, height: 76, borderRadius: 40, backgroundColor: C.primarySoft, alignItems: 'center', justifyContent: 'center' }}><Ionicons name="person" size={36} color={C.primary} /></View>}
             <View style={{ flex: 1 }}>
-              <Btn label={profile.photo ? 'تغییر تصویر' : 'انتخاب تصویر'} icon="image-outline" small onPress={chooseProfilePhoto} />
-              {profile.photo ? <TouchableOpacity onPress={() => updateProfile({ photo: '' })} style={{ padding: 7, alignSelf: 'flex-start' }}><T style={{ color: C.red, fontSize: 11, fontWeight: '700' }}>حذف تصویر</T></TouchableOpacity> : null}
+              <Btn label={profile.photo ? (language === 'en' ? "Change Image" : "تغییر تصویر") : (language === 'en' ? "Choose Image" : "انتخاب تصویر")} icon="image-outline" small onPress={chooseProfilePhoto} />
+              {profile.photo ? <TouchableOpacity onPress={() => updateProfile({ photo: '' })} style={{ padding: 7, alignSelf: 'flex-start' }}><T style={{ color: C.red, fontSize: 11, fontWeight: '700' }}>{language === 'en' ? "Remove Image" : "حذف تصویر"}</T></TouchableOpacity> : null}
             </View>
           </View>
-          <T style={{ fontWeight: '700', fontSize: 12, marginBottom: 6 }}>نام استفاده‌کننده</T>
-          <Input value={profile.name} onChangeText={(v) => updateProfile({ name: v.slice(0, 24) })} maxLength={24} placeholder="نام خود را بنویسید" />
+          <T style={{ fontWeight: '700', fontSize: 12, marginBottom: 6 }}>{language === 'en' ? "User Name" : "نام استفاده‌کننده"}</T>
+          <Input value={profile.name} onChangeText={(v) => updateProfile({ name: v.slice(0, 24) })} maxLength={24} placeholder={language === 'en' ? "Enter your name" : "نام خود را بنویسید"} />
           <View style={{ flexDirection: ROW, justifyContent: 'space-between', alignItems: 'center', marginTop: 12, marginBottom: 6 }}>
-            <T style={{ fontWeight: '700', fontSize: 12 }}>پیام دلخواه در صفحه اصلی</T>
+            <T style={{ fontWeight: '700', fontSize: 12 }}>{language === 'en' ? "Home Screen Message" : "پیام دلخواه در صفحه اصلی"}</T>
             <T style={{ color: C.muted, fontSize: 10 }}>{(profile.note || '').trim() ? (profile.note || '').trim().split(/\s+/).length : 0} از ۱۰ کلمه</T>
           </View>
-          <Input value={profile.note} onChangeText={updateNote} multiline maxLength={90} placeholder="یک پیام کوتاه برای نمایش همیشگی در صفحه اصلی..." style={{ minHeight: 66, textAlignVertical: 'top' }} />
-          <T style={{ color: C.muted, fontSize: 10.5, marginTop: 5 }}>این پیام حداکثر ۱۰ کلمه دارد تا در صفحه اصلی مرتب و خوانا نمایش داده شود.</T>
+          <Input value={profile.note} onChangeText={updateNote} multiline maxLength={90} placeholder={language === 'en' ? "A short message to always display on the home screen..." : "یک پیام کوتاه برای نمایش همیشگی در صفحه اصلی..."} style={{ minHeight: 66, textAlignVertical: 'top' }} />
+          <T style={{ color: C.muted, fontSize: 10.5, marginTop: 5 }}>{language === 'en' ? "This message is limited to 10 words to keep the home screen neat and readable." : "این پیام حداکثر ۱۰ کلمه دارد تا در صفحه اصلی مرتب و خوانا نمایش داده شود."}</T>
         </Card>
 
         <Card style={{ padding: 14, marginBottom: 12 }}>
-          <T style={{ fontWeight: '900', fontSize: 15, marginBottom: 4 }}>پنج طرح رنگی برنامه</T>
-          <T style={{ color: C.muted, fontSize: 11.5, marginBottom: 12 }}>هر طرح رنگی را برگزینید تا ظاهر صفحه اصلی و رنگ‌های اصلی برنامه تغییر کند.</T>
+          <T style={{ fontWeight: '900', fontSize: 15, marginBottom: 4 }}>{language === 'en' ? "Five App Color Themes" : "پنج طرح رنگی برنامه"}</T>
+          <T style={{ color: C.muted, fontSize: 11.5, marginBottom: 12 }}>{language === 'en' ? "Choose a color theme to change the home screen appearance and the app's primary colors." : "هر طرح رنگی را برگزینید تا ظاهر صفحه اصلی و رنگ‌های اصلی برنامه تغییر کند."}</T>
           <View style={{ flexDirection: ROW, flexWrap: 'wrap', gap: 9 }}>
             {[
-              { id: 'blue', label: 'آبی اقیانوسی', color: '#1D4ED8', bg: '#EAF1FF', icon: 'water' },
-              { id: 'green', label: 'سبز زمردی', color: '#07865B', bg: '#E4F7EF', icon: 'leaf' },
-              { id: 'purple', label: 'بنفش سلطنتی', color: '#7042C5', bg: '#F0EAFE', icon: 'diamond' },
-              { id: 'amber', label: 'کهربایی گرم', color: '#C56A12', bg: '#FFF0D9', icon: 'sunny' },
-              { id: 'light', label: 'فیروزه‌ای آرام', color: '#0F766E', bg: '#E6FFFB', icon: 'flower' },
+              { id: 'blue', label: (language === 'en' ? "Ocean Blue" : "آبی اقیانوسی"), color: '#1D4ED8', bg: '#EAF1FF', icon: 'water' },
+              { id: 'green', label: (language === 'en' ? "Emerald Green" : "سبز زمردی"), color: '#07865B', bg: '#E4F7EF', icon: 'leaf' },
+              { id: 'purple', label: (language === 'en' ? "Royal Purple" : "بنفش سلطنتی"), color: '#7042C5', bg: '#F0EAFE', icon: 'diamond' },
+              { id: 'amber', label: (language === 'en' ? "Warm Amber" : "کهربایی گرم"), color: '#C56A12', bg: '#FFF0D9', icon: 'sunny' },
+              { id: 'light', label: (language === 'en' ? "Calm Teal" : "فیروزه‌ای آرام"), color: '#0F766E', bg: '#E6FFFB', icon: 'flower' },
             ].map((item) => (
               <TouchableOpacity key={item.id} onPress={() => onThemeChange && onThemeChange(item.id)} style={{ width: '48%', padding: 10, borderRadius: 13, borderWidth: 2, borderColor: theme === item.id ? item.color : C.border, backgroundColor: isDark ? '#1E293B' : item.bg }}>
                 <View style={{ flexDirection: ROW, alignItems: 'center', justifyContent: 'space-between' }}>
@@ -458,94 +458,94 @@ function Settings(props) {
         </Card>
 
         <Card style={{ padding: 14, marginBottom: 12 }}>
-          <T style={{ fontWeight: '900', fontSize: 15, marginBottom: 4 }}>پنج شیوه نمایش نمادها</T>
-          <T style={{ color: C.muted, fontSize: 11.5, marginBottom: 12 }}>شیوه دلخواه نمادها را برای دکمه‌های صفحه اصلی انتخاب کنید.</T>
+          <T style={{ fontWeight: '900', fontSize: 15, marginBottom: 4 }}>{language === 'en' ? "Five Icon Styles" : "پنج شیوه نمایش نمادها"}</T>
+          <T style={{ color: C.muted, fontSize: 11.5, marginBottom: 12 }}>{language === 'en' ? "Choose an icon style for the home screen buttons." : "شیوه دلخواه نمادها را برای دکمه‌های صفحه اصلی انتخاب کنید."}</T>
           <View style={{ flexDirection: ROW, flexWrap: 'wrap', gap: 9 }}>
             {[
-              { id: 'classic', label: 'سنتی', icon: 'wallet', bg: '#EAF1FF', shape: 10 },
-              { id: 'outline', label: 'خطی', icon: 'wallet-outline', bg: '#E8F7FF', shape: 18 },
-              { id: 'rounded', label: 'گرد و نرم', icon: 'apps', bg: '#F0EAFE', shape: 24 },
-              { id: 'colorful', label: 'رنگارنگ', icon: 'color-palette', bg: '#FFF0E6', shape: 7 },
-              { id: 'minimal', label: 'ساده', icon: 'ellipse-outline', bg: '#E8F5EF', shape: 4 },
+              { id: 'classic', label: (language === 'en' ? "Classic" : "سنتی"), icon: 'wallet', bg: '#EAF1FF', shape: 10 },
+              { id: 'outline', label: (language === 'en' ? "Outline" : "خطی"), icon: 'wallet-outline', bg: '#E8F7FF', shape: 18 },
+              { id: 'rounded', label: (language === 'en' ? "Rounded" : "گرد و نرم"), icon: 'apps', bg: '#F0EAFE', shape: 24 },
+              { id: 'colorful', label: (language === 'en' ? "Colorful" : "رنگارنگ"), icon: 'color-palette', bg: '#FFF0E6', shape: 7 },
+              { id: 'minimal', label: (language === 'en' ? "Minimal" : "ساده"), icon: 'ellipse-outline', bg: '#E8F5EF', shape: 4 },
             ].map((item) => (
               <TouchableOpacity key={item.id} onPress={() => onIconStyleChange && onIconStyleChange(item.id)} style={{ width: '48%', padding: 11, borderRadius: 13, borderWidth: 2, borderColor: iconStyle === item.id ? C.primary : C.border, backgroundColor: iconStyle === item.id ? C.primarySoft : C.card, flexDirection: ROW, alignItems: 'center', gap: 8 }}>
                 <View style={{ width: 42, height: 42, borderRadius: item.shape, backgroundColor: isDark ? '#263449' : item.bg, alignItems: 'center', justifyContent: 'center' }}><Ionicons name={item.icon} size={item.id === 'minimal' ? 19 : item.id === 'colorful' ? 27 : 23} color={item.id === 'colorful' ? '#E87932' : C.primary} /></View>
                 <View style={{ flex: 1 }}>
                   <T style={{ fontSize: 11.5, fontWeight: '800' }}>{item.label}</T>
-                  {iconStyle === item.id ? <T style={{ color: C.primary, fontSize: 10 }}>انتخاب شده</T> : null}
+                  {iconStyle === item.id ? <T style={{ color: C.primary, fontSize: 10 }}>{language === 'en' ? "Selected" : "انتخاب شده"}</T> : null}
                 </View>
               </TouchableOpacity>
             ))}
           </View>
         </Card>
         <Card style={{ padding: 14, marginBottom: 12 }}>
-          <T style={{ fontWeight: '800', marginBottom: 8 }}>واحدهای پولی</T>
-          <T style={{ color: C.muted, fontSize: 12, marginBottom: 10, lineHeight: 20 }}>واحد پول اصلی را انتخاب کنید. برای حفظ سوابق، واحد پولی که در معاملات یا قرض و طلب استفاده شده باشد حذف نمی‌شود؛ اما نام و کد آن قابل ویرایش است.</T>
+          <T style={{ fontWeight: '800', marginBottom: 8 }}>{language === 'en' ? "Currencies" : "واحدهای پولی"}</T>
+          <T style={{ color: C.muted, fontSize: 12, marginBottom: 10, lineHeight: 20 }}>{language === 'en' ? "Choose the main currency. A currency used in transactions or loans cannot be deleted, but its name and code can be edited." : "واحد پول اصلی را انتخاب کنید. برای حفظ سوابق، واحد پولی که در معاملات یا قرض و طلب استفاده شده باشد حذف نمی‌شود؛ اما نام و کد آن قابل ویرایش است."}</T>
           <Chips options={data.currencies.map((item) => ({ v: item.code, l: item.name }))} value={data.mainCurrency} onChange={(value) => setData((d) => ({ ...d, mainCurrency: value }))} />
           {data.currencies.map((item) => (
             <View key={item.code} style={{ flexDirection: ROW, alignItems: 'center', justifyContent: 'space-between', paddingVertical: 8, borderTopWidth: 1, borderColor: C.border, marginTop: 8 }}>
               <View style={{ flex: 1 }}>
-                <T style={{ fontWeight: '800', fontSize: 13 }}>{item.name}{item.code === data.mainCurrency ? ' • اصلی' : ''}</T>
+                <T style={{ fontWeight: '800', fontSize: 13 }}>{item.name}{item.code === data.mainCurrency ? (language === 'en' ? " • Main" : " • اصلی") : ''}</T>
                 <T style={{ color: C.muted, fontSize: 10.5, marginTop: 2 }}>{item.code}</T>
               </View>
               <View style={{ flexDirection: ROW, gap: 7 }}>
-                <Btn label="ویرایش" small outline icon="create-outline" onPress={() => openCurrencyEditor(item)} />
-                <Btn label="حذف" small outline color={C.red} icon="trash-outline" onPress={() => removeCurrency(item)} />
+                <Btn label={language === 'en' ? "Edit" : "ویرایش"} small outline icon="create-outline" onPress={() => openCurrencyEditor(item)} />
+                <Btn label={language === 'en' ? "Delete" : "حذف"} small outline color={C.red} icon="trash-outline" onPress={() => removeCurrency(item)} />
               </View>
             </View>
           ))}
-          <Btn label="افزودن واحد پول" icon="add-circle-outline" style={{ marginTop: 10 }} onPress={() => openCurrencyEditor()} />
+          <Btn label={language === 'en' ? "Add Currency" : "افزودن واحد پول"} icon="add-circle-outline" style={{ marginTop: 10 }} onPress={() => openCurrencyEditor()} />
           <View style={{ marginTop: 12, padding: 10, borderRadius: 12, backgroundColor: C.primarySoft }}>
-            <T style={{ color: C.primary, fontSize: 11.5, lineHeight: 19 }}>مبالغ ارزهای مختلف با هم جمع یا تبدیل نمی‌شوند؛ هر واحد پول جداگانه نگهداری می‌شود.</T>
+            <T style={{ color: C.primary, fontSize: 11.5, lineHeight: 19 }}>{language === 'en' ? "Amounts in different currencies are not added or converted; each currency is kept separately." : "مبالغ ارزهای مختلف با هم جمع یا تبدیل نمی‌شوند؛ هر واحد پول جداگانه نگهداری می‌شود."}</T>
           </View>
         </Card>
-        <ListEditor title="دسته‌بندی درآمدها" items={data.incomeCats} onAdd={addCat('incomeCats')} onRemove={removeCat('incomeCats')} placeholder="دسته جدید درآمد" />
-        <ListEditor title="دسته‌بندی مصارف" items={data.expenseCats} onAdd={addCat('expenseCats')} onRemove={removeCat('expenseCats')} placeholder="دسته جدید مصرف" />
+        <ListEditor language={language} title={language === 'en' ? "Income Categories" : "دسته‌بندی درآمدها"} items={data.incomeCats} onAdd={addCat('incomeCats')} onRemove={removeCat('incomeCats')} placeholder={language === 'en' ? "New Income Category" : "دسته جدید درآمد"} />
+        <ListEditor title={language === 'en' ? "Expense Categories" : "دسته‌بندی مصارف"} items={data.expenseCats} onAdd={addCat('expenseCats')} onRemove={removeCat('expenseCats')} placeholder={language === 'en' ? "New Expense Category" : "دسته جدید مصرف"} />
 
         <Card style={{ padding: 14, marginBottom: 12 }}>
-          <T style={{ fontWeight: '800', marginBottom: 4 }}>پشتیبان‌گیری و داده‌ها</T>
-          <T style={{ color: C.muted, fontSize: 12, marginBottom: 12, lineHeight: 20 }}>اطلاعات روی همین دستگاه ذخیره می‌شود. پشتیبان‌گیری خودکار هفتگی یا ارسال خودکار به رایانامه در این نسخه فعال نیست؛ از این دکمه برای ساخت نسخه پشتیبان استفاده کنید.</T>
+          <T style={{ fontWeight: '800', marginBottom: 4 }}>{language === 'en' ? "Backup and Data" : "پشتیبان‌گیری و داده‌ها"}</T>
+          <T style={{ color: C.muted, fontSize: 12, marginBottom: 12, lineHeight: 20 }}>{language === 'en' ? "Your data is stored on this device. Automatic weekly backups and email delivery are not available in this version. Use this button to create a backup." : "اطلاعات روی همین دستگاه ذخیره می‌شود. پشتیبان‌گیری خودکار هفتگی یا ارسال خودکار به رایانامه در این نسخه فعال نیست؛ از این دکمه برای ساخت نسخه پشتیبان استفاده کنید."}</T>
           <View style={{ flexDirection: ROW, gap: 10 }}>
-            <Btn label="پشتیبان‌گیری" icon="cloud-upload-outline" outline style={{ flex: 1 }} onPress={backup} />
-            <Btn label="بازیابی" icon="cloud-download-outline" outline style={{ flex: 1 }} onPress={() => setRestoreOpen(true)} />
+            <Btn label={language === 'en' ? "Back Up" : "پشتیبان‌گیری"} icon="cloud-upload-outline" outline style={{ flex: 1 }} onPress={backup} />
+            <Btn label={language === 'en' ? "Restore" : "بازیابی"} icon="cloud-download-outline" outline style={{ flex: 1 }} onPress={() => setRestoreOpen(true)} />
           </View>
           <View style={{ marginTop: 12, padding: 12, borderRadius: 12, backgroundColor: C.primarySoft }}>
-            <T style={{ fontWeight: '800', marginBottom: 5 }}>رمز جداگانه حذف اطلاعات</T>
-            <T style={{ color: C.muted, fontSize: 11.5, lineHeight: 19, marginBottom: 9 }}>این رمز با رمز ورود برنامه فرق دارد و فقط برای جلوگیری از حذف ناخواسته اطلاعات استفاده می‌شود.</T>
+            <T style={{ fontWeight: '800', marginBottom: 5 }}>{language === 'en' ? "Separate Data Deletion Password" : "رمز جداگانه حذف اطلاعات"}</T>
+            <T style={{ color: C.muted, fontSize: 11.5, lineHeight: 19, marginBottom: 9 }}>{language === 'en' ? "This password is different from the app login password and prevents accidental data deletion." : "این رمز با رمز ورود برنامه فرق دارد و فقط برای جلوگیری از حذف ناخواسته اطلاعات استفاده می‌شود."}</T>
             <View style={{ flexDirection: ROW, alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
-              <T style={{ color: deleteGuard ? C.green : C.red, fontSize: 11.5, fontWeight: '800' }}>{deleteGuard ? 'رمز محافظت تنظیم شده است' : 'هنوز رمزی تنظیم نشده است'}</T>
-              <Btn label={deleteGuard ? 'تغییر رمز' : 'تنظیم رمز'} icon="lock-closed-outline" small outline onPress={openPinSetup} />
+              <T style={{ color: deleteGuard ? C.green : C.red, fontSize: 11.5, fontWeight: '800' }}>{deleteGuard ? (language === 'en' ? "Protection password is set" : "رمز محافظت تنظیم شده است") : (language === 'en' ? "No password has been set" : "هنوز رمزی تنظیم نشده است")}</T>
+              <Btn label={deleteGuard ? (language === 'en' ? "Change Password" : "تغییر رمز") : (language === 'en' ? "Set Password" : "تنظیم رمز")} icon="lock-closed-outline" small outline onPress={openPinSetup} />
             </View>
           </View>
-          <Btn label="حذف همه اطلاعات" icon="warning-outline" color={C.red} outline style={{ marginTop: 10 }} onPress={verifyAndDelete} />
+          <Btn label={language === 'en' ? "Delete All Data" : "حذف همه اطلاعات"} icon="warning-outline" color={C.red} outline style={{ marginTop: 10 }} onPress={verifyAndDelete} />
         </Card>
-        <T style={{ color: C.muted, fontSize: 11.5, textAlign: 'center', marginTop: 4 }}>حسابداری پارکینگ • نسخه ۲</T>
+        <T style={{ color: C.muted, fontSize: 11.5, textAlign: 'center', marginTop: 4 }}>{language === 'en' ? "Parking Accounting • Version 2" : "حسابداری پارکینگ • نسخه ۲"}</T>
       </ScrollView>
 
       <Modal visible={exitPrompt} animationType="fade" transparent onRequestClose={() => setExitPrompt(false)}>
         <View style={{ flex: 1, backgroundColor: 'rgba(15,23,42,0.62)', justifyContent: 'center', padding: 22 }}>
           <Card style={{ padding: 18 }}>
-            <T style={{ fontSize: 17, fontWeight: '900', marginBottom: 9 }}>ذخیره تغییرات؟</T>
-            <T style={{ color: C.muted, fontSize: 12.5, lineHeight: 21, marginBottom: 16 }}>تغییراتی در تنظیمات انجام داده‌اید. می‌خواهید پیش از خروج آن‌ها را ذخیره کنید؟</T>
+            <T style={{ fontSize: 17, fontWeight: '900', marginBottom: 9 }}>{language === 'en' ? "Save Changes?" : "ذخیره تغییرات؟"}</T>
+            <T style={{ color: C.muted, fontSize: 12.5, lineHeight: 21, marginBottom: 16 }}>{language === 'en' ? "You have made changes to the settings. Would you like to save them before leaving?" : "تغییراتی در تنظیمات انجام داده‌اید. می‌خواهید پیش از خروج آن‌ها را ذخیره کنید؟"}</T>
             <View style={{ flexDirection: ROW, gap: 8, flexWrap: 'wrap' }}>
-              <Btn label="ذخیره و خروج" style={{ flex: 1 }} onPress={() => { saveSettings(); setExitPrompt(false); onBack(); }} />
-              <Btn label="خروج بدون ذخیره" color={C.red} outline style={{ flex: 1 }} onPress={discardAndExit} />
+              <Btn label={language === 'en' ? "Save & Exit" : "ذخیره و خروج"} style={{ flex: 1 }} onPress={() => { saveSettings(); setExitPrompt(false); onBack(); }} />
+              <Btn label={language === 'en' ? "Exit Without Saving" : "خروج بدون ذخیره"} color={C.red} outline style={{ flex: 1 }} onPress={discardAndExit} />
             </View>
-            <Btn label="ادامه تنظیمات" color={C.muted} outline style={{ marginTop: 9 }} onPress={() => setExitPrompt(false)} />
+            <Btn label={language === 'en' ? "Continue Editing" : "ادامه تنظیمات"} color={C.muted} outline style={{ marginTop: 9 }} onPress={() => setExitPrompt(false)} />
           </Card>
         </View>
       </Modal>
       <Modal visible={!!currencyEditor} animationType="fade" transparent onRequestClose={() => setCurrencyEditor(null)}>
         <View style={{ flex: 1, backgroundColor: 'rgba(15,23,42,0.58)', justifyContent: 'center', padding: 20 }}>
           <Card style={{ padding: 18 }}>
-            <T style={{ fontSize: 17, fontWeight: '900', marginBottom: 12 }}>{currencyEditor?.originalCode ? 'ویرایش واحد پول' : 'افزودن واحد پول'}</T>
-            <T style={{ color: C.muted, fontSize: 11.5, marginBottom: 5 }}>کد واحد پول (مانند AFN یا USD)</T>
-            <Input value={currencyCode} onChangeText={setCurrencyCode} placeholder="کد واحد پول" autoCapitalize="characters" maxLength={8} />
-            <T style={{ color: C.muted, fontSize: 11.5, marginTop: 10, marginBottom: 5 }}>نام واحد پول</T>
-            <Input value={currencyName} onChangeText={setCurrencyName} placeholder="مثلاً افغانی" maxLength={30} />
+            <T style={{ fontSize: 17, fontWeight: '900', marginBottom: 12 }}>{currencyEditor?.originalCode ? (language === 'en' ? "Edit Currency" : "ویرایش واحد پول") : (language === 'en' ? "Add Currency" : "افزودن واحد پول")}</T>
+            <T style={{ color: C.muted, fontSize: 11.5, marginBottom: 5 }}>{language === 'en' ? "Currency Code (e.g. AFN or USD)" : "کد واحد پول (مانند AFN یا USD)"}</T>
+            <Input value={currencyCode} onChangeText={setCurrencyCode} placeholder={language === 'en' ? "Currency Code" : "کد واحد پول"} autoCapitalize="characters" maxLength={8} />
+            <T style={{ color: C.muted, fontSize: 11.5, marginTop: 10, marginBottom: 5 }}>{language === 'en' ? "Currency Name" : "نام واحد پول"}</T>
+            <Input value={currencyName} onChangeText={setCurrencyName} placeholder={language === 'en' ? "e.g. Afghan Afghani" : "مثلاً افغانی"} maxLength={30} />
             <View style={{ flexDirection: ROW, gap: 9, marginTop: 16 }}>
-              <Btn label="ذخیره" style={{ flex: 1 }} onPress={saveCurrency} />
-              <Btn label="انصراف" outline color={C.muted} style={{ flex: 1 }} onPress={() => setCurrencyEditor(null)} />
+              <Btn label={language === 'en' ? "Save" : "ذخیره"} style={{ flex: 1 }} onPress={saveCurrency} />
+              <Btn label={language === 'en' ? "Cancel" : "انصراف"} outline color={C.muted} style={{ flex: 1 }} onPress={() => setCurrencyEditor(null)} />
             </View>
           </Card>
         </View>
@@ -553,28 +553,28 @@ function Settings(props) {
       <Modal visible={pinModal} animationType="fade" transparent onRequestClose={() => setPinModal(false)}>
         <View style={{ flex: 1, backgroundColor: 'rgba(15,23,42,0.58)', justifyContent: 'center', padding: 20 }}>
           <Card style={{ padding: 18 }}>
-            <T style={{ fontSize: 17, fontWeight: '900', marginBottom: 8 }}>{pinMode === 'set' ? (deleteGuard ? 'تغییر رمز محافظت' : 'تنظیم رمز محافظت') : 'تأیید حذف همه اطلاعات'}</T>
-            <T style={{ color: C.muted, fontSize: 12, lineHeight: 20, marginBottom: 12 }}>{pinMode === 'set' ? 'یک رمز جداگانه با حداقل ۶ نویسه تعیین کنید. این رمز، رمز ورود برنامه نیست.' : 'برای حذف همه معاملات و تنظیمات، رمز محافظت را وارد کنید.'}</T>
-            <Input value={pinValue} onChangeText={(v) => { setPinValue(v); setPinError(''); }} secureTextEntry placeholder="رمز محافظت" autoCapitalize="none" />
-            {pinMode === 'set' ? <Input value={pinConfirm} onChangeText={(v) => { setPinConfirm(v); setPinError(''); }} secureTextEntry placeholder="تکرار رمز محافظت" autoCapitalize="none" style={{ marginTop: 9 }} /> : null}
+            <T style={{ fontSize: 17, fontWeight: '900', marginBottom: 8 }}>{pinMode === 'set' ? (deleteGuard ? (language === 'en' ? "Change Protection Password" : "تغییر رمز محافظت") : (language === 'en' ? "Set Protection Password" : "تنظیم رمز محافظت")) : (language === 'en' ? "Confirm Delete All Data" : "تأیید حذف همه اطلاعات")}</T>
+            <T style={{ color: C.muted, fontSize: 12, lineHeight: 20, marginBottom: 12 }}>{pinMode === 'set' ? (language === 'en' ? "Set a separate password with at least 6 characters. This is not your app login password." : "یک رمز جداگانه با حداقل ۶ نویسه تعیین کنید. این رمز، رمز ورود برنامه نیست.") : (language === 'en' ? "Enter the protection password to delete all transactions and settings." : "برای حذف همه معاملات و تنظیمات، رمز محافظت را وارد کنید.")}</T>
+            <Input value={pinValue} onChangeText={(v) => { setPinValue(v); setPinError(''); }} secureTextEntry placeholder={language === 'en' ? "Protection Password" : "رمز محافظت"} autoCapitalize="none" />
+            {pinMode === 'set' ? <Input value={pinConfirm} onChangeText={(v) => { setPinConfirm(v); setPinError(''); }} secureTextEntry placeholder={language === 'en' ? "Confirm Protection Password" : "تکرار رمز محافظت"} autoCapitalize="none" style={{ marginTop: 9 }} /> : null}
             {pinError ? <T style={{ color: C.red, fontSize: 11.5, marginTop: 8 }}>{pinError}</T> : null}
             <View style={{ flexDirection: ROW, gap: 9, marginTop: 16 }}>
-              <Btn label={pinMode === 'set' ? 'ذخیره رمز' : 'تأیید و حذف اطلاعات'} color={pinMode === 'set' ? C.primary : C.red} style={{ flex: 1 }} onPress={pinMode === 'set' ? saveDeletePin : confirmProtectedDelete} />
-              <Btn label="انصراف" outline color={C.muted} style={{ flex: 1 }} onPress={() => setPinModal(false)} />
+              <Btn label={pinMode === 'set' ? (language === 'en' ? "Save Password" : "ذخیره رمز") : (language === 'en' ? "Confirm and Delete Data" : "تأیید و حذف اطلاعات")} color={pinMode === 'set' ? C.primary : C.red} style={{ flex: 1 }} onPress={pinMode === 'set' ? saveDeletePin : confirmProtectedDelete} />
+              <Btn label={language === 'en' ? "Cancel" : "انصراف"} outline color={C.muted} style={{ flex: 1 }} onPress={() => setPinModal(false)} />
             </View>
           </Card>
         </View>
       </Modal>
-      <ImageCropEditor request={cropRequest} onCancel={() => setCropRequest(null)} onSave={(uri) => { if (cropRequest && cropRequest.kind === 'background') { if (onHomeBackgroundChange) onHomeBackgroundChange(uri); notify('تصویر پس‌زمینه با کادر انتخابی ذخیره شد.'); } else if (cropRequest) { updateProfile({ photo: uri }); notify('عکس نمایه با کادر انتخابی ذخیره شد.'); } setCropRequest(null); }} />
+      <ImageCropEditor language={language} request={cropRequest} onCancel={() => setCropRequest(null)} onSave={(uri) => { if (cropRequest && cropRequest.kind === 'background') { if (onHomeBackgroundChange) onHomeBackgroundChange(uri); notify('تصویر پس‌زمینه با کادر انتخابی ذخیره شد.'); } else if (cropRequest) { updateProfile({ photo: uri }); notify('عکس نمایه با کادر انتخابی ذخیره شد.'); } setCropRequest(null); }} />
       <Modal visible={restoreOpen} animationType="slide" onRequestClose={() => setRestoreOpen(false)}>
         <View style={{ flex: 1, backgroundColor: C.bg, padding: 16, paddingTop: insets.top + 16 }}>
           <T style={[S.bismillah, { color: C.primary }]}>بسم الله الرحمن الرحیم</T>
-          <T style={{ fontSize: 18, fontWeight: '800', marginBottom: 6 }}>بازیابی پشتیبان</T>
-          <T style={{ color: C.muted, fontSize: 12.5, marginBottom: 12, lineHeight: 20 }}>متن کامل پشتیبان را اینجا بچسبانید. توجه: اطلاعات فعلی با نسخه پشتیبان جایگزین می‌شود.</T>
-          <Input value={restoreText} onChangeText={setRestoreText} multiline placeholder="متن نسخه پشتیبان را اینجا وارد کنید" style={{ minHeight: 220, textAlign: 'left', writingDirection: 'ltr' }} />
+          <T style={{ fontSize: 18, fontWeight: '800', marginBottom: 6 }}>{language === 'en' ? "Restore Backup" : "بازیابی پشتیبان"}</T>
+          <T style={{ color: C.muted, fontSize: 12.5, marginBottom: 12, lineHeight: 20 }}>{language === 'en' ? "Paste the complete backup text here. Note: current data will be replaced by the backup." : "متن کامل پشتیبان را اینجا بچسبانید. توجه: اطلاعات فعلی با نسخه پشتیبان جایگزین می‌شود."}</T>
+          <Input value={restoreText} onChangeText={setRestoreText} multiline placeholder={language === 'en' ? "Enter backup text here" : "متن نسخه پشتیبان را اینجا وارد کنید"} style={{ minHeight: 220, textAlign: 'left', writingDirection: 'ltr' }} />
           <View style={{ flexDirection: ROW, gap: 10, marginTop: 14 }}>
-            <Btn label="بازیابی" icon="checkmark" style={{ flex: 1 }} onPress={restore} />
-            <Btn label="لغو" outline color={C.muted} style={{ flex: 1 }} onPress={() => setRestoreOpen(false)} />
+            <Btn label={language === 'en' ? "Restore" : "بازیابی"} icon="checkmark" style={{ flex: 1 }} onPress={restore} />
+            <Btn label={language === 'en' ? "Cancel" : "لغو"} outline color={C.muted} style={{ flex: 1 }} onPress={() => setRestoreOpen(false)} />
           </View>
         </View>
       </Modal>
