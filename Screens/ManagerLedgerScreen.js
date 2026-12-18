@@ -104,20 +104,20 @@ function ManagerLedger({ data, setData, notify, confirm, onBack, profile, onOpen
               <Field label="نوع ثبت"><Chips options={[{v:'all',l:'همه'},{v:'income',l:'درآمدها'},{v:'expense',l:'مصارف'}]} value={filter} onChange={setFilter}/></Field>
             </Card>
             <View style={{flexDirection:ROW,gap:8,marginTop:12}}>
-              <Card style={{flex:1,padding:11}}><T style={{fontSize:11,color:C.muted}}>مجموع درآمد</T><T style={{fontSize:16,fontWeight:'900',color:C.green,marginTop:5}}>{fmt(reportTotals.income)}</T></Card>
-              <Card style={{flex:1,padding:11}}><T style={{fontSize:11,color:C.muted}}>مجموع مصارف</T><T style={{fontSize:16,fontWeight:'900',color:C.red,marginTop:5}}>{fmt(reportTotals.expense)}</T></Card>
-              <Card style={{flex:1,padding:11}}><T style={{fontSize:11,color:C.muted}}>تفاوت</T><T style={{fontSize:16,fontWeight:'900',color:reportNet<0?C.red:C.primary,marginTop:5}}>{fmt(reportNet)}</T></Card>
+              <Card style={{flex:1,padding:11}}><T style={{fontSize:11,color:C.muted}}>مجموع درآمد</T><T style={{fontSize:16,fontWeight:'900',color:C.green,marginTop:5}}>{fmt(reportTotals.income)}</T><T style={{fontSize:10,color:C.muted}}>{cn(currency)}</T></Card>
+              <Card style={{flex:1,padding:11}}><T style={{fontSize:11,color:C.muted}}>مجموع مصارف</T><T style={{fontSize:16,fontWeight:'900',color:C.red,marginTop:5}}>{fmt(reportTotals.expense)}</T><T style={{fontSize:10,color:C.muted}}>{cn(currency)}</T></Card>
+              <Card style={{flex:1,padding:11}}><T style={{fontSize:11,color:C.muted}}>تفاوت</T><T style={{fontSize:16,fontWeight:'900',color:reportNet<0?C.red:C.primary,marginTop:5}}>{fmt(reportNet)}</T><T style={{fontSize:10,color:C.muted}}>{cn(currency)}</T></Card>
             </View>
             <SectionTitle title={'فهرست گزارش ('+toFa(reportRows.length)+' مورد)'}/>
-            {reportRows.length ? reportRows.map(x=><LedgerRow key={x.id} item={x} onEdit={startEdit} onDelete={remove}/>) : <Empty icon="document-text-outline" text="در این بازه چیزی ثبت نشده است."/>}
+            {reportRows.length ? reportRows.map(x=><LedgerRow key={x.id} item={x} cn={cn} onEdit={startEdit} onDelete={remove}/>) : <Empty icon="document-text-outline" text="در این بازه چیزی ثبت نشده است."/>}
             <Btn label={busy?'در حال آماده‌سازی...':'چاپ / دریافت گزارش چاپی'} icon="document-text-outline" disabled={busy||customErr} onPress={exportPdf} style={{marginTop:14}}/>
             <Btn label="بازگشت به پیشینه" outline color={C.muted} onPress={()=>setView('list')} style={{marginTop:9}}/>
           </>
         ) : (
           <>
             <View style={{flexDirection:ROW,gap:9}}>
-              <Card style={{flex:1,padding:12}}><T style={{fontSize:11,color:C.muted}}>مجموع درآمدها</T><T style={{fontSize:17,fontWeight:'900',color:C.green,marginTop:5}}>{fmt(totals.income)}</T></Card>
-              <Card style={{flex:1,padding:12}}><T style={{fontSize:11,color:C.muted}}>مجموع مصارف</T><T style={{fontSize:17,fontWeight:'900',color:C.red,marginTop:5}}>{fmt(totals.expense)}</T></Card>
+              <Card style={{flex:1,padding:12}}><T style={{fontSize:11,color:C.muted}}>مجموع درآمدها</T><T style={{fontSize:17,fontWeight:'900',color:C.green,marginTop:5}}>{fmt(totals.income)}</T><T style={{fontSize:10,color:C.muted}}>{cn(currency)}</T></Card>
+              <Card style={{flex:1,padding:12}}><T style={{fontSize:11,color:C.muted}}>مجموع مصارف</T><T style={{fontSize:17,fontWeight:'900',color:C.red,marginTop:5}}>{fmt(totals.expense)}</T><T style={{fontSize:10,color:C.muted}}>{cn(currency)}</T></Card>
             </View>
             <Card style={{padding:13,marginTop:10}}><T style={{fontSize:12,color:C.muted}}>تفاوت درآمد و مصارف (موجودی خالص شخصی)</T><T style={{fontSize:22,fontWeight:'900',color:net<0?C.red:C.primary,marginTop:5}}>{fmt(net)}</T></Card>
             <View style={{flexDirection:ROW,gap:10,marginTop:13}}>
@@ -137,7 +137,7 @@ function ManagerLedger({ data, setData, notify, confirm, onBack, profile, onOpen
               <TouchableOpacity onPress={()=>setView('report')} style={{flexDirection:ROW,alignItems:'center',gap:5}}><Ionicons name="bar-chart-outline" size={18} color={C.primary}/><T style={{color:C.primary,fontWeight:'800',fontSize:12}}>گزارش‌گیری</T></TouchableOpacity>
             </View>
             <View style={{marginBottom:10}}><Chips options={[{v:'all',l:'همه'},{v:'income',l:'درآمدها'},{v:'expense',l:'مصارف'}]} value={filter} onChange={setFilter}/></View>
-            {entries.filter(x=>filter==='all'||x.type===filter).length ? entries.filter(x=>filter==='all'||x.type===filter).map(x=><LedgerRow key={x.id} item={x} onEdit={startEdit} onDelete={remove}/>) : <Empty icon="wallet-outline" text="هنوز درآمد یا مصرف شخصی ثبت نشده است."/>}
+            {entries.filter(x=>filter==='all'||x.type===filter).length ? entries.filter(x=>filter==='all'||x.type===filter).map(x=><LedgerRow key={x.id} item={x} cn={cn} onEdit={startEdit} onDelete={remove}/>) : <Empty icon="wallet-outline" text="هنوز درآمد یا مصرف شخصی ثبت نشده است."/>}
           </>
         )}
       </ScrollView>
@@ -145,7 +145,7 @@ function ManagerLedger({ data, setData, notify, confirm, onBack, profile, onOpen
   );
 }
 
-function LedgerRow({item,onEdit,onDelete}) {
+function LedgerRow({item,onEdit,onDelete,cn}) {
   const income = item.type === 'income';
   return <Card style={{padding:12,marginBottom:9}}>
     <View style={{flexDirection:ROW,alignItems:'center',gap:9}}>
