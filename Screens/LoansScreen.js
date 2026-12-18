@@ -205,86 +205,110 @@ function Loans({ data, setData, balances, notify, confirm, onBack, personal = fa
     setBusy(true);
     let printWindow = null;
     try {
-      const selectedRows = loanData.filter((x) => (x.date >= from && x.date <= to) || (x.payments || []).some((p) => p.date >= from && p.date <= to));
-      const reportCurrencyRows = selectedRows.filter((x) => (x.currency || 'AFN') === currency);
-      const totalsForReport = reportCurrencyRows.reduce((s, x) => {
-        const paidAll = (x.payments || []).reduce((n, p) => n + (Number(p.amount) || 0), 0);
-        const left = Math.max(0, (Number(x.amount) || 0) - paidAll);
-        if (x.kind === 'given') {
-          s.given += Number(x.amount) || 0;
-          s.givenPaid += paidAll;
-          s.givenLeft += left;
-        } else {
-          s.taken += Number(x.amount) || 0;
-          s.takenPaid += paidAll;
-          s.takenLeft += left;
-        }
-        return s;
-      }, { given:0, givenPaid:0, givenLeft:0, taken:0, takenPaid:0, takenLeft:0 });
-
-      const rows = selectedRows.map((x, index) => {
-        const paidInPeriod = (x.payments || []).filter((p) => p.date >= from && p.date <= to).reduce((s,p)=>s+(Number(p.amount)||0),0);
-        const paidAll = (x.payments || []).reduce((s,p)=>s+(Number(p.amount)||0),0);
-        const left = Math.max(0, (Number(x.amount)||0) - paidAll);
-        const trClass = ((index + 1) % 30 === 0 && index < selectedRows.length - 1) ? ' class="page-break-after"' : '';
-        return '<tr' + trClass + '><td>' + esc(x.name) + '</td><td>' + (x.kind==='given'?'قرض داده‌شده / طلب ما':'قرض گرفته‌شده / بدهی ما') + '</td><td>' + faDate(x.date) + '</td><td>' + fmt(x.amount) + ' ' + esc(cn(x.currency||'AFN')) + '</td><td>' + fmt(paidInPeriod) + '</td><td>' + fmt(left) + '</td><td>' + esc(displayAccountLabel(x.account)) + '</td><td class="details">' + esc(x.note||'—') + '</td></tr>';
-      }).join('');
-      const title = personal ? 'گزارش قرض و طلب شخصی مدیر' : 'گزارش قرض و طلب پارکینگ';
+      const normalizeName = (value) => String(value || '').normalize('NFC').replace(/[يى]/g, 'ی').replace(/ك/g, 'ک').replace(/\s+/g, ' ').trim().toLocaleLowerCase();
+      const makePeople = (kind) => {
+        const people = new Map();
+        loanData.filter(x => x.kind === kind && (x.currency || 'AFN') === currency).forEach(loan => {
+          const key = normalizeName(loan.name);
+          if (!key) return;
+          if (!people.has(key)) people.set(key, { name:String(loan.name || '').trim(), events:[], balance:0 });
+          const person = people.get(key);
+          const amount = Number(loan.amount) || 0;
+          const payments = loan.payments || [];
+          person.balance += Math.max(0, amount - payments.reduce((sum,p) => sum + (Number(p.amount) || 0), 0));
+          if (loan.date >= from && loan.date <= to) {
+            person.events.push({
+              date:loan.date,
+              received:kind === 'taken' ? amount : 0,
+              paid:kind === 'given' ? amount : 0,
+              note:loan.note || 'ثبت قرض',
+              createdAt:loan.createdAt || 0
+            });
+          }
+          payments.filter(p => p.date >= from && p.date <= to).forEach(payment => person.events.push({
+            date:payment.date,
+            received:kind === 'given' ? Number(payment.amount) || 0 : 0,
+            paid:kind === 'taken' ? Number(payment.amount) || 0 : 0,
+            note:payment.note || 'بازپرداخت',
+            createdAt:payment.createdAt || 0
+          }));
+        });
+        return [...people.values()].filter(person => person.events.length).sort((a,b) => a.name.localeCompare(b.name,'fa'));
+      };
+      const debtors = makePeople('given');
+      const creditors = makePeople('taken');
       const cur = esc(cn(currency));
+      const renderSection = (people, kind) => {
+        const debtor = kind === 'given';
+        const colorClass = debtor ? 'debtor' : 'creditor';
+        const heading = debtor ? 'فهرست قرض‌دارها' : 'فهرست طلبکارها';
+        if (!people.length) return '<tr class="section '+colorClass+'"><td colspan="5">'+heading+' — موردی ثبت نشده است.</td></tr>';
+        let html = '<tr class="section '+colorClass+'"><td colspan="5">'+heading+' ('+toFa(people.length)+' نفر)</td></tr>';
+        people.forEach(person => {
+          person.events.sort((a,b) => String(a.date || '').localeCompare(String(b.date || '')) || a.createdAt-b.createdAt);
+          person.events.forEach((event,index) => {
+            html += '<tr class="'+colorClass+'">'+
+              (index === 0 ? '<td class="person" rowspan="'+person.events.length+'">'+esc(person.name)+'</td>' : '')+
+              '<td class="date-cell">'+faDate(event.date)+'</td>'+
+              '<td class="money">'+(event.received ? fmt(event.received)+' '+cur : '—')+'</td>'+
+              '<td class="money">'+(event.paid ? fmt(event.paid)+' '+cur : '—')+'</td>'+
+              '<td class="notes">'+esc(event.note || '—')+'</td></tr>';
+          });
+        });
+        return html;
+      };
+      const totalDebtorBalance = debtors.reduce((sum,p) => sum + p.balance,0);
+      const totalCreditorBalance = creditors.reduce((sum,p) => sum + p.balance,0);
       const summaryHtml =
-        '<tr class="summary-section"><td>مجموع قرض داده‌شده</td><td>' + fmt(totalsForReport.given) + ' ' + cur + '</td></tr>' +
-        '<tr class="summary-category"><td>بازپرداخت‌های دریافت‌شده</td><td>' + fmt(totalsForReport.givenPaid) + ' ' + cur + '</td></tr>' +
-        '<tr class="summary-category"><td>مجموع طلب باقی‌مانده از قرض‌دارها</td><td>' + fmt(totalsForReport.givenLeft) + ' ' + cur + '</td></tr>' +
-        '<tr class="summary-section"><td>مجموع قرض گرفته‌شده</td><td>' + fmt(totalsForReport.taken) + ' ' + cur + '</td></tr>' +
-        '<tr class="summary-category"><td>بازپرداخت‌های انجام‌شده</td><td>' + fmt(totalsForReport.takenPaid) + ' ' + cur + '</td></tr>' +
-        '<tr class="summary-category"><td>مجموع بدهی باقی‌مانده به طلبکارها</td><td>' + fmt(totalsForReport.takenLeft) + ' ' + cur + '</td></tr>';
-      const html = '<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><title>' + title + '</title><style>' +
-        '@page{size:A4 portrait;margin:5mm 5mm 8mm}*{box-sizing:border-box}body{font-family:"B Nazanin","Nazanin",Tahoma,Arial,sans-serif;color:#172033;font-size:14px;margin:0}' +
-        'header{background:#174b98;color:#fff;text-align:right;padding:8px 14px;direction:rtl}h2{margin:3px 0;font-size:21px}' +
-        '.report-info{font-size:13px;line-height:1.5}table{width:100%;border-collapse:collapse;margin-top:7px;table-layout:fixed}thead{display:table-header-group}tr{break-inside:avoid;page-break-inside:avoid}.page-break-after{break-after:page;page-break-after:always}' +
-        'th,td{border:1px solid #bfc8d4;padding:5px 7px;text-align:right;vertical-align:middle;line-height:1.35;font-size:13px;direction:rtl;unicode-bidi:plaintext;overflow:hidden;overflow-wrap:anywhere}' +
-        'th{background:#1d4ed8;color:#fff;font-weight:900;white-space:normal}td:nth-child(2),td:nth-child(3),td:nth-child(4),td:nth-child(5),td:nth-child(6){text-align:center;white-space:nowrap}td.details{white-space:normal;text-align:right}' +
-        'tr:nth-child(even){background:#f1f6fc}.summary{margin-top:14px;margin-left:auto;margin-right:0;width:50%;max-width:50%;table-layout:auto}.summary td{padding:4px 10px;font-size:13px;white-space:nowrap}.summary tr.summary-section td{background:#e8eef7!important;font-weight:900!important}.summary tr.summary-category td{background:#fff!important;color:#475569;font-weight:600}.summary tr.summary-category td:first-child{padding-right:24px}' +
-        '.report-date{text-align:right;margin-top:10px;color:#526078;font-size:13px}.page-footer{position:fixed;bottom:-12mm;left:0;right:0;text-align:center;color:#526078;font-size:12px}.page-footer:after{content:"صفحه " counter(page) " از " counter(pages)}' +
-        '@media print{.page-break-after{break-after:page;page-break-after:always}#pdf-save-toolbar{display:none!important}}</style></head><body>' +
-        '<header><div>بسم الله الرحمن الرحیم</div><h2>' + title + '</h2><div class="report-info">بازه گزارش: ' + faDate(from) + ' تا ' + faDate(to) + ' | تعداد موارد: ' + toFa(selectedRows.length) + ' | تاریخ گزارش: ' + longDate(todayJ()) + '</div></header>' +
-        '<table class="loan-table"><colgroup><col style="width:14%"><col style="width:16%"><col style="width:9%"><col style="width:10%"><col style="width:11%"><col style="width:10%"><col style="width:7%"><col style="width:23%"></colgroup>' +
-        '<thead><tr><th>نام شخص</th><th>نوع قرض و طلب</th><th>تاریخ</th><th>اصل مبلغ</th><th>بازپرداخت در بازه</th><th>مانده فعلی</th><th>حساب</th><th>توضیحات</th></tr></thead><tbody>' +
-        (rows || '<tr><td colspan="8" style="text-align:center">در این بازه موردی ثبت نشده است.</td></tr>') +
-        '</tbody></table><table class="summary"><tbody>' + summaryHtml + '</tbody></table>' +
-        '<div class="report-date">تاریخ گزارش‌گیری: ' + longDate(todayJ()) + '</div><div class="page-footer"></div></body></html>';
-
+        '<tr class="debtor-summary"><td>تعداد قرض‌دارها</td><td>'+toFa(debtors.length)+' نفر</td></tr>'+
+        '<tr class="debtor-summary"><td>مجموع طلب باقی‌مانده از قرض‌دارها</td><td>'+fmt(totalDebtorBalance)+' '+cur+'</td></tr>'+
+        '<tr class="creditor-summary"><td>تعداد طلبکارها</td><td>'+toFa(creditors.length)+' نفر</td></tr>'+
+        '<tr class="creditor-summary"><td>مجموع بدهی باقی‌مانده به طلبکارها</td><td>'+fmt(totalCreditorBalance)+' '+cur+'</td></tr>';
+      const title = personal ? 'گزارش قرض و طلب شخصی مدیر' : 'گزارش قرض و طلب پارکینگ';
+      const html = '<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><title>'+esc(title)+'</title><style>'+
+        '@page{size:A4 landscape;margin:7mm}*{box-sizing:border-box}body{font-family:"B Nazanin","Nazanin",Tahoma,Arial,sans-serif;color:#172033;font-size:14px;margin:0}'+
+        'header{background:#174b98;color:#fff;text-align:right;padding:9px 14px}h2{margin:3px 0;font-size:21px}.report-info{font-size:13px;line-height:1.6}'+
+        'table{width:100%;border-collapse:collapse;margin-top:9px;table-layout:fixed}thead{display:table-header-group}tr{break-inside:avoid;page-break-inside:avoid}'+
+        'th,td{border:1px solid #bfc8d4;padding:6px 7px;text-align:right;vertical-align:middle;line-height:1.4;font-size:13px;direction:rtl;unicode-bidi:plaintext;overflow-wrap:anywhere}'+
+        'th{background:#1d4ed8;color:#fff;font-weight:900}'+
+        'col.name{width:17%}col.date{width:13%}col.received{width:20%}col.paid{width:20%}col.notes{width:30%}'+
+        'td.person{font-weight:900;vertical-align:middle;background:#e9f8ef;color:#147a3e}td.date-cell,td.money{text-align:center;white-space:nowrap}td.notes{width:30%;white-space:normal}'+
+        'tr.debtor td{background:#f0fbf4}tr.creditor td{background:#fff1f1}tr.debtor td.person{background:#d9f3e2;color:#087334}tr.creditor td.person{background:#ffe0e0;color:#c62828}'+
+        'tr.section td{font-weight:900;font-size:16px;padding:9px 10px}tr.section.debtor td{background:#168044;color:#fff}tr.section.creditor td{background:#c62828;color:#fff}'+
+        'tr.debtor-summary td{background:#e9f8ef;color:#147a3e;font-weight:900}tr.creditor-summary td{background:#fff0f0;color:#c62828;font-weight:900}'+
+        '.summary{width:58%;margin:14px 0 0 auto;table-layout:auto}.summary td{white-space:nowrap}.report-date{text-align:right;margin-top:10px;color:#526078;font-size:12px}'+
+        '.page-footer{position:fixed;bottom:-5mm;left:0;right:0;text-align:center;color:#526078;font-size:11px}.page-footer:after{content:"صفحه " counter(page) " از " counter(pages)}'+
+        '@media print{tr{break-inside:avoid;page-break-inside:avoid}}</style></head><body>'+
+        '<header><div>بسم الله الرحمن الرحیم</div><h2>'+esc(title)+'</h2><div class="report-info">بازه گزارش: '+faDate(from)+' تا '+faDate(to)+' | قرض‌دارها: '+toFa(debtors.length)+' نفر | طلبکارها: '+toFa(creditors.length)+' نفر | تاریخ گزارش: '+longDate(todayJ())+'</div></header>'+
+        '<table><colgroup><col class="name"><col class="date"><col class="received"><col class="paid"><col class="notes"></colgroup><thead><tr><th>نام</th><th>تاریخ</th><th>مقدار پول دریافتی از شخص</th><th>مقدار پول پرداختی به شخص</th><th>توضیحات</th></tr></thead><tbody>'+
+        renderSection(debtors,'given')+renderSection(creditors,'taken')+
+        '</tbody></table><table class="summary"><tbody>'+summaryHtml+'</tbody></table>'+
+        '<div class="report-date">تاریخ گزارش‌گیری: '+longDate(todayJ())+'</div><div class="page-footer"></div></body></html>';
       if (Platform.OS === 'web') {
         printWindow = window.open('', '_blank');
         if (!printWindow) throw new Error('مرورگر بازشدن صفحه گزارش را مسدود کرد؛ اجازه بازشدن پنجره را بدهید و دوباره بزنید.');
-        printWindow.document.open();
-        printWindow.document.write(html);
-        printWindow.document.close();
+        printWindow.document.open(); printWindow.document.write(html); printWindow.document.close();
         const installPrintControl = () => {
           if (!printWindow || !printWindow.document.body || printWindow.document.getElementById('pdf-save-toolbar')) return;
           const style = printWindow.document.createElement('style');
-          style.textContent = '#pdf-save-toolbar{position:fixed;top:10px;left:10px;right:10px;z-index:2147483647;display:flex;flex-direction:column;align-items:center;gap:5px;padding:10px;border-radius:12px;background:rgba(15,35,65,.96);box-shadow:0 3px 14px rgba(0,0,0,.22);font-family:Tahoma,Arial,sans-serif}#pdf-save-toolbar button{border:0;border-radius:8px;padding:11px 22px;color:#fff;background:#1769d2;font-size:15px;font-weight:700;cursor:pointer}#pdf-save-toolbar span{color:#fff;font-size:12px;text-align:center}@media print{#pdf-save-toolbar{display:none!important}}';
+          style.textContent = '#pdf-save-toolbar{position:fixed;top:10px;left:10px;right:10px;z-index:2147483647;display:flex;flex-direction:column;align-items:center;gap:5px;padding:10px;border-radius:12px;background:rgba(15,35,65,.96);font-family:Tahoma,Arial,sans-serif}#pdf-save-toolbar button{border:0;border-radius:8px;padding:11px 22px;color:#fff;background:#1769d2;font-size:15px;font-weight:700}#pdf-save-toolbar span{color:#fff;font-size:12px;text-align:center}@media print{#pdf-save-toolbar{display:none!important}}';
           printWindow.document.head.appendChild(style);
-          const toolbar = printWindow.document.createElement('div');
-          toolbar.id = 'pdf-save-toolbar';
-          const button = printWindow.document.createElement('button');
-          button.type = 'button';
-          button.textContent = 'چاپ / ذخیره PDF';
-          button.addEventListener('click', () => { try { printWindow.focus(); printWindow.print(); } catch (_) {} });
-          const note = printWindow.document.createElement('span');
-          note.textContent = 'برای دریافت فایل، دکمه را بزنید و در صفحه چاپ گزینه «Save as PDF» را انتخاب کنید.';
-          toolbar.appendChild(button); toolbar.appendChild(note); printWindow.document.body.appendChild(toolbar);
+          const toolbar=printWindow.document.createElement('div');toolbar.id='pdf-save-toolbar';
+          const button=printWindow.document.createElement('button');button.type='button';button.textContent='چاپ / ذخیره PDF';
+          button.addEventListener('click',()=>{try{printWindow.focus();printWindow.print();}catch(_){}});
+          const note=printWindow.document.createElement('span');note.textContent='برای دریافت فایل، دکمه را بزنید و در صفحه چاپ گزینه «Save as PDF» را انتخاب کنید.';
+          toolbar.appendChild(button);toolbar.appendChild(note);printWindow.document.body.appendChild(toolbar);
         };
-        if (printWindow.document.readyState === 'complete') installPrintControl();
-        else { printWindow.addEventListener('load', installPrintControl, { once:true }); setTimeout(installPrintControl, 300); }
+        if(printWindow.document.readyState==='complete') installPrintControl();
+        else {printWindow.addEventListener('load',installPrintControl,{once:true});setTimeout(installPrintControl,300);}
       } else {
-        const file = await Print.printToFileAsync({ html });
-        if (await Sharing.isAvailableAsync()) await Sharing.shareAsync(file.uri, { mimeType:'application/pdf', UTI:'com.adobe.pdf', dialogTitle: title });
-        else notify('فایل PDF ساخته شد، اما امکان ذخیره یا اشتراک‌گذاری در این دستگاه موجود نیست.', 'error');
+        const file=await Print.printToFileAsync({html});
+        if(await Sharing.isAvailableAsync()) await Sharing.shareAsync(file.uri,{mimeType:'application/pdf',UTI:'com.adobe.pdf',dialogTitle:title});
+        else notify('فایل PDF ساخته شد، اما امکان ذخیره یا اشتراک‌گذاری در این دستگاه موجود نیست.','error');
       }
     } catch(e) {
-      if (printWindow && !printWindow.closed) { try { printWindow.close(); } catch (_) {} }
-      notify('ساخت گزارش ناموفق بود: ' + (e.message||'خطا'), 'error');
+      if(printWindow&&!printWindow.closed){try{printWindow.close();}catch(_){}}
+      notify('ساخت گزارش ناموفق بود: '+(e.message||'خطا'),'error');
     }
     setBusy(false);
   };
