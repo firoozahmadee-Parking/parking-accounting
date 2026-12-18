@@ -381,6 +381,9 @@ function Transactions({ data, sorted, onEdit, onDelete, initialFilter = 'all', l
     setPage(0);
   };
 
+  const typeLabel = (tx) => tx.type === 'income' ? 'درآمد' : tx.type === 'expense' ? 'مصارف' : (tx.account === 'cash' ? 'پرداخت به صرافی' : 'دریافت از صرافی');
+  const topicLabel = (tx) => tx.type === 'transfer' ? 'انتقال بین صندوق و صرافی' : (tx.category || (tx.type === 'income' ? 'درآمد' : 'مصرف'));
+
   if (allTransactions || listType) {
     const listTableWidth = Math.max(280, screenWidth - 20);
     const widths = listType ? (() => {
@@ -411,8 +414,6 @@ function Transactions({ data, sorted, onEdit, onDelete, initialFilter = 'all', l
     })();
     const cell = (value, width, extra = {}) => <View style={{ width, minHeight: 48, paddingHorizontal: listType ? 3 : 2, paddingVertical: 6, justifyContent: 'center', borderLeftWidth: 1, borderBottomWidth: 1, borderColor: C.border }}><T style={{ color: extra.color || C.text, fontSize: listType ? 9.5 : 8.5, lineHeight: listType ? 15 : 13, fontWeight: extra.fontWeight || '500', textAlign: 'center' }}>{value || '—'}</T></View>;
     const headerCell = (label, width) => <View style={{ width, minHeight: 43, paddingHorizontal: listType ? 2 : 2, justifyContent: 'center', backgroundColor: C.primary, borderLeftWidth: 1, borderColor: 'rgba(255,255,255,0.25)' }}><T style={{ color: '#fff', fontSize: listType ? 9.5 : 8.5, fontWeight: '900', textAlign: 'center' }}>{label}</T></View>;
-    const typeLabel = (tx) => tx.type === 'income' ? 'درآمد' : tx.type === 'expense' ? 'مصارف' : (tx.account === 'cash' ? 'پرداخت به صرافی' : 'دریافت از صرافی');
-    const topicLabel = (tx) => tx.type === 'transfer' ? 'انتقال بین صندوق و صرافی' : (tx.category || (tx.type === 'income' ? 'درآمد' : 'مصرف'));
     return (
       <View style={{ flex: 1, backgroundColor: C.bg }}>
         <View style={[S.pageHead, { paddingTop: insets.top + 5, paddingBottom: 10, gap: 4 }]}>
