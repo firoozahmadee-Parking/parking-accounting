@@ -254,6 +254,7 @@ function Reports({ data, balances, notify, onBack }) {
           </>
         ) : null}
 
+        {!searchText.trim() ? <>
         <SectionTitle title="موجودی فعلی" />
         <Card style={{ padding: 14 }}>
           <View style={{ flexDirection: ROW, paddingBottom: 6, borderBottomWidth: 1, borderColor: C.border }}>
@@ -271,6 +272,8 @@ function Reports({ data, balances, notify, onBack }) {
             </View>
           ))}
         </Card>
+
+        </> : null}
 
         <View style={{ marginTop: 18 }}>
           {busy ? (
