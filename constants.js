@@ -44,7 +44,6 @@ const ACC = { cash: 'صندوق نقدی', exchange: 'موجودی نزد صرا
 const ACC_OPTS = [
   { v: 'cash', l: 'صندوق نقدی' },
   { v: 'exchange', l: 'موجودی نزد صرافی' },
-  { v: 'bank', l: 'موجودی بانکی' },
 ];
 const TRANSFER_OPTS = [
   { v: 'cash_exchange', l: 'پرداخت به صرافی' },
