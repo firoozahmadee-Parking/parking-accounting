@@ -411,7 +411,8 @@ function buildHtml({ data, report, label, cur, balances, cn }) {
  .head{text-align:center;padding:7px 8px 9px;margin-bottom:7px;border-bottom:2px solid #244b78}
  .bism{font-size:15px;font-weight:bold;margin-bottom:3px;color:#244b78}
  h1{font-size:20px;line-height:1.35;margin:0 0 3px;color:#173b63}
- .date{font-size:12px;color:#475569}
+ .date{font-size:12px;color:#475569;direction:rtl;text-align:right;unicode-bidi:isolate}
+ .date-cell,.date-value,.report-date{direction:rtl!important;text-align:right!important;unicode-bidi:isolate!important;}
  .sub{font-size:12px;line-height:1.55;margin:5px 1px 7px;padding:5px 8px;background:#f1f5f9;border-right:3px solid #64748b}
  .cards{display:flex;gap:5px;flex-wrap:nowrap;margin:6px 0 9px}
  .c{flex:1;min-width:0;border:1px solid #cbd5e1;border-radius:4px;padding:5px 6px;text-align:center;font-size:11px;background:#f8fafc}
