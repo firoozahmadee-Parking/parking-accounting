@@ -160,7 +160,7 @@ function Transactions({ data, sorted, onEdit, onDelete, initialFilter = 'all', o
         } finally {
           document.body.removeChild(reportNode);
         }
-      }      } else {
+      } else {
         const file = await Print.printToFileAsync({ html });
         setPendingPdf({ uri: file.uri, title, fileName, html });
         setPdfActionsVisible(true);
