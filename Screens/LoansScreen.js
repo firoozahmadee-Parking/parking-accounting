@@ -144,7 +144,7 @@ function Loans({ data, setData, balances, notify, confirm, onBack, personal = fa
       notify('ساخت گزارش ناموفق بود: '+(e.message||'خطا'),'error');
     }
   };
-  const makeExtraReportHtml = (title, info, rows, summary) => '<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><title>'+esc(title)+'</title><style>@page{size:A4 portrait;margin:7mm}*{box-sizing:border-box}body{font-family:"B Nazanin","Nazanin",Tahoma,Arial,sans-serif;color:#172033;font-size:14px;margin:0}header{background:#174b98;color:#fff;padding:10px 14px;text-align:right}h2{margin:4px 0;font-size:21px}.info{font-size:13px;line-height:1.6}table{width:100%;border-collapse:collapse;margin-top:10px;table-layout:fixed}th,td{border:1px solid #bfc8d4;padding:5px;text-align:right;vertical-align:middle;font-size:13px;overflow-wrap:anywhere}th{background:#1d4ed8;color:white}tr:nth-child(even){background:#f1f6fc}.summary{width:55%;margin-right:0;margin-left:auto;margin-top:14px}.summary td{font-weight:800;background:#edf2fa}.date{text-align:right;margin-top:12px;font-size:13px;color:#526078}@media print{tr{break-inside:avoid}}</style></head><body><header><div>بسم الله الرحمن الرحیم</div><h2>'+esc(title)+'</h2><div class="info">'+info+' | تاریخ گزارش: '+longDate(todayJ())+'</div></header><table><colgroup><col style="width:18%"><col style="width:12%"><col style="width:14%"><col style="width:13%"><col style="width:11%"><col style="width:32%"></colgroup><thead><tr><th>نام شخص</th><th>تاریخ قرض</th><th>اصل مبلغ</th><th>مجموع بازپرداخت</th><th>مانده</th><th>توضیحات</th></tr></thead><tbody>'+(rows||'<tr><td colspan="6" style="text-align:center">موردی ثبت نشده است.</td></tr>')+'</tbody></table><table class="summary"><tbody>'+summary+'</tbody></table><div class="date">تاریخ گزارش‌گیری: '+longDate(todayJ())+'</div></body></html>';
+  const makeExtraReportHtml = (title, info, rows, summary) => '<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><title>'+esc(title)+'</title><style>@page{size:A4 landscape;margin:7mm}*{box-sizing:border-box}body{font-family:"B Nazanin","Nazanin",Tahoma,Arial,sans-serif;color:#172033;font-size:14px;margin:0}header{background:#174b98;color:#fff;padding:10px 14px;text-align:right}h2{margin:4px 0;font-size:21px}.info{font-size:13px;line-height:1.6}table{width:100%;border-collapse:collapse;margin-top:10px;table-layout:fixed}th,td{border:1px solid #bfc8d4;padding:5px;text-align:right;vertical-align:middle;font-size:13px;overflow-wrap:anywhere}th{background:#1d4ed8;color:white}tr:nth-child(even){background:#f1f6fc}.summary{width:55%;margin-right:0;margin-left:auto;margin-top:14px}.summary td{font-weight:800;background:#edf2fa}.date{text-align:right;margin-top:12px;font-size:13px;color:#526078}@media print{tr{break-inside:avoid}}</style></head><body><header><div>بسم الله الرحمن الرحیم</div><h2>'+esc(title)+'</h2><div class="info">'+info+' | تاریخ گزارش: '+longDate(todayJ())+'</div></header><table><colgroup><col style="width:18%"><col style="width:12%"><col style="width:16%"><col style="width:16%"><col style="width:14%"><col style="width:24%"></colgroup><thead><tr><th>نام شخص</th><th>تاریخ</th><th>مبلغ دریافت‌شده از شخص</th><th>مبلغ پرداخت‌شده به شخص</th><th>مانده حساب</th><th>توضیحات</th></tr></thead><tbody>'+(rows||'<tr><td colspan="6" style="text-align:center">موردی ثبت نشده است.</td></tr>')+'</tbody></table><table class="summary"><tbody>'+summary+'</tbody></table><div class="date">تاریخ گزارش‌گیری: '+longDate(todayJ())+'</div></body></html>';
   const exportCustomerHistory = async () => {
     const list=loanData.filter(x=>String(x.name||'').trim().toLowerCase()===selectedCustomer.trim().toLowerCase()).filter(x=>(x.currency||'AFN')===currency);
     const totalPrincipal=list.reduce((s,x)=>s+(Number(x.amount)||0),0);
@@ -164,39 +164,42 @@ function Loans({ data, setData, balances, notify, confirm, onBack, personal = fa
     setBusy(true);await deliverExtraPdf(customerReportHtml,title);setBusy(false);
   };
   const exportGroupHistory = async (kind) => {
-    const list=loanData.filter(x=>x.kind===kind&&(x.currency||'AFN')===currency);
-    const totalPrincipal=list.reduce((s,x)=>s+(Number(x.amount)||0),0);
-    const totalPaid=list.reduce((s,x)=>s+(x.payments||[]).reduce((a,p)=>a+(Number(p.amount)||0),0),0);
-    const totalLeft=list.reduce((s,x)=>s+remaining(x),0);
-    const people = [];
+    const given = kind === 'given';
+    const list = loanData.filter(x => x.kind === kind && (x.currency || 'AFN') === currency);
     const peopleMap = new Map();
-    list.forEach((loan) => {
-      const key = String(loan.name || '').trim().toLocaleLowerCase();
-      let person = peopleMap.get(key);
-      if (!person) {
-        person = { name:String(loan.name || '').trim(), loans:[] };
-        peopleMap.set(key,person);
-        people.push(person);
-      }
-      person.loans.push(loan);
+    list.forEach(loan => {
+      const key = String(loan.name || '').trim().normalize('NFC').toLocaleLowerCase();
+      if (!peopleMap.has(key)) peopleMap.set(key, { name:String(loan.name || '').trim(), events:[], balance:0 });
+      const person = peopleMap.get(key);
+      person.events.push({ date:loan.date, received:given ? 0 : Number(loan.amount)||0, paid:given ? Number(loan.amount)||0 : 0, note:loan.note || 'ثبت قرض', createdAt:loan.createdAt || 0 });
+      (loan.payments || []).forEach(payment => person.events.push({
+        date:payment.date,
+        received:given ? Number(payment.amount)||0 : 0,
+        paid:given ? 0 : Number(payment.amount)||0,
+        note:payment.note || 'بازپرداخت',
+        createdAt:payment.createdAt || 0
+      }));
     });
-    const rows = people.map((person) => {
-      const personPrincipal = person.loans.reduce((s,x)=>s+(Number(x.amount)||0),0);
-      const personPaid = person.loans.reduce((s,x)=>s+(x.payments||[]).reduce((a,p)=>a+(Number(p.amount)||0),0),0);
-      const personLeft = person.loans.reduce((s,x)=>s+remaining(x),0);
-      const detailRows = person.loans.map((x,index) => {
-        const paid=(x.payments||[]).reduce((a,p)=>a+(Number(p.amount)||0),0);
-        const paymentDetails=(x.payments||[]).map(p=>faDate(p.date)+'؛ '+fmt(p.amount)).join(' | ');
-        const note=[x.note||'',paymentDetails?'بازپرداخت‌ها: '+paymentDetails:''].filter(Boolean).join(' | ')||'—';
-        return '<tr>'+(index===0?'<td rowspan="'+(person.loans.length+1)+'" style="font-weight:900;background:#edf2fa">'+esc(person.name)+'</td>':'')+'<td>'+faDate(x.date)+'</td><td>'+fmt(x.amount)+'</td><td>'+fmt(paid)+'</td><td>'+fmt(remaining(x))+'</td><td>'+esc(note)+'</td></tr>';
-      }).join('');
-      return person.loans.length > 1 ? detailRows+'<tr style="background:#e8eef7;font-weight:900"><td>"+(given?"مجموع طلب این شخص":"مجموع قرض این شخص")+"</td><td>'+fmt(personPrincipal)+'</td><td>'+fmt(personPaid)+'</td><td>'+fmt(personLeft)+'</td><td>تعداد معاملات: '+toFa(person.loans.length)+'</td></tr>' : detailRows;
-    }).join('');
-    const given=kind==='given';
-    const title=given?'گزارش عمومی تمام قرض‌دارها':'گزارش عمومی تمام طلبکارها';
-    const summary='<tr><td>مجموع اصل '+(given?'قرض‌های داده‌شده':'قرض‌های گرفته‌شده')+'</td><td>'+fmt(totalPrincipal)+' '+esc(cn(currency))+'</td></tr><tr><td>مجموع '+(given?'بازپرداخت‌های دریافت‌شده':'بازپرداخت‌های پرداخت‌شده')+'</td><td>'+fmt(totalPaid)+' '+esc(cn(currency))+'</td></tr><tr><td>مجموع '+(given?'طلب باقی‌مانده':'بدهی باقی‌مانده')+'</td><td>'+fmt(totalLeft)+' '+esc(cn(currency))+'</td></tr>';
-    const html=makeExtraReportHtml(title,(given?'تعداد قرض‌دارها: ':'تعداد طلبکارها: ')+toFa(people.length)+' | '+(given?'مجموع پول قرض‌دارها: ':'مجموع پول طلبکارها: ')+fmt(totalLeft)+' '+esc(cn(currency))+' | تعداد معاملات: '+toFa(list.length),rows,summary);
-    setBusy(true);await deliverExtraPdf(html,title);setBusy(false);
+    let totalReceived = 0;
+    let totalPaid = 0;
+    let totalBalance = 0;
+    const rows = [];
+    [...peopleMap.values()].forEach(person => {
+      person.events.sort((a,b) => String(a.date || '').localeCompare(String(b.date || '')) || a.createdAt-b.createdAt);
+      let balance = 0;
+      person.events.forEach(event => {
+        totalReceived += event.received;
+        totalPaid += event.paid;
+        balance += given ? event.paid-event.received : event.received-event.paid;
+        rows.push('<tr><td>'+esc(person.name)+'</td><td>'+faDate(event.date)+'</td><td>'+(event.received ? fmt(event.received)+' '+esc(cn(currency)) : '—')+'</td><td>'+(event.paid ? fmt(event.paid)+' '+esc(cn(currency)) : '—')+'</td><td>'+fmt(Math.max(0,balance))+' '+esc(cn(currency))+'</td><td>'+esc(event.note || '—')+'</td></tr>');
+      });
+      totalBalance += balance;
+    });
+    const title = given ? 'گزارش عمومی تمام قرض‌دارها' : 'گزارش عمومی تمام طلبکارها';
+    const summary = '<tr><td>مجموع پول دریافت‌شده از اشخاص</td><td>'+fmt(totalReceived)+' '+esc(cn(currency))+'</td></tr><tr><td>مجموع پول پرداخت‌شده به اشخاص</td><td>'+fmt(totalPaid)+' '+esc(cn(currency))+'</td></tr><tr><td>مجموع مانده حساب‌ها</td><td>'+fmt(Math.max(0,totalBalance))+' '+esc(cn(currency))+'</td></tr>';
+    const info = (given ? 'تعداد قرض‌دارها: ' : 'تعداد طلبکارها: ') + toFa(peopleMap.size) + ' | تعداد رویدادها: ' + toFa(rows.length);
+    const html = makeExtraReportHtml(title, info, rows.join(''), summary);
+    setBusy(true); await deliverExtraPdf(html,title); setBusy(false);
   };
   const exportPdf = async () => {
     setBusy(true);
