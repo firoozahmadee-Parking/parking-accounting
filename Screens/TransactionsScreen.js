@@ -275,6 +275,11 @@ function Transactions({ data, sorted, onEdit, onDelete, initialFilter = 'all', l
   const filtered = useMemo(() => {
     const s = toEn(q).trim().toLowerCase();
     return sorted.filter((t) => {
+      const activeCurrency = data.mainCurrency || 'AFN';
+      const belongsToActiveCurrency = t.type === 'exchange'
+        ? t.giveCurrency === activeCurrency || t.getCurrency === activeCurrency
+        : (t.currency || 'AFN') === activeCurrency;
+      if (!belongsToActiveCurrency) return false;
       if (typeF !== 'all' && t.type !== typeF && !(typeF === 'transfer' && t.type === 'exchange')) return false;
       if (accF !== 'all' && t.account !== accF && t.toAccount !== accF) return false;
       if (!s) return true;
@@ -286,8 +291,17 @@ function Transactions({ data, sorted, onEdit, onDelete, initialFilter = 'all', l
         .toLowerCase();
       return toEn(hay).includes(s);
     });
-  }, [sorted, q, typeF, accF, cn]);
-  const reportRows = useMemo(() => sorted.filter((tx) => ['income', 'expense', 'transfer', 'exchange'].includes(tx.type) && (typeF === 'all' || tx.type === typeF || (typeF === 'transfer' && tx.type === 'exchange')) && (!fromDate || tx.date >= toEn(fromDate).replace(/-/g,'/')) && (!toDate || tx.date <= toEn(toDate).replace(/-/g,'/'))), [sorted, fromDate, toDate, typeF]);
+  }, [sorted, q, typeF, accF, cn, data.mainCurrency]);
+  const reportRows = useMemo(() => sorted.filter((tx) => {
+    const activeCurrency = data.mainCurrency || 'AFN';
+    const belongsToActiveCurrency = tx.type === 'exchange'
+      ? tx.giveCurrency === activeCurrency || tx.getCurrency === activeCurrency
+      : (tx.currency || 'AFN') === activeCurrency;
+    return belongsToActiveCurrency && ['income', 'expense', 'transfer', 'exchange'].includes(tx.type)
+      && (typeF === 'all' || tx.type === typeF || (typeF === 'transfer' && tx.type === 'exchange'))
+      && (!fromDate || tx.date >= toEn(fromDate).replace(/-/g,'/'))
+      && (!toDate || tx.date <= toEn(toDate).replace(/-/g,'/'));
+  }), [sorted, fromDate, toDate, typeF, data.mainCurrency]);
   const reportRowsFiltered = useMemo(() => reportRows.filter((tx) => { if (!q.trim()) return true; const info=txInfo(tx,cn); return toEn([tx.note,tx.category,tx.date,faDate(tx.date),tx.amount,tx.currency,info.title].join(' ')).toLowerCase().includes(toEn(q).trim().toLowerCase()); }), [reportRows,q,cn]);
   const pageCount = Math.max(1, Math.ceil(reportRowsFiltered.length / pageSize));
   const pageRows = reportRowsFiltered.slice(page * pageSize, (page + 1) * pageSize);
