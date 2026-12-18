@@ -437,7 +437,9 @@ function buildHtml({ data, report, label, searchTerm = '', cur, balances, cn }) 
 <tr class="total"><td>مجموع گردش معاملات به ${esc(cn(cur))}</td><td class="n">${fmt(totalTurnover + report.openingTotal)} ${esc(cn(cur))}</td></tr>
 <tr><td>تعداد کل معاملات پیدا شده</td><td class="n">${toFa(totalTransactions)} مورد</td></tr>
 </tbody></table>` : `
-${searchSummary}`;
+<h2>مجموع معاملات این بازه</h2><table><thead><tr><th>شرح</th><th>مجموع ${esc(cn(cur))}</th></tr></thead><tbody>
+<tr><td>درآمد</td><td class="n">${fmt(report.income.total)}</td></tr><tr><td>مصارف</td><td class="n">${fmt(report.expense.total)}</td></tr><tr><td>پرداخت به صرافی</td><td class="n">${fmt(report.transfers.toSarafi)}</td></tr><tr><td>دریافت از صرافی</td><td class="n">${fmt(report.transfers.fromSarafi)}</td></tr><tr><td>واریز به بانک</td><td class="n">${fmt(report.transfers.toBank)}</td></tr><tr><td>برداشت از بانک</td><td class="n">${fmt(report.transfers.fromBank)}</td></tr><tr class="total"><td>مجموع گردش معاملات و انتقالات</td><td class="n">${fmt(totalTurnover)}</td></tr>
+</tbody></table>`;
   return `<!DOCTYPE html><html dir="rtl" lang="fa"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><title>${esc(reportTitle)}</title>
 <style>
  @page{
@@ -504,9 +506,7 @@ ${searchMode ? `<div class="sub">عبارت جستجو: <b>${esc(searchTerm)}</b
 <h2>فهرست معاملات ${searchMode ? 'مطابق متن جستجو' : 'این گزارش'}</h2>
 <div class="small-note">مشخصات گزارش در بالای جدول درج شده است؛ ردیف عنوان ستون‌ها در صفحات بعدی نیز تکرار می‌شود.</div>
 <table class="tx-table"><colgroup><col style="width:13%"/><col style="width:17%"/><col style="width:15%"/><col style="width:20%"/><col style="width:35%"/></colgroup><thead><tr><th>تاریخ</th><th>مقدار پول</th><th>نوع انتقال</th><th>موضوع انتقال</th><th>توضیحات</th></tr></thead><tbody>${txRows}</tbody></table>
-<h2>مجموع معاملات این بازه</h2><table><thead><tr><th>شرح</th><th>مجموع ${esc(cn(cur))}</th></tr></thead><tbody>
-<tr><td>درآمد</td><td class="n">${fmt(report.income.total)}</td></tr><tr><td>مصارف</td><td class="n">${fmt(report.expense.total)}</td></tr><tr><td>پرداخت به صرافی</td><td class="n">${fmt(report.transfers.toSarafi)}</td></tr><tr><td>دریافت از صرافی</td><td class="n">${fmt(report.transfers.fromSarafi)}</td></tr><tr><td>واریز به بانک</td><td class="n">${fmt(report.transfers.toBank)}</td></tr><tr><td>برداشت از بانک</td><td class="n">${fmt(report.transfers.fromBank)}</td></tr><tr class="total"><td>مجموع گردش معاملات و انتقالات</td><td class="n">${fmt(totalTurnover)}</td></tr>
-</tbody></table>
+${searchSummary}
 </body></html>`;
 }
 
