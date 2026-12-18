@@ -20,7 +20,7 @@
     "react-native-safe-area-context": "~5.6.0",
     "expo-image-picker": "~56.0.25",
     "html2pdf.js": "^0.10.3",
-    "react-native-pdf": "7.0.4",
+    "react-native-pdf": "7.0.5",
     "react-native-blob-util": "0.24.9",
     "@config-plugins/react-native-pdf": "14.0.2",
     "@config-plugins/react-native-blob-util": "14.0.2"
