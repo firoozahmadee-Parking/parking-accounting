@@ -85,17 +85,24 @@ function Reports({ data, balances, notify, onBack }) {
 
   return (
     <View style={{ flex: 1 }}>
-      <View style={[S.pageHead, { paddingTop: insets.top + 5, paddingBottom: 10, gap: 2 }]}>
-        <View style={{ flexDirection: ROW, justifyContent: 'space-between', alignItems: 'center', marginBottom: 2, gap: 8 }}>
-          <BackButton onPress={onBack} />
-          <TouchableOpacity onPress={exportPdf} disabled={busy || customErr} style={{ flexDirection: ROW, alignItems: 'center', gap: 6, paddingHorizontal: 10, paddingVertical: 7, backgroundColor: C.card, borderRadius: 11, opacity: busy || customErr ? 0.55 : 1 }}>
-            <Ionicons name="download-outline" size={18} color={C.primary} />
-            <T style={{ color: C.primary, fontSize: 12, fontWeight: '900' }}>{busy ? 'در حال آماده‌سازی...' : 'دریافت گزارش چاپی'}</T>
-          </TouchableOpacity>
+      <View style={[S.pageHead, { paddingTop: insets.top + 7, paddingBottom: 13, gap: 0 }]}>
+        <T style={{ color: '#FFFFFF', fontSize: 15, fontWeight: '900', textAlign: 'center', alignSelf: 'center', marginBottom: 9, textShadowColor: 'rgba(0,0,0,0.75)', textShadowOffset: { width: 1, height: 2 }, textShadowRadius: 4 }}>بسم الله الرحمن الرحیم</T>
+        <View style={{ flexDirection: ROW, alignItems: 'center', justifyContent: 'space-between', minHeight: 76 }}>
+          <View style={{ alignItems: 'center', justifyContent: 'center', gap: 5, minWidth: 112 }}>
+            <TouchableOpacity onPress={exportPdf} disabled={busy || customErr} activeOpacity={0.75} style={{ flexDirection: ROW, alignItems: 'center', justifyContent: 'center', gap: 6, paddingVertical: 5, paddingHorizontal: 7, backgroundColor: 'transparent', opacity: busy || customErr ? 0.55 : 1 }}>
+              <Ionicons name="document-text-outline" size={19} color="#FFFFFF" style={{ textShadowColor: '#000', textShadowOffset: { width: 1, height: 1 }, textShadowRadius: 4 }} />
+              <T style={{ color: '#FFFFFF', fontSize: 11.5, fontWeight: '900', textShadowColor: '#000', textShadowOffset: { width: 1, height: 1 }, textShadowRadius: 4 }}>{busy ? 'در حال آماده‌سازی...' : 'دریافت گزارش PDF'}</T>
+            </TouchableOpacity>
+            <TouchableOpacity onPress={onBack} activeOpacity={0.75} style={{ flexDirection: ROW, alignItems: 'center', justifyContent: 'center', gap: 6, paddingVertical: 5, paddingHorizontal: 7, backgroundColor: 'transparent' }}>
+              <Ionicons name="arrow-forward-circle-outline" size={19} color="#FFFFFF" style={{ textShadowColor: '#000', textShadowOffset: { width: 1, height: 1 }, textShadowRadius: 4 }} />
+              <T style={{ color: '#FFFFFF', fontSize: 11.5, fontWeight: '900', textShadowColor: '#000', textShadowOffset: { width: 1, height: 1 }, textShadowRadius: 4 }}>بازگشت</T>
+            </TouchableOpacity>
+          </View>
+          <View style={{ flex: 1, alignItems: 'flex-end', justifyContent: 'center', paddingLeft: 5 }}>
+            <T style={{ color: '#FFFFFF', fontSize: 18, lineHeight: 25, fontWeight: '900', textShadowColor: 'rgba(0,0,0,0.8)', textShadowOffset: { width: 1, height: 2 }, textShadowRadius: 4 }}>گزارش‌گیری</T>
+            <T numberOfLines={2} style={{ color: '#FFFFFF', fontSize: 11, marginTop: 3, textAlign: 'right', textShadowColor: 'rgba(0,0,0,0.85)', textShadowOffset: { width: 1, height: 1 }, textShadowRadius: 4 }}>{label}</T>
+          </View>
         </View>
-        <T style={[S.bismillah, { fontSize: 11, marginBottom: 1 }]}>بسم الله الرحمن الرحیم</T>
-        <T style={[S.pageTitle, { fontSize: 17, lineHeight: 22 }]}>گزارش‌گیری</T>
-        <T numberOfLines={1} style={{ color: '#E2E8F0', fontSize: 10.5, marginTop: 1 }}>{label}</T>
       </View>
       <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 30 }} keyboardShouldPersistTaps="handled">
         <Card style={{ padding: 14 }}>
