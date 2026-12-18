@@ -1,6 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { View, ScrollView, Modal, TouchableOpacity, Share, Image } from 'react-native';
+import { View, ScrollView, Modal, TouchableOpacity, Share, Image, Platform } from 'react-native';
 import * as ImagePicker from 'expo-image-picker';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
@@ -58,7 +58,7 @@ function Settings({ data, setData, notify, confirm, onBack, backLabel = 'باز�
       const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
       if (!permission.granted) { notify('برای انتخاب عکس، اجازه دسترسی به گالری را فعال کنید.', 'error'); return; }
       const result = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], allowsEditing: true, aspect: [1, 1], quality: 0.8 });
-      if (!result.canceled && result.assets && result.assets[0]) updateProfile({ photo: result.assets[0].uri });
+      if (!result.canceled && result.assets && result.assets[0]) {\n        let photoUri = result.assets[0].uri;\n        // Blob URLs expire after a browser reload; persist a data URL on web instead.\n        if (Platform.OS === 'web' && photoUri.startsWith('blob:')) {\n          const blob = await fetch(photoUri).then((response) => response.blob());\n          photoUri = await new Promise((resolve, reject) => {\n            const reader = new FileReader();\n            reader.onloadend = () => resolve(reader.result);\n            reader.onerror = reject;\n            reader.readAsDataURL(blob);\n          });\n        }\n        updateProfile({ photo: photoUri });\n      }
     } catch (e) { notify('انتخاب تصویر انجام نشد.', 'error'); }
   };
   const updateNote = (value) => {
