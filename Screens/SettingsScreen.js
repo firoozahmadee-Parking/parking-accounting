@@ -119,6 +119,7 @@ function Settings(props) {
   const [language, setLanguage] = useState(props.language || 'fa');
   const [theme, setTheme] = useState(props.theme || 'blue');
   const [isDark, setIsDark] = useState(!!props.isDark);
+  const [numberStyle, setNumberStyle] = useState(props.numberStyle === 'en' ? 'en' : 'fa');
   const [iconStyle, setIconStyle] = useState(props.iconStyle || 'classic');
   const [profile, setProfile] = useState(props.profile || { name: 'مدیر پارکینگ', photo: '', note: '' });
   const [homeBackground, setHomeBackground] = useState(props.homeBackground || '');
@@ -126,10 +127,10 @@ function Settings(props) {
   const initialSnapshot = useRef(JSON.stringify({
     data: props.data, companyName: props.companyName || 'پارکینگ', showBismillah: props.showBismillah !== false, appTitle: props.appTitle || 'حسابداری پارکینگ',
     homeSubtitle: props.homeSubtitle || 'سامانه مدیریت حساب‌ها', language: props.language || 'fa',
-    theme: props.theme || 'blue', isDark: !!props.isDark, iconStyle: props.iconStyle || 'classic',
+    theme: props.theme || 'blue', isDark: !!props.isDark, numberStyle: props.numberStyle === 'en' ? 'en' : 'fa', iconStyle: props.iconStyle || 'classic',
     profile: props.profile || { name: 'مدیر پارکینگ', photo: '', note: '' }, homeBackground: props.homeBackground || ''
   }));
-  const currentSnapshot = JSON.stringify({ data, companyName, showBismillah, appTitle, homeSubtitle, language, theme, isDark, iconStyle, profile, homeBackground });
+  const currentSnapshot = JSON.stringify({ data, companyName, showBismillah, appTitle, homeSubtitle, language, theme, isDark, numberStyle, iconStyle, profile, homeBackground });
   const hasChanges = currentSnapshot !== initialSnapshot.current;
   const onCompanyNameChange = setCompanyName;
   const onAppTitleChange = setAppTitle;
@@ -141,6 +142,7 @@ function Settings(props) {
     setIsDark(value);
     if (props.onAppearanceChange) props.onAppearanceChange(value);
   };
+  const onNumberStyleChange = (next) => { const value = next === 'en' ? 'en' : 'fa'; setNumberStyle(value); if (props.onNumberStyleChange) props.onNumberStyleChange(value); };
   const onIconStyleChange = setIconStyle;
   const onProfileChange = setProfile;
   const onHomeBackgroundChange = setHomeBackground;
@@ -153,6 +155,7 @@ function Settings(props) {
     if (props.onLanguageChange) props.onLanguageChange(language);
     if (props.onThemeChange) props.onThemeChange(theme);
     if (props.onAppearanceChange) props.onAppearanceChange(isDark);
+    if (props.onNumberStyleChange) props.onNumberStyleChange(numberStyle);
     if (props.onIconStyleChange) props.onIconStyleChange(iconStyle);
     if (props.onProfileChange) props.onProfileChange(profile);
     if (props.onHomeBackgroundChange) props.onHomeBackgroundChange(homeBackground);
@@ -452,6 +455,20 @@ function Settings(props) {
                 <Ionicons name={item.icon} size={22} color={item.color} />
                 <T style={{ color: item.color, fontWeight: '900' }}>{item.label}</T>
                 {isDark === item.value ? <Ionicons name="checkmark-circle" size={17} color={item.color} /> : null}
+              </TouchableOpacity>
+            ))}
+          </View>
+        </Card>
+
+        <Card style={{ padding: 14, marginBottom: 12 }}>
+          <T style={{ fontWeight: '900', fontSize: 15, marginBottom: 5 }}>{language === 'en' ? "Number Format" : "شیوه نمایش اعداد"}</T>
+          <T style={{ color: C.muted, fontSize: 11.5, lineHeight: 18, marginBottom: 12 }}>{language === 'en' ? "Choose how numbers appear while entering amounts and in reports." : "مشخص کنید اعداد هنگام ثبت مبلغ و در گزارش‌ها به کدام شکل نمایش داده شوند."}</T>
+          <View style={{ flexDirection: ROW, gap: 10 }}>
+            {[{ value: 'fa', sample: '۱۲۳۴۵', label: language === 'en' ? 'Persian digits' : 'اعداد فارسی' }, { value: 'en', sample: '12345', label: language === 'en' ? 'English digits' : 'اعداد انگلیسی' }].map((item) => (
+              <TouchableOpacity key={item.value} onPress={() => onNumberStyleChange(item.value)} activeOpacity={0.82} style={{ flex: 1, paddingVertical: 15, paddingHorizontal: 10, borderRadius: 14, borderWidth: 2, borderColor: numberStyle === item.value ? C.primary : C.border, backgroundColor: numberStyle === item.value ? C.primarySoft : C.card, alignItems: 'center', gap: 7 }}>
+                <T style={{ color: C.text, fontSize: 23, fontWeight: '900', letterSpacing: 1 }}>{item.sample}</T>
+                <T style={{ color: numberStyle === item.value ? C.primary : C.muted, fontSize: 12, fontWeight: '800' }}>{item.label}</T>
+                {numberStyle === item.value ? <View style={{ flexDirection: ROW, alignItems: 'center', gap: 4 }}><Ionicons name="checkmark-circle" size={15} color={C.primary} /><T style={{ color: C.primary, fontSize: 10, fontWeight: '800' }}>{language === 'en' ? 'Selected' : 'انتخاب شده'}</T></View> : null}
               </TouchableOpacity>
             ))}
           </View>
