@@ -450,7 +450,7 @@ function buildHtml({ data, report, label, searchTerm = '', cur, balances, cn, co
 <style>
  @page{
    size:A5 portrait;
-   margin:7mm 6mm 13mm;
+   margin:4mm 4mm 7mm;
    @bottom-center{
      content:"صفحه " counter(page) " از " counter(pages);
      font-family:"B Nazanin","BNazanin",Tahoma,serif;
@@ -462,6 +462,7 @@ function buildHtml({ data, report, label, searchTerm = '', cur, balances, cn, co
  *{box-sizing:border-box}
  html,body{margin:0;padding:0;width:100%;max-width:none;font-family:"B Nazanin","BNazanin",Tahoma,serif;color:#172033;direction:rtl;font-size:14px}
  body{padding:0}
+ @media screen{html,body{width:100%;max-width:100%;margin:0;padding:0;overflow-x:hidden}body{padding:10px!important}}
  @media print{
    #pdf-toolbar{display:none!important}
    /* در PDF همان چیدمان و اندازه‌های صفحهٔ گزارش حفظ می‌شود؛ فقط نوار ابزار چاپ پنهان می‌گردد. */
