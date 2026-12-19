@@ -6,7 +6,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { C, ROW, uid, todayJ, displayJ, parseJ, toFa, toEn, parseNum, fmt, faDate, PERIODS, rangeFor, esc, j2g, MONTHS } from '../constants';
 import { S } from '../styles';
-import { T, Card, Btn, Chips, Field, Input, CurrencyPicker, Empty, SectionTitle } from '../components';
+import { T, Card, Btn, Chips, Field, Input, CurrencyPicker, Empty, SectionTitle, PdfNameDialog } from '../components';
 
 function ManagerLedger({ data, setData, notify, confirm, onBack, profile, onOpenLoans, showBismillah = true }) {
   const insets = useSafeAreaInsets();
@@ -26,6 +26,9 @@ function ManagerLedger({ data, setData, notify, confirm, onBack, profile, onOpen
   const [ct, setCt] = useState(displayJ(todayJ()));
   const [query, setQuery] = useState('');
   const [busy, setBusy] = useState(false);
+  const [pdfNameOpen, setPdfNameOpen] = useState(false);
+  const [pdfName, setPdfName] = useState('');
+  const [pendingPdf, setPendingPdf] = useState(null);
   const managerName = String((profile && profile.name) || 'مدیر').trim();
   const title = 'حساب شخصی ' + managerName;
   const currency = data.mainCurrency || 'AFN';
@@ -111,9 +114,9 @@ function ManagerLedger({ data, setData, notify, confirm, onBack, profile, onOpen
         w.document.open(); w.document.write(html); w.document.close();
         installManagerPdfToolbar(w, title);
       } else {
-        const file = await Print.printToFileAsync({html});
-        if (await Sharing.isAvailableAsync()) await Sharing.shareAsync(file.uri, {mimeType:'application/pdf', dialogTitle:'گزارش حساب شخصی مدیر', UTI:'com.adobe.pdf'});
-        else notify('اشتراک‌گذاری پرونده گزارش چاپی در این دستگاه ممکن نیست.', 'error');
+        setPendingPdf({ html, title });
+        setPdfName(title);
+      setPdfNameOpen(true);
       }
     } catch (e) { notify('خطا در ساخت گزارش: ' + (e && e.message ? e.message : 'نامشخص'), 'error'); }
     setBusy(false);
@@ -209,6 +212,7 @@ function ManagerLedger({ data, setData, notify, confirm, onBack, profile, onOpen
           </>
         )}
       </ScrollView>
+      <PdfNameDialog visible={pdfNameOpen} value={pdfName} onChange={setPdfName} onCancel={()=>{setPdfNameOpen(false);setPendingPdf(null);}} onSave={async()=>{const cleanName=String(pdfName||'').trim().replace(/[\\/:*?"<>|]/g,'-');if(!cleanName||!pendingPdf){notify('نام فایل را وارد کنید.','error');return;}setPdfNameOpen(false);setBusy(true);try{const file=await Print.printToFileAsync({html:pendingPdf.html,width:419.53,height:595.28,margins:{left:17,right:17,top:20,bottom:37}});if(await Sharing.isAvailableAsync())await Sharing.shareAsync(file.uri,{mimeType:'application/pdf',dialogTitle:cleanName.replace(/\\.pdf$/i,''),UTI:'com.adobe.pdf'});else notify('ساخت PDF انجام شد، اما اشتراک‌گذاری در این دستگاه در دسترس نیست.','error');}catch(e){notify('ذخیره گزارش ناموفق بود: '+(e.message||'خطا'),'error');}setPendingPdf(null);setBusy(false);}} />
     </View>
   );
 }
