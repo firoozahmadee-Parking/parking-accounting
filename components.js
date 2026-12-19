@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, Text, TextInput, TouchableOpacity, Modal, ScrollView } from 'react-native';
+import { View, Text, TextInput, TouchableOpacity, Modal, ScrollView, Platform } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { C, ROW, CurCtx, useCur, TYPE_META, txInfo, faDate } from './constants';
@@ -225,7 +225,7 @@ function TabBar({ tab, setTab, onPlus, onManagement }) {
     { k: 'set', l: 'تنظیمات', i: 'settings' },
   ];
   return (
-    <View style={[S.tabBar, { position: 'absolute', left: 12, right: 12, bottom: 8, paddingBottom: 8, paddingTop: 8, marginBottom: 0, borderRadius: 26, borderWidth: 1, borderColor: C.isDark ? 'rgba(71,85,105,0.85)' : 'rgba(255,255,255,0.92)', backgroundColor: C.isDark ? 'rgba(23,32,51,0.92)' : 'rgba(255,255,255,0.88)', shadowColor: '#102A43', shadowOpacity: 0.16, shadowRadius: 14, shadowOffset: { width: 0, height: 4 }, elevation: 12 }]}>
+    <View style={[S.tabBar, { position: Platform.OS === 'web' ? 'fixed' : 'absolute', left: 12, right: 12, bottom: 8, paddingBottom: 8, paddingTop: 8, marginBottom: 0, borderRadius: 26, borderWidth: 1, borderColor: C.isDark ? 'rgba(71,85,105,0.85)' : 'rgba(255,255,255,0.92)', backgroundColor: C.isDark ? 'rgba(23,32,51,0.92)' : 'rgba(255,255,255,0.88)', shadowColor: '#102A43', shadowOpacity: 0.16, shadowRadius: 14, shadowOffset: { width: 0, height: 4 }, elevation: 12 }]}>
       {items.map((it) => {
         const active = it.k === 'management' ? false : tab === it.k;
         return (
