@@ -297,7 +297,7 @@ function Reports({ showBismillah = true, companyName = 'پارکینگ', data, b
         if (!cleanName || !pendingPdf) { notify('نام فایل را وارد کنید.', 'error'); return; }
         setPdfNameOpen(false); setBusy(true);
         try {
-          const namedHtml = pendingPdf.html.replace(/<title>[\\s\\S]*?<\\/title>/i, '<title>' + cleanName.replace(/\\.pdf$/i, '') + '</title>');
+          let namedHtml = pendingPdf.html; const titleStart = namedHtml.indexOf('<title>'); const titleEnd = namedHtml.indexOf('</title>'); if (titleStart >= 0 && titleEnd > titleStart) namedHtml = namedHtml.slice(0, titleStart) + '<title>' + cleanName.replace(/\.pdf$/i, '') + '</title>' + namedHtml.slice(titleEnd + 8);
           await Print.printAsync({ html: namedHtml });
         } catch (e) { notify('ذخیره گزارش ناموفق بود: ' + (e.message || 'خطا'), 'error'); }
         setPendingPdf(null); setBusy(false);
