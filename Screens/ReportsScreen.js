@@ -6,7 +6,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { C, ROW, PERIODS, rangeFor, parseJ, todayJ, displayJ, toFa, toEn, fmt, faDate, longDate, txInfo, TYPE_META, buildReport, buildHtml, useCur, MONTHS, j2g } from '../constants';
 import { S } from '../styles';
-import { BackButton, T, Card, Btn, Chips, Field, Input, SectionTitle } from '../components';
+import { BackButton, T, Card, Btn, Chips, Field, Input, SectionTitle, PdfNameDialog } from '../components';
 
 function Bars({ obj, color, total }) {
   const entries = Object.entries(obj).sort((a, b) => b[1] - a[1]);
@@ -38,6 +38,9 @@ function Reports({ showBismillah = true, companyName = 'پارکینگ', data, b
   const [searchText, setSearchText] = useState('');
   const cur = 'AFN';
   const [busy, setBusy] = useState(false);
+  const [pdfNameOpen, setPdfNameOpen] = useState(false);
+  const [pdfName, setPdfName] = useState('');
+  const [pendingPdf, setPendingPdf] = useState(null);
 
   const curValid = data.mainCurrency || 'AFN';
   const [from, to] = rangeFor(period, cf, ct);
@@ -83,10 +86,11 @@ function Reports({ showBismillah = true, companyName = 'پارکینگ', data, b
         printWindow.document.close();
         // صفحه گزارش ابتدا کامل و خوانا نمایش داده می‌شود؛ کاربر از نوار بالای همان صفحه چاپ/PDF را آغاز می‌کند.
       } else {
-        const { uri } = await Print.printToFileAsync({ html });
-        if (await Sharing.isAvailableAsync()) {
-          await Sharing.shareAsync(uri, { mimeType: 'application/pdf', dialogTitle: 'گزارش حسابداری پارکینگ', UTI: 'com.adobe.pdf' });
-        } else notify('اشتراک‌گذاری روی این دستگاه ممکن نیست. پرونده: ' + uri, 'error');
+        setPendingPdf({ html, title: 'گزارش حسابداری پارکینگ' });
+        setPdfName(label === 'همه معاملات' ? 'گزارش تمام معاملات' : 'گزارش تمام معاملات ' + label);
+        setPdfNameOpen(true);
+        setBusy(false);
+        return;
       }
     } catch (err) {
       notify('خطا در ساخت گزارش چاپی: ' + (err && err.message ? err.message : 'نامشخص'), 'error');
@@ -288,6 +292,17 @@ function Reports({ showBismillah = true, companyName = 'پارکینگ', data, b
           )}
         </View>
       </ScrollView>
+      <PdfNameDialog visible={pdfNameOpen} value={pdfName} onChange={setPdfName} onCancel={() => { setPdfNameOpen(false); setPendingPdf(null); }} onSave={async () => {
+        const cleanName = String(pdfName || '').trim().replace(/[\\/:*?"<>|]/g, '-');
+        if (!cleanName || !pendingPdf) { notify('نام فایل را وارد کنید.', 'error'); return; }
+        setPdfNameOpen(false); setBusy(true);
+        try {
+          const file = await Print.printToFileAsync({ html: pendingPdf.html, width: 419.53, height: 595.28, margins: { left: 17, right: 17, top: 20, bottom: 37 } });
+          if (await Sharing.isAvailableAsync()) await Sharing.shareAsync(file.uri, { mimeType: 'application/pdf', dialogTitle: cleanName.replace(/\\.pdf$/i, ''), UTI: 'com.adobe.pdf' });
+          else notify('ساخت PDF انجام شد، اما اشتراک‌گذاری در این دستگاه در دسترس نیست.', 'error');
+        } catch (e) { notify('ذخیره گزارش ناموفق بود: ' + (e.message || 'خطا'), 'error'); }
+        setPendingPdf(null); setBusy(false);
+      }} />
     </View>
   );
 }
