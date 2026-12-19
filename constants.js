@@ -90,7 +90,9 @@ function normalize(raw) {
 
 // ------------------------------- ابزار اعداد --------------------------------
 const FA = '۰۱۲۳۴۵۶۷۸۹';
-const toFa = (s) => String(s).replace(/\d/g, (d) => FA[d]);
+let numberStyle = 'fa';
+const applyNumberStyle = (style) => { numberStyle = style === 'en' ? 'en' : 'fa'; };
+const toFa = (s) => numberStyle === 'en' ? String(s) : String(s).replace(/\\d/g, (d) => FA[d]);
 const toEn = (s) =>
   String(s)
     .replace(/[۰-۹]/g, (d) => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d))
@@ -522,7 +524,7 @@ ${searchSummary}
 export {
   ROW, LRM, C, TYPE_META, ACC, ACC_OPTS, TRANSFER_OPTS,
   KEY, DEFAULT_DATA, normalize,
-  FA, toFa, toEn, parseNum, fmt, uid, pad,
+  FA, toFa, toEn, parseNum, fmt, uid, pad, applyNumberStyle,
   g2j, j2g, MONTHS, todayJ, parseJ, displayJ, addDaysJ, faDate, longDate,
   effects, calcBalances, negativeWarning, rateText, txInfo, sortTx, buildReport,
   CurCtx, useCur, PERIODS, rangeFor, esc, buildHtml,
