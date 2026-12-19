@@ -77,13 +77,13 @@ function Home({ data, balances, sorted, onAdd, onEdit, onDelete, setTab, onMenuS
   return (
     <>
       <ScrollView style={{ flex: 1, backgroundColor: palette.page }} contentContainerStyle={{ paddingTop: 10, paddingBottom: 104 }} showsVerticalScrollIndicator={false} decelerationRate="fast" nestedScrollEnabled overScrollMode="never" removeClippedSubviews={true}>
-        <View style={{ marginHorizontal: 10, marginTop: 4, minHeight: 238, borderRadius: 27, overflow: 'hidden', backgroundColor: '#123B70', paddingHorizontal: 18, paddingTop: 13, paddingBottom: 14, justifyContent: 'space-between', elevation: 9, shadowColor: '#0B3478', shadowOpacity: 0.22, shadowRadius: 14, shadowOffset: { width: 0, height: 6 } }}>
+        <View style={{ marginHorizontal: 10, marginTop: 4, aspectRatio: 16 / 9, borderRadius: 27, overflow: 'hidden', backgroundColor: '#123B70', paddingHorizontal: 16, paddingTop: 8, paddingBottom: 8, justifyContent: 'space-between', elevation: 9, shadowColor: '#0B3478', shadowOpacity: 0.22, shadowRadius: 14, shadowOffset: { width: 0, height: 6 } }}>
           {homeBackground ? <Image source={{ uri: homeBackground }} resizeMode="cover" style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, width: '100%', height: '100%' }} /> : null}
           <View pointerEvents="none" style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: homeBackground ? 'rgba(0,20,45,0.42)' : 'transparent' }} />
           <View pointerEvents="none" style={{ position: 'absolute', top: -78, right: -42, width: 220, height: 220, borderRadius: 110, backgroundColor: '#2676B9', opacity: homeBackground ? 0.12 : 0.58 }} />
           <View pointerEvents="none" style={{ position: 'absolute', bottom: -115, left: -38, width: 260, height: 260, borderRadius: 130, backgroundColor: '#0B2851', opacity: homeBackground ? 0.12 : 0.78 }} />
           <View pointerEvents="none" style={{ position: 'absolute', top: 68, left: 92, width: 92, height: 92, borderRadius: 46, backgroundColor: '#4B9ACB', opacity: homeBackground ? 0.05 : 0.16 }} />
-          <View style={{ alignItems: 'center', justifyContent: 'center', minHeight: 40 }}>
+          <View style={{ alignItems: 'center', justifyContent: 'center', minHeight: 30 }}>
             <T numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.78} style={{ color: '#FFE8A3', fontSize: 20, fontWeight: '900', textAlign: 'center', letterSpacing: 0.2, textShadowColor: 'rgba(0,0,0,0.88)', textShadowOffset: { width: 0, height: 2 }, textShadowRadius: 7 }}>بسم الله الرحمن الرحیم</T>
           </View>
           <View style={{ alignItems: 'center', justifyContent: 'center', paddingTop: 1, paddingBottom: 1 }}>
