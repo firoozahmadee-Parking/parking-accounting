@@ -140,7 +140,7 @@ function Reports({ showBismillah = true, companyName = 'پارکینگ', data, b
           </View>
         </View>
       </View>
-      <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 30 }} keyboardShouldPersistTaps="handled">
+      <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 30 }} keyboardShouldPersistTaps="handled" decelerationRate="fast" nestedScrollEnabled overScrollMode="never" removeClippedSubviews={true}>
         <Card style={{ padding: 14 }}>
           <Field label="بازه زمانی">
             <Chips options={PERIODS} value={period} onChange={(v) => { setPeriod(v); setRangePicking(v === 'custom' ? 'from' : null); if (v === 'custom') setCalendarMonth((parseJ(cf) || t).slice(0, 7)); }} />
