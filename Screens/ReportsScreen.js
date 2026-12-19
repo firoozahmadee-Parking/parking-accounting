@@ -81,10 +81,13 @@ function Reports({ showBismillah = true, companyName = 'پارکینگ', data, b
       if (Platform.OS === 'web') {
         const printWindow = window.open('', '_blank');
         if (!printWindow) throw new Error('مرورگر پنجرهٔ چاپ را مسدود کرد؛ اجازهٔ بازشدن پنجرهٔ جدید را فعال کنید.');
-        printWindow.document.open();
-        printWindow.document.write(html);
-        printWindow.document.close();
-        // صفحه گزارش ابتدا کامل و خوانا نمایش داده می‌شود؛ کاربر از نوار بالای همان صفحه چاپ/PDF را آغاز می‌کند.
+        // Navigate to a real HTML document so Android Chrome applies the mobile viewport
+        // meta tag from the first parse (document.write into about:blank can retain a
+        // desktop-sized viewport and shrink the entire report on phones).
+        const reportBlob = new Blob([html], { type: 'text/html;charset=utf-8' });
+        const reportUrl = URL.createObjectURL(reportBlob);
+        printWindow.location.replace(reportUrl);
+        // صفحه گزارش ابتدا با عرض واقعی گوشی نمایش داده می‌شود؛ چاپ PDF از همان نوار بالایی آغاز می‌گردد.
       } else {
         setPendingPdf({ html, title: 'گزارش حسابداری پارکینگ' });
         setPdfName(label === 'همه معاملات' ? 'گزارش تمام معاملات' : 'گزارش تمام معاملات ' + label);
