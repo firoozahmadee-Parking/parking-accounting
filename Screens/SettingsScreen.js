@@ -136,7 +136,11 @@ function Settings(props) {
   const onHomeSubtitleChange = setHomeSubtitle;
   const onLanguageChange = setLanguage;
   const onThemeChange = setTheme;
-  const onAppearanceChange = setIsDark;
+  const onAppearanceChange = (next) => {
+    const value = !!next;
+    setIsDark(value);
+    if (props.onAppearanceChange) props.onAppearanceChange(value);
+  };
   const onIconStyleChange = setIconStyle;
   const onProfileChange = setProfile;
   const onHomeBackgroundChange = setHomeBackground;
