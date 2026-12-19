@@ -76,7 +76,7 @@ function Home({ data, balances, sorted, onAdd, onEdit, onDelete, setTab, onMenuS
 
   return (
     <>
-      <ScrollView style={{ flex: 1, backgroundColor: palette.page }} contentContainerStyle={{ paddingTop: 10, paddingBottom: 18 }} showsVerticalScrollIndicator={false}>
+      <ScrollView style={{ flex: 1, backgroundColor: palette.page }} contentContainerStyle={{ paddingTop: 10, paddingBottom: 104 }} showsVerticalScrollIndicator={false}>
         <View style={{ marginHorizontal: 10, marginTop: 4, minHeight: 238, borderRadius: 27, overflow: 'hidden', backgroundColor: '#123B70', paddingHorizontal: 18, paddingTop: 13, paddingBottom: 14, justifyContent: 'space-between', elevation: 9, shadowColor: '#0B3478', shadowOpacity: 0.22, shadowRadius: 14, shadowOffset: { width: 0, height: 6 } }}>
           {homeBackground ? <Image source={{ uri: homeBackground }} resizeMode="cover" style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, width: '100%', height: '100%' }} /> : null}
           <View pointerEvents="none" style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: homeBackground ? 'rgba(0,20,45,0.42)' : 'transparent' }} />
