@@ -19,7 +19,7 @@ function TxForm({ initialType, editing, data, sessionRecords = [], onSave, onClo
   const [transferRoute, setTransferRoute] = useState(() => { const from = e && e.type === 'transfer' ? (e.account || 'cash') : 'cash'; const to = e && e.type === 'transfer' ? (e.toAccount || (from === 'cash' ? 'exchange' : 'cash')) : 'exchange'; return from + '_' + to; });
   const account = transferRoute.split('_')[0];
   const toAccount = transferRoute.split('_')[1] || (account === 'cash' ? 'exchange' : 'cash');
-  const [amount, setAmount] = useState(e && e.amount != null ? String(e.amount) : '0');
+  const [amount, setAmount] = useState(e && e.amount != null ? String(e.amount) : '');
   const [currency, setCurrency] = useState((e && e.currency) || 'AFN');
   const [category, setCategory] = useState((e && e.category) || '');
   const [note, setNote] = useState((e && e.note) || '');
@@ -109,7 +109,7 @@ function TxForm({ initialType, editing, data, sessionRecords = [], onSave, onClo
               {typeBtns.map((k) => {
                 const on = k === type;
                 return (
-                  <TouchableOpacity key={k} onPress={() => { if (k !== type && onSessionTypeChange) onSessionTypeChange(); setType(k); setCategory(''); setAmount('0'); setErr(''); setTimeout(() => amountRef.current && amountRef.current.focus(), 150); }} style={[S.seg, on && { backgroundColor: TYPE_META[k].color, borderColor: TYPE_META[k].color }]}>
+                  <TouchableOpacity key={k} onPress={() => { if (k !== type && onSessionTypeChange) onSessionTypeChange(); setType(k); setCategory(''); setAmount(''); setErr(''); setTimeout(() => amountRef.current && amountRef.current.focus(), 150); }} style={[S.seg, on && { backgroundColor: TYPE_META[k].color, borderColor: TYPE_META[k].color }]}>
                     <Ionicons name={TYPE_META[k].icon} size={18} color={on ? '#fff' : TYPE_META[k].color} />
                     <T style={{ color: on ? '#fff' : C.text, fontSize: 12, fontWeight: '700' }}>{TYPE_META[k].label}</T>
                   </TouchableOpacity>
@@ -149,12 +149,12 @@ function TxForm({ initialType, editing, data, sessionRecords = [], onSave, onClo
             {isLegacyExchange ? (
               <>
                 <Field label="مبلغ پرداختی (سابق)">
-                  <Input value={toFa(giveAmt)} onChangeText={(v) => setGiveAmt(toEn(v))} keyboardType="decimal-pad" placeholder="مبلغ پرداختی" />
+                  <Input value={toFa(giveAmt)} onChangeText={(v) => setGiveAmt(toEn(v))} keyboardType="number-pad" placeholder="" />
                   <View style={{ height: 8 }} />
                   <Chips options={data.currencies.map((c) => ({ v: c.code, l: c.name }))} value={giveCur} onChange={setGiveCur} color={C.red} />
                 </Field>
                 <Field label="مبلغ دریافتی (سابق)">
-                  <Input value={toFa(getAmt)} onChangeText={(v) => setGetAmt(toEn(v))} keyboardType="decimal-pad" placeholder="مبلغ دریافتی" />
+                  <Input value={toFa(getAmt)} onChangeText={(v) => setGetAmt(toEn(v))} keyboardType="number-pad" placeholder="" />
                   <View style={{ height: 8 }} />
                   <Chips options={data.currencies.map((c) => ({ v: c.code, l: c.name }))} value={getCur} onChange={setGetCur} color={C.green} />
                 </Field>
@@ -163,7 +163,7 @@ function TxForm({ initialType, editing, data, sessionRecords = [], onSave, onClo
             ) : (
               <>
               <Field label="مقدار پول">
-                <View style={{flexDirection:ROW,alignItems:'center',gap:9}}><View style={{flex:1}}><Input ref={amountRef} autoFocus={!e} selectTextOnFocus={!e} value={toFa(amount)} onChangeText={(v) => setAmount(toEn(v))} keyboardType="decimal-pad" placeholder="مثلاً ۲۵۰۰" /></View><CurrencyPicker currencies={data.currencies} value={currency} onChange={setCurrency}/></View>
+                <View style={{flexDirection:ROW,alignItems:'center',gap:9}}><View style={{flex:1}}><Input ref={amountRef} autoFocus={!e} selectTextOnFocus={!e} value={toFa(amount)} onChangeText={(v) => setAmount(toEn(v).replace(/[^0-9]/g, ''))} onFocus={() => { if (amount === '0' || amount === '.') setAmount(''); }} keyboardType="number-pad" placeholder="" /></View><CurrencyPicker currencies={data.currencies} value={currency} onChange={setCurrency}/></View>
                 {a > 0 ? <T style={S.preview}>{fmt(a)} {cn(currency)}</T> : null}
               </Field>
               </>
