@@ -240,4 +240,26 @@ function TabBar({ tab, setTab, onPlus, onManagement }) {
 }
 
 
-export { T, Card, Btn, BackButton, Chips, Field, Input, CurrencyPicker, Empty, SectionTitle, ConfirmOverlay, TxItem, TabBar };
+function PdfNameDialog({ visible, value, onChange, onCancel, onSave }) {
+  return (
+    <Modal visible={visible} transparent animationType="fade" onRequestClose={onCancel}>
+      <View style={{ flex: 1, backgroundColor: 'rgba(15,23,42,0.58)', justifyContent: 'center', padding: 22 }}>
+        <View style={{ backgroundColor: C.card, borderRadius: 18, padding: 18, borderWidth: 1, borderColor: C.border, elevation: 16 }}>
+          <View style={{ flexDirection: ROW, alignItems: 'center', gap: 9, marginBottom: 12 }}>
+            <Ionicons name="document-text" size={22} color={C.primary} />
+            <T style={{ color: C.text, fontSize: 16, fontWeight: '900' }}>نام فایل گزارش</T>
+          </View>
+          <TextInput value={value} onChangeText={onChange} placeholder="نام فایل PDF" placeholderTextColor={C.muted} autoFocus selectTextOnFocus style={{ borderWidth: 1, borderColor: C.border, backgroundColor: C.bg, color: C.text, borderRadius: 11, paddingHorizontal: 12, paddingVertical: 11, textAlign: 'right', writingDirection: 'rtl', fontSize: 14 }} />
+          <View style={{ flexDirection: ROW, gap: 9, marginTop: 16 }}>
+            <Btn label="ذخیره" icon="download-outline" onPress={onSave} style={{ flex: 1 }} />
+            <Btn label="انصراف" outline color={C.muted} onPress={onCancel} style={{ flex: 1 }} />
+          </View>
+        </View>
+      </View>
+    </Modal>
+  );
+}
+
+
+
+export { T, Card, Btn, BackButton, Chips, Field, Input, CurrencyPicker, Empty, SectionTitle, ConfirmOverlay, TxItem, TabBar, PdfNameDialog };
