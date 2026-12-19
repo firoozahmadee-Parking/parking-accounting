@@ -219,7 +219,7 @@ function Settings(props) {
       if (!result.canceled && result.assets && result.assets[0]) {
         const imageUri = result.assets[0].uri;
         if (Platform.OS === 'web') setCropRequest({ uri: imageUri, aspect: 16 / 9, kind: 'background' });
-        else { if (onHomeBackgroundChange) onHomeBackgroundChange(imageUri); notify((language === 'en' ? "Background image saved." : (language === 'en' ? "Background image saved." : "تصویر پس‌زمینه ذخیره شد."))); }
+        else { setHomeBackground(imageUri); notify(language === 'en' ? "Image selected. Press Save to apply it." : "تصویر انتخاب شد؛ برای ثبت نهایی دکمه ذخیره را بزنید."); }
       }
     } catch (e) { notify((language === 'en' ? "Could not select the background image." : (language === 'en' ? "Could not select the background image." : "انتخاب تصویر پس‌زمینه انجام نشد.")), 'error'); }
   };
@@ -623,7 +623,7 @@ function Settings(props) {
           </Card>
         </View>
       </Modal>
-      <ImageCropEditor language={language} request={cropRequest} onCancel={() => setCropRequest(null)} onSave={(uri) => { if (cropRequest && cropRequest.kind === 'background') { if (onHomeBackgroundChange) onHomeBackgroundChange(uri); notify((language === 'en' ? "Background image saved with the selected crop." : (language === 'en' ? "Background image saved with the selected crop." : "تصویر پس‌زمینه با کادر انتخابی ذخیره شد."))); } else if (cropRequest) { updateProfile({ photo: uri }); notify((language === 'en' ? "Profile photo saved with the selected crop." : (language === 'en' ? "Profile photo saved with the selected crop." : "عکس نمایه با کادر انتخابی ذخیره شد."))); } setCropRequest(null); }} />
+      <ImageCropEditor language={language} request={cropRequest} onCancel={() => setCropRequest(null)} onSave={(uri) => { if (cropRequest && cropRequest.kind === 'background') { setHomeBackground(uri); notify(language === 'en' ? "Crop selected. Press Save to apply it." : "برش تصویر انتخاب شد؛ برای ثبت نهایی دکمه ذخیره را بزنید."); } else if (cropRequest) { updateProfile({ photo: uri }); notify(language === 'en' ? "Profile crop selected. Press Save to apply it." : "برش عکس پروفایل انتخاب شد؛ برای ثبت نهایی دکمه ذخیره را بزنید."); } setCropRequest(null); }} />
       <Modal visible={restoreOpen} animationType="slide" onRequestClose={() => setRestoreOpen(false)}>
         <View style={{ flex: 1, backgroundColor: C.bg, padding: 16, paddingTop: insets.top + 16 }}>
           <T style={[S.bismillah, { color: C.primary }]}>بسم الله الرحمن الرحیم</T>
