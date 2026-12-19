@@ -169,7 +169,7 @@ function ManagerLedger({ data, setData, notify, confirm, onBack, profile, onOpen
         {view === 'form' ? (
           <Card style={{padding:15}}>
             <T style={{fontSize:17,fontWeight:'900',marginBottom:14,color:kind==='income'?C.green:C.red}}>{kind==='income'?'ثبت درآمد شخصی':'ثبت مصرف شخصی'}</T>
-            <Field label="مقدار پول"><View style={{flexDirection:ROW,alignItems:'center',gap:9}}><View style={{flex:1}}><Input value={toFa(amount)} onChangeText={v=>setAmount(toEn(v).replace(/[^0-9]/g,''))} keyboardType="numeric" placeholder="مقدار پول را وارد کنید"/></View><CurrencyPicker currencies={data.currencies} value={entryCurrency} onChange={setEntryCurrency}/></View></Field>
+            <Field label="مقدار پول"><View style={{flexDirection:ROW,alignItems:'center',gap:9}}><View style={{flex:1}}><Input value={toFa(amount)} onChangeText={v=>setAmount(toEn(v).replace(/[^0-9]/g,''))} onFocus={()=>{if(amount==='0'||amount==='.')setAmount('');}} keyboardType="number-pad" placeholder=""/></View><CurrencyPicker currencies={data.currencies} value={entryCurrency} onChange={setEntryCurrency}/></View></Field>
             <Field label={kind==='income'?'توضیحات (درآمد از بابت)':'توضیحات (مصرف بابت)'}><Input value={note} onChangeText={setNote} placeholder={kind==='income'?'درآمد از بابت چه چیزی است؟':'مصرف بابت چه چیزی است؟'} multiline/></Field>
             <Field label="تاریخ"><Input value={toFa(date)} onChangeText={v=>setDate(toEn(v))} placeholder="سال/ماه/روز" keyboardType="numbers-and-punctuation" style={{textAlign:'center'}}/></Field>
             <View style={{flexDirection:ROW,gap:10,marginTop:4}}>
