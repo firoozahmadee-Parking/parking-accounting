@@ -37,6 +37,47 @@ export default function PdfDocumentPreview({ html }) {
           margin-left: 0 !important;
           margin-right: 0 !important;
         }
+        table.transactions-table {
+          width: 100% !important;
+          min-width: 0 !important;
+          max-width: 100% !important;
+          table-layout: fixed !important;
+          margin-left: 0 !important;
+          margin-right: 0 !important;
+        }
+        table.transactions-table th,
+        table.transactions-table td {
+          box-sizing: border-box !important;
+          width: auto !important;
+          min-width: 0 !important;
+          max-width: 0 !important;
+          padding: 5px 2px !important;
+          font-size: 11px !important;
+          line-height: 1.4 !important;
+          white-space: normal !important;
+          overflow: hidden !important;
+          overflow-wrap: anywhere !important;
+          word-break: normal !important;
+        }
+        table.transactions-table th:nth-child(1),
+        table.transactions-table td:nth-child(1) { width: 17% !important; white-space: nowrap !important; }
+        table.transactions-table th:nth-child(2),
+        table.transactions-table td:nth-child(2) { width: 19% !important; direction: rtl !important; text-align: center !important; white-space: normal !important; }
+        table.transactions-table th:nth-child(3),
+        table.transactions-table td:nth-child(3) { width: 17% !important; }
+        table.transactions-table th:nth-child(4),
+        table.transactions-table td:nth-child(4) { width: 20% !important; }
+        table.transactions-table th:nth-child(5),
+        table.transactions-table td:nth-child(5) { width: 27% !important; }
+        table.transactions-table td.details {
+          white-space: normal !important;
+          overflow-wrap: anywhere !important;
+          word-break: normal !important;
+        }
+        table.transactions-table th[colspan] {
+          width: 100% !important;
+          max-width: none !important;
+        }
         table.report-table th,
         table.report-table td {
           box-sizing: border-box !important;
@@ -66,8 +107,12 @@ export default function PdfDocumentPreview({ html }) {
         table.summary {
           width: 100% !important;
           max-width: 100% !important;
+          min-width: 0 !important;
+          margin-left: 0 !important;
+          margin-right: 0 !important;
           table-layout: fixed !important;
         }
+        table.summary td:first-child { min-width: 0 !important; }
         table.summary td {
           min-width: 0 !important;
           white-space: normal !important;
