@@ -4,7 +4,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Ionicons } from '@expo/vector-icons';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { LanguageContext } from './i18n';
-import { C, ROW, TYPE_META, KEY, normalize, uid, sortTx, calcBalances, txInfo, faDate, CurCtx } from './constants';
+import { C, ROW, TYPE_META, KEY, normalize, uid, sortTx, calcBalances, txInfo, faDate, CurCtx, applyNumberStyle } from './constants';
 import { S, refreshStyles } from './styles';
 import { T, ConfirmOverlay, TabBar } from './components';
 import { Home } from './Screens/HomeScreen';
@@ -20,6 +20,7 @@ function Main() {
   const [language, setLanguage] = useState('fa');
   const [theme, setTheme] = useState('blue');
   const [isDark, setIsDark] = useState(false);
+  const [numberStyle, setNumberStyle] = useState('fa');
   const [iconStyle, setIconStyle] = useState('classic');
   const [profile, setProfile] = useState({ name: 'مدیر پارکینگ', photo: '', note: '' });
   const [appTitle, setAppTitle] = useState('حسابداری پارکینگ');
@@ -79,6 +80,7 @@ function Main() {
         const savedLanguage = await AsyncStorage.getItem('parking_accounting_language');
         const savedTheme = await AsyncStorage.getItem('parking_accounting_theme');
         const savedAppearance = await AsyncStorage.getItem('parking_accounting_appearance');
+        const savedNumberStyle = await AsyncStorage.getItem('parking_accounting_number_style');
         const savedIcons = await AsyncStorage.getItem('parking_accounting_icons');
         const savedProfile = await AsyncStorage.getItem('parking_accounting_profile');
         const savedAppTitle = await AsyncStorage.getItem('parking_accounting_app_title');
@@ -94,6 +96,9 @@ function Main() {
         setShowBismillah(savedBismillah !== 'false');
         if (savedTheme && ['blue','green','purple','amber','light'].includes(savedTheme)) setTheme(savedTheme);
         if (savedAppearance === 'dark') setIsDark(true);
+        const initialNumberStyle = savedNumberStyle === 'en' ? 'en' : 'fa';
+        setNumberStyle(initialNumberStyle);
+        applyNumberStyle(initialNumberStyle);
         if (savedIcons && ['classic','outline','rounded','colorful','minimal'].includes(savedIcons)) setIconStyle(savedIcons);
         if (savedProfile) { try { const parsedProfile = JSON.parse(savedProfile); setProfile({ name: String(parsedProfile.name || 'مدیر پارکینگ'), photo: String(parsedProfile.photo || '').startsWith('blob:') ? '' : String(parsedProfile.photo || ''), note: String(parsedProfile.note || '') }); } catch (_) {} }
         setData(normalize(raw ? JSON.parse(raw) : null));
@@ -104,6 +109,7 @@ function Main() {
     })();
   }, []);
   const palettes = { blue: ['#1D4ED8','#1E3A8A','#EAF1FF','#F3F7FE','#FFFFFF','#0F172A','#64748B','#E2E8F0'], green: ['#07865B','#075B43','#E4F7EF','#F0FAF5','#FFFFFF','#123329','#5D756B','#D7E9DF'], purple: ['#7042C5','#48258C','#F0EAFE','#F7F4FD','#FFFFFF','#24183B','#716681','#E5DDF0'], amber: ['#C56A12','#85420C','#FFF0D9','#FFFAF1','#FFFFFF','#3B2818','#806B55','#F0DEC6'], light: ['#0F766E','#134E4A','#E6FFFB','#FAFFFE','#FFFFFF','#18312F','#647B78','#DDEBE8'], dark: ['#3B82F6','#172554','#1E293B','#0B1220','#172033','#F1F5F9','#A8B4C5','#334155'] };
+  applyNumberStyle(numberStyle);
   const colors = isDark ? palettes.dark : (palettes[theme] || palettes.blue);
   C.primary=colors[0]; C.primaryDark=colors[1]; C.primarySoft=colors[2]; C.bg=colors[3]; C.card=colors[4]; C.text=colors[5]; C.muted=colors[6]; C.border=colors[7]; C.isDark=isDark;
   C.green = isDark ? '#34D399' : '#059669'; C.greenSoft = isDark ? '#123B32' : '#E7F8F1'; C.red = isDark ? '#F87171' : '#DC2626'; C.redSoft = isDark ? '#3B2028' : '#FDECEC'; C.violet = isDark ? '#B69CFF' : '#7C3AED'; C.violetSoft = isDark ? '#2A2142' : '#F1EAFE'; C.sky = isDark ? '#38BDF8' : '#0284C7'; C.skySoft = isDark ? '#123047' : '#E0F2FE';
@@ -194,7 +200,7 @@ function Main() {
           {tab === 'loans' && <Loans showBismillah={showBismillah} companyName={companyName} data={data} setData={setData} balances={balances} notify={notify} confirm={setDlg} onBack={backToPrevious} />}
           {tab === 'managerLoans' && <Loans personal managerTitle={'حساب شخصی ' + String((profile && profile.name) || 'مدیر').trim()} showBismillah={showBismillah} companyName={companyName} data={data} setData={setData} balances={balances} notify={notify} confirm={setDlg} onBack={backToPrevious} onOpenManagerLedger={() => { navigationStack.current.push({ tab: 'managerLoans', reopenMenu: false }); setTab('manager'); }} />}
           {tab === 'manager' && <ManagerLedger showBismillah={showBismillah} data={data} setData={setData} notify={notify} confirm={setDlg} onBack={backToPrevious} profile={profile} onOpenLoans={() => { navigationStack.current.push({ tab: 'manager', reopenMenu: false }); setTab('managerLoans'); }} />}
-          {tab === 'set' && <Settings data={data} setData={setData} notify={notify} confirm={setDlg} onBack={backToPrevious} backLabel='بازگشت' showBismillah={showBismillah} onBismillahChange={(next) => { setShowBismillah(!!next); AsyncStorage.setItem('parking_accounting_show_bismillah', next ? 'true' : 'false').catch(() => {}); }} companyName={companyName} onCompanyNameChange={(next) => { const clean = String(next || '').slice(0, 60); setCompanyName(clean); AsyncStorage.setItem('parking_accounting_company_name', clean).catch(() => {}); }} appTitle={appTitle} onAppTitleChange={(next) => { const clean = String(next || '').slice(0, 40); setAppTitle(clean); AsyncStorage.setItem('parking_accounting_app_title', clean).catch(() => {}); }} homeSubtitle={homeSubtitle} onHomeSubtitleChange={(next) => { const clean = String(next || '').slice(0, 80); setHomeSubtitle(clean); if (clean) AsyncStorage.setItem('parking_accounting_home_subtitle', clean).catch(() => {}); else AsyncStorage.removeItem('parking_accounting_home_subtitle').catch(() => {}); }} homeBackground={homeBackground} onHomeBackgroundChange={(next) => { setHomeBackground(next || ''); if (next) AsyncStorage.setItem('parking_accounting_home_background', next).catch(() => notify('ذخیره تصویر پس‌زمینه انجام نشد.', 'error')); else AsyncStorage.removeItem('parking_accounting_home_background').catch(() => {}); }} language={language} onLanguageChange={(next) => { setLanguage(next); AsyncStorage.setItem('parking_accounting_language', next).catch(() => {}); }} theme={theme} onThemeChange={(next) => { setTheme(next); AsyncStorage.setItem('parking_accounting_theme', next).catch(() => {}); }} isDark={isDark} onAppearanceChange={(next) => { setIsDark(next); AsyncStorage.setItem('parking_accounting_appearance', next ? 'dark' : 'day').catch(() => {}); }} iconStyle={iconStyle} onIconStyleChange={(next) => { setIconStyle(next); AsyncStorage.setItem('parking_accounting_icons', next).catch(() => {}); }} profile={profile} onProfileChange={(next) => { setProfile(next); AsyncStorage.setItem('parking_accounting_profile', JSON.stringify(next)).catch(() => {}); }} />}
+          {tab === 'set' && <Settings data={data} setData={setData} notify={notify} confirm={setDlg} onBack={backToPrevious} backLabel='بازگشت' showBismillah={showBismillah} onBismillahChange={(next) => { setShowBismillah(!!next); AsyncStorage.setItem('parking_accounting_show_bismillah', next ? 'true' : 'false').catch(() => {}); }} companyName={companyName} onCompanyNameChange={(next) => { const clean = String(next || '').slice(0, 60); setCompanyName(clean); AsyncStorage.setItem('parking_accounting_company_name', clean).catch(() => {}); }} appTitle={appTitle} onAppTitleChange={(next) => { const clean = String(next || '').slice(0, 40); setAppTitle(clean); AsyncStorage.setItem('parking_accounting_app_title', clean).catch(() => {}); }} homeSubtitle={homeSubtitle} onHomeSubtitleChange={(next) => { const clean = String(next || '').slice(0, 80); setHomeSubtitle(clean); if (clean) AsyncStorage.setItem('parking_accounting_home_subtitle', clean).catch(() => {}); else AsyncStorage.removeItem('parking_accounting_home_subtitle').catch(() => {}); }} homeBackground={homeBackground} onHomeBackgroundChange={(next) => { setHomeBackground(next || ''); if (next) AsyncStorage.setItem('parking_accounting_home_background', next).catch(() => notify('ذخیره تصویر پس‌زمینه انجام نشد.', 'error')); else AsyncStorage.removeItem('parking_accounting_home_background').catch(() => {}); }} language={language} onLanguageChange={(next) => { setLanguage(next); AsyncStorage.setItem('parking_accounting_language', next).catch(() => {}); }} theme={theme} onThemeChange={(next) => { setTheme(next); AsyncStorage.setItem('parking_accounting_theme', next).catch(() => {}); }} isDark={isDark} onAppearanceChange={(next) => { setIsDark(next); AsyncStorage.setItem('parking_accounting_appearance', next ? 'dark' : 'day').catch(() => {}); }} numberStyle={numberStyle} onNumberStyleChange={(next) => { const value = next === 'en' ? 'en' : 'fa'; setNumberStyle(value); applyNumberStyle(value); AsyncStorage.setItem('parking_accounting_number_style', value).catch(() => {}); }} iconStyle={iconStyle} onIconStyleChange={(next) => { setIconStyle(next); AsyncStorage.setItem('parking_accounting_icons', next).catch(() => {}); }} profile={profile} onProfileChange={(next) => { setProfile(next); AsyncStorage.setItem('parking_accounting_profile', JSON.stringify(next)).catch(() => {}); }} />}
         </View>
         <TabBar tab={tab} setTab={handleTabChange} onPlus={() => setSheet(true)} onManagement={openManagementMenu} />
 
