@@ -297,9 +297,8 @@ function Reports({ showBismillah = true, companyName = 'پارکینگ', data, b
         if (!cleanName || !pendingPdf) { notify('نام فایل را وارد کنید.', 'error'); return; }
         setPdfNameOpen(false); setBusy(true);
         try {
-          const file = await Print.printToFileAsync({ html: pendingPdf.html, width: 419.53, height: 595.28, margins: { left: 17, right: 17, top: 20, bottom: 37 } });
-          if (await Sharing.isAvailableAsync()) await Sharing.shareAsync(file.uri, { mimeType: 'application/pdf', dialogTitle: cleanName.replace(/\\.pdf$/i, ''), UTI: 'com.adobe.pdf' });
-          else notify('ساخت PDF انجام شد، اما اشتراک‌گذاری در این دستگاه در دسترس نیست.', 'error');
+          const namedHtml = pendingPdf.html.replace(/<title>[\\s\\S]*?<\\/title>/i, '<title>' + cleanName.replace(/\\.pdf$/i, '') + '</title>');
+          await Print.printAsync({ html: namedHtml });
         } catch (e) { notify('ذخیره گزارش ناموفق بود: ' + (e.message || 'خطا'), 'error'); }
         setPendingPdf(null); setBusy(false);
       }} />
