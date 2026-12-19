@@ -38,17 +38,29 @@ jobs:
       - name: Pin Expo Font to SDK-compatible version
         run: npx expo install expo-font
 
-      - name: Rebuild invalid app icon from the existing parking image
+      - name: Create a clean standalone app icon
         run: |
           python -m pip install --quiet Pillow
           python - <<'PY'
-          from PIL import Image, ImageOps
-          source = Image.open('assets/parking-header-bg.jpg').convert('RGB')
-          print('Source image:', source.size)
-          icon = ImageOps.fit(source, (1024, 1024), method=Image.Resampling.LANCZOS, centering=(0.5, 0.5))
-          icon.save('assets/app-icon.png', format='PNG', optimize=True)
-          Image.open('assets/app-icon.png').verify()
-          print('Replacement app icon created and verified')
+          from PIL import Image, ImageDraw
+          size = 1024
+          image = Image.new('RGB', (size, size))
+          pixels = image.load()
+          for y in range(size):
+              t = y / (size - 1)
+              color = (int(18 + 12*t), int(91 + 55*t), int(170 + 45*t))
+              for x in range(size):
+                  pixels[x, y] = color
+          draw = ImageDraw.Draw(image)
+          draw.rounded_rectangle((150, 120, 874, 904), radius=150, fill=(255,255,255))
+          draw.rounded_rectangle((260, 230, 764, 794), radius=90, fill=(25,112,190))
+          draw.rounded_rectangle((365, 310, 660, 710), radius=45, fill=(255,255,255))
+          draw.rounded_rectangle((420, 365, 605, 655), radius=28, fill=(25,112,190))
+          draw.text((463, 390), 'P', fill=(255,255,255), stroke_width=2)
+          image.save('assets/app-icon.png', format='PNG', optimize=True)
+          check = Image.open('assets/app-icon.png')
+          check.verify()
+          print('Standalone 1024x1024 PNG app icon created and verified')
           PY
 
       - name: Validate Expo configuration
@@ -66,6 +78,10 @@ jobs:
 
       - name: Verify standalone APK exists
         run: test -f android/app/build/outputs/apk/release/app-release.apk
+
+      - name: Verify JavaScript bundle is packaged
+        run: |
+          unzip -l android/app/build/outputs/apk/release/app-release.apk | grep -E 'assets/index.android.bundle|assets/.*\.bundle'
 
       - name: Upload standalone APK
         uses: actions/upload-artifact@v4
