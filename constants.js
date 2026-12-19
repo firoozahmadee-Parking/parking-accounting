@@ -464,7 +464,30 @@ function buildHtml({ data, report, label, searchTerm = '', cur, balances, cn, co
  *{box-sizing:border-box}
  html,body{margin:0;padding:0;width:100%;max-width:none;font-family:"B Nazanin","BNazanin",Tahoma,serif;color:#172033;direction:rtl;font-size:14px}
  body{padding:0}
- @media screen{html,body{width:100%;max-width:100%;margin:0;padding:0;overflow-x:hidden}body{padding:10px!important}}
+ @media screen{
+   html,body{width:100%!important;min-width:0!important;max-width:100%!important;margin:0!important;padding:0!important;overflow-x:hidden!important}
+   body{padding:8px!important;font-size:13px!important}
+   .head{width:100%;padding:8px 5px 9px;margin-bottom:7px}
+   h1{font-size:18px;line-height:1.4;overflow-wrap:anywhere}
+   .date,.sub{font-size:11px;line-height:1.55;overflow-wrap:anywhere}
+   .cards{display:flex;flex-wrap:wrap;gap:6px;margin:7px 0}
+   .c{flex:1 1 calc(50% - 6px);min-width:0;padding:6px 4px;font-size:11px}
+   .c b{font-size:12px;white-space:normal;overflow-wrap:anywhere}
+   h2{font-size:13px;line-height:1.5;overflow-wrap:anywhere}
+   table{width:100%!important;min-width:0!important;max-width:100%!important;table-layout:fixed!important;font-size:11px!important}
+   th,td{padding:5px 3px!important;font-size:11px!important;line-height:1.45!important;min-width:0!important;overflow-wrap:anywhere!important;word-break:normal!important}
+   .tx-table th,.tx-table td{padding:5px 2px!important;font-size:10.5px!important}
+   .tx-table th:nth-child(1),.tx-table td:nth-child(1){width:14%!important;white-space:normal!important}
+   .tx-table th:nth-child(2),.tx-table td:nth-child(2){width:18%!important;white-space:normal!important}
+   .tx-table th:nth-child(3),.tx-table td:nth-child(3){width:15%!important}
+   .tx-table th:nth-child(4),.tx-table td:nth-child(4){width:20%!important}
+   .tx-table th:nth-child(5),.tx-table td:nth-child(5){width:33%!important}
+   .tx-table .n,.tx-table .date-cell{white-space:normal!important}
+   .tx-table .details{white-space:pre-wrap!important;overflow-wrap:anywhere!important}
+   #pdf-toolbar{position:static!important;margin:0 0 8px!important;padding:9px 7px!important}
+   #pdf-toolbar button{width:100%;max-width:340px;box-sizing:border-box;padding:12px 10px!important}
+   #pdf-toolbar div{font-size:11px!important;line-height:1.5}
+ }
  @media print{
    #pdf-toolbar{display:none!important}
    /* در PDF همان چیدمان و اندازه‌های صفحهٔ گزارش حفظ می‌شود؛ فقط نوار ابزار چاپ پنهان می‌گردد. */
