@@ -92,7 +92,7 @@ function normalize(raw) {
 const FA = '۰۱۲۳۴۵۶۷۸۹';
 let numberStyle = 'fa';
 const applyNumberStyle = (style) => { numberStyle = style === 'en' ? 'en' : 'fa'; };
-const toFa = (s) => numberStyle === 'en' ? String(s) : String(s).replace(/\\d/g, (d) => FA[d]);
+const toFa = (s) => numberStyle === 'en' ? String(s) : String(s).replace(/\d/g, (d) => FA[d]);
 const toEn = (s) =>
   String(s)
     .replace(/[۰-۹]/g, (d) => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d))
