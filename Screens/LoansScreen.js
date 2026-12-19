@@ -6,7 +6,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { C, ROW, uid, todayJ, displayJ, parseJ, toFa, toEn, parseNum, fmt, faDate, longDate, ACC_OPTS, PERIODS, rangeFor, esc, MONTHS, j2g } from '../constants';
 import { S } from '../styles';
-import { BackButton, T, Card, Btn, Chips, Field, Input, CurrencyPicker, Empty, SectionTitle } from '../components';
+import { BackButton, T, Card, Btn, Chips, Field, Input, CurrencyPicker, Empty, SectionTitle, PdfNameDialog } from '../components';
 
 const accountLabel = (v) => v === 'exchange' ? 'موجودی نزد صرافی' : 'صندوق نقدی';
 const remaining = (loan) => Math.max(0, (Number(loan.amount) || 0) - (loan.payments || []).reduce((s, p) => s + (Number(p.amount) || 0), 0));
@@ -41,6 +41,9 @@ function Loans({ data, setData, balances, notify, confirm, onBack, onOpenManager
   const [rangePicking, setRangePicking] = useState(null);
   const [calendarMonth, setCalendarMonth] = useState(todayJ().slice(0, 7));
   const [busy, setBusy] = useState(false);
+  const [pdfNameOpen, setPdfNameOpen] = useState(false);
+  const [pdfName, setPdfName] = useState('');
+  const [pendingPdf, setPendingPdf] = useState(null);
   const currency = data.mainCurrency || 'AFN';
   const cn = (code) => (data.currencies.find((x) => x.code === code) || {}).name || code;
   const records = useMemo(() => {
@@ -163,16 +166,16 @@ function Loans({ data, setData, balances, notify, confirm, onBack, onOpenManager
         printWindow.document.open(); printWindow.document.write(html); printWindow.document.close();
         installPdfSaveToolbar(printWindow, title);
       } else {
-        const file=await Print.printToFileAsync({html});
-        if(await Sharing.isAvailableAsync()) await Sharing.shareAsync(file.uri,{mimeType:'application/pdf',UTI:'com.adobe.pdf',dialogTitle:title});
-        else notify('فایل PDF ساخته شد، اما امکان اشتراک‌گذاری موجود نیست.','error');
+        setPendingPdf({ html, title });
+        setPdfName(title);
+        setPdfNameOpen(true);
       }
     } catch(e) {
       if(printWindow&&!printWindow.closed){try{printWindow.close();}catch(_){}}
       notify('ساخت گزارش ناموفق بود: '+(e.message||'خطا'),'error');
     }
   };
-  const makeExtraReportHtml = (title, info, rows, summary) => '<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><title>'+esc(title)+'</title><style>@page{size:A4 landscape;margin:7mm}*{box-sizing:border-box}body{font-family:"B Nazanin","Nazanin",Tahoma,Arial,sans-serif;color:#172033;font-size:14px;margin:0}header{background:#174b98;color:#fff;padding:10px 14px;text-align:right}h2{margin:4px 0;font-size:21px}.info{font-size:13px;line-height:1.6}table{width:100%;border-collapse:collapse;margin-top:10px;table-layout:fixed}th,td{border:1px solid #bfc8d4;padding:5px;text-align:right;vertical-align:middle;font-size:13px;overflow-wrap:anywhere}th{background:#1d4ed8;color:white}tr:nth-child(even){background:#f1f6fc}.summary{width:55%;margin-right:0;margin-left:auto;margin-top:14px}.summary td{font-weight:800;background:#edf2fa}.date{text-align:right;margin-top:12px;font-size:13px;color:#526078}@media print{tr{break-inside:avoid}}</style></head><body><header>'+(showBismillah ? '<div>بسم الله الرحمن الرحیم</div>' : '')+'<h2>'+esc(title)+'</h2><div class="info">'+info+' | تاریخ گزارش: '+longDate(todayJ())+'</div></header><table><colgroup><col style="width:18%"><col style="width:12%"><col style="width:16%"><col style="width:16%"><col style="width:14%"><col style="width:24%"></colgroup><thead><tr><th>نام شخص</th><th>تاریخ</th><th>مبلغ دریافت‌شده از شخص</th><th>مبلغ پرداخت‌شده به شخص</th><th>مانده حساب</th><th>توضیحات</th></tr></thead><tbody>'+(rows||'<tr><td colspan="6" style="text-align:center">موردی ثبت نشده است.</td></tr>')+'</tbody></table><table class="summary"><tbody>'+summary+'</tbody></table><div class="date">تاریخ گزارش‌گیری: '+longDate(todayJ())+'</div></body></html>';
+  const makeExtraReportHtml = (title, info, rows, summary) => '<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><title>'+esc(title)+'</title><style>@page{size:A5 portrait;margin:7mm 6mm 13mm}*{box-sizing:border-box}body{font-family:"B Nazanin","Nazanin",Tahoma,Arial,sans-serif;color:#172033;font-size:14px;margin:0}header{background:#174b98;color:#fff;padding:10px 14px;text-align:right}h2{margin:4px 0;font-size:21px}.info{font-size:13px;line-height:1.6}table{width:100%;border-collapse:collapse;margin-top:10px;table-layout:fixed}th,td{border:1px solid #bfc8d4;padding:5px;text-align:right;vertical-align:middle;font-size:13px;overflow-wrap:anywhere}th{background:#1d4ed8;color:white}tr:nth-child(even){background:#f1f6fc}.summary{width:55%;margin-right:0;margin-left:auto;margin-top:14px}.summary td{font-weight:800;background:#edf2fa}.date{text-align:right;margin-top:12px;font-size:13px;color:#526078}@media print{tr{break-inside:avoid}}</style></head><body><header>'+(showBismillah ? '<div>بسم الله الرحمن الرحیم</div>' : '')+'<h2>'+esc(title)+'</h2><div class="info">'+info+' | تاریخ گزارش: '+longDate(todayJ())+'</div></header><table><colgroup><col style="width:18%"><col style="width:12%"><col style="width:16%"><col style="width:16%"><col style="width:14%"><col style="width:24%"></colgroup><thead><tr><th>نام شخص</th><th>تاریخ</th><th>مبلغ دریافت‌شده از شخص</th><th>مبلغ پرداخت‌شده به شخص</th><th>مانده حساب</th><th>توضیحات</th></tr></thead><tbody>'+(rows||'<tr><td colspan="6" style="text-align:center">موردی ثبت نشده است.</td></tr>')+'</tbody></table><table class="summary"><tbody>'+summary+'</tbody></table><div class="date">تاریخ گزارش‌گیری: '+longDate(todayJ())+'</div></body></html>';
   const exportCustomerHistory = async () => {
     const list=loanData.filter(x=>String(x.name||'').trim().toLowerCase()===selectedCustomer.trim().toLowerCase()).filter(x=>(x.currency||'AFN')===currency);
     const historyRows=[];
@@ -327,9 +330,9 @@ function Loans({ data, setData, balances, notify, confirm, onBack, onOpenManager
         printWindow.document.open(); printWindow.document.write(html); printWindow.document.close();
         installPdfSaveToolbar(printWindow, title);
       } else {
-        const file=await Print.printToFileAsync({html});
-        if(await Sharing.isAvailableAsync()) await Sharing.shareAsync(file.uri,{mimeType:'application/pdf',UTI:'com.adobe.pdf',dialogTitle:title});
-        else notify('فایل PDF ساخته شد، اما امکان ذخیره یا اشتراک‌گذاری در این دستگاه موجود نیست.','error');
+        setPendingPdf({ html, title });
+        setPdfName(title);
+        setPdfNameOpen(true);
       }
     } catch(e) {
       if(printWindow&&!printWindow.closed){try{printWindow.close();}catch(_){}}
@@ -368,7 +371,7 @@ function Loans({ data, setData, balances, notify, confirm, onBack, onOpenManager
     <Field label="تاریخ ثبت (سال/ماه/روز)"><Input value={toFa(date)} onChangeText={(v)=>setDate(toEn(v))} keyboardType="numbers-and-punctuation" placeholder="سال/ماه/روز"/></Field>
     {!personal ? <Field label={editing.kind === 'given' ? 'حسابی که پول از آن پرداخت شد' : 'حسابی که پول به آن دریافت شد'}><Chips options={ACC_OPTS} value={account} onChange={setAccount}/></Field> : null}
     <Field label="توضیحات (اختیاری)"><Input value={note} onChangeText={setNote} multiline placeholder="توضیحات معامله"/></Field>
-  </Card><Btn label={editing.kind === 'given' ? 'ثبت طلب جدید' : 'ثبت بدهی جدید'} icon="checkmark-circle" onPress={saveLoan} style={{marginTop:14,paddingVertical:14}}/>{editing && editing.id ? <Btn label={editing.kind === "given" ? `ثبت قرض جدید برای ${name.trim()}` : `ثبت قرض گرفتن جدید از ${name.trim()}`} icon="add-circle-outline" color={C.green} outline onPress={()=>startAdd(editing.kind,name.trim())} style={{marginTop:10,paddingVertical:13}}/> : null}</ScrollView></View>;
+  </Card><Btn label={editing.kind === 'given' ? 'ثبت طلب جدید' : 'ثبت بدهی جدید'} icon="checkmark-circle" onPress={saveLoan} style={{marginTop:14,paddingVertical:14}}/>{editing && editing.id ? <Btn label={editing.kind === "given" ? `ثبت قرض جدید برای ${name.trim()}` : `ثبت قرض گرفتن جدید از ${name.trim()}`} icon="add-circle-outline" color={C.green} outline onPress={()=>startAdd(editing.kind,name.trim())} style={{marginTop:10,paddingVertical:13}}/> : null}</ScrollView><PdfNameDialog visible={pdfNameOpen} value={pdfName} onChange={setPdfName} onCancel={()=>{setPdfNameOpen(false);setPendingPdf(null);}} onSave={async()=>{const cleanName=String(pdfName||'').trim().replace(/[\\/:*?"<>|]/g,'-');if(!cleanName||!pendingPdf){notify('نام فایل را وارد کنید.','error');return;}setPdfNameOpen(false);setBusy(true);try{const file=await Print.printToFileAsync({html:pendingPdf.html,width:419.53,height:595.28,margins:{left:17,right:17,top:20,bottom:37}});if(await Sharing.isAvailableAsync())await Sharing.shareAsync(file.uri,{mimeType:'application/pdf',UTI:'com.adobe.pdf',dialogTitle:cleanName.replace(/\\.pdf$/i,'')});else notify('ساخت PDF انجام شد، اما اشتراک‌گذاری در این دستگاه در دسترس نیست.','error');}catch(e){notify('ذخیره گزارش ناموفق بود: '+(e.message||'خطا'),'error');}setPendingPdf(null);setBusy(false);}} /></View>;
   if (mode === 'detail') {
     const customerLoans = loanData.filter((x) => String(x.name || '').trim().toLowerCase() === selectedCustomer.trim().toLowerCase());
     const customerGiven = customerLoans.filter((x) => x.kind === 'given').reduce((s,x)=>s+remaining(x),0);
@@ -434,6 +437,7 @@ function Loans({ data, setData, balances, notify, confirm, onBack, onOpenManager
         <View style={{flexDirection:ROW,justifyContent:'space-between',alignItems:'center',marginTop:10,flexWrap:'wrap',gap:8}}><T style={{fontWeight:'900',fontSize:12}}>مجموع معاملات: {toFa(group.loans.length)}</T><Btn small label={`گزارش مفصل ${group.name}`} icon="document-text" outline onPress={()=>{setSelectedCustomer(group.name);setMode('detail');}}/></View>
       </Card>;})}
     </ScrollView>
+    <PdfNameDialog visible={pdfNameOpen} value={pdfName} onChange={setPdfName} onCancel={()=>{setPdfNameOpen(false);setPendingPdf(null);}} onSave={async()=>{const cleanName=String(pdfName||'').trim().replace(/[\\/:*?"<>|]/g,'-');if(!cleanName||!pendingPdf){notify('نام فایل را وارد کنید.','error');return;}setPdfNameOpen(false);setBusy(true);try{const file=await Print.printToFileAsync({html:pendingPdf.html,width:419.53,height:595.28,margins:{left:17,right:17,top:20,bottom:37}});if(await Sharing.isAvailableAsync())await Sharing.shareAsync(file.uri,{mimeType:'application/pdf',UTI:'com.adobe.pdf',dialogTitle:cleanName.replace(/\\.pdf$/i,'')});else notify('ساخت PDF انجام شد، اما اشتراک‌گذاری در این دستگاه در دسترس نیست.','error');}catch(e){notify('ذخیره گزارش ناموفق بود: '+(e.message||'خطا'),'error');}setPendingPdf(null);setBusy(false);}} />
   </View>;
 }
 export { Loans };
