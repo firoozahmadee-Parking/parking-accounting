@@ -485,12 +485,12 @@ function Transactions({ showBismillah = true, companyName = 'پارکینگ', da
                 <TouchableOpacity onPress={() => shiftCalendarMonth(1)} style={{ width: 38, height: 38, borderRadius: 10, backgroundColor: C.primarySoft, alignItems: 'center', justifyContent: 'center' }}><Ionicons name="chevron-back" size={22} color={C.primary}/></TouchableOpacity>
               </View>
               <View style={{ flexDirection: ROW, marginBottom: 5 }}>{weekDays.map(day => <View key={day} style={{ flex: 1, alignItems: 'center', paddingVertical: 7 }}><T style={{ color: C.muted, fontSize: 10, fontWeight: '800' }}>{day}</T></View>)}</View>
-              <ScrollView contentContainerStyle={{ paddingBottom: 4 }} keyboardShouldPersistTaps="handled"><View style={{ flexDirection: ROW, flexWrap: 'wrap' }}>{Array.from({ length: firstWeekday }, (_, i) => <View key={'blank-'+i} style={{ width: '14.2857%', height: 46 }}/>) }{calendarDays.map(day => { const value=calendarYear+'/'+String(calendarMonthNumber).padStart(2,'0')+'/'+String(day).padStart(2,'0'); const selected=calendarField==='start' ? value===fromDate : value===toDate; return <TouchableOpacity key={day} onPress={() => chooseCalendarDay(day)} style={{ width:'14.2857%',height:46,alignItems:'center',justifyContent:'center' }}><View style={{ width:36,height:36,borderRadius:18,alignItems:'center',justifyContent:'center',backgroundColor:selected?C.primary:C.bg,borderWidth:1,borderColor:selected?C.primary:C.border }}><T style={{ color:selected?'#fff':C.text,fontSize:13,fontWeight:selected?'900':'700' }}>{toFa(day)}</T></View></TouchableOpacity>; })}</View></ScrollView>
+              <ScrollView contentContainerStyle={{ paddingBottom: 4 }} keyboardShouldPersistTaps="handled" decelerationRate="fast" nestedScrollEnabled overScrollMode="never" removeClippedSubviews={true}><View style={{ flexDirection: ROW, flexWrap: 'wrap' }}>{Array.from({ length: firstWeekday }, (_, i) => <View key={'blank-'+i} style={{ width: '14.2857%', height: 46 }}/>) }{calendarDays.map(day => { const value=calendarYear+'/'+String(calendarMonthNumber).padStart(2,'0')+'/'+String(day).padStart(2,'0'); const selected=calendarField==='start' ? value===fromDate : value===toDate; return <TouchableOpacity key={day} onPress={() => chooseCalendarDay(day)} style={{ width:'14.2857%',height:46,alignItems:'center',justifyContent:'center' }}><View style={{ width:36,height:36,borderRadius:18,alignItems:'center',justifyContent:'center',backgroundColor:selected?C.primary:C.bg,borderWidth:1,borderColor:selected?C.primary:C.border }}><T style={{ color:selected?'#fff':C.text,fontSize:13,fontWeight:selected?'900':'700' }}>{toFa(day)}</T></View></TouchableOpacity>; })}</View></ScrollView>
               <View style={{ flexDirection: ROW, justifyContent: 'space-between', alignItems: 'center', marginTop: 12 }}><TouchableOpacity onPress={() => { const t=todayJ(); const p=t.split('/').map(Number); setCalendarMonth(t.slice(0,7)); chooseCalendarDay(p[2]); }}><T style={{ color: C.primary, fontWeight: '900' }}>امروز</T></TouchableOpacity><TouchableOpacity onPress={() => setShowDateCalendar(false)}><T style={{ color: C.muted, fontWeight: '800' }}>بستن</T></TouchableOpacity></View>
             </View>
           </View>
         </Modal>
-        <ScrollView style={{ flex: 1 }} contentContainerStyle={{ padding: 10, paddingBottom: 20 }}>
+        <ScrollView style={{ flex: 1 }} contentContainerStyle={{ padding: 10, paddingBottom: 20 }} decelerationRate="fast" nestedScrollEnabled overScrollMode="never" removeClippedSubviews={true}>
           <ScrollView horizontal={false} showsHorizontalScrollIndicator={false} contentContainerStyle={{ width: listTableWidth }}>
             <View style={{ borderTopLeftRadius: 10, borderTopRightRadius: 10, overflow: 'hidden', borderTopWidth: 1, borderRightWidth: 1, borderColor: C.border }}>
               <View style={{ flexDirection: 'row-reverse' }}>{(listType ? ['تاریخ','مقدار پول',listType === 'income' ? 'نوع درآمد' : listType === 'expense' ? 'نوع مصرف' : 'نوع انتقال','توضیحات'] : ['تاریخ','مقدار پول','نوع انتقال','موضوع انتقال','توضیحات']).map((x,i) => headerCell(x,widths[i]))}</View>
@@ -609,6 +609,11 @@ function Transactions({ showBismillah = true, companyName = 'پارکینگ', da
       </View>
       <FlatList
         data={filtered}
+        initialNumToRender={10}
+        maxToRenderPerBatch={8}
+        updateCellsBatchingPeriod={40}
+        windowSize={7}
+        removeClippedSubviews={true}
         keyExtractor={(i) => i.id}
         renderItem={({ item }) => <TxItem t={item} onEdit={onEdit} onDelete={onDelete} />}
         contentContainerStyle={{ padding: 16, paddingTop: 6, paddingBottom: 30 }}
