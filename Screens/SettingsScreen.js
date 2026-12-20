@@ -750,7 +750,7 @@ function PasswordSettings({ userEmail, language = 'fa', onBack }) {
         </View>
         <T style={{ color: '#E6FFF5', fontSize: 12, textAlign: 'right', marginTop: 12 }}>مدیریت رمز عبور و ایمیل مدیر</T>
       </View>
-      <ScrollView horizontal={false} keyboardShouldPersistTaps="handled" contentContainerStyle={{ padding: 10, paddingBottom: 44 }}>
+      <ScrollView style={{ flex: 1 }} horizontal={false} keyboardShouldPersistTaps="handled" contentContainerStyle={{ padding: 10, paddingBottom: 150 }}>
         <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 8 }}>
           <Card style={{ flex: 1, minWidth: 0, padding: 10 }}>
             <View style={{ alignItems: 'center', marginBottom: 12 }}>
