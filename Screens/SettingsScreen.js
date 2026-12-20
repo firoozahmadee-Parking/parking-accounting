@@ -698,6 +698,122 @@ function Settings(props) {
 }
 
 
+
+function BackupScreen(props) {
+  const { data, setData, notify, confirm, onBack } = props;
+  const insets = useSafeAreaInsets();
+  const [restoreOpen, setRestoreOpen] = useState(false);
+  const [restoreText, setRestoreText] = useState('');
+
+  const createBackup = async () => {
+    try {
+      const payload = { app: 'EasyAccounting', version: 3, exportedAt: new Date().toISOString(), ...data };
+      await Share.share({ message: JSON.stringify(payload), title: 'پشتیبان حسابداری آسان' });
+      notify('فایل/متن پشتیبان آماده اشتراک‌گذاری است؛ آن را در حافظه یا فضای امن ذخیره کنید.');
+    } catch (e) {
+      notify('ساخت پشتیبان انجام نشد: ' + (e?.message || 'خطای نامشخص'), 'error');
+    }
+  };
+
+  const restoreBackup = () => {
+    try {
+      const parsed = JSON.parse(restoreText.trim());
+      if (!parsed || !Array.isArray(parsed.transactions)) throw new Error('ساختار پشتیبان درست نیست.');
+      const valid = parsed.transactions.every((t) => {
+        if (!t || typeof t !== 'object' || typeof t.id !== 'string' || !['income', 'expense', 'transfer', 'opening', 'exchange'].includes(t.type) || !parseJ(t.date)) return false;
+        if (t.type === 'exchange') return Number(t.giveAmount) > 0 && Number(t.getAmount) > 0;
+        return Number.isFinite(Number(t.amount)) && Number(t.amount) > 0;
+      });
+      if (!valid) throw new Error('یکی از معاملات پشتیبان نامعتبر است.');
+      const safeData = normalize(parsed);
+      confirm({
+        title: 'تأیید بازیابی پشتیبان',
+        message: 'تمام اطلاعات فعلی این دستگاه با اطلاعات فایل پشتیبان جایگزین می‌شود. پیش از ادامه مطمئن شوید نسخه‌ای از اطلاعات فعلی دارید.',
+        confirmText: 'بازیابی و جایگزینی',
+        danger: true,
+        onConfirm: () => {
+          setData(safeData);
+          setRestoreOpen(false);
+          setRestoreText('');
+          notify('اطلاعات پشتیبان با موفقیت بازیابی شد.');
+        },
+      });
+    } catch (e) {
+      notify('پشتیبان معتبر نیست. متن کامل نسخه پشتیبان را وارد کنید.', 'error');
+    }
+  };
+
+  return (
+    <View style={{ flex: 1, backgroundColor: C.bg }}>
+      <View style={[S.pageHead, { paddingTop: insets.top + 7, paddingBottom: 12 }]}>
+        <T style={{ color: '#FFFFFF', fontSize: 14, fontWeight: '900', textAlign: 'center', alignSelf: 'center', marginBottom: 7 }}>بسم الله الرحمن الرحیم</T>
+        <View style={{ flexDirection: ROW, alignItems: 'center', justifyContent: 'space-between', minHeight: 48 }}>
+          <View style={{ flex: 1 }}>
+            <T style={{ color: '#FFFFFF', fontSize: 18, fontWeight: '900' }}>پشتیبان‌گیری و داده‌ها</T>
+            <T style={{ color: '#E5EFFB', fontSize: 10.5, marginTop: 2 }}>ذخیره و بازیابی اطلاعات حسابداری</T>
+          </View>
+          <BackButton onPress={onBack} />
+        </View>
+      </View>
+
+      <View style={{ flex: 1, paddingHorizontal: 12, paddingTop: 10, paddingBottom: 92, gap: 9 }}>
+        <Card style={{ padding: 12, marginBottom: 0 }}>
+          <View style={{ flexDirection: ROW, alignItems: 'center', gap: 8, marginBottom: 6 }}>
+            <Ionicons name="phone-portrait-outline" size={21} color={C.primary} />
+            <T style={{ fontWeight: '900', fontSize: 14 }}>پشتیبان‌گیری روی گوشی</T>
+          </View>
+          <T style={{ color: C.muted, fontSize: 11, lineHeight: 17, marginBottom: 9 }}>یک نسخه از اطلاعات را به شکل متن پشتیبان آماده کنید و آن را در فایل یا محل امن ذخیره نمایید.</T>
+          <View style={{ flexDirection: ROW, gap: 8 }}>
+            <Btn label="ایجاد پشتیبان" icon="download-outline" style={{ flex: 1 }} onPress={createBackup} />
+            <Btn label="بازیابی از پشتیبان" icon="refresh-outline" color={C.sky} style={{ flex: 1 }} onPress={() => setRestoreOpen(true)} />
+          </View>
+        </Card>
+
+        <Card style={{ padding: 12, marginBottom: 0 }}>
+          <View style={{ flexDirection: ROW, alignItems: 'center', gap: 8, marginBottom: 5 }}>
+            <Ionicons name="cloud-outline" size={21} color={C.primary} />
+            <T style={{ fontWeight: '900', fontSize: 14 }}>پشتیبان‌گیری ابری</T>
+          </View>
+          {props.userEmail ? <T style={{ color: C.primary, fontSize: 10.5, fontWeight: '800', marginBottom: 5 }}>حساب واردشده: {props.userEmail}</T> : null}
+          <T style={{ color: C.muted, fontSize: 10.5, lineHeight: 16, marginBottom: 7 }}>{props.cloudBackupStatus || 'پشتیبان ابری زیر حساب کاربری شما ذخیره می‌شود.'}</T>
+          <View style={{ flexDirection: ROW, gap: 8 }}>
+            <Btn label="ذخیره در ابر" icon="cloud-upload" style={{ flex: 1 }} onPress={props.onCloudBackup} />
+            <Btn label="بازیابی از ابر" icon="cloud-download" color={C.sky} style={{ flex: 1 }} onPress={props.onCloudRestore} />
+          </View>
+        </Card>
+
+        <Card style={{ padding: 12, marginBottom: 0 }}>
+          <T style={{ fontWeight: '900', fontSize: 13, marginBottom: 4 }}>زمان‌بندی پشتیبان ابری</T>
+          <T style={{ color: C.muted, fontSize: 10.5, lineHeight: 16, marginBottom: 7 }}>پشتیبان‌گیری زمان‌بندی‌شده فقط هنگام باز بودن برنامه و اتصال اینترنت اجرا می‌شود.</T>
+          <Chips options={[
+            { v: '-1', l: 'پس از هر تغییر' },
+            { v: '1', l: '۱ دقیقه' },
+            { v: '60', l: '۱ ساعت' },
+            { v: '1440', l: '۱ روز' },
+            { v: '10080', l: '۱ هفته' },
+            { v: '43200', l: '۱ ماه' },
+            { v: '0', l: 'فقط دستی' },
+          ]} value={String(props.cloudBackupInterval ?? -1)} onChange={(v) => props.onCloudBackupIntervalChange && props.onCloudBackupIntervalChange(Number(v))} />
+        </Card>
+      </View>
+
+      <Modal visible={restoreOpen} animationType="slide" onRequestClose={() => setRestoreOpen(false)}>
+        <View style={{ flex: 1, backgroundColor: C.bg, padding: 16, paddingTop: insets.top + 16 }}>
+          <T style={[S.bismillah, { color: C.primary }]}>بسم الله الرحمن الرحیم</T>
+          <T style={{ fontSize: 18, fontWeight: '900', marginBottom: 7 }}>بازیابی پشتیبان از گوشی</T>
+          <T style={{ color: C.muted, fontSize: 12, marginBottom: 12, lineHeight: 20 }}>متن کامل فایل پشتیبان را در کادر زیر وارد یا جای‌گذاری کنید. اطلاعات فعلی پس از تأیید جایگزین می‌شود.</T>
+          <Input value={restoreText} onChangeText={setRestoreText} multiline placeholder="متن کامل نسخه پشتیبان را اینجا وارد کنید" style={{ minHeight: 220, textAlign: 'left', writingDirection: 'ltr' }} />
+          <View style={{ flexDirection: ROW, gap: 9, marginTop: 14 }}>
+            <Btn label="بررسی و بازیابی" icon="checkmark" style={{ flex: 1 }} onPress={restoreBackup} />
+            <Btn label="انصراف" outline color={C.muted} style={{ flex: 1 }} onPress={() => setRestoreOpen(false)} />
+          </View>
+        </View>
+      </Modal>
+    </View>
+  );
+}
+
+
 function PasswordSettings({ userEmail, language = 'fa', onBack }) {
   const [currentPassword, setCurrentPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
