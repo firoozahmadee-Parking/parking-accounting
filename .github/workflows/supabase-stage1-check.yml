@@ -91,6 +91,35 @@ jobs:
           html = stage_html.read_text(encoding="utf-8")
           html = html.replace('src="/parking-accounting/stage1/_expo/', 'src="./_expo/')
           html = html.replace('href="/parking-accounting/stage1/', 'href="./')
+          diagnostic = """<style>
+          #root:empty:before { content: 'حسابداری آسان در حال بارگذاری است...'; display: flex; min-height: 100vh; align-items: center; justify-content: center; padding: 24px; box-sizing: border-box; color: #1e3a8a; background: #f3f7fe; font: 16px sans-serif; direction: rtl; }
+          </style><script>
+          (function () {
+            function showError(message) {
+              var panel = document.getElementById('preview-runtime-error');
+              if (!panel) {
+                panel = document.createElement('pre');
+                panel.id = 'preview-runtime-error';
+                panel.style.cssText = 'position:fixed;inset:12px;z-index:2147483647;overflow:auto;white-space:pre-wrap;direction:ltr;text-align:left;background:#fff7ed;color:#9a3412;border:2px solid #ea580c;border-radius:12px;padding:16px;font:14px/1.5 monospace';
+                document.body.appendChild(panel);
+              }
+              panel.textContent = 'حسابداری آسان - خطای پیش‌نمایش\\n\\n' + String(message);
+            }
+            window.addEventListener('error', function (e) {
+              showError(e.message || (e.target && (e.target.src || e.target.href)) || 'Unknown script/resource loading error');
+            }, true);
+            window.addEventListener('unhandledrejection', function (e) {
+              showError(e.reason && (e.reason.stack || e.reason.message) || e.reason || 'Unhandled promise rejection');
+            });
+            window.setTimeout(function () {
+              var root = document.getElementById('root');
+              if (root && !root.childNodes.length && !document.getElementById('preview-runtime-error')) {
+                showError('برنامه پس از ۱۲ ثانیه اجرا نشد. فایل جاوااسکریپت یا راه‌اندازی برنامه را بررسی کنید.');
+              }
+            }, 12000);
+          })();
+          </script>"""
+          html = html.replace('</head>', diagnostic + '\\n</head>')
           stage_html.write_text(html, encoding="utf-8")
 
           output = Path("dist")
