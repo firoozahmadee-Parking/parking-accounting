@@ -25,8 +25,8 @@ function Main() {
   const [cloudBackupInterval, setCloudBackupInterval] = useState(-1);
   const latestDataRef = useRef(null);
   const backupBusyRef = useRef(false);
-  latestDataRef.current = data;
   const [data, setData] = useState(null);
+  latestDataRef.current = data;
   const [language, setLanguage] = useState('fa');
   const [theme, setTheme] = useState('blue');
   const [isDark, setIsDark] = useState(false);
