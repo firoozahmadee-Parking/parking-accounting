@@ -1,0 +1,46 @@
+name: Check Supabase Stage 1 Web Build
+
+on:
+  push:
+    branches:
+      - supabase-auth-integration-stage1
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-web:
+    name: Validate Expo web build (no production deployment)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout stage branch
+        uses: actions/checkout@v4
+        with:
+          ref: supabase-auth-integration-stage1
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Install Expo web dependencies
+        run: npm install --legacy-peer-deps react-dom@19.2.3 react-native-web @expo/metro-runtime
+
+      - name: Check Expo configuration
+        run: npx expo config --json
+
+      - name: Export web application
+        run: npx expo export --platform web
+
+      - name: Upload stage preview build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: easy-accounting-supabase-stage1-web
+          path: dist
+          if-no-files-found: error
+          retention-days: 7
