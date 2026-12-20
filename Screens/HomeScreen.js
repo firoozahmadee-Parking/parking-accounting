@@ -43,6 +43,7 @@ function Home({ data, balances, sorted, onAdd, onEdit, onDelete, setTab, onMenuS
     { title: 'گزارشات', sub: 'گزارش‌گیری و بررسی عملکرد حساب‌ها', icon: 'bar-chart-outline', color: '#0F8B8D', soft: '#E7F7F6', action: 'rep' },
     { title: 'قرض و طلب', sub: 'ثبت قرض دادن، قرض گرفتن و بازپرداخت‌ها', icon: 'hand-left-outline', color: '#0875D1', soft: '#EAF3FC', action: 'loans' },
     { title: 'حساب شخصی ' + (profile.name || 'مدیر'), sub: 'ثبت جداگانه درآمد و مصارف شخصی مدیر', icon: 'person-circle-outline', color: '#0F8B8D', soft: '#E7F7F6', action: 'manager' },
+    { title: 'تغییر رمز ورود', sub: 'تغییر امن رمز حساب کاربری مدیر', icon: 'key-outline', color: '#0875D1', soft: '#EAF3FC', action: 'changePassword' },
     { title: 'رمز حذف اطلاعات', sub: 'تنظیم رمز جداگانه برای جلوگیری از حذف اطلاعات', icon: 'lock-closed-outline', color: '#B7791F', soft: '#FFF5E5', action: 'password' },
     { title: 'تنظیمات', sub: 'تنظیم ظاهر و نمایه استفاده‌کننده', icon: 'settings-outline', color: '#536579', soft: '#EEF2F6', action: 'set' },
     { title: 'خروج از حساب کاربری', sub: 'خروج امن از حساب کاربری', icon: 'log-out-outline', color: '#C24141', soft: '#FCEEEF', action: 'logout' },
@@ -145,7 +146,7 @@ function Home({ data, balances, sorted, onAdd, onEdit, onDelete, setTab, onMenuS
             <ScrollView style={{ flexShrink: 1 }} contentContainerStyle={{ paddingBottom: 4 }} showsVerticalScrollIndicator={true} keyboardShouldPersistTaps="handled" nestedScrollEnabled decelerationRate="fast" nestedScrollEnabled overScrollMode="never" removeClippedSubviews={true}>
               {menuItems.map((item, index) => (
                 <TouchableOpacity key={item.action} activeOpacity={0.7} onPress={() => go(item.action)} style={{ flexDirection: ROW, alignItems: 'center', paddingVertical: 9, paddingHorizontal: 7, borderTopWidth: index === 0 ? 0 : 1, borderColor: palette.border, gap: 12, minHeight: item.action === 'transfer' ? 70 : 57 }}>
-                  <View style={{ width: 34, height: 34, borderRadius: 10, backgroundColor: isDark ? ({ income: '#123B32', expense: '#3B2028', transfer: '#2A2142', tx: '#123047', rep: '#123B3B', password: '#3A2D18', set: '#263244', logout: '#3B2028' }[item.action] || '#263244') : item.soft, alignItems: 'center', justifyContent: 'center' }}>
+                  <View style={{ width: 34, height: 34, borderRadius: 10, backgroundColor: isDark ? ({ income: '#123B32', expense: '#3B2028', transfer: '#2A2142', tx: '#123047', rep: '#123B3B', password: '#3A2D18', changePassword: '#123047', set: '#263244', logout: '#3B2028' }[item.action] || '#263244') : item.soft, alignItems: 'center', justifyContent: 'center' }}>
                     <Ionicons name={item.icon} size={20} color={item.color} />
                   </View>
                   <View style={{ flex: 1 }}>
