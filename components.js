@@ -15,7 +15,7 @@ const T = ({ style, children, ...p }) => {
     </Text>
   );
 };
-const Card = ({ style, children }) => <View style={[S.card, style]}>{children}</View>;
+const Card = ({ style, children, ...viewProps }) => <View {...viewProps} style={[S.card, style]}>{children}</View>;
 
 function Btn({ label, onPress, icon, color = C.primary, outline, small, disabled, style }) {
   return (
