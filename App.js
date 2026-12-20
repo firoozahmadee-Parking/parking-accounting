@@ -1,4 +1,5 @@
-import React, { useState, useEffect, useMemo, useRef } from 'react';
+import React, { useState, useEffect, useMemo, useRef, useContext } from 'react';
+import { AuthContext } from './auth/AuthGate';
 import { View, StatusBar, ActivityIndicator, TouchableOpacity, StyleSheet } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Ionicons } from '@expo/vector-icons';
@@ -62,7 +63,7 @@ function Main() {
     setTab(next);
   };
   const handleMenuSelect = (next) => {
-    if (next === 'logout') { notify('ورود و خروج کاربری هنوز در برنامه پیاده‌سازی نشده است.'); return; }
+    if (next === 'logout') { signOut(); return; }
     navigationStack.current.push({ tab: 'home', reopenMenu: true });
     if (next === 'set' || next === 'password') { setSettingsFromMenu(true); setTab('set'); return; }
     if (['income','expense','transfer'].includes(next)) { setTransactionFilter(next); setTransactionListType(next); setTab('tx'); return; }
@@ -271,7 +272,7 @@ export default function App() {
   return (
     <SafeAreaProvider>
       <WebRuntimeErrorBoundary>
-        <Main />
+        <AuthGate><Main /></AuthGate>
       </WebRuntimeErrorBoundary>
     </SafeAreaProvider>
   );
