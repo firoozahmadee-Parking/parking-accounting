@@ -19,7 +19,7 @@ jobs:
   build-and-deploy:
     name: Build main site and isolated stage preview
     environment:
-      name: github-pages
+      name: stage-preview
       url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
     steps:
