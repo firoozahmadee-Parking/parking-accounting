@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useMemo, useRef, useContext } from 'react';
-import { AuthContext } from './auth/AuthGate';
+import { AuthGate, AuthContext } from './auth/AuthGate';
 import { supabase } from './auth/supabaseClient';
 import { View, StatusBar, ActivityIndicator, TouchableOpacity, StyleSheet } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
