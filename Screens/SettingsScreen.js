@@ -919,4 +919,4 @@ function PasswordSettings({ userEmail, language = 'fa', onBack }) {
     </View>
   );
 }
-export { Settings, PasswordSettings };
+export { Settings, BackupScreen, PasswordSettings };
