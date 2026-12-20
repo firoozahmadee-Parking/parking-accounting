@@ -141,7 +141,8 @@ function Main() {
       notify('پشتیبان ابری ذخیره نشد. اتصال اینترنت را بررسی کنید.', 'error');
       return;
     }
-    setCloudBackupStatus('آخرین پشتیبان ابری با موفقیت ذخیره شد.');
+    setCloudSyncMode('active');
+    setCloudBackupStatus('آخرین پشتیبان ابری با موفقیت ذخیره شد؛ همگام‌سازی خودکار فعال است.');
     notify('نسخه پشتیبان در حساب ابری شما ذخیره شد.');
   };
 
@@ -173,7 +174,8 @@ function Main() {
       danger: true,
       onConfirm: () => {
         setData(normalize(backupRecord.payload));
-        setCloudBackupStatus('پشتیبان ابری بازیابی شد.');
+        setCloudSyncMode('active');
+        setCloudBackupStatus('پشتیبان ابری بازیابی شد؛ همگام‌سازی خودکار فعال است.');
         notify('اطلاعات پشتیبان ابری بازیابی شد.');
       },
     });
@@ -187,6 +189,69 @@ function Main() {
       notify('ذخیره اطلاعات در حافظه گوشی ناموفق بود. لطفاً فوراً پشتیبان بگیرید.', 'error');
     });
   }, [data]);
+
+  // On first sign-in, never overwrite an existing cloud backup automatically.
+  // If there is no cloud backup yet, create the first one and enable automatic sync.
+  useEffect(() => {
+    const userId = session?.user?.id;
+    if (!data || !userId || cloudSyncUser.current === userId) return;
+    cloudSyncUser.current = userId;
+    let cancelled = false;
+    setCloudSyncMode('checking');
+    setCloudBackupStatus('در حال بررسی پشتیبان حساب...');
+    (async () => {
+      const { data: existing, error } = await supabase
+        .from('user_backups')
+        .select('updated_at')
+        .eq('user_id', userId)
+        .maybeSingle();
+      if (cancelled) return;
+      if (error) {
+        setCloudSyncMode('paused');
+        setCloudBackupStatus('بررسی پشتیبان ابری ناموفق بود؛ اطلاعات فقط روی دستگاه ذخیره می‌شود.');
+        return;
+      }
+      if (existing) {
+        setCloudSyncMode('conflict');
+        const stamp = existing.updated_at ? new Date(existing.updated_at).toLocaleString() : '';
+        setCloudBackupStatus('برای این حساب پشتیبان ابری موجود است' + (stamp ? '؛ آخرین ذخیره: ' + stamp : '') + '. برای جلوگیری از حذف اطلاعات، بازیابی یا ذخیره ابری را خودتان انتخاب کنید.');
+        return;
+      }
+      const { error: firstSaveError } = await supabase
+        .from('user_backups')
+        .upsert({ user_id: userId, payload: data, updated_at: new Date().toISOString() }, { onConflict: 'user_id' });
+      if (cancelled) return;
+      if (firstSaveError) {
+        setCloudSyncMode('paused');
+        setCloudBackupStatus('ساخت نخستین پشتیبان ابری انجام نشد؛ از دکمه ذخیره ابری استفاده کنید.');
+      } else {
+        setCloudSyncMode('active');
+        setCloudBackupStatus('پشتیبان ابری فعال شد؛ تغییرات بعدی به‌صورت خودکار همگام می‌شود.');
+      }
+    })();
+    return () => { cancelled = true; };
+  }, [!!data, session?.user?.id]);
+
+  // Once the first backup is established (or the user explicitly chooses restore/save),
+  // keep the cloud copy current without sending a request for every keystroke.
+  useEffect(() => {
+    if (!data || !session?.user?.id || cloudSyncMode !== 'active') return undefined;
+    const timer = setTimeout(async () => {
+      const { error } = await supabase
+        .from('user_backups')
+        .upsert({
+          user_id: session.user.id,
+          payload: data,
+          updated_at: new Date().toISOString(),
+        }, { onConflict: 'user_id' });
+      if (error) {
+        setCloudBackupStatus('همگام‌سازی ابری انجام نشد؛ اطلاعات محلی محفوظ است. اتصال را بررسی کنید.');
+      } else {
+        setCloudBackupStatus('پشتیبان ابری به‌روز است.');
+      }
+    }, 1400);
+    return () => clearTimeout(timer);
+  }, [data, session?.user?.id, cloudSyncMode]);
 
   useEffect(() => () => {
     if (toastTimer.current) clearTimeout(toastTimer.current);
