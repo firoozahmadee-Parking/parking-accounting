@@ -562,10 +562,16 @@ function Settings(props) {
 
         <Card style={{ padding: 14, marginBottom: 12 }}>
           <T style={{ fontWeight: '800', marginBottom: 4 }}>{language === 'en' ? "Backup and Data" : "پشتیبان‌گیری و داده‌ها"}</T>
-          <T style={{ color: C.muted, fontSize: 12, marginBottom: 12, lineHeight: 20 }}>{language === 'en' ? "Your data is stored on this device. Automatic weekly backups and email delivery are not available in this version. Use this button to create a backup." : "اطلاعات روی همین دستگاه ذخیره می‌شود. پشتیبان‌گیری خودکار هفتگی یا ارسال خودکار به رایانامه در این نسخه فعال نیست؛ از این دکمه برای ساخت نسخه پشتیبان استفاده کنید."}</T>
+          <T style={{ color: C.muted, fontSize: 12, marginBottom: 8, lineHeight: 20 }}>{language === 'en' ? "Your account is connected to Supabase. Cloud backup is stored securely under your signed-in account; device backup remains available too." : "حساب شما به فضای ابری متصل است. پشتیبان ابری زیر همین حساب کاربری ذخیره می‌شود؛ پشتیبان‌گیری روی دستگاه نیز همچنان فعال است."}</T>
+          {props.userEmail ? <T style={{ color: C.primary, fontSize: 12, fontWeight: '800', marginBottom: 8 }}>{language === 'en' ? 'Signed in: ' : 'حساب واردشده: '}{props.userEmail}</T> : null}
+          {props.cloudBackupStatus ? <T style={{ color: C.muted, fontSize: 11.5, marginBottom: 10 }}>{props.cloudBackupStatus}</T> : null}
           <View style={{ flexDirection: ROW, gap: 10 }}>
             <Btn label={language === 'en' ? "Back Up" : "پشتیبان‌گیری"} icon="cloud-upload-outline" outline style={{ flex: 1 }} onPress={backup} />
             <Btn label={language === 'en' ? "Restore" : "بازیابی"} icon="cloud-download-outline" outline style={{ flex: 1 }} onPress={() => setRestoreOpen(true)} />
+          </View>
+          <View style={{ flexDirection: ROW, gap: 10, marginTop: 9 }}>
+            <Btn label={language === 'en' ? "Save to Cloud" : "ذخیره پشتیبان ابری"} icon="cloud-upload" style={{ flex: 1 }} onPress={props.onCloudBackup} />
+            <Btn label={language === 'en' ? "Restore from Cloud" : "بازیابی از ابر"} icon="cloud-download" color={C.sky} style={{ flex: 1 }} onPress={props.onCloudRestore} />
           </View>
           <View style={{ marginTop: 12, padding: 12, borderRadius: 12, backgroundColor: C.primarySoft }}>
             <T style={{ fontWeight: '800', marginBottom: 5 }}>{language === 'en' ? "Separate Data Deletion Password" : "رمز جداگانه حذف اطلاعات"}</T>
