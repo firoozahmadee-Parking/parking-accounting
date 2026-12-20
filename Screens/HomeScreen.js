@@ -44,7 +44,7 @@ function Home({ data, balances, sorted, onAdd, onEdit, onDelete, setTab, onMenuS
     { title: 'قرض و طلب', sub: 'ثبت قرض دادن، قرض گرفتن و بازپرداخت‌ها', icon: 'hand-left-outline', color: '#0875D1', soft: '#EAF3FC', action: 'loans' },
     { title: 'حساب شخصی ' + (profile.name || 'مدیر'), sub: 'ثبت جداگانه درآمد و مصارف شخصی مدیر', icon: 'person-circle-outline', color: '#0F8B8D', soft: '#E7F7F6', action: 'manager' },
     { title: 'امنیت حساب کاربری', sub: 'تغییر رمز عبور و ایمیل مدیر', icon: 'shield-checkmark-outline', color: '#0875D1', soft: '#EAF3FC', action: 'changePassword' },
-    { title: 'اطلاعات و راهنمای مدیر', sub: 'کتابچه آموزشی مدیریت و کاربران', icon: 'book-outline', color: '#0F8B8D', soft: '#E7F7F6', action: 'guide' },
+    { title: 'اطلاعات و راهنمای استفاده', sub: 'آموزش مفصل همه بخش‌ها و نحوه استفاده کاربران', icon: 'book-outline', color: '#0F8B8D', soft: '#E7F7F6', action: 'guide' },
     { title: 'تنظیمات', sub: 'تنظیم ظاهر و نمایه استفاده‌کننده', icon: 'settings-outline', color: '#536579', soft: '#EEF2F6', action: 'set' },
     { title: 'خروج از حساب کاربری', sub: 'خروج امن از حساب کاربری', icon: 'log-out-outline', color: '#C24141', soft: '#FCEEEF', action: 'logout' },
   ];
