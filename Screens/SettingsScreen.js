@@ -684,4 +684,74 @@ function Settings(props) {
 }
 
 
-export { Settings };
+function PasswordSettings({ userEmail, language = 'fa', onBack }) {
+  const [currentPassword, setCurrentPassword] = useState('');
+  const [newPassword, setNewPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState('');
+  const [isError, setIsError] = useState(false);
+  const insets = useSafeAreaInsets();
+  const changePassword = async () => {
+    setMessage('');
+    if (!userEmail || !currentPassword) { setMessage('ایمیل حساب و رمز فعلی لازم است.'); setIsError(true); return; }
+    if (newPassword.length < 8) { setMessage('رمز جدید باید حداقل ۸ نویسه داشته باشد.'); setIsError(true); return; }
+    if (newPassword !== confirmPassword) { setMessage('تکرار رمز جدید یکسان نیست.'); setIsError(true); return; }
+    if (newPassword === currentPassword) { setMessage('رمز جدید باید با رمز فعلی متفاوت باشد.'); setIsError(true); return; }
+    setBusy(true);
+    try {
+      const { error: verifyError } = await supabase.auth.signInWithPassword({ email: userEmail, password: currentPassword });
+      if (verifyError) { setMessage('رمز فعلی حساب نادرست است.'); setIsError(true); return; }
+      const { error } = await supabase.auth.updateUser({ password: newPassword });
+      if (error) { setMessage('تغییر رمز انجام نشد: ' + error.message); setIsError(true); return; }
+      setCurrentPassword(''); setNewPassword(''); setConfirmPassword('');
+      setMessage('رمز ورود حساب با موفقیت تغییر کرد.'); setIsError(false);
+    } catch (e) { setMessage('ارتباط با سرور برقرار نشد؛ دوباره تلاش کنید.'); setIsError(true); }
+    finally { setBusy(false); }
+  };
+  return (
+    <View style={{ flex: 1, backgroundColor: C.bg }}>
+      <View style={{ backgroundColor: C.primary, paddingTop: Math.max(insets.top, 12) + 12, paddingBottom: 16, paddingHorizontal: 16, borderBottomLeftRadius: 24, borderBottomRightRadius: 24 }}>
+        <View style={{ flexDirection: ROW, alignItems: 'center', justifyContent: 'space-between' }}>
+          <TouchableOpacity onPress={onBack} style={{ flexDirection: ROW, alignItems: 'center', gap: 7, padding: 9, borderRadius: 12, backgroundColor: 'rgba(255,255,255,0.15)' }}>
+            <Ionicons name="arrow-forward-circle-outline" size={20} color="#fff" />
+            <T style={{ color: '#fff', fontWeight: '800' }}>بازگشت</T>
+          </TouchableOpacity>
+          <T style={{ color: '#fff', fontSize: 19, fontWeight: '900' }}>تغییر رمز ورود</T>
+        </View>
+        <T style={{ color: '#E6FFF5', fontSize: 12, textAlign: 'right', marginTop: 12 }}>امنیت حساب کاربری مدیر</T>
+      </View>
+      <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ padding: 16, paddingBottom: 48 }}>
+        <Card style={{ padding: 16, marginBottom: 14 }}>
+          <View style={{ alignItems: 'center', marginBottom: 15 }}>
+            <View style={{ width: 62, height: 62, borderRadius: 20, backgroundColor: C.primarySoft, alignItems: 'center', justifyContent: 'center', marginBottom: 9 }}>
+              <Ionicons name="shield-checkmark-outline" size={34} color={C.primary} />
+            </View>
+            <T style={{ fontSize: 17, fontWeight: '900' }}>تغییر امن رمز حساب</T>
+            <T style={{ color: C.muted, fontSize: 11.5, textAlign: 'center', marginTop: 5, lineHeight: 19 }}>رمز فعلی را تأیید کنید و سپس رمز جدید را دو بار وارد نمایید.</T>
+          </View>
+          <View style={{ borderWidth: 1, borderColor: C.border, borderRadius: 13, padding: 12, marginBottom: 12, backgroundColor: C.bg }}>
+            <T style={{ color: C.muted, fontSize: 10.5, marginBottom: 4 }}>حساب کاربری</T>
+            <T style={{ fontWeight: '800', textAlign: 'left' }}>{userEmail || 'ایمیل ثبت نشده'}</T>
+          </View>
+          <T style={{ fontWeight: '800', marginBottom: 6 }}>۱. رمز فعلی</T>
+          <Input value={currentPassword} onChangeText={setCurrentPassword} secureTextEntry placeholder="رمز فعلی حساب" autoCapitalize="none" />
+          <View style={{ height: 1, backgroundColor: C.border, marginVertical: 15 }} />
+          <T style={{ fontWeight: '800', marginBottom: 6 }}>۲. رمز جدید</T>
+          <Input value={newPassword} onChangeText={setNewPassword} secureTextEntry placeholder="رمز جدید (حداقل ۸ نویسه)" autoCapitalize="none" />
+          <T style={{ fontWeight: '800', marginTop: 12, marginBottom: 6 }}>۳. تکرار رمز جدید</T>
+          <Input value={confirmPassword} onChangeText={setConfirmPassword} secureTextEntry placeholder="رمز جدید را دوباره وارد کنید" autoCapitalize="none" />
+          <T style={{ color: C.muted, fontSize: 11, marginTop: 9 }}>از رمز طولانی و غیرقابل حدس استفاده کنید و آن را با کسی شریک نسازید.</T>
+          {message ? <View style={{ padding: 11, borderRadius: 10, marginTop: 12, backgroundColor: isError ? '#FDECEC' : '#E6F6ED' }}><T style={{ color: isError ? C.red : C.green, fontWeight: '700', lineHeight: 20 }}>{message}</T></View> : null}
+          <Btn label={busy ? 'در حال بررسی و تغییر رمز...' : 'تأیید و ذخیره رمز جدید'} icon="lock-closed-outline" disabled={busy} style={{ marginTop: 16, minHeight: 48 }} onPress={changePassword} />
+        </Card>
+        <Card style={{ padding: 13 }}>
+          <T style={{ fontWeight: '800', marginBottom: 5 }}>نکته امنیتی</T>
+          <T style={{ color: C.muted, fontSize: 11.5, lineHeight: 19 }}>این رمز فقط رمز ورود حساب را تغییر می‌دهد؛ رمز محافظت از حذف اطلاعات جداگانه است.</T>
+        </Card>
+      </ScrollView>
+    </View>
+  );
+}
+
+export { Settings, PasswordSettings };
