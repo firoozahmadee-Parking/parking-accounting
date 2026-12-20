@@ -1,8 +1,7 @@
 import React, { createContext, useEffect, useMemo, useState } from 'react';
 import { View, Text, ActivityIndicator } from 'react-native';
-import AsyncStorage from '@react-native-async-storage/async-storage';
 import { supabase } from './supabaseClient';
-import { LoginScreen } from './LoginScreen';
+import { LoginScreen, PasswordRecoveryScreen } from './LoginScreen';
 
 export const AuthContext = createContext({ session: null, profile: null, signOut: async () => {} });
 
@@ -20,6 +19,7 @@ export function AuthGate({ children }) {
   const [profile, setProfile] = useState(null);
   const [checking, setChecking] = useState(true);
   const [authError, setAuthError] = useState('');
+  const [recoveryMode, setRecoveryMode] = useState(false);
 
   const validateSession = async (nextSession) => {
     if (!nextSession) {
@@ -58,7 +58,8 @@ export function AuthGate({ children }) {
 
   useEffect(() => {
     let mounted = true;
-    const { data: listener } = supabase.auth.onAuthStateChange((_event, nextSession) => {
+    const { data: listener } = supabase.auth.onAuthStateChange((event, nextSession) => {
+      if (event === 'PASSWORD_RECOVERY') setRecoveryMode(true);
       if (mounted) {
         // Defer Supabase queries until the auth callback has returned.
         Promise.resolve().then(() => mounted && validateSession(nextSession));
@@ -94,6 +95,7 @@ export function AuthGate({ children }) {
 
   const value = useMemo(() => ({ session, profile, signOut }), [session, profile]);
   if (checking) return <LoadingScreen />;
+  if (recoveryMode) return <PasswordRecoveryScreen onDone={() => setRecoveryMode(false)} />;
   if (!session) {
     return (
       <AuthContext.Provider value={value}>
