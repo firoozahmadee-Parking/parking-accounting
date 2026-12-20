@@ -5,6 +5,7 @@ import { supabase } from './supabaseClient';
 export function LoginScreen({ initialError = '' }) {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(initialError);
   const [notice, setNotice] = useState('');
@@ -51,7 +52,12 @@ export function LoginScreen({ initialError = '' }) {
           <TextInput value={email} onChangeText={setEmail} placeholder="example@email.com" keyboardType="email-address" autoCapitalize="none" autoCorrect={false} textContentType="emailAddress" style={{ borderWidth: 1, borderColor: '#CBD5E1', backgroundColor: '#F8FAFC', borderRadius: 11, paddingHorizontal: 13, paddingVertical: 12, color: '#0F172A', textAlign: 'left', writingDirection: 'ltr', marginBottom: 15 }} />
           {!resetMode ? <>
             <Text style={{ color: '#334155', fontSize: 13, fontWeight: '700', marginBottom: 7, textAlign: 'right' }}>رمز عبور</Text>
-            <TextInput value={password} onChangeText={setPassword} placeholder="رمز عبور" secureTextEntry autoCapitalize="none" textContentType="password" onSubmitEditing={submit} style={{ borderWidth: 1, borderColor: '#CBD5E1', backgroundColor: '#F8FAFC', borderRadius: 11, paddingHorizontal: 13, paddingVertical: 12, color: '#0F172A', textAlign: 'right', marginBottom: 14 }} />
+            <View style={{ flexDirection: 'row-reverse', alignItems: 'center', borderWidth: 1, borderColor: '#CBD5E1', backgroundColor: '#F8FAFC', borderRadius: 11, marginBottom: 14, paddingHorizontal: 11 }}>
+              <TextInput value={password} onChangeText={setPassword} placeholder="رمز عبور" secureTextEntry={!showPassword} autoCapitalize="none" textContentType="password" onSubmitEditing={submit} style={{ flex: 1, paddingVertical: 12, color: '#0F172A', textAlign: 'right' }} />
+              <TouchableOpacity onPress={() => setShowPassword(value => !value)} accessibilityRole="button" accessibilityLabel={showPassword ? 'پنهان کردن رمز عبور' : 'نمایش رمز عبور'} style={{ paddingVertical: 9, paddingHorizontal: 5 }}>
+                <Text style={{ color: '#1D4ED8', fontSize: 12, fontWeight: '800' }}>{showPassword ? 'پنهان' : 'نمایش'}</Text>
+              </TouchableOpacity>
+            </View>
           </> : null}
           {error ? <Text style={{ color: '#B91C1C', backgroundColor: '#FEF2F2', padding: 10, borderRadius: 9, textAlign: 'right', lineHeight: 21, marginBottom: 12 }}>{error}</Text> : null}
           {notice ? <Text style={{ color: '#047857', backgroundColor: '#ECFDF5', padding: 10, borderRadius: 9, textAlign: 'right', lineHeight: 21, marginBottom: 12 }}>{notice}</Text> : null}
