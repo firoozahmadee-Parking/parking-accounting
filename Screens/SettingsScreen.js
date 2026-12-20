@@ -127,7 +127,19 @@ function Settings(props) {
   const [exitPrompt, setExitPrompt] = useState(false);
   const settingsScrollRef = useRef(null);
   const backupSectionY = useRef(0);
-  useEffect(() => { if (props.openBackupSection) { const timer = setTimeout(() => { settingsScrollRef.current?.scrollTo({ y: Math.max(0, backupSectionY.current - 8), animated: true }); if (props.onBackupSectionOpened) props.onBackupSectionOpened(); }, 350); return () => clearTimeout(timer); } }, [props.openBackupSection]);
+  const backupScrollPending = useRef(false);
+  const scrollToBackupSection = () => {
+    if (!backupScrollPending.current || !settingsScrollRef.current || backupSectionY.current <= 0) return;
+    settingsScrollRef.current.scrollTo({ y: Math.max(0, backupSectionY.current - 8), animated: true });
+    backupScrollPending.current = false;
+    if (props.onBackupSectionOpened) props.onBackupSectionOpened();
+  };
+  useEffect(() => {
+    if (!props.openBackupSection) return;
+    backupScrollPending.current = true;
+    const timer = setTimeout(scrollToBackupSection, 700);
+    return () => clearTimeout(timer);
+  }, [props.openBackupSection]);
   const initialSnapshot = useRef(JSON.stringify({
     data: props.data, companyName: props.companyName || 'پارکینگ', showBismillah: props.showBismillah !== false, appTitle: props.appTitle || 'حسابداری پارکینگ',
     homeSubtitle: props.homeSubtitle || 'سامانه مدیریت حساب‌ها', language: props.language || 'fa',
@@ -424,7 +436,7 @@ function Settings(props) {
           </TouchableOpacity>
         </View>
       </View>
-      <ScrollView ref={settingsScrollRef} contentContainerStyle={{ padding: 16, paddingBottom: 125 }} keyboardShouldPersistTaps="handled">
+      <ScrollView ref={settingsScrollRef} onContentSizeChange={scrollToBackupSection} contentContainerStyle={{ padding: 16, paddingBottom: 125 }} keyboardShouldPersistTaps="handled">
         <Card style={{ padding: 14, marginBottom: 12 }}>
           <T style={{ fontWeight: '900', fontSize: 15, marginBottom: 10 }}>{language === 'en' ? "App Language" : "زبان برنامه"}</T>
           <T style={{ color: C.muted, fontSize: 11.5, marginBottom: 10 }}>{language === 'en' ? "Choose your preferred language. The language change applies throughout the app." : "زبان دلخواه را انتخاب کنید. تغییر زبان در تمام بخش‌های برنامه اعمال می‌شود."}</T>
@@ -585,7 +597,7 @@ function Settings(props) {
         <ListEditor language={language} title={language === 'en' ? "Income Categories" : "دسته‌بندی درآمدها"} items={data.incomeCats} onAdd={addCat('incomeCats')} onRemove={removeCat('incomeCats')} placeholder={language === 'en' ? "New Income Category" : "دسته جدید درآمد"} />
         <ListEditor language={language} title={language === 'en' ? "Expense Categories" : "دسته‌بندی مصارف"} items={data.expenseCats} onAdd={addCat('expenseCats')} onRemove={removeCat('expenseCats')} placeholder={language === 'en' ? "New Expense Category" : "دسته جدید مصرف"} />
 
-        <Card onLayout={(event) => { backupSectionY.current = event.nativeEvent.layout.y; }} style={{ padding: 14, marginBottom: 12 }}>
+        <Card onLayout={(event) => { backupSectionY.current = event.nativeEvent.layout.y; scrollToBackupSection(); }} style={{ padding: 14, marginBottom: 12 }}>
           <T style={{ fontWeight: '800', marginBottom: 4 }}>{language === 'en' ? "Backup and Data" : "پشتیبان‌گیری و داده‌ها"}</T>
           <T style={{ color: C.muted, fontSize: 12, marginBottom: 8, lineHeight: 20 }}>{language === 'en' ? "Your account is connected to Supabase. Cloud backup is stored securely under your signed-in account; device backup remains available too." : "حساب شما به فضای ابری متصل است. پشتیبان ابری زیر همین حساب کاربری ذخیره می‌شود؛ پشتیبان‌گیری روی دستگاه نیز همچنان فعال است."}</T>
           {props.userEmail ? <T style={{ color: C.primary, fontSize: 12, fontWeight: '800', marginBottom: 8 }}>{language === 'en' ? 'Signed in: ' : 'حساب واردشده: '}{props.userEmail}</T> : null}
