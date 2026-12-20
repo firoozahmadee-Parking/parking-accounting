@@ -602,12 +602,11 @@ function Settings(props) {
           <T style={{ color: C.muted, fontSize: 11.5, lineHeight: 18, marginBottom: 8 }}>{language === 'en' ? "Choose when cloud backups run. Scheduled backups work while the app is open and connected." : "زمان پشتیبان‌گیری ابری را انتخاب کنید. زمان‌بندی دوره‌ای هنگام باز بودن برنامه و وصل بودن اینترنت کار می‌کند."}</T>
           <Chips options={[
             { v: '-1', l: language === 'en' ? 'After each change' : 'پس از هر تغییر' },
-            { v: '1', l: language === 'en' ? '1 min' : '۱ دقیقه' },
-            { v: '5', l: language === 'en' ? '5 min' : '۵ دقیقه' },
-            { v: '15', l: language === 'en' ? '15 min' : '۱۵ دقیقه' },
-            { v: '30', l: language === 'en' ? '30 min' : '۳۰ دقیقه' },
+            { v: '1', l: language === 'en' ? '1 minute' : '۱ دقیقه' },
             { v: '60', l: language === 'en' ? '1 hour' : '۱ ساعت' },
-            { v: '1440', l: language === 'en' ? '24 hours' : '۲۴ ساعت' },
+            { v: '1440', l: language === 'en' ? '1 day' : '۱ روز' },
+            { v: '10080', l: language === 'en' ? '1 week' : '۱ هفته' },
+            { v: '43200', l: language === 'en' ? '1 month (30 days)' : '۱ ماه (۳۰ روز)' },
             { v: '0', l: language === 'en' ? 'Manual only' : 'فقط دستی' },
           ]} value={String(props.cloudBackupInterval ?? -1)} onChange={(v) => props.onCloudBackupIntervalChange && props.onCloudBackupIntervalChange(Number(v))} />
           <T style={{ color: C.muted, fontSize: 10.5, marginTop: 7 }}>{language === 'en' ? 'Offline changes stay on this device; cloud backup retries when connected.' : 'اگر اینترنت قطع باشد، اطلاعات روی گوشی می‌ماند و پس از اتصال دوباره پشتیبان‌گیری انجام می‌شود.'}</T>
