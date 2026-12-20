@@ -76,7 +76,7 @@ jobs:
             });
           })();
           </script>"""
-          html = html.replace('<div id="root"></div>', '<div id="root"></div>\\n' + diagnostic)
+          html = html.replace('<div id="root"></div>', '<div id="root"></div>\n' + diagnostic)
           p.write_text(html, encoding="utf-8")
           print("Patched Expo bundle URL and installed runtime diagnostics.")
           PY
