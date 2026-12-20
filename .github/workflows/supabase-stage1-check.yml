@@ -1,4 +1,4 @@
-name: Check Supabase Stage 1 Web Build
+name: Build Supabase Stage 1 Preview
 
 on:
   push:
@@ -8,38 +8,106 @@ on:
 
 permissions:
   contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: github-pages-deploy
+  cancel-in-progress: true
 
 jobs:
-  build-web:
-    name: Validate Expo web build (no production deployment)
+  build-and-deploy:
+    name: Build main site and isolated stage preview
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
     steps:
       - name: Checkout stage branch
         uses: actions/checkout@v4
         with:
           ref: supabase-auth-integration-stage1
+          path: stage-src
+
+      - name: Checkout unchanged production main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          path: main-src
 
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
           node-version: 22
 
-      - name: Install dependencies
-        run: npm install
+      - name: Install production dependencies
+        working-directory: main-src
+        run: |
+          npm install
+          npm install --legacy-peer-deps react-dom@19.2.3 react-native-web @expo/metro-runtime
 
-      - name: Install Expo web dependencies
-        run: npm install --legacy-peer-deps react-dom@19.2.3 react-native-web @expo/metro-runtime
-
-      - name: Check Expo configuration
-        run: npx expo config --json
-
-      - name: Export web application
+      - name: Export production web site
+        working-directory: main-src
         run: npx expo export --platform web
 
-      - name: Upload stage preview build artifact
-        uses: actions/upload-artifact@v4
+      - name: Install stage dependencies
+        working-directory: stage-src
+        run: |
+          npm install
+          npm install --legacy-peer-deps react-dom@19.2.3 react-native-web @expo/metro-runtime
+
+      - name: Set isolated stage base URL
+        working-directory: stage-src
+        run: |
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          p = Path("app.json")
+          config = json.loads(p.read_text(encoding="utf-8"))
+          config.setdefault("expo", {}).setdefault("experiments", {})["baseUrl"] = "/parking-accounting/stage1"
+          p.write_text(json.dumps(config, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+          PY
+
+      - name: Check stage Expo configuration
+        working-directory: stage-src
+        run: npx expo config --json
+
+      - name: Export stage web application
+        working-directory: stage-src
+        run: npx expo export --platform web
+
+      - name: Assemble Pages site without replacing production root
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import shutil
+
+          main_html = Path("main-src/dist/index.html")
+          html = main_html.read_text(encoding="utf-8")
+          html = html.replace('src="/parking-accounting/_expo/', 'src="./_expo/')
+          main_html.write_text(html, encoding="utf-8")
+
+          stage_html = Path("stage-src/dist/index.html")
+          html = stage_html.read_text(encoding="utf-8")
+          html = html.replace('src="/parking-accounting/stage1/_expo/', 'src="./_expo/')
+          html = html.replace('href="/parking-accounting/stage1/', 'href="./')
+          stage_html.write_text(html, encoding="utf-8")
+
+          output = Path("dist")
+          output.mkdir(exist_ok=True)
+          shutil.copytree("main-src/dist", output, dirs_exist_ok=True)
+          shutil.copytree("stage-src/dist", output / "stage1", dirs_exist_ok=True)
+          print("Production site copied to root; stage preview copied to /stage1.")
+          PY
+
+      - name: Upload combined GitHub Pages artifact
+        uses: actions/upload-pages-artifact@v3
         with:
-          name: easy-accounting-supabase-stage1-web
-          path: dist
-          if-no-files-found: error
-          retention-days: 7
+          name: github-pages-stage1-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ./dist
+
+      - name: Deploy combined site
+        id: deployment
+        uses: actions/deploy-pages@v4
+        with:
+          artifact_name: github-pages-stage1-${{ github.run_id }}-${{ github.run_attempt }}
