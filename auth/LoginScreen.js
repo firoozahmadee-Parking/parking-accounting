@@ -21,7 +21,8 @@ export function LoginScreen({ initialError = '' }) {
     setBusy(true);
     try {
       if (resetMode) {
-        const { error: resetError } = await supabase.auth.resetPasswordForEmail(cleanEmail);
+        const redirectTo = typeof window !== 'undefined' ? window.location.origin + window.location.pathname : 'https://firoozahmadee-parking.github.io/parking-accounting/';
+        const { error: resetError } = await supabase.auth.resetPasswordForEmail(cleanEmail, { redirectTo });
         if (resetError) throw resetError;
         setNotice('اگر این ایمیل در سامانه ثبت شده باشد، لینک بازنشانی رمز ارسال می‌شود.');
       } else {
@@ -62,6 +63,56 @@ export function LoginScreen({ initialError = '' }) {
           </TouchableOpacity>
         </View>
         <Text style={{ color: '#94A3B8', fontSize: 11, textAlign: 'center', marginTop: 18 }}>دسترسی فقط برای حساب‌های فعال مجاز است.</Text>
+      </ScrollView>
+    </KeyboardAvoidingView>
+  );
+}
+
+export function PasswordRecoveryScreen({ onDone }) {
+  const [password, setPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  const [notice, setNotice] = useState('');
+
+  const updatePassword = async () => {
+    setError('');
+    setNotice('');
+    if (password.length < 8) {
+      setError('رمز جدید باید حداقل ۸ نویسه داشته باشد.');
+      return;
+    }
+    if (password !== confirmPassword) {
+      setError('تکرار رمز با رمز جدید یکسان نیست.');
+      return;
+    }
+    setBusy(true);
+    const { error: updateError } = await supabase.auth.updateUser({ password });
+    setBusy(false);
+    if (updateError) {
+      setError('تغییر رمز انجام نشد. لینک بازیابی ممکن است منقضی شده باشد؛ دوباره درخواست لینک کنید.');
+      return;
+    }
+    setNotice('رمز عبور با موفقیت تغییر کرد.');
+    setPassword('');
+    setConfirmPassword('');
+    setTimeout(() => onDone && onDone(), 900);
+  };
+
+  return (
+    <KeyboardAvoidingView style={{ flex: 1, backgroundColor: '#F3F7FE' }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+      <ScrollView contentContainerStyle={{ flexGrow: 1, justifyContent: 'center', padding: 22 }} keyboardShouldPersistTaps="handled">
+        <View style={{ width: '100%', maxWidth: 420, alignSelf: 'center', backgroundColor: '#FFFFFF', borderRadius: 22, padding: 22, borderWidth: 1, borderColor: '#DCE6F5' }}>
+          <Text style={{ color: '#102A56', fontSize: 21, fontWeight: '900', textAlign: 'center', marginBottom: 9 }}>تعیین رمز عبور جدید</Text>
+          <Text style={{ color: '#64748B', fontSize: 12, textAlign: 'center', lineHeight: 20, marginBottom: 20 }}>رمز جدید را وارد کنید و برای تأیید یک بار دیگر بنویسید.</Text>
+          <TextInput value={password} onChangeText={setPassword} secureTextEntry placeholder="رمز جدید (حداقل ۸ نویسه)" autoCapitalize="none" style={{ borderWidth: 1, borderColor: '#CBD5E1', backgroundColor: '#F8FAFC', borderRadius: 11, paddingHorizontal: 13, paddingVertical: 12, color: '#0F172A', textAlign: 'right', marginBottom: 12 }} />
+          <TextInput value={confirmPassword} onChangeText={setConfirmPassword} secureTextEntry placeholder="تکرار رمز جدید" autoCapitalize="none" onSubmitEditing={updatePassword} style={{ borderWidth: 1, borderColor: '#CBD5E1', backgroundColor: '#F8FAFC', borderRadius: 11, paddingHorizontal: 13, paddingVertical: 12, color: '#0F172A', textAlign: 'right', marginBottom: 12 }} />
+          {error ? <Text style={{ color: '#B91C1C', backgroundColor: '#FEF2F2', padding: 10, borderRadius: 9, textAlign: 'right', lineHeight: 21, marginBottom: 12 }}>{error}</Text> : null}
+          {notice ? <Text style={{ color: '#047857', backgroundColor: '#ECFDF5', padding: 10, borderRadius: 9, textAlign: 'right', lineHeight: 21, marginBottom: 12 }}>{notice}</Text> : null}
+          <TouchableOpacity disabled={busy} onPress={updatePassword} style={{ minHeight: 48, borderRadius: 12, backgroundColor: '#1D4ED8', alignItems: 'center', justifyContent: 'center', opacity: busy ? 0.65 : 1 }}>
+            {busy ? <ActivityIndicator color="#FFFFFF" /> : <Text style={{ color: '#FFFFFF', fontSize: 15, fontWeight: '800' }}>ذخیره رمز جدید</Text>}
+          </TouchableOpacity>
+        </View>
       </ScrollView>
     </KeyboardAvoidingView>
   );
