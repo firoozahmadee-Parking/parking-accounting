@@ -351,8 +351,8 @@ function Settings(props) {
     } catch (e) { setPinError((language === 'en' ? "Could not save the password. Please try again." : (language === 'en' ? "Could not save the password. Please try again." : "ذخیره رمز انجام نشد. دوباره تلاش کنید."))); }
   };
   const verifyAndDelete = () => {
-    if (!deleteGuard) { notify((language === 'en' ? "Set the data deletion protection password first." : (language === 'en' ? "Set the data deletion protection password first." : "ابتدا رمز محافظت از حذف اطلاعات را تنظیم کنید.")), 'error'); return; }
-    setPinMode('delete'); setPinValue(''); setPinConfirm(''); setPinError(''); setPinModal(true);
+    if (!deleteGuard) { notify("ابتدا رمز محافظت از حذف اطلاعات را تنظیم کنید.", 'error'); return; }
+    setPinMode('delete'); setPinValue(''); setPinConfirm(''); setDeletePhrase(''); setDeleteAccountPassword(''); setPinError(''); setPinModal(true);
   };
   const confirmProtectedDelete = async () => {
     if (pinValue !== deleteGuard) { setPinError("رمز محافظت نادرست است."); return; }
