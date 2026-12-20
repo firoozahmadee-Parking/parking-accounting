@@ -6,6 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { C, ROW, toFa, normalize, parseJ } from '../constants';
 import { S } from '../styles';
+import { supabase } from '../auth/supabaseClient';
 import { BackButton, T, Card, Btn, Chips, Input } from '../components';
 
 function ListEditor({ title, items, onAdd, onRemove, placeholder, language = 'fa' }) {
@@ -208,6 +209,12 @@ function Settings(props) {
   const [currencyEditor, setCurrencyEditor] = useState(null);
   const [currencyCode, setCurrencyCode] = useState('');
   const [currencyName, setCurrencyName] = useState('');
+  const [loginCurrentPassword, setLoginCurrentPassword] = useState('');
+  const [loginNewPassword, setLoginNewPassword] = useState('');
+  const [loginConfirmPassword, setLoginConfirmPassword] = useState('');
+  const [passwordBusy, setPasswordBusy] = useState(false);
+  const [deleteAccountPassword, setDeleteAccountPassword] = useState('');
+  const [deletePhrase, setDeletePhrase] = useState('');
 
   useEffect(() => { AsyncStorage.getItem('parking_accounting_delete_guard').then((value) => setDeleteGuard(value || '')).catch(() => {}); }, []);
   const updateProfile = (patch) => onProfileChange && onProfileChange({ ...profile, ...patch });
@@ -347,11 +354,44 @@ function Settings(props) {
     if (!deleteGuard) { notify((language === 'en' ? "Set the data deletion protection password first." : (language === 'en' ? "Set the data deletion protection password first." : "ابتدا رمز محافظت از حذف اطلاعات را تنظیم کنید.")), 'error'); return; }
     setPinMode('delete'); setPinValue(''); setPinConfirm(''); setPinError(''); setPinModal(true);
   };
-  const confirmProtectedDelete = () => {
-    if (pinValue !== deleteGuard) { setPinError((language === 'en' ? "The password you entered is incorrect." : (language === 'en' ? "The password you entered is incorrect." : "رمز واردشده نادرست است."))); return; }
-    setData(normalize(null));
-    setPinModal(false); setPinValue('');
-    notify((language === 'en' ? "All data has been deleted." : (language === 'en' ? "All data has been deleted." : "همه اطلاعات حذف شد.")));
+  const confirmProtectedDelete = async () => {
+    if (pinValue !== deleteGuard) { setPinError("رمز محافظت نادرست است."); return; }
+    if (deletePhrase.trim() !== 'حذف تمام اطلاعات') { setPinError("برای ادامه، عبارت «حذف تمام اطلاعات» را دقیقاً وارد کنید."); return; }
+    if (!deleteAccountPassword) { setPinError("رمز ورود حساب را نیز وارد کنید."); return; }
+    try {
+      const { data: authData, error: authError } = await supabase.auth.signInWithPassword({ email: props.userEmail, password: deleteAccountPassword });
+      if (authError || !authData?.user?.id) { setPinError("تأیید رمز ورود حساب ناموفق بود؛ حذف انجام نشد."); return; }
+      const { error: archiveError } = await supabase.from('user_backup_archives').insert({
+        user_id: authData.user.id,
+        payload: data,
+        reason: 'user_requested_full_data_deletion',
+      });
+      if (archiveError) {
+        setPinError("نسخهٔ محافظتی در فضای ابری ذخیره نشد؛ برای جلوگیری از نابودی اطلاعات، حذف متوقف شد. ابتدا دستور امنیتی پشتیبان را اجرا کنید.");
+        return;
+      }
+      setData(normalize(null));
+      setPinModal(false); setPinValue(''); setDeletePhrase(''); setDeleteAccountPassword('');
+      notify("اطلاعات پاک شد؛ نسخهٔ محافظتی جداگانه در ابر نگهداری می‌شود.");
+    } catch (e) {
+      setPinError("عملیات امن حذف انجام نشد؛ اطلاعات دست‌نخورده باقی ماند.");
+    }
+  };
+
+  const changeLoginPassword = async () => {
+    if (loginNewPassword.length < 8) { notify("رمز جدید باید حداقل ۸ نویسه داشته باشد.", 'error'); return; }
+    if (loginNewPassword !== loginConfirmPassword) { notify("تکرار رمز جدید یکسان نیست.", 'error'); return; }
+    if (!props.userEmail || !loginCurrentPassword) { notify("ایمیل و رمز فعلی حساب را وارد کنید.", 'error'); return; }
+    setPasswordBusy(true);
+    try {
+      const { error: verifyError } = await supabase.auth.signInWithPassword({ email: props.userEmail, password: loginCurrentPassword });
+      if (verifyError) { notify("رمز فعلی حساب نادرست است.", 'error'); return; }
+      const { error } = await supabase.auth.updateUser({ password: loginNewPassword });
+      if (error) { notify("تغییر رمز انجام نشد: " + error.message, 'error'); return; }
+      setLoginCurrentPassword(''); setLoginNewPassword(''); setLoginConfirmPassword('');
+      notify("رمز ورود حساب با موفقیت تغییر کرد.");
+    } catch (e) { notify("تغییر رمز انجام نشد؛ اتصال اینترنت را بررسی کنید.", 'error'); }
+    finally { setPasswordBusy(false); }
   };
 
   const restore = () => {
@@ -573,6 +613,19 @@ function Settings(props) {
             <Btn label={language === 'en' ? "Save to Cloud" : "ذخیره پشتیبان ابری"} icon="cloud-upload" style={{ flex: 1 }} onPress={props.onCloudBackup} />
             <Btn label={language === 'en' ? "Restore from Cloud" : "بازیابی از ابر"} icon="cloud-download" color={C.sky} style={{ flex: 1 }} onPress={props.onCloudRestore} />
           </View>
+          <T style={{ fontWeight: '800', marginTop: 14, marginBottom: 5 }}>{language === 'en' ? "Automatic Backup Schedule" : "زمان‌بندی پشتیبان‌گیری خودکار"}</T>
+          <T style={{ color: C.muted, fontSize: 11.5, lineHeight: 18, marginBottom: 8 }}>{language === 'en' ? "Choose when cloud backups run. Scheduled backups work while the app is open and connected." : "زمان پشتیبان‌گیری ابری را انتخاب کنید. زمان‌بندی دوره‌ای هنگام باز بودن برنامه و وصل بودن اینترنت کار می‌کند."}</T>
+          <Chips options={[
+            { v: '-1', l: language === 'en' ? 'After each change' : 'پس از هر تغییر' },
+            { v: '1', l: language === 'en' ? '1 min' : '۱ دقیقه' },
+            { v: '5', l: language === 'en' ? '5 min' : '۵ دقیقه' },
+            { v: '15', l: language === 'en' ? '15 min' : '۱۵ دقیقه' },
+            { v: '30', l: language === 'en' ? '30 min' : '۳۰ دقیقه' },
+            { v: '60', l: language === 'en' ? '1 hour' : '۱ ساعت' },
+            { v: '1440', l: language === 'en' ? '24 hours' : '۲۴ ساعت' },
+            { v: '0', l: language === 'en' ? 'Manual only' : 'فقط دستی' },
+          ]} value={String(props.cloudBackupInterval ?? -1)} onChange={(v) => props.onCloudBackupIntervalChange && props.onCloudBackupIntervalChange(Number(v))} />
+          <T style={{ color: C.muted, fontSize: 10.5, marginTop: 7 }}>{language === 'en' ? 'Offline changes stay on this device; cloud backup retries when connected.' : 'اگر اینترنت قطع باشد، اطلاعات روی گوشی می‌ماند و پس از اتصال دوباره پشتیبان‌گیری انجام می‌شود.'}</T>
           <View style={{ marginTop: 12, padding: 12, borderRadius: 12, backgroundColor: C.primarySoft }}>
             <T style={{ fontWeight: '800', marginBottom: 5 }}>{language === 'en' ? "Separate Data Deletion Password" : "رمز جداگانه حذف اطلاعات"}</T>
             <T style={{ color: C.muted, fontSize: 11.5, lineHeight: 19, marginBottom: 9 }}>{language === 'en' ? "This password is different from the app login password and prevents accidental data deletion." : "این رمز با رمز ورود برنامه فرق دارد و فقط برای جلوگیری از حذف ناخواسته اطلاعات استفاده می‌شود."}</T>
@@ -582,6 +635,14 @@ function Settings(props) {
             </View>
           </View>
           <Btn label={language === 'en' ? "Delete All Data" : "حذف همه اطلاعات"} icon="warning-outline" color={C.red} outline style={{ marginTop: 10 }} onPress={verifyAndDelete} />
+        </Card>
+        <Card style={{ padding: 14, marginBottom: 12 }}>
+          <T style={{ fontWeight: '800', marginBottom: 6 }}>{language === 'en' ? "Change Account Password" : "تغییر رمز ورود حساب"}</T>
+          <T style={{ color: C.muted, fontSize: 11.5, lineHeight: 19, marginBottom: 9 }}>{language === 'en' ? "Enter your current password, then choose a new password of at least 8 characters." : "رمز فعلی حساب را وارد کنید و سپس رمز جدیدی با حداقل ۸ نویسه تعیین کنید. این رمز، رمز ورود به حساب است؛ نه رمز محافظت از حذف."}</T>
+          <Input value={loginCurrentPassword} onChangeText={setLoginCurrentPassword} secureTextEntry placeholder={language === 'en' ? "Current account password" : "رمز فعلی حساب"} autoCapitalize="none" />
+          <Input value={loginNewPassword} onChangeText={setLoginNewPassword} secureTextEntry placeholder={language === 'en' ? "New password (8+ characters)" : "رمز جدید (حداقل ۸ نویسه)"} autoCapitalize="none" style={{ marginTop: 8 }} />
+          <Input value={loginConfirmPassword} onChangeText={setLoginConfirmPassword} secureTextEntry placeholder={language === 'en' ? "Repeat new password" : "تکرار رمز جدید"} autoCapitalize="none" style={{ marginTop: 8 }} />
+          <Btn label={passwordBusy ? (language === 'en' ? "Updating..." : "در حال تغییر...") : (language === 'en' ? "Change Login Password" : "تغییر رمز ورود")} icon="lock-closed-outline" style={{ marginTop: 10 }} disabled={passwordBusy} onPress={changeLoginPassword} />
         </Card>
         <T style={{ color: C.muted, fontSize: 11.5, textAlign: 'center', marginTop: 4 }}>{language === 'en' ? "Parking Accounting • Version 2" : "حسابداری پارکینگ • نسخه ۲"}</T>
       </ScrollView>
@@ -620,11 +681,12 @@ function Settings(props) {
             <T style={{ fontSize: 17, fontWeight: '900', marginBottom: 8 }}>{pinMode === 'set' ? (deleteGuard ? (language === 'en' ? "Change Protection Password" : "تغییر رمز محافظت") : (language === 'en' ? "Set Protection Password" : "تنظیم رمز محافظت")) : (language === 'en' ? "Confirm Delete All Data" : "تأیید حذف همه اطلاعات")}</T>
             <T style={{ color: C.muted, fontSize: 12, lineHeight: 20, marginBottom: 12 }}>{pinMode === 'set' ? (language === 'en' ? "Set a separate password with at least 6 characters. This is not your app login password." : "یک رمز جداگانه با حداقل ۶ نویسه تعیین کنید. این رمز، رمز ورود برنامه نیست.") : (language === 'en' ? "Enter the protection password to delete all transactions and settings." : "برای حذف همه معاملات و تنظیمات، رمز محافظت را وارد کنید.")}</T>
             <Input value={pinValue} onChangeText={(v) => { setPinValue(v); setPinError(''); }} secureTextEntry placeholder={language === 'en' ? "Protection Password" : "رمز محافظت"} autoCapitalize="none" />
+            {pinMode === 'delete' ? <><Input value={deleteAccountPassword} onChangeText={(v) => { setDeleteAccountPassword(v); setPinError(''); }} secureTextEntry placeholder="رمز ورود حساب کاربری" autoCapitalize="none" style={{ marginTop: 9 }} /><Input value={deletePhrase} onChangeText={(v) => { setDeletePhrase(v); setPinError(''); }} placeholder="عبارت حذف تمام اطلاعات را دقیقاً تایپ کنید" autoCapitalize="none" style={{ marginTop: 9 }} /></> : null}
             {pinMode === 'set' ? <Input value={pinConfirm} onChangeText={(v) => { setPinConfirm(v); setPinError(''); }} secureTextEntry placeholder={language === 'en' ? "Confirm Protection Password" : "تکرار رمز محافظت"} autoCapitalize="none" style={{ marginTop: 9 }} /> : null}
             {pinError ? <T style={{ color: C.red, fontSize: 11.5, marginTop: 8 }}>{pinError}</T> : null}
             <View style={{ flexDirection: ROW, gap: 9, marginTop: 16 }}>
               <Btn label={pinMode === 'set' ? (language === 'en' ? "Save Password" : "ذخیره رمز") : (language === 'en' ? "Confirm and Delete Data" : "تأیید و حذف اطلاعات")} color={pinMode === 'set' ? C.primary : C.red} style={{ flex: 1 }} onPress={pinMode === 'set' ? saveDeletePin : confirmProtectedDelete} />
-              <Btn label={language === 'en' ? "Cancel" : "انصراف"} outline color={C.muted} style={{ flex: 1 }} onPress={() => setPinModal(false)} />
+              <Btn label={language === 'en' ? "Cancel" : "انصراف"} outline color={C.muted} style={{ flex: 1 }} onPress={() => { setPinModal(false); setPinValue(''); setDeletePhrase(''); setDeleteAccountPassword(''); }} />
             </View>
           </Card>
         </View>
