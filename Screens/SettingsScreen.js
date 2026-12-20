@@ -209,10 +209,6 @@ function Settings(props) {
   const [currencyEditor, setCurrencyEditor] = useState(null);
   const [currencyCode, setCurrencyCode] = useState('');
   const [currencyName, setCurrencyName] = useState('');
-  const [loginCurrentPassword, setLoginCurrentPassword] = useState('');
-  const [loginNewPassword, setLoginNewPassword] = useState('');
-  const [loginConfirmPassword, setLoginConfirmPassword] = useState('');
-  const [passwordBusy, setPasswordBusy] = useState(false);
   const [deleteAccountPassword, setDeleteAccountPassword] = useState('');
   const [deletePhrase, setDeletePhrase] = useState('');
 
@@ -378,21 +374,7 @@ function Settings(props) {
     }
   };
 
-  const changeLoginPassword = async () => {
-    if (loginNewPassword.length < 8) { notify("رمز جدید باید حداقل ۸ نویسه داشته باشد.", 'error'); return; }
-    if (loginNewPassword !== loginConfirmPassword) { notify("تکرار رمز جدید یکسان نیست.", 'error'); return; }
-    if (!props.userEmail || !loginCurrentPassword) { notify("ایمیل و رمز فعلی حساب را وارد کنید.", 'error'); return; }
-    setPasswordBusy(true);
-    try {
-      const { error: verifyError } = await supabase.auth.signInWithPassword({ email: props.userEmail, password: loginCurrentPassword });
-      if (verifyError) { notify("رمز فعلی حساب نادرست است.", 'error'); return; }
-      const { error } = await supabase.auth.updateUser({ password: loginNewPassword });
-      if (error) { notify("تغییر رمز انجام نشد: " + error.message, 'error'); return; }
-      setLoginCurrentPassword(''); setLoginNewPassword(''); setLoginConfirmPassword('');
-      notify("رمز ورود حساب با موفقیت تغییر کرد.");
-    } catch (e) { notify("تغییر رمز انجام نشد؛ اتصال اینترنت را بررسی کنید.", 'error'); }
-    finally { setPasswordBusy(false); }
-  };
+
 
   const restore = () => {
     try {
@@ -439,7 +421,7 @@ function Settings(props) {
           </TouchableOpacity>
         </View>
       </View>
-      <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 30 }} keyboardShouldPersistTaps="handled">
+      <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 125 }} keyboardShouldPersistTaps="handled">
         <Card style={{ padding: 14, marginBottom: 12 }}>
           <T style={{ fontWeight: '900', fontSize: 15, marginBottom: 10 }}>{language === 'en' ? "App Language" : "زبان برنامه"}</T>
           <T style={{ color: C.muted, fontSize: 11.5, marginBottom: 10 }}>{language === 'en' ? "Choose your preferred language. The language change applies throughout the app." : "زبان دلخواه را انتخاب کنید. تغییر زبان در تمام بخش‌های برنامه اعمال می‌شود."}</T>
@@ -636,14 +618,7 @@ function Settings(props) {
           </View>
           <Btn label={language === 'en' ? "Delete All Data" : "حذف همه اطلاعات"} icon="warning-outline" color={C.red} outline style={{ marginTop: 10 }} onPress={verifyAndDelete} />
         </Card>
-        <Card style={{ padding: 14, marginBottom: 12 }}>
-          <T style={{ fontWeight: '800', marginBottom: 6 }}>{language === 'en' ? "Change Account Password" : "تغییر رمز ورود حساب"}</T>
-          <T style={{ color: C.muted, fontSize: 11.5, lineHeight: 19, marginBottom: 9 }}>{language === 'en' ? "Enter your current password, then choose a new password of at least 8 characters." : "رمز فعلی حساب را وارد کنید و سپس رمز جدیدی با حداقل ۸ نویسه تعیین کنید. این رمز، رمز ورود به حساب است؛ نه رمز محافظت از حذف."}</T>
-          <Input value={loginCurrentPassword} onChangeText={setLoginCurrentPassword} secureTextEntry placeholder={language === 'en' ? "Current account password" : "رمز فعلی حساب"} autoCapitalize="none" />
-          <Input value={loginNewPassword} onChangeText={setLoginNewPassword} secureTextEntry placeholder={language === 'en' ? "New password (8+ characters)" : "رمز جدید (حداقل ۸ نویسه)"} autoCapitalize="none" style={{ marginTop: 8 }} />
-          <Input value={loginConfirmPassword} onChangeText={setLoginConfirmPassword} secureTextEntry placeholder={language === 'en' ? "Repeat new password" : "تکرار رمز جدید"} autoCapitalize="none" style={{ marginTop: 8 }} />
-          <Btn label={passwordBusy ? (language === 'en' ? "Updating..." : "در حال تغییر...") : (language === 'en' ? "Change Login Password" : "تغییر رمز ورود")} icon="lock-closed-outline" style={{ marginTop: 10 }} disabled={passwordBusy} onPress={changeLoginPassword} />
-        </Card>
+
         <T style={{ color: C.muted, fontSize: 11.5, textAlign: 'center', marginTop: 4 }}>{language === 'en' ? "Parking Accounting • Version 2" : "حسابداری پارکینگ • نسخه ۲"}</T>
       </ScrollView>
 
