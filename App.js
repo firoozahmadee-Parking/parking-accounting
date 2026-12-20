@@ -18,6 +18,10 @@ import { Loans } from './Screens/LoansScreen';
 import { ManagerLedger } from './Screens/ManagerLedgerScreen';
 
 function Main() {
+  const { session, profile: authProfile, signOut } = useContext(AuthContext);
+  const [cloudBackupStatus, setCloudBackupStatus] = useState('');
+  const [cloudSyncMode, setCloudSyncMode] = useState('checking');
+  const cloudSyncUser = useRef(null);
   const [data, setData] = useState(null);
   const [language, setLanguage] = useState('fa');
   const [theme, setTheme] = useState('blue');
