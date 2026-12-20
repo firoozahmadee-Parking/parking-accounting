@@ -17,6 +17,7 @@ import { Settings, BackupScreen, PasswordSettings } from './Screens/SettingsScre
 import { Loans } from './Screens/LoansScreen';
 import { ManagerLedger } from './Screens/ManagerLedgerScreen';
 import { GuideScreen } from './Screens/GuideScreen';
+import { UserManagementScreen } from './Screens/UserManagementScreen';
 
 function Main() {
   const { session, profile: authProfile, signOut } = useContext(AuthContext);
@@ -27,6 +28,7 @@ function Main() {
   const latestDataRef = useRef(null);
   const backupBusyRef = useRef(false);
   const [data, setData] = useState(null);
+  const userStorageKey = session?.user?.id ? `${KEY}:${session.user.id}` : null;
   latestDataRef.current = data;
   const [language, setLanguage] = useState('fa');
   const [theme, setTheme] = useState('blue');
@@ -79,6 +81,7 @@ function Main() {
     navigationStack.current.push({ tab: 'home', reopenMenu: true });
     if (next === 'set' || next === 'password') { setSettingsFromMenu(true); setTab('set'); return; }
     if (next === 'changePassword') { setTab('password'); return; }
+    if (next === 'users' && authProfile?.role === 'admin') { setTab('users'); return; }
     if (next === 'guide') { setTab('guide'); return; }
     if (['income','expense','transfer'].includes(next)) { setTransactionFilter(next); setTransactionListType(next); setTab('tx'); return; }
     if (next === 'tx') { setTransactionFilter('all'); setTransactionListType(null); setTab('tx'); return; }
@@ -89,9 +92,21 @@ function Main() {
   const toastTimer = useRef(null);
 
   useEffect(() => {
+    if (!session?.user?.id) return undefined;
+    let cancelled = false;
+    setData(null);
     (async () => {
       try {
-        const raw = await AsyncStorage.getItem(KEY);
+        const scopedKey = `${KEY}:${session.user.id}`;
+        let raw = await AsyncStorage.getItem(scopedKey);
+        // Migrate the existing local ledger only into the original administrator account.
+        if (!raw && authProfile?.role === 'admin') {
+          const legacyRaw = await AsyncStorage.getItem(KEY);
+          if (legacyRaw) {
+            raw = legacyRaw;
+            await AsyncStorage.setItem(scopedKey, legacyRaw);
+          }
+        }
         const savedLanguage = await AsyncStorage.getItem('parking_accounting_language');
         const savedTheme = await AsyncStorage.getItem('parking_accounting_theme');
         const savedAppearance = await AsyncStorage.getItem('parking_accounting_appearance');
@@ -119,13 +134,14 @@ function Main() {
         applyNumberStyle(initialNumberStyle);
         if (savedIcons && ['classic','outline','rounded','colorful','minimal'].includes(savedIcons)) setIconStyle(savedIcons);
         if (savedProfile) { try { const parsedProfile = JSON.parse(savedProfile); setProfile({ name: String(parsedProfile.name || 'مدیر پارکینگ'), photo: String(parsedProfile.photo || '').startsWith('blob:') ? '' : String(parsedProfile.photo || ''), note: String(parsedProfile.note || '') }); } catch (_) {} }
-        setData(normalize(raw ? JSON.parse(raw) : null));
+        if (!cancelled) setData(normalize(raw ? JSON.parse(raw) : null));
       } catch (e) {
         console.warn('خطا در خواندن اطلاعات ذخیره‌شده:', e);
-        setData(normalize(null));
+        if (!cancelled) setData(normalize(null));
       }
     })();
-  }, []);
+    return () => { cancelled = true; };
+  }, [session?.user?.id]);
   const palettes = { blue: ['#1D4ED8','#1E3A8A','#EAF1FF','#F3F7FE','#FFFFFF','#0F172A','#64748B','#E2E8F0'], green: ['#07865B','#075B43','#E4F7EF','#F0FAF5','#FFFFFF','#123329','#5D756B','#D7E9DF'], purple: ['#7042C5','#48258C','#F0EAFE','#F7F4FD','#FFFFFF','#24183B','#716681','#E5DDF0'], amber: ['#C56A12','#85420C','#FFF0D9','#FFFAF1','#FFFFFF','#3B2818','#806B55','#F0DEC6'], light: ['#0F766E','#134E4A','#E6FFFB','#FAFFFE','#FFFFFF','#18312F','#647B78','#DDEBE8'], dark: ['#3B82F6','#172554','#1E293B','#0B1220','#172033','#F1F5F9','#A8B4C5','#334155'] };
   applyNumberStyle(numberStyle);
   const colors = isDark ? palettes.dark : (palettes[theme] || palettes.blue);
@@ -199,12 +215,12 @@ function Main() {
   };
 
   useEffect(() => {
-    if (!data) return;
-    AsyncStorage.setItem(KEY, JSON.stringify(data)).catch((e) => {
+    if (!data || !userStorageKey) return;
+    AsyncStorage.setItem(userStorageKey, JSON.stringify(data)).catch((e) => {
       console.warn('خطا در ذخیره اطلاعات:', e);
       notify('ذخیره اطلاعات در حافظه گوشی ناموفق بود. لطفاً فوراً پشتیبان بگیرید.', 'error');
     });
-  }, [data]);
+  }, [data, userStorageKey]);
 
   // On first sign-in, never overwrite an existing cloud backup automatically.
   // If there is no cloud backup yet, create the first one and enable automatic sync.
@@ -348,7 +364,7 @@ function Main() {
       <SafeAreaView edges={['top', 'bottom']} style={{ flex: 1, backgroundColor: C.bg }}>
         <StatusBar barStyle="light-content" backgroundColor={C.primaryDark} />
         <View style={{ flex: 1 }}>
-          {tab === 'home' && <Home data={data} balances={balances} sorted={sorted} onAdd={openAdd} onEdit={openEdit} onDelete={askDelete} setTab={setTab} theme={theme} isDark={isDark} iconStyle={iconStyle} profile={profile} appTitle={appTitle} homeSubtitle={homeSubtitle} homeBackground={homeBackground} managementMenuSignal={managementMenuSignal} homeTabSignal={homeTabSignal} onMenuSelect={handleMenuSelect} onManagementMenuOpened={() => setManagementMenuSignal(0)} language={language} />}
+          {tab === 'home' && <Home isAdmin={authProfile?.role === 'admin'} data={data} balances={balances} sorted={sorted} onAdd={openAdd} onEdit={openEdit} onDelete={askDelete} setTab={setTab} theme={theme} isDark={isDark} iconStyle={iconStyle} profile={profile} appTitle={appTitle} homeSubtitle={homeSubtitle} homeBackground={homeBackground} managementMenuSignal={managementMenuSignal} homeTabSignal={homeTabSignal} onMenuSelect={handleMenuSelect} onManagementMenuOpened={() => setManagementMenuSignal(0)} language={language} />}
           {tab === 'tx' && <Transactions showBismillah={showBismillah} companyName={companyName} data={data} sorted={sorted} onEdit={openEdit} onDelete={askDelete} initialFilter={transactionFilter} listType={transactionListType} onBack={backToPrevious} notify={notify} allTransactions={transactionFilter === "all"} balances={balances} />}
           {tab === 'rep' && <Reports showBismillah={showBismillah} companyName={companyName} data={data} balances={balances} notify={notify} onBack={backToPrevious} />}
           {tab === 'loans' && <Loans showBismillah={showBismillah} companyName={companyName} data={data} setData={setData} balances={balances} notify={notify} confirm={setDlg} onBack={backToPrevious} />}
@@ -356,6 +372,7 @@ function Main() {
           {tab === 'manager' && <ManagerLedger showBismillah={showBismillah} data={data} setData={setData} notify={notify} confirm={setDlg} onBack={backToPrevious} profile={profile} onOpenLoans={() => { navigationStack.current.push({ tab: 'manager', reopenMenu: false }); setTab('managerLoans'); }} />}
           {tab === 'backup' && <BackupScreen data={data} setData={setData} userEmail={authProfile?.email || session?.user?.email || ''} cloudBackupInterval={cloudBackupInterval} onCloudBackupIntervalChange={(next) => { const value = [-1,0,1,60,1440,10080,43200].includes(Number(next)) ? Number(next) : -1; setCloudBackupInterval(value); AsyncStorage.setItem('parking_accounting_cloud_backup_interval', String(value)).catch(() => notify('ذخیره زمان‌بندی پشتیبان انجام نشد.', 'error')); }} cloudBackupStatus={cloudBackupStatus} onCloudBackup={saveCloudBackup} onCloudRestore={restoreCloudBackup} notify={notify} confirm={setDlg} onBack={backToPrevious} />}
           {tab === 'guide' && <GuideScreen onBack={backToPrevious} />}
+          {tab === 'users' && authProfile?.role === 'admin' && <UserManagementScreen onBack={backToPrevious} notify={notify} />}
           {tab === 'password' && <PasswordSettings userEmail={authProfile?.email || session?.user?.email || ''} language={language} onBack={backToPrevious} />}
           {tab === 'set' && <Settings openBackupSection={openBackupSection} onBackupSectionOpened={() => setOpenBackupSection(false)} data={data} userEmail={authProfile?.email || session?.user?.email || ''} cloudBackupInterval={cloudBackupInterval} onCloudBackupIntervalChange={(next) => { const value = [-1,0,1,60,1440,10080,43200].includes(Number(next)) ? Number(next) : -1; setCloudBackupInterval(value); AsyncStorage.setItem('parking_accounting_cloud_backup_interval', String(value)).catch(() => notify('ذخیره زمان‌بندی پشتیبان انجام نشد.', 'error')); }} cloudBackupStatus={cloudBackupStatus} onCloudBackup={saveCloudBackup} onCloudRestore={restoreCloudBackup} setData={setData} notify={notify} confirm={setDlg} onBack={backToPrevious} backLabel='بازگشت' showBismillah={showBismillah} onBismillahChange={(next) => { setShowBismillah(!!next); AsyncStorage.setItem('parking_accounting_show_bismillah', next ? 'true' : 'false').catch(() => {}); }} companyName={companyName} onCompanyNameChange={(next) => { const clean = String(next || '').slice(0, 60); setCompanyName(clean); AsyncStorage.setItem('parking_accounting_company_name', clean).catch(() => {}); }} appTitle={appTitle} onAppTitleChange={(next) => { const clean = String(next || '').slice(0, 40); setAppTitle(clean); AsyncStorage.setItem('parking_accounting_app_title', clean).catch(() => {}); }} homeSubtitle={homeSubtitle} onHomeSubtitleChange={(next) => { const clean = String(next || '').slice(0, 80); setHomeSubtitle(clean); if (clean) AsyncStorage.setItem('parking_accounting_home_subtitle', clean).catch(() => {}); else AsyncStorage.removeItem('parking_accounting_home_subtitle').catch(() => {}); }} homeBackground={homeBackground} onHomeBackgroundChange={(next) => { setHomeBackground(next || ''); if (next) AsyncStorage.setItem('parking_accounting_home_background', next).catch(() => notify('ذخیره تصویر پس‌زمینه انجام نشد.', 'error')); else AsyncStorage.removeItem('parking_accounting_home_background').catch(() => {}); }} language={language} onLanguageChange={(next) => { setLanguage(next); AsyncStorage.setItem('parking_accounting_language', next).catch(() => {}); }} theme={theme} onThemeChange={(next) => { setTheme(next); AsyncStorage.setItem('parking_accounting_theme', next).catch(() => {}); }} isDark={isDark} onAppearanceChange={(next) => { setIsDark(next); AsyncStorage.setItem('parking_accounting_appearance', next ? 'dark' : 'day').catch(() => {}); }} numberStyle={numberStyle} onNumberStyleChange={(next) => { const value = next === 'en' ? 'en' : 'fa'; setNumberStyle(value); applyNumberStyle(value); AsyncStorage.setItem('parking_accounting_number_style', value).catch(() => {}); }} iconStyle={iconStyle} onIconStyleChange={(next) => { setIconStyle(next); AsyncStorage.setItem('parking_accounting_icons', next).catch(() => {}); }} profile={profile} onProfileChange={(next) => { setProfile(next); AsyncStorage.setItem('parking_accounting_profile', JSON.stringify(next)).catch(() => {}); }} />}
         </View>
