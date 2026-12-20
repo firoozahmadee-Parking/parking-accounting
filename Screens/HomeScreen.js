@@ -5,7 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { C, ROW, fmt, toFa, todayJ, longDate, useCur } from '../constants';
 import { T, Card, Empty, SectionTitle, TxItem } from '../components';
 
-function Home({ data, balances, sorted, onAdd, onEdit, onDelete, setTab, onMenuSelect, language, onLanguageChange, appTitle = 'حسابداری پارکینگ', homeSubtitle = 'سامانه مدیریت حساب‌ها', homeBackground = '', theme = 'blue', isDark = false, iconStyle = 'classic', profile = { name: 'مدیر پارکینگ', photo: '', note: '' }, managementMenuSignal = 0, homeTabSignal = 0, onManagementMenuOpened }) {
+function Home({ isAdmin = false, data, balances, sorted, onAdd, onEdit, onDelete, setTab, onMenuSelect, language, onLanguageChange, appTitle = 'حسابداری پارکینگ', homeSubtitle = 'سامانه مدیریت حساب‌ها', homeBackground = '', theme = 'blue', isDark = false, iconStyle = 'classic', profile = { name: 'مدیر پارکینگ', photo: '', note: '' }, managementMenuSignal = 0, homeTabSignal = 0, onManagementMenuOpened }) {
   const cn = useCur();
   const insets = useSafeAreaInsets();
   const [menuOpen, setMenuOpen] = useState(false);
@@ -46,6 +46,7 @@ function Home({ data, balances, sorted, onAdd, onEdit, onDelete, setTab, onMenuS
     { title: 'امنیت حساب کاربری', sub: 'تغییر رمز عبور و ایمیل مدیر', icon: 'shield-checkmark-outline', color: '#0875D1', soft: '#EAF3FC', action: 'changePassword' },
     { title: 'اطلاعات و راهنمای استفاده', sub: 'آموزش مفصل همه بخش‌ها و نحوه استفاده کاربران', icon: 'book-outline', color: '#0F8B8D', soft: '#E7F7F6', action: 'guide' },
     { title: 'تنظیمات', sub: 'تنظیم ظاهر و نمایه استفاده‌کننده', icon: 'settings-outline', color: '#536579', soft: '#EEF2F6', action: 'set' },
+    ...(isAdmin ? [{ title: 'مدیریت کاربران', sub: 'ایجاد حساب، تغییر رمز و تعیین اعتبار کاربران', icon: 'people-outline', color: '#0875D1', soft: '#EAF3FC', action: 'users' }] : []),
     { title: 'خروج از حساب کاربری', sub: 'خروج امن از حساب کاربری', icon: 'log-out-outline', color: '#C24141', soft: '#FCEEEF', action: 'logout' },
   ];
   const go = (action) => {
