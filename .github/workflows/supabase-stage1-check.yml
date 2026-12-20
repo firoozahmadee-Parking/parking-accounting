@@ -119,7 +119,7 @@ jobs:
             }, 12000);
           })();
           </script>"""
-          html = html.replace('</head>', diagnostic + '\\n</head>')
+          html = html.replace('</head>', diagnostic + '\n</head>')
           stage_html.write_text(html, encoding="utf-8")
 
           output = Path("dist")
