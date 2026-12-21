@@ -71,6 +71,7 @@ function Reports({ showBismillah = true, companyName = 'پارکینگ', data, b
     const q = toEn(searchText).trim().toLowerCase();
     const inPeriod = data.transactions.filter((tx) => {
       if (tx.date < from || tx.date > to) return false;
+      if ((categoryType === 'income' || categoryType === 'expense') && !(Number(tx.amount) > 0)) return false;
       if (categoryType === 'income' && tx.type !== 'income') return false;
       if (categoryType === 'expense' && tx.type !== 'expense') return false;
       if (categoryType === 'transfer' && tx.type !== 'transfer') return false;
