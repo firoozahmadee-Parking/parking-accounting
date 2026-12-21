@@ -414,25 +414,20 @@ function Settings(props) {
 
   return (
     <View style={{ flex: 1 }}>
-      <View style={[S.pageHead, { paddingTop: insets.top + 7, paddingBottom: 13, gap: 0 }]}>
-        <View style={{ flexDirection: ROW, alignItems: 'center', justifyContent: 'space-between', minHeight: 76, gap: 6 }}>
-          <View style={{ flex: 1, minWidth: 52, alignItems: 'flex-end', justifyContent: 'center', paddingRight: 4 }}>
-            <T style={{ color: '#FFFFFF', fontSize: 17, lineHeight: 25, fontWeight: '900', textShadowColor: 'rgba(0,0,0,0.85)', textShadowOffset: { width: 1, height: 2 }, textShadowRadius: 4 }}>{language === 'en' ? "Settings" : "تنظیمات"}</T>
+      {hasChanges ? (
+        <View style={{ paddingTop: insets.top + 7, paddingHorizontal: 12, paddingBottom: 8, alignItems: 'flex-end' }}>
+          <View style={{ flexDirection: ROW, alignItems: 'center', gap: 5 }}>
+            <TouchableOpacity onPress={saveSettings} activeOpacity={0.8} style={{ flexDirection: ROW, alignItems: 'center', justifyContent: 'center', gap: 4, paddingVertical: 8, paddingHorizontal: 8, borderRadius: 9, backgroundColor: '#16834A' }}>
+              <Ionicons name="save-outline" size={15} color="#FFFFFF" />
+              <T style={{ color: '#FFFFFF', fontSize: 10.5, fontWeight: '900' }}>{language === 'en' ? 'Save' : 'ذخیره تغییرات'}</T>
+            </TouchableOpacity>
+            <TouchableOpacity onPress={discardAndExit} activeOpacity={0.8} style={{ flexDirection: ROW, alignItems: 'center', justifyContent: 'center', gap: 3, paddingVertical: 8, paddingHorizontal: 7, borderRadius: 9, backgroundColor: '#A83232' }}>
+              <Ionicons name="close-circle-outline" size={14} color="#FFFFFF" />
+              <T style={{ color: '#FFFFFF', fontSize: 10.5, fontWeight: '900' }}>{language === 'en' ? 'Cancel' : 'انصراف'}</T>
+            </TouchableOpacity>
           </View>
-          {hasChanges ? (
-            <View style={{ flexDirection: ROW, alignItems: 'center', gap: 5 }}>
-              <TouchableOpacity onPress={saveSettings} activeOpacity={0.8} style={{ flexDirection: ROW, alignItems: 'center', justifyContent: 'center', gap: 4, paddingVertical: 8, paddingHorizontal: 8, borderRadius: 9, backgroundColor: '#16834A' }}>
-                <Ionicons name="save-outline" size={15} color="#FFFFFF" />
-                <T style={{ color: '#FFFFFF', fontSize: 10.5, fontWeight: '900' }}>{language === 'en' ? 'Save' : 'ذخیره تغییرات'}</T>
-              </TouchableOpacity>
-              <TouchableOpacity onPress={discardAndExit} activeOpacity={0.8} style={{ flexDirection: ROW, alignItems: 'center', justifyContent: 'center', gap: 3, paddingVertical: 8, paddingHorizontal: 7, borderRadius: 9, backgroundColor: '#A83232' }}>
-                <Ionicons name="close-circle-outline" size={14} color="#FFFFFF" />
-                <T style={{ color: '#FFFFFF', fontSize: 10.5, fontWeight: '900' }}>{language === 'en' ? 'Cancel' : 'انصراف'}</T>
-              </TouchableOpacity>
-            </View>
-          ) : null}
         </View>
-      </View>
+      ) : null}
       {activeSection === 'menu' ? (
         <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 125 }} keyboardShouldPersistTaps="handled">
           <View style={{ alignItems: 'center', marginBottom: 16, paddingVertical: 12 }}>
