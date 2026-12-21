@@ -451,7 +451,7 @@ function buildHtml({ data, report, label, searchTerm = '', cur, balances, cn, co
   return `<!DOCTYPE html><html dir="rtl" lang="fa"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><title>${esc(reportTitle)}</title>
 <style>
  @page{
-   size:A5 portrait;
+   size:A4 portrait;
    margin:4mm 4mm 7mm;
    @bottom-center{
      content:"صفحه " counter(page) " از " counter(pages);
@@ -491,7 +491,17 @@ function buildHtml({ data, report, label, searchTerm = '', cur, balances, cn, co
    .small-note{font-size:11px!important;line-height:1.6!important}
  } @media print{
    #pdf-toolbar{display:none!important}
-   /* در PDF همان چیدمان و اندازه‌های صفحهٔ گزارش حفظ می‌شود؛ فقط نوار ابزار چاپ پنهان می‌گردد. */
+   /* A4 PDF uses the same report typography and table scale as the on-screen report. */
+   html,body{font-size:14px!important;line-height:1.55!important}
+   h1{font-size:20px!important;line-height:1.5!important}
+   .date,.sub{font-size:13px!important;line-height:1.7!important}
+   .c{font-size:12px!important;padding:8px 5px!important}
+   .c b{font-size:14px!important}
+   h2{font-size:15px!important;line-height:1.6!important;padding:5px 7px!important}
+   table{font-size:12px!important}
+   th,td{padding:6px 3px!important;font-size:12px!important;line-height:1.55!important}
+   .tx-table th,.tx-table td{padding:6px 2px!important;font-size:11.5px!important}
+   .small-note{font-size:11px!important;line-height:1.6!important}
    *{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}
  }
  .head{text-align:center;padding:7px 8px 9px;margin-bottom:7px;border-bottom:2px solid #244b78}
