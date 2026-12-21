@@ -465,9 +465,14 @@ function Settings(props) {
                 <T style={{ fontSize: 14, fontWeight: '900' }}>{language === 'en' ? 'Account Security' : 'امنیت حساب کاربری'}</T>
               </View>
               <T style={{ color: C.muted, fontSize: 11, lineHeight: 18, marginBottom: 10 }}>{language === 'en' ? 'Change your account password or email address.' : 'رمز عبور یا ایمیل ورود حساب خود را مدیریت کنید.'}</T>
-              <TouchableOpacity onPress={() => props.onOpenPassword && props.onOpenPassword()} activeOpacity={0.8} style={{ flexDirection: ROW, alignItems: 'center', gap: 10, padding: 12, borderRadius: 12, backgroundColor: C.primarySoft }}>
+              <TouchableOpacity onPress={() => props.onOpenPassword && props.onOpenPassword()} activeOpacity={0.8} style={{ flexDirection: ROW, alignItems: 'center', gap: 10, padding: 12, borderRadius: 12, backgroundColor: C.primarySoft, marginBottom: 8 }}>
                 <Ionicons name="key-outline" size={21} color={C.primary} />
-                <T style={{ flex: 1, fontWeight: '800', fontSize: 12.5 }}>{language === 'en' ? 'Password & Email Settings' : 'تغییر رمز عبور و ایمیل'}</T>
+                <T style={{ flex: 1, fontWeight: '800', fontSize: 12.5 }}>{language === 'en' ? 'Change Password' : 'تغییر رمز عبور'}</T>
+                <Ionicons name="chevron-back" size={18} color={C.muted} />
+              </TouchableOpacity>
+              <TouchableOpacity onPress={() => props.onOpenEmail && props.onOpenEmail()} activeOpacity={0.8} style={{ flexDirection: ROW, alignItems: 'center', gap: 10, padding: 12, borderRadius: 12, backgroundColor: C.primarySoft }}>
+                <Ionicons name="mail-outline" size={21} color={C.primary} />
+                <T style={{ flex: 1, fontWeight: '800', fontSize: 12.5 }}>{language === 'en' ? 'Change Login Email' : 'تغییر ایمیل ورود'}</T>
                 <Ionicons name="chevron-back" size={18} color={C.muted} />
               </TouchableOpacity>
             </Card>
@@ -885,7 +890,7 @@ function BackupScreen(props) {
   );
 }
 
-function PasswordSettings({ userEmail, language = 'fa', onBack }) {
+function PasswordSettings({ userEmail, language = 'fa', onBack, mode = 'password' }) {
   const [currentPassword, setCurrentPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
@@ -945,13 +950,12 @@ function PasswordSettings({ userEmail, language = 'fa', onBack }) {
             <Ionicons name="arrow-forward-circle-outline" size={20} color="#fff" />
             <T style={{ color: '#fff', fontWeight: '800' }}>بازگشت</T>
           </TouchableOpacity>
-          <T style={{ color: '#fff', fontSize: 19, fontWeight: '900' }}>امنیت حساب کاربری</T>
+          <T style={{ color: '#fff', fontSize: 19, fontWeight: '900' }}>{mode === 'email' ? 'تغییر ایمیل ورود' : 'تغییر رمز عبور'}</T>
         </View>
-        <T style={{ color: '#E6FFF5', fontSize: 12, textAlign: 'right', marginTop: 12 }}>مدیریت رمز عبور و ایمیل مدیر</T>
+        <T style={{ color: '#E6FFF5', fontSize: 12, textAlign: 'right', marginTop: 12 }}>{mode === 'email' ? 'به‌روزرسانی ایمیل ورود به حساب' : 'به‌روزرسانی رمز ورود به حساب'}</T>
       </View>
       <ScrollView style={{ flex: 1 }} horizontal={false} keyboardShouldPersistTaps="handled" contentContainerStyle={{ padding: 10, paddingBottom: 150 }}>
-        <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 8 }}>
-          <Card style={{ flex: 1, minWidth: 0, padding: 10 }}>
+        {mode === 'password' ? <Card style={{ padding: 14 }}>
             <View style={{ alignItems: 'center', marginBottom: 12 }}>
               <Ionicons name="lock-closed-outline" size={27} color={C.primary} />
               <T style={{ fontSize: 14, fontWeight: '900', textAlign: 'center', marginTop: 5 }}>تغییر رمز عبور</T>
@@ -964,8 +968,7 @@ function PasswordSettings({ userEmail, language = 'fa', onBack }) {
             <Input value={confirmPassword} onChangeText={setConfirmPassword} secureTextEntry placeholder="تکرار رمز جدید" autoCapitalize="none" />
             {messageBox(passwordMessage, passwordError)}
             <Btn label={busyPassword ? 'در حال ذخیره...' : 'ذخیره رمز'} icon="save-outline" disabled={busyPassword} style={{ marginTop: 12, minHeight: 43 }} onPress={changePassword} />
-          </Card>
-          <Card style={{ flex: 1, minWidth: 0, padding: 10 }}>
+          </Card> : <Card style={{ padding: 14 }}>
             <View style={{ alignItems: 'center', marginBottom: 12 }}>
               <Ionicons name="mail-outline" size={27} color={C.primary} />
               <T style={{ fontSize: 14, fontWeight: '900', textAlign: 'center', marginTop: 5 }}>تغییر ایمیل</T>
@@ -980,8 +983,7 @@ function PasswordSettings({ userEmail, language = 'fa', onBack }) {
             <Input value={emailPassword} onChangeText={setEmailPassword} secureTextEntry placeholder="برای تأیید هویت" autoCapitalize="none" />
             {messageBox(emailMessage, emailError)}
             <Btn label={busyEmail ? 'در حال ارسال...' : 'ارسال تأیید ایمیل'} icon="mail-outline" disabled={busyEmail} style={{ marginTop: 12, minHeight: 43 }} onPress={changeEmail} />
-          </Card>
-        </View>
+          </Card>}
         <Card style={{ padding: 11, marginTop: 10 }}>
           <T style={{ fontWeight: '800', marginBottom: 4 }}>نکته امنیتی</T>
           <T style={{ color: C.muted, fontSize: 11, lineHeight: 18 }}>تغییر ایمیل پس از تأیید لینک ارسالی نهایی می‌شود. تغییر رمز ورود، رمز جداگانهٔ محافظت از حذف اطلاعات را تغییر نمی‌دهد.</T>
