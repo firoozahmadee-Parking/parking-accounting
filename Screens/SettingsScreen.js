@@ -808,7 +808,12 @@ function BackupScreen(props) {
         </View>
       </View>
 
-      <View style={{ flex: 1, paddingHorizontal: 12, paddingTop: 10, paddingBottom: 92, gap: 9 }}>
+      <ScrollView
+        style={{ flex: 1 }}
+        contentContainerStyle={{ paddingHorizontal: 12, paddingTop: 10, paddingBottom: Math.max(insets.bottom, 24) + 92, gap: 9 }}
+        showsVerticalScrollIndicator
+        keyboardShouldPersistTaps="handled"
+      >
         <Card style={{ padding: 12, marginBottom: 0 }}>
           <View style={{ flexDirection: ROW, alignItems: 'center', gap: 8, marginBottom: 6 }}>
             <Ionicons name="phone-portrait-outline" size={21} color={C.primary} />
@@ -847,7 +852,7 @@ function BackupScreen(props) {
             { v: '0', l: 'فقط دستی' },
           ]} value={String(props.cloudBackupInterval ?? -1)} onChange={(v) => props.onCloudBackupIntervalChange && props.onCloudBackupIntervalChange(Number(v))} />
         </Card>
-      </View>
+      </ScrollView>
     </View>
   );
 }
