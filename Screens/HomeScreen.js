@@ -133,20 +133,20 @@ function Home({ isAdmin = false, data, balances, sorted, onAdd, onEdit, onDelete
       </ScrollView>
 
       <Modal visible={menuOpen} transparent animationType="fade" onRequestClose={() => setMenuOpen(false)}>
-        <View style={{ flex: 1, backgroundColor: 'rgba(8,20,45,0.55)', justifyContent: 'flex-start', paddingTop: Math.max(insets.top, 12) + 12, paddingBottom: Math.max(insets.bottom, 12) + 12, paddingHorizontal: 14 }}>
+        <View style={{ flex: 1, backgroundColor: 'rgba(8,20,45,0.55)', justifyContent: 'flex-start', paddingTop: Math.max(insets.top, 12) + 12, paddingBottom: Math.max(insets.bottom, 12) + 12, paddingHorizontal: 14, alignItems: 'flex-start' }}>
           <TouchableOpacity activeOpacity={1} onPress={() => setMenuOpen(false)} style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }} />
-          <View style={{ backgroundColor: palette.card, borderRadius: 18, padding: 11, elevation: 18, maxHeight: Dimensions.get('window').height - Math.max(insets.top, 12) - Math.max(insets.bottom, 12) - 48, flexShrink: 1 }}>
+          <View style={{ alignSelf: 'flex-start', width: 'auto', minWidth: 250, maxWidth: '92%', backgroundColor: palette.card, borderRadius: 18, padding: 11, elevation: 18, maxHeight: Dimensions.get('window').height - Math.max(insets.top, 12) - Math.max(insets.bottom, 12) - 48, flexShrink: 1 }}>
             <View style={{ flexDirection: ROW, alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 }}>
               <T style={{ color: palette.text, fontSize: 17, fontWeight: '900' }}>فهرست مدیریت</T>
               <TouchableOpacity onPress={() => setMenuOpen(false)} style={{ padding: 5 }}><Ionicons name="close-circle" size={24} color={C.muted} /></TouchableOpacity>
             </View>
-            <ScrollView style={{ flexShrink: 1 }} contentContainerStyle={{ paddingBottom: 4 }} showsVerticalScrollIndicator={true} keyboardShouldPersistTaps="handled" nestedScrollEnabled decelerationRate="normal" nestedScrollEnabled overScrollMode="never" removeClippedSubviews={false}>
+            <ScrollView style={{ alignSelf: 'stretch', flexShrink: 1 }} contentContainerStyle={{ paddingBottom: 4 }} showsVerticalScrollIndicator={true} keyboardShouldPersistTaps="handled" nestedScrollEnabled decelerationRate="normal" nestedScrollEnabled overScrollMode="never" removeClippedSubviews={false}>
               {menuItems.map((item, index) => (
                 <TouchableOpacity key={item.action} activeOpacity={0.7} onPress={() => go(item.action)} style={{ flexDirection: ROW, alignItems: 'center', paddingVertical: 9, paddingHorizontal: 7, borderTopWidth: index === 0 ? 0 : 1, borderColor: palette.border, gap: 12, minHeight: item.action === 'transfer' ? 70 : 57 }}>
                   <View style={{ width: 34, height: 34, borderRadius: 10, backgroundColor: isDark ? ({ income: '#123B32', expense: '#3B2028', transfer: '#2A2142', tx: '#123047', rep: '#123B3B', password: '#3A2D18', changePassword: '#123047', set: '#263244', logout: '#3B2028' }[item.action] || '#263244') : item.soft, alignItems: 'center', justifyContent: 'center' }}>
                     <Ionicons name={item.icon} size={20} color={item.color} />
                   </View>
-                  <View style={{ flex: 1 }}>
+                  <View style={{ flexShrink: 1, minWidth: 0 }}>
                     <T numberOfLines={item.action === 'transfer' ? 2 : 1} style={{ color: palette.text, fontWeight: '800', fontSize: 12.5, lineHeight: 18 }}>{item.title}</T>
                     <T style={{ color: palette.muted, fontSize: 10, marginTop: 2 }}>{item.sub}</T>
                   </View>
