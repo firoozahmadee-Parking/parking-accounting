@@ -133,9 +133,9 @@ function Home({ isAdmin = false, data, balances, sorted, onAdd, onEdit, onDelete
       </ScrollView>
 
       <Modal visible={menuOpen} transparent animationType="fade" onRequestClose={() => setMenuOpen(false)}>
-        <View style={{ flex: 1, backgroundColor: 'rgba(8,20,45,0.55)', justifyContent: 'flex-start', paddingTop: Math.max(insets.top, 12) + 12, paddingBottom: Math.max(insets.bottom, 12) + 12, paddingHorizontal: 14, alignItems: 'flex-start' }}>
+        <View style={{ flex: 1, backgroundColor: 'rgba(8,20,45,0.55)', justifyContent: 'flex-start', paddingTop: Math.max(insets.top, 12) + 12, paddingBottom: Math.max(insets.bottom, 12) + 12, paddingHorizontal: 14, alignItems: 'flex-end' }}>
           <TouchableOpacity activeOpacity={1} onPress={() => setMenuOpen(false)} style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }} />
-          <View style={{ alignSelf: 'flex-start', width: 'auto', minWidth: 250, maxWidth: '92%', backgroundColor: palette.card, borderRadius: 18, padding: 11, elevation: 18, maxHeight: Dimensions.get('window').height - Math.max(insets.top, 12) - Math.max(insets.bottom, 12) - 48, flexShrink: 1 }}>
+          <View style={{ alignSelf: 'flex-end', width: 'auto', minWidth: 250, maxWidth: '92%', backgroundColor: palette.card, borderRadius: 18, padding: 11, elevation: 18, maxHeight: Dimensions.get('window').height - Math.max(insets.top, 12) - Math.max(insets.bottom, 12) - 48, flexShrink: 1 }}>
             <View style={{ flexDirection: ROW, alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 }}>
               <T style={{ color: palette.text, fontSize: 17, fontWeight: '900' }}>فهرست مدیریت</T>
               <TouchableOpacity onPress={() => setMenuOpen(false)} style={{ padding: 5 }}><Ionicons name="close-circle" size={24} color={C.muted} /></TouchableOpacity>
