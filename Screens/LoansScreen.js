@@ -11,14 +11,14 @@ import { BackButton, T, Card, Btn, Chips, Field, Input, CurrencyPicker, Empty, S
 const accountLabel = (v) => v === 'exchange' ? 'موجودی نزد صرافی' : 'صندوق نقدی';
 const remaining = (loan) => Math.max(0, (Number(loan.amount) || 0) - (loan.payments || []).reduce((s, p) => s + (Number(p.amount) || 0), 0));
 
-function Loans({ data, setData, balances, notify, confirm, onBack, onOpenManagerLedger, personal = false, managerTitle = 'حساب شخصی مدیر', companyName = 'پارکینگ', showBismillah = true }) {
+function Loans({ data, setData, balances, notify, confirm, onBack, onOpenManagerLedger, personal = false, reportOnly = false, managerTitle = 'حساب شخصی مدیر', companyName = 'پارکینگ', showBismillah = true }) {
   const loanKey = personal ? 'managerLoans' : 'loans';
   const loanData = data[loanKey] || [];
   const displayAccountLabel = (value) => personal ? 'حساب شخصی' : accountLabel(value);
   const insets = useSafeAreaInsets();
   const [kindFilter, setKindFilter] = useState('all');
   const [query, setQuery] = useState('');
-  const [mode, setMode] = useState('list');
+  const [mode, setMode] = useState(reportOnly ? 'report' : 'list');
   const [reportScope, setReportScope] = useState('all');
   const [selectedCustomer, setSelectedCustomer] = useState('');
   const [editing, setEditing] = useState(null);
@@ -372,7 +372,7 @@ function Loans({ data, setData, balances, notify, confirm, onBack, onOpenManager
         </View>
         <View style={{alignItems:'stretch',justifyContent:'center',gap:4,width:126,paddingLeft:4}}>
           {right || null}
-          <TouchableOpacity onPress={mode === 'list' ? onBack : () => setMode('list')} activeOpacity={0.75} style={{width:126,height:34,flexDirection:ROW,alignItems:'center',justifyContent:'center',gap:7,paddingHorizontal:6,borderRadius:10,backgroundColor:'rgba(255,255,255,0.13)'}}>
+          <TouchableOpacity onPress={reportOnly ? onBack : mode === 'list' ? onBack : () => setMode('list')} activeOpacity={0.75} style={{width:126,height:34,flexDirection:ROW,alignItems:'center',justifyContent:'center',gap:7,paddingHorizontal:6,borderRadius:10,backgroundColor:'rgba(255,255,255,0.13)'}}>
             <Ionicons name="arrow-forward-circle-outline" size={18} color="#FFFFFF" style={{textShadowColor:'#000',textShadowOffset:{width:1,height:1},textShadowRadius:3}}/>
             <T style={{color:'#FFFFFF',fontSize:11.5,fontWeight:'900',textShadowColor:'#000',textShadowOffset:{width:1,height:1},textShadowRadius:3}}>بازگشت</T>
           </TouchableOpacity>
@@ -426,7 +426,7 @@ function Loans({ data, setData, balances, notify, confirm, onBack, onOpenManager
           <Ionicons name="document-text-outline" size={18} color="#FFFFFF" style={{textShadowColor:'#000',textShadowOffset:{width:1,height:1},textShadowRadius:3}}/>
           <T style={{color:'#FFFFFF',fontSize:11.5,fontWeight:'900',textShadowColor:'#000',textShadowOffset:{width:1,height:1},textShadowRadius:3}}>{busy?'در حال آماده‌سازی...':'دریافت گزارش PDF'}</T>
         </TouchableOpacity>
-        <TouchableOpacity onPress={()=>setMode('list')} activeOpacity={0.75} style={{flexDirection:ROW,alignItems:'center',justifyContent:'center',gap:7,minWidth:126,paddingVertical:7,paddingHorizontal:9,borderRadius:10,backgroundColor:'rgba(255,255,255,0.13)'}}>
+        <TouchableOpacity onPress={reportOnly ? onBack : ()=>setMode('list')} activeOpacity={0.75} style={{flexDirection:ROW,alignItems:'center',justifyContent:'center',gap:7,minWidth:126,paddingVertical:7,paddingHorizontal:9,borderRadius:10,backgroundColor:'rgba(255,255,255,0.13)'}}>
           <Ionicons name="arrow-forward-circle-outline" size={18} color="#FFFFFF" style={{textShadowColor:'#000',textShadowOffset:{width:1,height:1},textShadowRadius:3}}/>
           <T style={{color:'#FFFFFF',fontSize:11.5,fontWeight:'900',textShadowColor:'#000',textShadowOffset:{width:1,height:1},textShadowRadius:3}}>بازگشت</T>
         </TouchableOpacity>
