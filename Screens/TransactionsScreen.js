@@ -167,8 +167,8 @@ function Transactions({ showBismillah = true, companyName = 'پارکینگ', da
           if (!openPrintableReport(html, printWindow)) { try { printWindow.close(); } catch (_) {} return; }
         } else {
           const file = await Print.printToFileAsync({ html });
-          if (await Sharing.isAvailableAsync()) await Sharing.shareAsync(file.uri, { mimeType: 'application/pdf', UTI: 'com.adobe.pdf', dialogTitle: 'ذخیره گزارش PDF' });
-          else if (notify) notify('فایل PDF ساخته شد، اما امکان ذخیره در این دستگاه موجود نیست.', 'error');
+          setPendingPdf({ uri: file.uri, title: titleText, fileName: titleText });
+          setPdfActionsVisible(true);
         }
       } catch (e) {
         if (printWindow && !printWindow.closed) { try { printWindow.close(); } catch (_) {} }
@@ -225,11 +225,8 @@ function Transactions({ showBismillah = true, companyName = 'پارکینگ', da
         if (!opened) { try { printWindow.close(); } catch (_) {} return; }
       } else {
         const file = await Print.printToFileAsync({ html });
-        if (await Sharing.isAvailableAsync()) {
-          await Sharing.shareAsync(file.uri, { mimeType: 'application/pdf', UTI: 'com.adobe.pdf', dialogTitle: 'ذخیره گزارش PDF' });
-        } else if (notify) {
-          notify('فایل PDF ساخته شد، اما امکان بازکردن گزینه ذخیره در این دستگاه موجود نیست.', 'error');
-        }
+        setPendingPdf({ uri: file.uri, title, fileName }); 
+        setPdfActionsVisible(true);
       }
     } catch (e) {
       if (printWindow && !printWindow.closed) { try { printWindow.close(); } catch (_) {} }
