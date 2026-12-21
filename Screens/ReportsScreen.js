@@ -37,6 +37,24 @@ function Reports({ showBismillah = true, companyName = 'پارکینگ', data, b
   const [rangePicking, setRangePicking] = useState(null);
   const [calendarMonth, setCalendarMonth] = useState(t.slice(0, 7));
   const [searchText, setSearchText] = useState('');
+  const [categoryType, setCategoryType] = useState('all');
+  const [categoryFilter, setCategoryFilter] = useState('all');
+  const categoryTypeOptions = [
+    { v: 'all', l: 'همه معاملات' },
+    { v: 'income', l: 'درآمد' },
+    { v: 'expense', l: 'مصارف' },
+    { v: 'transfer', l: 'انتقالات مالی' },
+  ];
+  const categoryOptions = useMemo(() => {
+    if (categoryType === 'all') return [];
+    const names = new Set();
+    data.transactions.forEach((tx) => {
+      if (categoryType === 'income' && tx.type === 'income') names.add(tx.category || 'بدون دسته');
+      else if (categoryType === 'expense' && tx.type === 'expense') names.add(tx.category || 'بدون دسته');
+      else if (categoryType === 'transfer' && tx.type === 'transfer') names.add(txInfo(tx, cn).title || 'انتقال مالی');
+    });
+    return [{ v: 'all', l: 'همه دسته‌ها' }, ...Array.from(names).sort((a, b) => a.localeCompare(b, 'fa')).map((name) => ({ v: name, l: name }))];
+  }, [data.transactions, categoryType, cn]);
   const cur = 'AFN';
   const [busy, setBusy] = useState(false);
   const [pdfNameOpen, setPdfNameOpen] = useState(false);
@@ -49,7 +67,19 @@ function Reports({ showBismillah = true, companyName = 'پارکینگ', data, b
   // جستجو در تمام متن‌های ثبت‌شده: جزئیات، دسته، نوع معامله، تاریخ و حساب.
   const reportTransactions = useMemo(() => {
     const q = toEn(searchText).trim().toLowerCase();
-    const inPeriod = data.transactions.filter((tx) => tx.date >= from && tx.date <= to);
+    const inPeriod = data.transactions.filter((tx) => {
+      if (tx.date < from || tx.date > to) return false;
+      if (categoryType === 'income' && tx.type !== 'income') return false;
+      if (categoryType === 'expense' && tx.type !== 'expense') return false;
+      if (categoryType === 'transfer' && tx.type !== 'transfer') return false;
+      if (categoryFilter !== 'all') {
+        const selectedValue = categoryType === 'transfer'
+          ? (tx.type === 'transfer' ? (txInfo(tx, cn).title || 'انتقال مالی') : '')
+          : (tx.category || 'بدون دسته');
+        if (selectedValue !== categoryFilter) return false;
+      }
+      return true;
+    });
     if (!q) return inPeriod;
     return inPeriod.filter((tx) => {
       const info = txInfo(tx, cn);
@@ -60,7 +90,7 @@ function Reports({ showBismillah = true, companyName = 'پارکینگ', data, b
         .join(' ').toLowerCase();
       return toEn(text).includes(q);
     });
-  }, [data.transactions, from, to, searchText, cn]);
+  }, [data.transactions, from, to, searchText, categoryType, categoryFilter, cn]);
   const report = useMemo(() => buildReport(reportTransactions, from, to, curValid), [reportTransactions, from, to, curValid]);
   const reportCurrencies = data.currencies.filter((item) => reportTransactions.some((tx) =>
     tx.type === 'exchange'
@@ -73,7 +103,10 @@ function Reports({ showBismillah = true, companyName = 'پارکینگ', data, b
     period === 'custom' ? `از تاریخ ${faDate(from)} تا تاریخ ${faDate(to)}` :
     from === to ? longDate(from) :
     `${from === '0000/00/00' ? 'ابتدا' : faDate(from)} تا ${to === '9999/99/99' ? 'اکنون' : faDate(to)}`;
-  const label = searchText.trim() ? `${periodLabel} | جستجو: ${searchText.trim()}` : periodLabel;
+  const categoryLabel = categoryType === 'all'
+    ? ''
+    : ` | ${categoryTypeOptions.find((x) => x.v === categoryType)?.l || ''}${categoryFilter !== 'all' ? ': ' + categoryFilter : ': همه دسته‌ها'}`;
+  const label = `${periodLabel}${categoryLabel}${searchText.trim() ? ' | جستجو: ' + searchText.trim() : ''}`;
 
   const exportPdf = async () => {
     setBusy(true);
@@ -227,6 +260,18 @@ function Reports({ showBismillah = true, companyName = 'پارکینگ', data, b
             </View>;
           })() : null}
           {customErr ? <T style={{ color: C.red, fontSize: 12, marginBottom: 8 }}>تاریخ‌ها را به قالب سال/ماه/روز وارد کنید و تاریخ شروع نباید بعد از تاریخ پایان باشد.</T> : null}
+          <Field label="نوع گزارش">
+            <Chips options={categoryTypeOptions} value={categoryType} onChange={(value) => { setCategoryType(value); setCategoryFilter('all'); }} />
+          </Field>
+          {categoryType !== 'all' ? (
+            <Field label={categoryType === 'income' ? 'انتخاب دسته درآمد' : categoryType === 'expense' ? 'انتخاب دسته مصارف' : 'انتخاب نوع انتقال'}>
+              {categoryOptions.length > 1 ? (
+                <Chips options={categoryOptions} value={categoryFilter} onChange={setCategoryFilter} />
+              ) : (
+                <T style={{ color: C.muted, fontSize: 12 }}>برای این بخش هنوز دسته‌ای ثبت نشده است.</T>
+              )}
+            </Field>
+          ) : null}
           <Field label="جستجو در گزارش (نام مصرف‌کننده یا هر متن ذخیره‌شده)">
             <View style={S.searchBox}>
               <Ionicons name="search" size={18} color={C.muted} />
