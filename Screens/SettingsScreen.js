@@ -601,36 +601,16 @@ function Settings(props) {
 
         <Card onLayout={(event) => { backupSectionY.current = event.nativeEvent.layout.y; scrollToBackupSection(); }} style={{ padding: 14, marginBottom: 12 }}>
           <T style={{ fontWeight: '800', marginBottom: 4 }}>{language === 'en' ? "Backup and Data" : "پشتیبان‌گیری و داده‌ها"}</T>
-          <T style={{ color: C.muted, fontSize: 12, marginBottom: 8, lineHeight: 20 }}>{language === 'en' ? "Your account is connected to Supabase. Cloud backup is stored securely under your signed-in account; device backup remains available too." : "حساب شما به فضای ابری متصل است. پشتیبان ابری زیر همین حساب کاربری ذخیره می‌شود؛ پشتیبان‌گیری روی دستگاه نیز همچنان فعال است."}</T>
+          <T style={{ color: C.muted, fontSize: 12, marginBottom: 8, lineHeight: 20 }}>{language === 'en' ? "Open the same complete backup page used from the main backup shortcut. File backup, file restore, cloud backup and restore, and schedule are all managed in one place." : "برای استفاده از همان صفحه کامل پشتیبان‌گیری، این دکمه را بزنید. ساخت و بازیابی فایل، پشتیبان ابری و زمان‌بندی همگی در همان بخش اصلی انجام می‌شوند."}</T>
           {props.userEmail ? <T style={{ color: C.primary, fontSize: 12, fontWeight: '800', marginBottom: 8 }}>{language === 'en' ? 'Signed in: ' : 'حساب واردشده: '}{props.userEmail}</T> : null}
-          {props.cloudBackupStatus ? <T style={{ color: C.muted, fontSize: 11.5, marginBottom: 10 }}>{props.cloudBackupStatus}</T> : null}
-          <View style={{ flexDirection: ROW, gap: 10 }}>
-            <Btn label={language === 'en' ? "Back Up" : "پشتیبان‌گیری"} icon="cloud-upload-outline" outline style={{ flex: 1 }} onPress={backup} />
-            <Btn label={language === 'en' ? "Restore" : "بازیابی"} icon="cloud-download-outline" outline style={{ flex: 1 }} onPress={() => setRestoreOpen(true)} />
-          </View>
-          <View style={{ flexDirection: ROW, gap: 10, marginTop: 9 }}>
-            <Btn label={language === 'en' ? "Save to Cloud" : "ذخیره پشتیبان ابری"} icon="cloud-upload" style={{ flex: 1 }} onPress={props.onCloudBackup} />
-            <Btn label={language === 'en' ? "Restore from Cloud" : "بازیابی از ابر"} icon="cloud-download" color={C.sky} style={{ flex: 1 }} onPress={props.onCloudRestore} />
-          </View>
-          <T style={{ fontWeight: '800', marginTop: 14, marginBottom: 5 }}>{language === 'en' ? "Automatic Backup Schedule" : "زمان‌بندی پشتیبان‌گیری خودکار"}</T>
-          <T style={{ color: C.muted, fontSize: 11.5, lineHeight: 18, marginBottom: 8 }}>{language === 'en' ? "Choose when cloud backups run. Scheduled backups work while the app is open and connected." : "زمان پشتیبان‌گیری ابری را انتخاب کنید. زمان‌بندی دوره‌ای هنگام باز بودن برنامه و وصل بودن اینترنت کار می‌کند."}</T>
-          <Chips options={[
-            { v: '-1', l: language === 'en' ? 'After each change' : 'پس از هر تغییر' },
-            { v: '1', l: language === 'en' ? '1 minute' : '۱ دقیقه' },
-            { v: '60', l: language === 'en' ? '1 hour' : '۱ ساعت' },
-            { v: '1440', l: language === 'en' ? '1 day' : '۱ روز' },
-            { v: '10080', l: language === 'en' ? '1 week' : '۱ هفته' },
-            { v: '43200', l: language === 'en' ? '1 month (30 days)' : '۱ ماه (۳۰ روز)' },
-            { v: '0', l: language === 'en' ? 'Manual only' : 'فقط دستی' },
-          ]} value={String(props.cloudBackupInterval ?? -1)} onChange={(v) => props.onCloudBackupIntervalChange && props.onCloudBackupIntervalChange(Number(v))} />
-          <T style={{ color: C.muted, fontSize: 10.5, marginTop: 7 }}>{language === 'en' ? 'Offline changes stay on this device; cloud backup retries when connected.' : 'اگر اینترنت قطع باشد، اطلاعات روی گوشی می‌ماند و پس از اتصال دوباره پشتیبان‌گیری انجام می‌شود.'}</T>
-          <View style={{ marginTop: 12, padding: 12, borderRadius: 12, backgroundColor: C.primarySoft }}>
-            <T style={{ fontWeight: '800', marginBottom: 5 }}>{language === 'en' ? "Separate Data Deletion Password" : "رمز جداگانه حذف اطلاعات"}</T>
-            <T style={{ color: C.muted, fontSize: 11.5, lineHeight: 19, marginBottom: 9 }}>{language === 'en' ? "This password is different from the app login password and prevents accidental data deletion." : "این رمز با رمز ورود برنامه فرق دارد و فقط برای جلوگیری از حذف ناخواسته اطلاعات استفاده می‌شود."}</T>
-            <View style={{ flexDirection: ROW, alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
-              <T style={{ color: deleteGuard ? C.green : C.red, fontSize: 11.5, fontWeight: '800' }}>{deleteGuard ? (language === 'en' ? "Protection password is set" : "رمز محافظت تنظیم شده است") : (language === 'en' ? "No password has been set" : "هنوز رمزی تنظیم نشده است")}</T>
-              <Btn label={deleteGuard ? (language === 'en' ? "Change Password" : "تغییر رمز") : (language === 'en' ? "Set Password" : "تنظیم رمز")} icon="lock-closed-outline" small outline onPress={openPinSetup} />
-            </View>
+          <Btn label={language === 'en' ? "Open Backup and Restore" : "ورود به بخش پشتیبان‌گیری"} icon="shield-checkmark-outline" style={{ marginTop: 4 }} onPress={props.onOpenBackup} />
+        </Card>
+        <Card style={{ padding: 14, marginBottom: 12 }}>
+          <T style={{ fontWeight: '800', marginBottom: 5 }}>{language === 'en' ? "Data Deletion Protection" : "محافظت از حذف اطلاعات"}</T>
+          <T style={{ color: C.muted, fontSize: 11.5, lineHeight: 19, marginBottom: 9 }}>{language === 'en' ? "This password is different from the app login password and prevents accidental data deletion." : "این رمز با رمز ورود برنامه فرق دارد و برای جلوگیری از حذف ناخواسته اطلاعات استفاده می‌شود."}</T>
+          <View style={{ flexDirection: ROW, alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
+            <T style={{ color: deleteGuard ? C.green : C.red, fontSize: 11.5, fontWeight: '800' }}>{deleteGuard ? (language === 'en' ? "Protection password is set" : "رمز محافظت تنظیم شده است") : (language === 'en' ? "No password has been set" : "هنوز رمزی تنظیم نشده است")}</T>
+            <Btn label={deleteGuard ? (language === 'en' ? "Change Password" : "تغییر رمز") : (language === 'en' ? "Set Password" : "تنظیم رمز")} icon="lock-closed-outline" small outline onPress={openPinSetup} />
           </View>
           <Btn label={language === 'en' ? "Delete All Data" : "حذف همه اطلاعات"} icon="warning-outline" color={C.red} outline style={{ marginTop: 10 }} onPress={verifyAndDelete} />
         </Card>
