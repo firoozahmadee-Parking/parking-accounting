@@ -77,7 +77,7 @@ function Home({ isAdmin = false, data, balances, sorted, onAdd, onEdit, onDelete
 
   return (
     <>
-      <ScrollView style={{ flex: 1, backgroundColor: palette.page }} contentContainerStyle={{ paddingTop: 10, paddingBottom: 104 }} showsVerticalScrollIndicator={false} decelerationRate="fast" nestedScrollEnabled overScrollMode="never" removeClippedSubviews={true}>
+      <ScrollView style={{ flex: 1, backgroundColor: palette.page }} contentContainerStyle={{ paddingTop: 10, paddingBottom: 104 }} showsVerticalScrollIndicator={false} decelerationRate="normal" nestedScrollEnabled overScrollMode="never" removeClippedSubviews={false}>
         <View style={{ marginHorizontal: 10, marginTop: 4, aspectRatio: 16 / 9, borderRadius: 27, overflow: 'hidden', backgroundColor: '#123B70', paddingHorizontal: 16, paddingTop: 8, paddingBottom: 8, justifyContent: 'space-between', elevation: 9, shadowColor: '#0B3478', shadowOpacity: 0.22, shadowRadius: 14, shadowOffset: { width: 0, height: 6 } }}>
           {homeBackground ? <Image source={{ uri: homeBackground }} resizeMode="cover" style={StyleSheet.absoluteFillObject} /> : null}
           <View pointerEvents="none" style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: homeBackground ? 'rgba(0,20,45,0.42)' : 'transparent' }} />
@@ -143,7 +143,7 @@ function Home({ isAdmin = false, data, balances, sorted, onAdd, onEdit, onDelete
               <T style={{ color: palette.text, fontSize: 17, fontWeight: '900' }}>فهرست مدیریت</T>
               <TouchableOpacity onPress={() => setMenuOpen(false)} style={{ padding: 5 }}><Ionicons name="close-circle" size={24} color={C.muted} /></TouchableOpacity>
             </View>
-            <ScrollView style={{ flexShrink: 1 }} contentContainerStyle={{ paddingBottom: 4 }} showsVerticalScrollIndicator={true} keyboardShouldPersistTaps="handled" nestedScrollEnabled decelerationRate="fast" nestedScrollEnabled overScrollMode="never" removeClippedSubviews={true}>
+            <ScrollView style={{ flexShrink: 1 }} contentContainerStyle={{ paddingBottom: 4 }} showsVerticalScrollIndicator={true} keyboardShouldPersistTaps="handled" nestedScrollEnabled decelerationRate="normal" nestedScrollEnabled overScrollMode="never" removeClippedSubviews={false}>
               {menuItems.map((item, index) => (
                 <TouchableOpacity key={item.action} activeOpacity={0.7} onPress={() => go(item.action)} style={{ flexDirection: ROW, alignItems: 'center', paddingVertical: 9, paddingHorizontal: 7, borderTopWidth: index === 0 ? 0 : 1, borderColor: palette.border, gap: 12, minHeight: item.action === 'transfer' ? 70 : 57 }}>
                   <View style={{ width: 34, height: 34, borderRadius: 10, backgroundColor: isDark ? ({ income: '#123B32', expense: '#3B2028', transfer: '#2A2142', tx: '#123047', rep: '#123B3B', password: '#3A2D18', changePassword: '#123047', set: '#263244', logout: '#3B2028' }[item.action] || '#263244') : item.soft, alignItems: 'center', justifyContent: 'center' }}>
