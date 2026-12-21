@@ -415,7 +415,6 @@ function Settings(props) {
   return (
     <View style={{ flex: 1 }}>
       <View style={[S.pageHead, { paddingTop: insets.top + 7, paddingBottom: 13, gap: 0 }]}>
-        <T style={{ color: '#FFFFFF', fontSize: 15, fontWeight: '900', textAlign: 'center', alignSelf: 'center', marginBottom: 9, textShadowColor: 'rgba(0,0,0,0.75)', textShadowOffset: { width: 1, height: 2 }, textShadowRadius: 4 }}>بسم الله الرحمن الرحیم</T>
         <View style={{ flexDirection: ROW, alignItems: 'center', justifyContent: 'space-between', minHeight: 76, gap: 6 }}>
           <View style={{ flex: 1, minWidth: 52, alignItems: 'flex-end', justifyContent: 'center', paddingRight: 4 }}>
             <T style={{ color: '#FFFFFF', fontSize: 17, lineHeight: 25, fontWeight: '900', textShadowColor: 'rgba(0,0,0,0.85)', textShadowOffset: { width: 1, height: 2 }, textShadowRadius: 4 }}>{language === 'en' ? "Settings" : "تنظیمات"}</T>
@@ -432,10 +431,6 @@ function Settings(props) {
               </TouchableOpacity>
             </View>
           ) : null}
-          <TouchableOpacity onPress={requestExit} activeOpacity={0.75} style={{ flexDirection: ROW, alignItems: 'center', justifyContent: 'center', gap: 5, minWidth: 58, paddingVertical: 8, paddingHorizontal: 7, borderRadius: 10, backgroundColor: 'rgba(255,255,255,0.13)' }}>
-            <Ionicons name="arrow-forward-circle-outline" size={17} color="#FFFFFF" style={{ textShadowColor: '#000', textShadowOffset: { width: 1, height: 1 }, textShadowRadius: 3 }} />
-            <T style={{ color: '#FFFFFF', fontSize: 11, fontWeight: '900', textShadowColor: '#000', textShadowOffset: { width: 1, height: 1 }, textShadowRadius: 3 }}>{language === 'en' ? 'Back' : backLabel}</T>
-          </TouchableOpacity>
         </View>
       </View>
       {activeSection === 'menu' ? (
