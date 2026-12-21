@@ -1,5 +1,5 @@
 import React, { useMemo, useState, useEffect } from 'react';
-import { View, ScrollView, TouchableOpacity, Modal, Image, Dimensions } from 'react-native';
+import { View, ScrollView, TouchableOpacity, Modal, Image, Dimensions, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { C, ROW, fmt, toFa, todayJ, longDate, useCur } from '../constants';
@@ -79,7 +79,7 @@ function Home({ isAdmin = false, data, balances, sorted, onAdd, onEdit, onDelete
     <>
       <ScrollView style={{ flex: 1, backgroundColor: palette.page }} contentContainerStyle={{ paddingTop: 10, paddingBottom: 104 }} showsVerticalScrollIndicator={false} decelerationRate="fast" nestedScrollEnabled overScrollMode="never" removeClippedSubviews={true}>
         <View style={{ marginHorizontal: 10, marginTop: 4, aspectRatio: 16 / 9, borderRadius: 27, overflow: 'hidden', backgroundColor: '#123B70', paddingHorizontal: 16, paddingTop: 8, paddingBottom: 8, justifyContent: 'space-between', elevation: 9, shadowColor: '#0B3478', shadowOpacity: 0.22, shadowRadius: 14, shadowOffset: { width: 0, height: 6 } }}>
-          {homeBackground ? <Image source={{ uri: homeBackground }} resizeMode="cover" style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, width: '100%', height: '100%' }} /> : null}
+          {homeBackground ? <Image source={{ uri: homeBackground }} resizeMode="cover" style={StyleSheet.absoluteFillObject} /> : null}
           <View pointerEvents="none" style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: homeBackground ? 'rgba(0,20,45,0.42)' : 'transparent' }} />
           <View pointerEvents="none" style={{ position: 'absolute', top: -78, right: -42, width: 220, height: 220, borderRadius: 110, backgroundColor: '#2676B9', opacity: homeBackground ? 0.12 : 0.58 }} />
           <View pointerEvents="none" style={{ position: 'absolute', bottom: -115, left: -38, width: 260, height: 260, borderRadius: 130, backgroundColor: '#0B2851', opacity: homeBackground ? 0.12 : 0.78 }} />
