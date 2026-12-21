@@ -43,10 +43,7 @@ function Home({ isAdmin = false, data, balances, sorted, onAdd, onEdit, onDelete
     { title: 'گزارشات', sub: 'گزارش‌گیری و بررسی عملکرد حساب‌ها', icon: 'bar-chart-outline', color: '#0F8B8D', soft: '#E7F7F6', action: 'rep' },
     { title: 'قرض و طلب', sub: 'ثبت قرض دادن، قرض گرفتن و بازپرداخت‌ها', icon: 'hand-left-outline', color: '#0875D1', soft: '#EAF3FC', action: 'loans' },
     { title: 'حساب شخصی ' + (profile.name || 'مدیر'), sub: 'ثبت جداگانه درآمد و مصارف شخصی مدیر', icon: 'person-circle-outline', color: '#0F8B8D', soft: '#E7F7F6', action: 'manager' },
-    { title: 'امنیت حساب کاربری', sub: 'تغییر رمز عبور و ایمیل مدیر', icon: 'shield-checkmark-outline', color: '#0875D1', soft: '#EAF3FC', action: 'changePassword' },
-    { title: 'تنظیمات', sub: 'تنظیم ظاهر و نمایه استفاده‌کننده', icon: 'settings-outline', color: '#536579', soft: '#EEF2F6', action: 'set' },
-    ...(isAdmin ? [{ title: 'مدیریت کاربران', sub: 'ایجاد حساب، تغییر رمز و تعیین اعتبار کاربران', icon: 'people-outline', color: '#0875D1', soft: '#EAF3FC', action: 'users' }] : []),
-    { title: 'خروج از حساب کاربری', sub: 'خروج امن از حساب کاربری', icon: 'log-out-outline', color: '#C24141', soft: '#FCEEEF', action: 'logout' },
+
   ];
   const go = (action) => {
     setMenuOpen(false);
