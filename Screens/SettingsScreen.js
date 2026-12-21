@@ -801,7 +801,10 @@ function BackupScreen(props) {
             <T style={{ color: '#FFFFFF', fontSize: 18, fontWeight: '900' }}>پشتیبان‌گیری و داده‌ها</T>
             <T style={{ color: '#E5EFFB', fontSize: 10.5, marginTop: 2 }}>ذخیره و بازیابی فایل پشتیبان</T>
           </View>
-          <BackButton onPress={onBack} />
+          <TouchableOpacity onPress={onBack} activeOpacity={0.75} style={{ flexDirection: ROW, alignItems: 'center', justifyContent: 'center', gap: 7, minHeight: 40, paddingVertical: 9, paddingHorizontal: 14, borderRadius: 13, backgroundColor: 'rgba(255,255,255,0.13)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.24)' }}>
+            <Ionicons name="arrow-forward-circle-outline" size={19} color="#FFFFFF" />
+            <T style={{ color: '#FFFFFF', fontWeight: '900', fontSize: 12.5 }}>بازگشت</T>
+          </TouchableOpacity>
         </View>
       </View>
 
