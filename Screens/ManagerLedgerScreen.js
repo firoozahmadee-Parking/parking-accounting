@@ -161,7 +161,7 @@ function ManagerLedger({ data, setData, notify, confirm, onBack, profile, onOpen
           </View>
         </View>
       </View>
-      <ScrollView contentContainerStyle={{padding:12,paddingBottom:30}} keyboardShouldPersistTaps="handled" decelerationRate="fast" nestedScrollEnabled overScrollMode="never" removeClippedSubviews={true}>
+      <ScrollView contentContainerStyle={{padding:12,paddingBottom:30}} keyboardShouldPersistTaps="handled" decelerationRate="normal" nestedScrollEnabled overScrollMode="never" removeClippedSubviews={false}>
         {view !== 'form' ? <View style={{flexDirection:ROW,gap:8,marginBottom:12}}>
           <TouchableOpacity onPress={()=>{setActivePersonalSection('ledger');if(view==='report')setView('list');}} activeOpacity={0.82} style={{flex:1,minHeight:44,borderRadius:12,backgroundColor:activePersonalSection==='ledger'?C.primary:C.card,borderWidth:1,borderColor:activePersonalSection==='ledger'?C.primary:C.border,alignItems:'center',justifyContent:'center',paddingHorizontal:6}}><T numberOfLines={1} adjustsFontSizeToFit style={{fontSize:12,fontWeight:'900',color:activePersonalSection==='ledger'?'#FFFFFF':C.text}}>مصرف و درآمد</T></TouchableOpacity>
           <TouchableOpacity onPress={()=>{setActivePersonalSection('loans');onOpenLoans();}} activeOpacity={0.82} style={{flex:1,minHeight:44,borderRadius:12,backgroundColor:activePersonalSection==='loans'?C.primary:C.card,borderWidth:1,borderColor:activePersonalSection==='loans'?C.primary:C.border,alignItems:'center',justifyContent:'center',paddingHorizontal:6}}><T numberOfLines={1} adjustsFontSizeToFit style={{fontSize:12,fontWeight:'900',color:activePersonalSection==='loans'?'#FFFFFF':C.text}}>قرض‌ها و بدهی‌ها</T></TouchableOpacity>
