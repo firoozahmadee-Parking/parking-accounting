@@ -452,7 +452,7 @@ function buildHtml({ data, report, label, searchTerm = '', cur, balances, cn, co
 <style>
  @page{
    size:A4 portrait;
-   margin:4mm 4mm 7mm;
+   margin:10mm 10mm 14mm;
    @bottom-center{
      content:"صفحه " counter(page) " از " counter(pages);
      font-family:"B Nazanin","BNazanin",Tahoma,serif;
