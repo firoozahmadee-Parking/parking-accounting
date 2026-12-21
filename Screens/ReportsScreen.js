@@ -27,7 +27,7 @@ function Bars({ obj, color, total }) {
   ));
 }
 
-function Reports({ showBismillah = true, companyName = 'پارکینگ', data, balances, notify, onBack }) {
+function Reports({ showBismillah = true, companyName = 'پارکینگ', data, balances, notify, onBack, onOpenLoans }) {
   const cn = useCur();
   const insets = useSafeAreaInsets();
   const t = todayJ();
@@ -45,6 +45,7 @@ function Reports({ showBismillah = true, companyName = 'پارکینگ', data, b
     { v: 'income', l: 'درآمد' },
     { v: 'expense', l: 'مصارف' },
     { v: 'transfer', l: 'انتقالات مالی' },
+    { v: 'loans', l: 'قرض و طلب' },
   ];
   const categoryOptions = useMemo(() => {
     if (categoryType === 'all') return [];
@@ -264,7 +265,7 @@ function Reports({ showBismillah = true, companyName = 'پارکینگ', data, b
           })() : null}
           {customErr ? <T style={{ color: C.red, fontSize: 12, marginBottom: 8 }}>تاریخ‌ها را به قالب سال/ماه/روز وارد کنید و تاریخ شروع نباید بعد از تاریخ پایان باشد.</T> : null}
           <Field label="نوع گزارش">
-            <Chips options={categoryTypeOptions} value={categoryType} onChange={(value) => { setCategoryType(value); setCategoryFilter('all'); }} />
+            <Chips options={categoryTypeOptions} value={categoryType} onChange={(value) => { if (value === 'loans') { onOpenLoans?.(); return; } setCategoryType(value); setCategoryFilter('all'); }} />
           </Field>
           {categoryType !== 'all' && categoryOptions.length > 1 ? (
             <Field label={categoryType === 'income' ? 'انتخاب دسته درآمد' : categoryType === 'expense' ? 'انتخاب دسته مصارف' : 'انتخاب نوع انتقال'}>
