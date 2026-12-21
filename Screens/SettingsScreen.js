@@ -441,6 +441,7 @@ function Settings(props) {
             { id: 'currency', title: language === 'en' ? 'Currencies' : 'واحدهای پولی', sub: language === 'en' ? 'Main currency and currency list' : 'واحد پول اصلی و فهرست ارزها', icon: 'cash-outline', color: '#07865B' },
             { id: 'categories', title: language === 'en' ? 'Categories' : 'دسته‌بندی‌ها', sub: language === 'en' ? 'Income and expense categories' : 'دسته‌بندی درآمدها و مصارف', icon: 'list-outline', color: '#C56A12' },
             { id: 'backup', title: language === 'en' ? 'Backup & Data Protection' : 'پشتیبان‌گیری و محافظت اطلاعات', sub: language === 'en' ? 'Backup, restore and deletion protection' : 'پشتیبان‌گیری، بازیابی و محافظت از حذف اطلاعات', icon: 'cloud-upload-outline', color: '#0F8B8D' },
+            { id: 'security', title: language === 'en' ? 'Security & Users' : 'امنیت و کاربران', sub: language === 'en' ? 'Account security, user management and sign out' : 'امنیت حساب، مدیریت کاربران و خروج از حساب', icon: 'shield-checkmark-outline', color: '#0875D1' },
           ].map(item => (
             <TouchableOpacity key={item.id} onPress={() => item.id === 'backup' ? (props.onOpenBackup && props.onOpenBackup()) : setActiveSection(item.id)} activeOpacity={0.82} style={{ flexDirection: ROW, alignItems: 'center', padding: 14, marginBottom: 10, borderRadius: 16, backgroundColor: C.card, borderWidth: 1, borderColor: C.border, gap: 12, elevation: 2 }}>
               <View style={{ width: 44, height: 44, borderRadius: 14, backgroundColor: C.primarySoft, alignItems: 'center', justifyContent: 'center' }}><Ionicons name={item.icon} size={23} color={item.color} /></View>
@@ -455,9 +456,46 @@ function Settings(props) {
             <Ionicons name="arrow-forward" size={17} color={C.primary} /><T style={{ color: C.primary, fontSize: 12, fontWeight: '900' }}>{language === 'en' ? 'Back to Settings Menu' : 'بازگشت به فهرست تنظیمات'}</T>
           </TouchableOpacity>
           <View style={{ flexDirection: ROW, alignItems: 'center', gap: 9, marginBottom: 12 }}>
-            <Ionicons name={activeSection === 'general' ? 'home-outline' : activeSection === 'appearance' ? 'color-palette-outline' : activeSection === 'currency' ? 'cash-outline' : 'list-outline'} size={22} color={C.primary} />
-            <T style={{ fontSize: 16, fontWeight: '900' }}>{activeSection === 'general' ? (language === 'en' ? 'General & Home Screen' : 'عمومی و صفحه اصلی') : activeSection === 'appearance' ? (language === 'en' ? 'Appearance & Profile' : 'ظاهر و نمایه') : activeSection === 'currency' ? (language === 'en' ? 'Currencies' : 'واحدهای پولی') : (language === 'en' ? 'Categories' : 'دسته‌بندی‌ها')}</T>
-          </View>{activeSection === 'general' && <>
+            <Ionicons name={activeSection === 'general' ? 'home-outline' : activeSection === 'appearance' ? 'color-palette-outline' : activeSection === 'currency' ? 'cash-outline' : activeSection === 'security' ? 'shield-checkmark-outline' : 'list-outline'} size={22} color={C.primary} />
+            <T style={{ fontSize: 16, fontWeight: '900' }}>{activeSection === 'general' ? (language === 'en' ? 'General & Home Screen' : 'عمومی و صفحه اصلی') : activeSection === 'appearance' ? (language === 'en' ? 'Appearance & Profile' : 'ظاهر و نمایه') : activeSection === 'currency' ? (language === 'en' ? 'Currencies' : 'واحدهای پولی') : activeSection === 'security' ? (language === 'en' ? 'Security & Users' : 'امنیت و کاربران') : (language === 'en' ? 'Categories' : 'دسته‌بندی‌ها')}</T>
+          </View>{activeSection === 'security' && <>
+            <Card style={{ padding: 14, marginBottom: 12 }}>
+              <View style={{ flexDirection: ROW, alignItems: 'center', gap: 10, marginBottom: 8 }}>
+                <Ionicons name="lock-closed-outline" size={22} color={C.primary} />
+                <T style={{ fontSize: 14, fontWeight: '900' }}>{language === 'en' ? 'Account Security' : 'امنیت حساب کاربری'}</T>
+              </View>
+              <T style={{ color: C.muted, fontSize: 11, lineHeight: 18, marginBottom: 10 }}>{language === 'en' ? 'Change your account password or email address.' : 'رمز عبور یا ایمیل ورود حساب خود را مدیریت کنید.'}</T>
+              <TouchableOpacity onPress={() => props.onOpenPassword && props.onOpenPassword()} activeOpacity={0.8} style={{ flexDirection: ROW, alignItems: 'center', gap: 10, padding: 12, borderRadius: 12, backgroundColor: C.primarySoft }}>
+                <Ionicons name="key-outline" size={21} color={C.primary} />
+                <T style={{ flex: 1, fontWeight: '800', fontSize: 12.5 }}>{language === 'en' ? 'Password & Email Settings' : 'تغییر رمز عبور و ایمیل'}</T>
+                <Ionicons name="chevron-back" size={18} color={C.muted} />
+              </TouchableOpacity>
+            </Card>
+            {props.isAdmin ? <Card style={{ padding: 14, marginBottom: 12 }}>
+              <View style={{ flexDirection: ROW, alignItems: 'center', gap: 10, marginBottom: 8 }}>
+                <Ionicons name="people-outline" size={22} color={C.primary} />
+                <T style={{ fontSize: 14, fontWeight: '900' }}>{language === 'en' ? 'User Management' : 'مدیریت کاربران'}</T>
+              </View>
+              <T style={{ color: C.muted, fontSize: 11, lineHeight: 18, marginBottom: 10 }}>{language === 'en' ? 'Create and manage user accounts, passwords and expiration dates.' : 'ایجاد و مدیریت حساب کاربران، رمز عبور و تاریخ انقضای حساب‌ها.'}</T>
+              <TouchableOpacity onPress={() => props.onOpenUsers && props.onOpenUsers()} activeOpacity={0.8} style={{ flexDirection: ROW, alignItems: 'center', gap: 10, padding: 12, borderRadius: 12, backgroundColor: C.primarySoft }}>
+                <Ionicons name="people" size={21} color={C.primary} />
+                <T style={{ flex: 1, fontWeight: '800', fontSize: 12.5 }}>{language === 'en' ? 'Open User Management' : 'ورود به مدیریت کاربران'}</T>
+                <Ionicons name="chevron-back" size={18} color={C.muted} />
+              </TouchableOpacity>
+            </Card> : null}
+            <Card style={{ padding: 14, marginBottom: 12, borderColor: '#E8B4B4' }}>
+              <View style={{ flexDirection: ROW, alignItems: 'center', gap: 10, marginBottom: 7 }}>
+                <Ionicons name="log-out-outline" size={22} color={C.red} />
+                <T style={{ fontSize: 14, fontWeight: '900', color: C.red }}>{language === 'en' ? 'Sign Out' : 'خروج از حساب کاربری'}</T>
+              </View>
+              <T style={{ color: C.muted, fontSize: 11, lineHeight: 18, marginBottom: 10 }}>{language === 'en' ? 'Sign out of this account on this device.' : 'از حساب کاربری فعلی در این دستگاه خارج شوید.'}</T>
+              <TouchableOpacity onPress={() => props.confirm ? props.confirm({ title: language === 'en' ? 'Sign out' : 'خروج از حساب', message: language === 'en' ? 'Are you sure you want to sign out?' : 'آیا مطمئن هستید که می‌خواهید از حساب خارج شوید؟', confirmText: language === 'en' ? 'Sign out' : 'خروج', danger: true, onConfirm: () => props.onLogout && props.onLogout() }) : (props.onLogout && props.onLogout())} activeOpacity={0.8} style={{ flexDirection: ROW, alignItems: 'center', justifyContent: 'center', gap: 8, padding: 12, borderRadius: 12, backgroundColor: '#FCEEEF' }}>
+                <Ionicons name="log-out-outline" size={20} color={C.red} />
+                <T style={{ color: C.red, fontWeight: '900', fontSize: 12.5 }}>{language === 'en' ? 'Sign Out' : 'خروج از حساب کاربری'}</T>
+              </TouchableOpacity>
+            </Card>
+          </>}
+          {activeSection === 'general' && <>
         <Card style={{ padding: 14, marginBottom: 12 }}>
           <T style={{ fontWeight: '900', fontSize: 15, marginBottom: 10 }}>{language === 'en' ? "App Language" : "زبان برنامه"}</T>
           <T style={{ color: C.muted, fontSize: 11.5, marginBottom: 10 }}>{language === 'en' ? "Choose your preferred language. The language change applies throughout the app." : "زبان دلخواه را انتخاب کنید. تغییر زبان در تمام بخش‌های برنامه اعمال می‌شود."}</T>
