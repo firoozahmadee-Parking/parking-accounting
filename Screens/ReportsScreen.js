@@ -10,7 +10,7 @@ import { S } from '../styles';
 import { BackButton, T, Card, Btn, Chips, Field, Input, SectionTitle, PdfNameDialog } from '../components';
 
 function Bars({ obj, color, total }) {
-  const entries = Object.entries(obj).sort((a, b) => b[1] - a[1]);
+  const entries = Object.entries(obj).filter(([, value]) => Number(value) > 0).sort((a, b) => b[1] - a[1]);
   if (!entries.length) return <T style={{ color: C.muted, fontSize: 12.5 }}>در این بازه موردی ثبت نشده است.</T>;
   return entries.map(([k, v]) => (
     <View key={k} style={{ marginBottom: 10 }}>
@@ -39,6 +39,7 @@ function Reports({ showBismillah = true, companyName = 'پارکینگ', data, b
   const [searchText, setSearchText] = useState('');
   const [categoryType, setCategoryType] = useState('all');
   const [categoryFilter, setCategoryFilter] = useState('all');
+  const [from, to] = rangeFor(period, cf, ct);
   const categoryTypeOptions = [
     { v: 'all', l: 'همه معاملات' },
     { v: 'income', l: 'درآمد' },
@@ -49,12 +50,14 @@ function Reports({ showBismillah = true, companyName = 'پارکینگ', data, b
     if (categoryType === 'all') return [];
     const names = new Set();
     data.transactions.forEach((tx) => {
+      if (tx.date < from || tx.date > to || !(Number(tx.amount) > 0)) return;
+      if ((tx.currency || 'AFN') !== (data.mainCurrency || 'AFN') && categoryType !== 'transfer') return;
       if (categoryType === 'income' && tx.type === 'income') names.add(tx.category || 'بدون دسته');
       else if (categoryType === 'expense' && tx.type === 'expense') names.add(tx.category || 'بدون دسته');
       else if (categoryType === 'transfer' && tx.type === 'transfer') names.add(txInfo(tx, cn).title || 'انتقال مالی');
     });
     return [{ v: 'all', l: 'همه دسته‌ها' }, ...Array.from(names).sort((a, b) => a.localeCompare(b, 'fa')).map((name) => ({ v: name, l: name }))];
-  }, [data.transactions, categoryType, cn]);
+  }, [data.transactions, data.mainCurrency, categoryType, cn, from, to]);
   const cur = 'AFN';
   const [busy, setBusy] = useState(false);
   const [pdfNameOpen, setPdfNameOpen] = useState(false);
@@ -62,7 +65,6 @@ function Reports({ showBismillah = true, companyName = 'پارکینگ', data, b
   const [pendingPdf, setPendingPdf] = useState(null);
 
   const curValid = data.mainCurrency || 'AFN';
-  const [from, to] = rangeFor(period, cf, ct);
   const customErr = period === 'custom' && (!parseJ(cf) || !parseJ(ct) || parseJ(cf) > parseJ(ct));
   // جستجو در تمام متن‌های ثبت‌شده: جزئیات، دسته، نوع معامله، تاریخ و حساب.
   const reportTransactions = useMemo(() => {
@@ -263,13 +265,9 @@ function Reports({ showBismillah = true, companyName = 'پارکینگ', data, b
           <Field label="نوع گزارش">
             <Chips options={categoryTypeOptions} value={categoryType} onChange={(value) => { setCategoryType(value); setCategoryFilter('all'); }} />
           </Field>
-          {categoryType !== 'all' ? (
+          {categoryType !== 'all' && categoryOptions.length > 1 ? (
             <Field label={categoryType === 'income' ? 'انتخاب دسته درآمد' : categoryType === 'expense' ? 'انتخاب دسته مصارف' : 'انتخاب نوع انتقال'}>
-              {categoryOptions.length > 1 ? (
-                <Chips options={categoryOptions} value={categoryFilter} onChange={setCategoryFilter} />
-              ) : (
-                <T style={{ color: C.muted, fontSize: 12 }}>برای این بخش هنوز دسته‌ای ثبت نشده است.</T>
-              )}
+              <Chips options={categoryOptions} value={categoryFilter} onChange={setCategoryFilter} />
             </Field>
           ) : null}
           <Field label="جستجو در گزارش (نام مصرف‌کننده یا هر متن ذخیره‌شده)">
