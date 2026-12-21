@@ -2,6 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { View, ScrollView, TextInput, TouchableOpacity, ActivityIndicator, Platform } from 'react-native';
 import * as Print from 'expo-print';
 import * as Sharing from 'expo-sharing';
+import * as FileSystem from 'expo-file-system/legacy';
 import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { C, ROW, PERIODS, rangeFor, parseJ, todayJ, displayJ, toFa, toEn, fmt, faDate, longDate, txInfo, TYPE_META, buildReport, buildHtml, useCur, MONTHS, j2g } from '../constants';
@@ -114,7 +115,21 @@ function Reports({ showBismillah = true, companyName = 'پارکینگ', data, b
       if (titleStart >= 0 && titleEnd > titleStart) {
         namedHtml = namedHtml.slice(0, titleStart) + '<title>' + cleanName.replace(/\.pdf$/i, '') + '</title>' + namedHtml.slice(titleEnd + 8);
       }
-      await Print.printAsync({ html: namedHtml });
+      // Generate an A4 PDF first, then give the file a real filename before opening Android's save/share sheet.
+      const generated = await Print.printToFileAsync({ html: namedHtml, width: 595, height: 842, margins: { left: 16, top: 18, right: 16, bottom: 18 } });
+      const baseName = cleanName.replace(/\\.pdf$/i, '') || 'گزارش حسابداری';
+      const safeFileName = baseName + '.pdf';
+      const targetUri = FileSystem.cacheDirectory + safeFileName;
+      try {
+        const existing = await FileSystem.getInfoAsync(targetUri);
+        if (existing.exists) await FileSystem.deleteAsync(targetUri, { idempotent: true });
+      } catch (_) {}
+      await FileSystem.moveAsync({ from: generated.uri, to: targetUri });
+      if (await Sharing.isAvailableAsync()) {
+        await Sharing.shareAsync(targetUri, { mimeType: 'application/pdf', UTI: 'com.adobe.pdf', dialogTitle: safeFileName });
+      } else {
+        notify('فایل PDF ساخته شد، اما امکان ذخیره یا اشتراک‌گذاری در این دستگاه موجود نیست.', 'error');
+      }
     } catch (e) {
       notify('ذخیره گزارش ناموفق بود: ' + (e.message || 'خطا'), 'error');
     }
