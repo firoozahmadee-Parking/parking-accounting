@@ -127,6 +127,7 @@ function Settings(props) {
   const [profile, setProfile] = useState(props.profile || { name: 'مدیر پارکینگ', photo: '', note: '' });
   const [homeBackground, setHomeBackground] = useState(props.homeBackground || '');
   const [exitPrompt, setExitPrompt] = useState(false);
+  const [activeSection, setActiveSection] = useState('menu');
   const settingsScrollRef = useRef(null);
   const backupSectionY = useRef(0);
   const backupScrollPending = useRef(false);
@@ -138,9 +139,8 @@ function Settings(props) {
   };
   useEffect(() => {
     if (!props.openBackupSection) return;
-    backupScrollPending.current = true;
-    const timer = setTimeout(scrollToBackupSection, 700);
-    return () => clearTimeout(timer);
+    if (props.onBackupSectionOpened) props.onBackupSectionOpened();
+    if (props.onOpenBackup) props.onOpenBackup();
   }, [props.openBackupSection]);
   const initialSnapshot = useRef(JSON.stringify({
     data: props.data, companyName: props.companyName || 'پارکینگ', showBismillah: props.showBismillah !== false, appTitle: props.appTitle || 'حسابداری پارکینگ',
@@ -438,7 +438,36 @@ function Settings(props) {
           </TouchableOpacity>
         </View>
       </View>
-      <ScrollView ref={settingsScrollRef} onContentSizeChange={scrollToBackupSection} contentContainerStyle={{ padding: 16, paddingBottom: 125 }} keyboardShouldPersistTaps="handled">
+      {activeSection === 'menu' ? (
+        <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 125 }} keyboardShouldPersistTaps="handled">
+          <View style={{ alignItems: 'center', marginBottom: 16, paddingVertical: 12 }}>
+            <View style={{ width: 56, height: 56, borderRadius: 18, backgroundColor: C.primarySoft, alignItems: 'center', justifyContent: 'center', marginBottom: 8 }}><Ionicons name="settings" size={30} color={C.primary} /></View>
+            <T style={{ fontSize: 17, fontWeight: '900' }}>{language === 'en' ? 'Settings Menu' : 'فهرست تنظیمات'}</T>
+            <T style={{ color: C.muted, fontSize: 11, marginTop: 4 }}>{language === 'en' ? 'Choose a section to manage' : 'بخش مورد نظر را انتخاب کنید'}</T>
+          </View>
+          {[
+            { id: 'general', title: language === 'en' ? 'General & Home Screen' : 'عمومی و صفحه اصلی', sub: language === 'en' ? 'Language, company name, titles and background' : 'زبان، نام شرکت، عنوان‌ها و تصویر پس‌زمینه', icon: 'home-outline', color: '#0875D1' },
+            { id: 'appearance', title: language === 'en' ? 'Appearance & Profile' : 'ظاهر و نمایه', sub: language === 'en' ? 'Display, numbers, themes and icons' : 'حالت نمایش، اعداد، طرح رنگی و نمادها', icon: 'color-palette-outline', color: '#7042C5' },
+            { id: 'currency', title: language === 'en' ? 'Currencies' : 'واحدهای پولی', sub: language === 'en' ? 'Main currency and currency list' : 'واحد پول اصلی و فهرست ارزها', icon: 'cash-outline', color: '#07865B' },
+            { id: 'categories', title: language === 'en' ? 'Categories' : 'دسته‌بندی‌ها', sub: language === 'en' ? 'Income and expense categories' : 'دسته‌بندی درآمدها و مصارف', icon: 'list-outline', color: '#C56A12' },
+            { id: 'backup', title: language === 'en' ? 'Backup & Data Protection' : 'پشتیبان‌گیری و محافظت اطلاعات', sub: language === 'en' ? 'Backup, restore and deletion protection' : 'پشتیبان‌گیری، بازیابی و محافظت از حذف اطلاعات', icon: 'cloud-upload-outline', color: '#0F8B8D' },
+          ].map(item => (
+            <TouchableOpacity key={item.id} onPress={() => item.id === 'backup' ? (props.onOpenBackup && props.onOpenBackup()) : setActiveSection(item.id)} activeOpacity={0.82} style={{ flexDirection: ROW, alignItems: 'center', padding: 14, marginBottom: 10, borderRadius: 16, backgroundColor: C.card, borderWidth: 1, borderColor: C.border, gap: 12, elevation: 2 }}>
+              <View style={{ width: 44, height: 44, borderRadius: 14, backgroundColor: C.primarySoft, alignItems: 'center', justifyContent: 'center' }}><Ionicons name={item.icon} size={23} color={item.color} /></View>
+              <View style={{ flex: 1 }}><T style={{ fontSize: 13.5, fontWeight: '900', textAlign: 'right' }}>{item.title}</T><T style={{ fontSize: 10.5, color: C.muted, textAlign: 'right', marginTop: 4 }}>{item.sub}</T></View>
+              <Ionicons name="chevron-back" size={19} color={C.muted} />
+            </TouchableOpacity>
+          ))}
+        </ScrollView>
+      ) : (
+        <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 125 }} keyboardShouldPersistTaps="handled">
+          <TouchableOpacity onPress={() => setActiveSection('menu')} activeOpacity={0.75} style={{ flexDirection: ROW, alignItems: 'center', gap: 7, alignSelf: 'flex-start', marginBottom: 12, paddingVertical: 8, paddingHorizontal: 12, borderRadius: 10, backgroundColor: C.primarySoft }}>
+            <Ionicons name="arrow-forward" size={17} color={C.primary} /><T style={{ color: C.primary, fontSize: 12, fontWeight: '900' }}>{language === 'en' ? 'Back to Settings Menu' : 'بازگشت به فهرست تنظیمات'}</T>
+          </TouchableOpacity>
+          <View style={{ flexDirection: ROW, alignItems: 'center', gap: 9, marginBottom: 12 }}>
+            <Ionicons name={activeSection === 'general' ? 'home-outline' : activeSection === 'appearance' ? 'color-palette-outline' : activeSection === 'currency' ? 'cash-outline' : 'list-outline'} size={22} color={C.primary} />
+            <T style={{ fontSize: 16, fontWeight: '900' }}>{activeSection === 'general' ? (language === 'en' ? 'General & Home Screen' : 'عمومی و صفحه اصلی') : activeSection === 'appearance' ? (language === 'en' ? 'Appearance & Profile' : 'ظاهر و نمایه') : activeSection === 'currency' ? (language === 'en' ? 'Currencies' : 'واحدهای پولی') : (language === 'en' ? 'Categories' : 'دسته‌بندی‌ها')}</T>
+          </View>{activeSection === 'general' && <>
         <Card style={{ padding: 14, marginBottom: 12 }}>
           <T style={{ fontWeight: '900', fontSize: 15, marginBottom: 10 }}>{language === 'en' ? "App Language" : "زبان برنامه"}</T>
           <T style={{ color: C.muted, fontSize: 11.5, marginBottom: 10 }}>{language === 'en' ? "Choose your preferred language. The language change applies throughout the app." : "زبان دلخواه را انتخاب کنید. تغییر زبان در تمام بخش‌های برنامه اعمال می‌شود."}</T>
@@ -483,6 +512,8 @@ function Settings(props) {
           </View>
         </Card>
 
+</>}
+{activeSection === 'appearance' && <>
         <Card style={{ padding: 14, marginBottom: 12 }}>
           <T style={{ fontWeight: '900', fontSize: 15, marginBottom: 10 }}>{language === 'en' ? "Display Mode" : "حالت نمایش"}</T>
           <View style={{ flexDirection: ROW, gap: 10 }}>
@@ -575,6 +606,8 @@ function Settings(props) {
             ))}
           </View>
         </Card>
+</>}
+{activeSection === 'currency' && <>
         <Card style={{ padding: 14, marginBottom: 12 }}>
           <T style={{ fontWeight: '800', marginBottom: 8 }}>{language === 'en' ? "Currencies" : "واحدهای پولی"}</T>
           <T style={{ color: C.muted, fontSize: 12, marginBottom: 10, lineHeight: 20 }}>{language === 'en' ? "Choose the main currency. A currency used in transactions or loans cannot be deleted, but its name and code can be edited." : "واحد پول اصلی را انتخاب کنید. برای حفظ سوابق، واحد پولی که در معاملات یا قرض و طلب استفاده شده باشد حذف نمی‌شود؛ اما نام و کد آن قابل ویرایش است."}</T>
@@ -596,27 +629,15 @@ function Settings(props) {
             <T style={{ color: C.primary, fontSize: 11.5, lineHeight: 19 }}>{language === 'en' ? "Amounts in different currencies are not added or converted; each currency is kept separately." : "مبالغ ارزهای مختلف با هم جمع یا تبدیل نمی‌شوند؛ هر واحد پول جداگانه نگهداری می‌شود."}</T>
           </View>
         </Card>
+</>}
+{activeSection === 'categories' && <>
         <ListEditor language={language} title={language === 'en' ? "Income Categories" : "دسته‌بندی درآمدها"} items={data.incomeCats} onAdd={addCat('incomeCats')} onRemove={removeCat('incomeCats')} placeholder={language === 'en' ? "New Income Category" : "دسته جدید درآمد"} />
         <ListEditor language={language} title={language === 'en' ? "Expense Categories" : "دسته‌بندی مصارف"} items={data.expenseCats} onAdd={addCat('expenseCats')} onRemove={removeCat('expenseCats')} placeholder={language === 'en' ? "New Expense Category" : "دسته جدید مصرف"} />
 
-        <Card onLayout={(event) => { backupSectionY.current = event.nativeEvent.layout.y; scrollToBackupSection(); }} style={{ padding: 14, marginBottom: 12 }}>
-          <T style={{ fontWeight: '800', marginBottom: 4 }}>{language === 'en' ? "Backup and Data" : "پشتیبان‌گیری و داده‌ها"}</T>
-          <T style={{ color: C.muted, fontSize: 12, marginBottom: 8, lineHeight: 20 }}>{language === 'en' ? "Open the same complete backup page used from the main backup shortcut. File backup, file restore, cloud backup and restore, and schedule are all managed in one place." : "برای استفاده از همان صفحه کامل پشتیبان‌گیری، این دکمه را بزنید. ساخت و بازیابی فایل، پشتیبان ابری و زمان‌بندی همگی در همان بخش اصلی انجام می‌شوند."}</T>
-          {props.userEmail ? <T style={{ color: C.primary, fontSize: 12, fontWeight: '800', marginBottom: 8 }}>{language === 'en' ? 'Signed in: ' : 'حساب واردشده: '}{props.userEmail}</T> : null}
-          <Btn label={language === 'en' ? "Open Backup and Restore" : "ورود به بخش پشتیبان‌گیری"} icon="shield-checkmark-outline" style={{ marginTop: 4 }} onPress={props.onOpenBackup} />
-        </Card>
-        <Card style={{ padding: 14, marginBottom: 12 }}>
-          <T style={{ fontWeight: '800', marginBottom: 5 }}>{language === 'en' ? "Data Deletion Protection" : "محافظت از حذف اطلاعات"}</T>
-          <T style={{ color: C.muted, fontSize: 11.5, lineHeight: 19, marginBottom: 9 }}>{language === 'en' ? "This password is different from the app login password and prevents accidental data deletion." : "این رمز با رمز ورود برنامه فرق دارد و برای جلوگیری از حذف ناخواسته اطلاعات استفاده می‌شود."}</T>
-          <View style={{ flexDirection: ROW, alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
-            <T style={{ color: deleteGuard ? C.green : C.red, fontSize: 11.5, fontWeight: '800' }}>{deleteGuard ? (language === 'en' ? "Protection password is set" : "رمز محافظت تنظیم شده است") : (language === 'en' ? "No password has been set" : "هنوز رمزی تنظیم نشده است")}</T>
-            <Btn label={deleteGuard ? (language === 'en' ? "Change Password" : "تغییر رمز") : (language === 'en' ? "Set Password" : "تنظیم رمز")} icon="lock-closed-outline" small outline onPress={openPinSetup} />
-          </View>
-          <Btn label={language === 'en' ? "Delete All Data" : "حذف همه اطلاعات"} icon="warning-outline" color={C.red} outline style={{ marginTop: 10 }} onPress={verifyAndDelete} />
-        </Card>
+</>}
+        </ScrollView>
+      )}
 
-        <T style={{ color: C.muted, fontSize: 11.5, textAlign: 'center', marginTop: 4 }}>{language === 'en' ? "Parking Accounting • Version 2" : "حسابداری پارکینگ • نسخه ۲"}</T>
-      </ScrollView>
 
       <Modal visible={exitPrompt} animationType="fade" transparent onRequestClose={() => setExitPrompt(false)}>
         <View style={{ flex: 1, backgroundColor: 'rgba(15,23,42,0.62)', justifyContent: 'center', padding: 22 }}>
