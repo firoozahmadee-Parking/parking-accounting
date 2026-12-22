@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - main
+      - supabase-auth-integration-stage1
   workflow_dispatch:
 
 permissions:
@@ -47,7 +48,6 @@ jobs:
         run: |
           python3 - <<'PY'
           from pathlib import Path
-          import re
           p = Path("dist/index.html")
           html = p.read_text(encoding="utf-8")
           html = html.replace('src="/parking-accounting/_expo/', 'src="./_expo/')
@@ -57,8 +57,6 @@ jobs:
           diagnostic = """<script>
           (function () {
             function showError(message) {
-              var root = document.getElementById('root');
-              if (!root) return;
               var panel = document.getElementById('preview-runtime-error');
               if (!panel) {
                 panel = document.createElement('pre');
@@ -76,7 +74,7 @@ jobs:
             });
           })();
           </script>"""
-          html = html.replace('<div id="root"></div>', '<div id="root"></div>\n' + diagnostic)
+          html = html.replace('<div id="root"></div>', '<div id="root"></div>\\n' + diagnostic)
           p.write_text(html, encoding="utf-8")
           print("Patched Expo bundle URL and installed runtime diagnostics.")
           PY
