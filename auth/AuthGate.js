@@ -43,6 +43,7 @@ export function AuthGate({ children }) {
     setChecking(true);
     const userId = nextSession.user.id;
     let activeSessionId = '';
+    let freshClaimSucceeded = false;
     try {
       if (isFreshLogin) {
         // Every successful password login creates a new session claim.
@@ -53,6 +54,7 @@ export function AuthGate({ children }) {
         if (claimError || claimData?.error || !claimData?.active) {
           throw new Error(claimData?.error || 'ثبت ورود روی این موبایل انجام نشد. اتصال اینترنت و سرویس نشست را بررسی کنید.');
         }
+        freshClaimSucceeded = true;
         await AsyncStorage.setItem(deviceSessionKey(userId), activeSessionId);
       } else {
         activeSessionId = await AsyncStorage.getItem(deviceSessionKey(userId)) || '';
@@ -110,7 +112,7 @@ export function AuthGate({ children }) {
       try {
         const cachedRaw = await AsyncStorage.getItem(cachedProfileKey(userId));
         const cached = cachedRaw ? JSON.parse(cachedRaw) : null;
-        if (isLocallyAllowed(cached, userId) && activeSessionId) {
+        if (isLocallyAllowed(cached, userId) && activeSessionId && (!isFreshLogin || freshClaimSucceeded)) {
           setSession(nextSession);
           setProfile(cached);
           setDeviceSessionId(activeSessionId);
