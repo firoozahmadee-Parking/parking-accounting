@@ -61,8 +61,9 @@ function TxForm({ initialType, editing, data, sessionRecords = [], onSave, onClo
     }
 
     const base = calcBalances(data.transactions, e ? e.id : null, data.loans);
-    const warn = type === 'income' ? null : negativeWarning(base, tx, cn);
-    // موجودی منفی در حسابداری پارکینگ پذیرفته نمی‌شود؛ هشدار قابل دور زدن نیست.
+    // ثبت مصارف حتی با موجودی ناکافی مجاز است؛ مانده حساب می‌تواند منفی شود.
+    // کنترل موجودی برای انتقالات مالی حفظ می‌شود تا انتقال از حساب خالی ناخواسته ثبت نشود.
+    const warn = type === 'transfer' || type === 'exchange' ? negativeWarning(base, tx, cn) : null;
     if (warn) return setErr(warn);
     onSave(tx);
   };
