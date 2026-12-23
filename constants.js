@@ -456,31 +456,31 @@ function buildHtml({ data, report, label, searchTerm = '', cur, balances, cn, co
    @bottom-center{
      content:"صفحه " counter(page) " از " counter(pages);
      font-family:"B Nazanin","BNazanin",Tahoma,serif;
-     font-size:9pt;
+     font-size:12pt;
      color:#334155;
      direction:rtl;
    }
  }
  *{box-sizing:border-box}
- html,body{margin:0;padding:0;width:100%;max-width:none;font-family:"B Nazanin","BNazanin",Tahoma,serif;color:#172033;direction:rtl;font-size:14px}
+ html,body{margin:0;padding:0;width:100%;max-width:none;font-family:"B Nazanin","BNazanin",Tahoma,serif;color:#172033;direction:rtl;font-size:16px}
  body{padding:0}
  @media screen{
    html,body{width:100%!important;min-width:0!important;max-width:100%!important;margin:0!important;padding:0!important;overflow-x:hidden!important}
-   body{padding:10px!important;font-size:14px!important;line-height:1.55!important}
+   body{padding:10px!important;font-size:16px!important;line-height:1.55!important}
    #pdf-toolbar{position:static!important;width:100%!important;box-sizing:border-box!important;margin:0 0 10px!important;padding:10px 8px!important}
    #pdf-toolbar button{width:100%!important;max-width:360px!important;box-sizing:border-box!important;padding:13px 12px!important;font-size:16px!important}
-   #pdf-toolbar div{font-size:12px!important;line-height:1.6!important}
+   #pdf-toolbar div{font-size:16px!important;line-height:1.6!important}
    .head{width:100%!important;max-width:100%!important;box-sizing:border-box!important;padding:10px 5px!important;margin-bottom:9px!important}
    .bism{font-size:16px!important}
    h1{font-size:20px!important;line-height:1.5!important;overflow-wrap:anywhere!important}
-   .date,.sub{font-size:13px!important;line-height:1.7!important;overflow-wrap:anywhere!important}
+   .date,.sub{font-size:16px!important;line-height:1.7!important;overflow-wrap:anywhere!important}
    .cards{display:flex!important;flex-wrap:wrap!important;gap:7px!important;margin:8px 0 10px!important}
-   .c{flex:1 1 calc(50% - 7px)!important;min-width:0!important;padding:8px 5px!important;font-size:12px!important}
-   .c b{font-size:14px!important;white-space:normal!important;overflow-wrap:anywhere!important}
-   h2{font-size:15px!important;line-height:1.6!important;padding:5px 7px!important;overflow-wrap:anywhere!important}
-   table{display:table!important;width:100%!important;min-width:0!important;max-width:100%!important;table-layout:fixed!important;font-size:12px!important;margin-bottom:9px!important}
-   th,td{box-sizing:border-box!important;min-width:0!important;padding:6px 3px!important;font-size:12px!important;line-height:1.55!important;white-space:normal!important;overflow-wrap:anywhere!important;word-break:normal!important}
-   .tx-table th,.tx-table td{padding:6px 2px!important;font-size:11.5px!important}
+   .c{flex:1 1 calc(50% - 7px)!important;min-width:0!important;padding:8px 5px!important;font-size:16px!important}
+   .c b{font-size:16px!important;white-space:normal!important;overflow-wrap:anywhere!important}
+   h2{font-size:16px!important;line-height:1.6!important;padding:5px 7px!important;overflow-wrap:anywhere!important}
+   table{display:table!important;width:100%!important;min-width:0!important;max-width:100%!important;table-layout:fixed!important;font-size:16px!important;margin-bottom:9px!important}
+   th,td{box-sizing:border-box!important;min-width:0!important;padding:6px 3px!important;font-size:16px!important;line-height:1.55!important;white-space:normal!important;overflow-wrap:anywhere!important;word-break:normal!important}
+   .tx-table th,.tx-table td{padding:6px 2px!important;font-size:16px!important}
    .tx-table th:nth-child(1),.tx-table td:nth-child(1){width:16%!important}
    .tx-table th:nth-child(2),.tx-table td:nth-child(2){width:19%!important}
    .tx-table th:nth-child(3),.tx-table td:nth-child(3){width:17%!important}
@@ -488,34 +488,34 @@ function buildHtml({ data, report, label, searchTerm = '', cur, balances, cn, co
    .tx-table th:nth-child(5),.tx-table td:nth-child(5){width:28%!important}
    .tx-table .n,.tx-table .date-cell{white-space:normal!important}
    .tx-table .details{white-space:pre-wrap!important;overflow-wrap:anywhere!important}
-   .small-note{font-size:11px!important;line-height:1.6!important}
+   .small-note{font-size:16px!important;line-height:1.6!important}
  } @media print{
    #pdf-toolbar{display:none!important}
    /* A4 PDF uses the same report typography and table scale as the on-screen report. */
-   html,body{font-size:14px!important;line-height:1.55!important}
+   html,body{font-size:16px!important;line-height:1.55!important}
    h1{font-size:20px!important;line-height:1.5!important}
-   .date,.sub{font-size:13px!important;line-height:1.7!important}
-   .c{font-size:12px!important;padding:8px 5px!important}
-   .c b{font-size:14px!important}
-   h2{font-size:15px!important;line-height:1.6!important;padding:5px 7px!important}
-   table{font-size:12px!important}
-   th,td{padding:6px 3px!important;font-size:12px!important;line-height:1.55!important}
-   .tx-table th,.tx-table td{padding:6px 2px!important;font-size:11.5px!important}
-   .small-note{font-size:11px!important;line-height:1.6!important}
+   .date,.sub{font-size:16px!important;line-height:1.7!important}
+   .c{font-size:16px!important;padding:8px 5px!important}
+   .c b{font-size:16px!important}
+   h2{font-size:16px!important;line-height:1.6!important;padding:5px 7px!important}
+   table{font-size:16px!important}
+   th,td{padding:6px 3px!important;font-size:16px!important;line-height:1.55!important}
+   .tx-table th,.tx-table td{padding:6px 2px!important;font-size:16px!important}
+   .small-note{font-size:16px!important;line-height:1.6!important}
    *{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}
  }
  .head{text-align:center;padding:7px 8px 9px;margin-bottom:7px;border-bottom:2px solid #244b78}
- .bism{font-size:15px;font-weight:bold;margin-bottom:3px;color:#244b78}
+ .bism{font-size:16px;font-weight:bold;margin-bottom:3px;color:#244b78}
  h1{font-size:20px;line-height:1.35;margin:0 0 3px;color:#173b63}
- .date{font-size:12px;color:#475569;direction:rtl;text-align:right;unicode-bidi:isolate}
+ .date{font-size:16px;color:#475569;direction:rtl;text-align:right;unicode-bidi:isolate}
  .date-cell,.date-value,.report-date{direction:rtl!important;text-align:right!important;unicode-bidi:isolate!important;}
- .sub{font-size:12px;line-height:1.55;margin:5px 1px 7px;padding:5px 8px;background:#f1f5f9;border-right:3px solid #64748b}
+ .sub{font-size:16px;line-height:1.55;margin:5px 1px 7px;padding:5px 8px;background:#f1f5f9;border-right:3px solid #64748b}
  .cards{display:flex;gap:5px;flex-wrap:nowrap;margin:6px 0 9px}
- .c{flex:1;min-width:0;border:1px solid #cbd5e1;border-radius:4px;padding:5px 6px;text-align:center;font-size:11px;background:#f8fafc}
- .c b{display:block;font-size:13px;margin-top:2px;white-space:nowrap}
+ .c{flex:1;min-width:0;border:1px solid #cbd5e1;border-radius:4px;padding:5px 6px;text-align:center;font-size:16px;background:#f8fafc}
+ .c b{display:block;font-size:16px;margin-top:2px;white-space:nowrap}
  .g{color:#047857}.r{color:#b91c1c}.b{color:#1d4ed8}
- h2{font-size:14px;margin:9px 0 4px;padding:3px 7px;border-right:3px solid #315b85;background:#f1f5f9;color:#173b63}
- table{width:100%;max-width:100%;border-collapse:collapse;table-layout:fixed;direction:rtl;margin:0 0 7px;font-size:10px}
+ h2{font-size:16px;margin:9px 0 4px;padding:3px 7px;border-right:3px solid #315b85;background:#f1f5f9;color:#173b63}
+ table{width:100%;max-width:100%;border-collapse:collapse;table-layout:fixed;direction:rtl;margin:0 0 7px;font-size:16px}
  thead{display:table-header-group}
  tfoot{display:table-footer-group}
  tr{page-break-inside:avoid;break-inside:avoid}
@@ -529,7 +529,7 @@ function buildHtml({ data, report, label, searchTerm = '', cur, balances, cn, co
  .tx-table .details{white-space:pre-wrap;overflow-wrap:anywhere;word-break:normal}
  .empty{text-align:center;color:#64748b;padding:8px}
  .total td{background:#e6edf5!important;font-weight:bold}
- .small-note{font-size:10px;color:#64748b}
+ .small-note{font-size:16px;color:#64748b}
  @media print{
    html,body{-webkit-print-color-adjust:exact;print-color-adjust:exact}
    .head,h2,.cards{break-inside:avoid}
