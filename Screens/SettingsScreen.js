@@ -11,7 +11,7 @@ import { S } from '../styles';
 import { supabase } from '../auth/supabaseClient';
 import { BackButton, T, Card, Btn, Chips, Input } from '../components';
 
-function ListEditor({ title, items, onAdd, onRemove, placeholder, language = 'fa' }) {
+function ListEditor({ title, items, onAdd, onRemove, placeholder, language = 'fa', onInputFocus }) {
   const [v, setV] = useState('');
   const inputRef = useRef(null);
   return (
@@ -28,7 +28,7 @@ function ListEditor({ title, items, onAdd, onRemove, placeholder, language = 'fa
         ))}
       </View>
       <View style={{ flexDirection: ROW, gap: 8 }}>
-        <Input ref={inputRef} value={v} onChangeText={setV} placeholder={placeholder} style={{ flex: 1 }} />
+        <Input ref={inputRef} value={v} onChangeText={setV} onFocus={onInputFocus} placeholder={placeholder} style={{ flex: 1 }} />
         <Btn
           label={language === 'en' ? "Add" : "اضافه کردن"}
           small
@@ -129,6 +129,15 @@ function Settings(props) {
   const [exitPrompt, setExitPrompt] = useState(false);
   const [activeSection, setActiveSection] = useState('menu');
   const settingsScrollRef = useRef(null);
+  const settingsScrollY = useRef(0);
+  const handleCategoryInputFocus = () => {
+    // On Android, move the focused category field above the soft keyboard.
+    setTimeout(() => {
+      if (settingsScrollRef.current) {
+        settingsScrollRef.current.scrollTo({ y: settingsScrollY.current + 280, animated: true });
+      }
+    }, 350);
+  };
   const backupSectionY = useRef(0);
   const backupScrollPending = useRef(false);
   const scrollToBackupSection = () => {
@@ -444,7 +453,7 @@ function Settings(props) {
         </View>
       ) : null}
       {activeSection === 'menu' ? (
-        <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 125 }} keyboardShouldPersistTaps="handled">
+        <ScrollView ref={settingsScrollRef} style={{ flex: 1 }} contentContainerStyle={{ padding: 16, paddingBottom: Platform.OS === 'web' ? 125 : 320 }} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" scrollEventThrottle={16} onScroll={(event) => { settingsScrollY.current = event.nativeEvent.contentOffset.y; }}>
           <View style={{ alignItems: 'center', marginBottom: 16, paddingVertical: 12 }}>
             <View style={{ width: 56, height: 56, borderRadius: 18, backgroundColor: C.primarySoft, alignItems: 'center', justifyContent: 'center', marginBottom: 8 }}><Ionicons name="settings" size={30} color={C.primary} /></View>
             <T style={{ fontSize: 17, fontWeight: '900' }}>{language === 'en' ? 'Settings Menu' : 'فهرست تنظیمات'}</T>
@@ -679,8 +688,8 @@ function Settings(props) {
         </Card>
 </>}
 {activeSection === 'categories' && <>
-        <ListEditor language={language} title={language === 'en' ? "Income Categories" : "دسته‌بندی درآمدها"} items={data.incomeCats} onAdd={addCat('incomeCats')} onRemove={removeCat('incomeCats')} placeholder={language === 'en' ? "New Income Category" : "دسته جدید درآمد"} />
-        <ListEditor language={language} title={language === 'en' ? "Expense Categories" : "دسته‌بندی مصارف"} items={data.expenseCats} onAdd={addCat('expenseCats')} onRemove={removeCat('expenseCats')} placeholder={language === 'en' ? "New Expense Category" : "دسته جدید مصرف"} />
+        <ListEditor language={language} title={language === 'en' ? "Income Categories" : "دسته‌بندی درآمدها"} items={data.incomeCats} onAdd={addCat('incomeCats')} onRemove={removeCat('incomeCats')} onInputFocus={handleCategoryInputFocus} placeholder={language === 'en' ? "New Income Category" : "دسته جدید درآمد"} />
+        <ListEditor language={language} title={language === 'en' ? "Expense Categories" : "دسته‌بندی مصارف"} items={data.expenseCats} onAdd={addCat('expenseCats')} onRemove={removeCat('expenseCats')} onInputFocus={handleCategoryInputFocus} placeholder={language === 'en' ? "New Expense Category" : "دسته جدید مصرف"} />
 
 </>}
         </ScrollView>
