@@ -231,6 +231,17 @@ function Settings(props) {
 
   useEffect(() => { AsyncStorage.getItem('parking_accounting_delete_guard').then((value) => setDeleteGuard(value || '')).catch(() => {}); }, []);
   const updateProfile = (patch) => onProfileChange && onProfileChange({ ...profile, ...patch });
+  // Android image-picker URIs point to cache storage; copy selected images into
+  // the app's persistent documents directory before saving their URI in settings.
+  const persistPickedImage = async (uri, prefix) => {
+    if (Platform.OS === 'web') return uri;
+    const sourcePath = String(uri || '').split('?')[0];
+    const extensionMatch = sourcePath.match(/\.(jpe?g|png|webp|heic)$/i);
+    const extension = extensionMatch ? '.' + extensionMatch[1].toLowerCase() : '.jpg';
+    const targetUri = FileSystem.documentDirectory + prefix + '-' + Date.now() + extension;
+    await FileSystem.copyAsync({ from: uri, to: targetUri });
+    return targetUri;
+  };
   const chooseHomeBackground = async () => {
     try {
       const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
@@ -239,7 +250,11 @@ function Settings(props) {
       if (!result.canceled && result.assets && result.assets[0]) {
         const imageUri = result.assets[0].uri;
         if (Platform.OS === 'web') setCropRequest({ uri: imageUri, aspect: 16 / 9, kind: 'background' });
-        else { setHomeBackground(imageUri); notify(language === 'en' ? "Image selected. Press Save to apply it." : "تصویر انتخاب شد؛ برای ثبت نهایی دکمه ذخیره را بزنید."); }
+        else {
+          const persistentUri = await persistPickedImage(imageUri, 'home-background');
+          setHomeBackground(persistentUri);
+          notify(language === 'en' ? "Image selected. Press Save to apply it." : "تصویر انتخاب شد؛ برای ثبت نهایی دکمه ذخیره را بزنید.");
+        }
       }
     } catch (e) { notify((language === 'en' ? "Could not select the background image." : (language === 'en' ? "Could not select the background image." : "انتخاب تصویر پس‌زمینه انجام نشد.")), 'error'); }
   };
@@ -251,7 +266,7 @@ function Settings(props) {
       if (!result.canceled && result.assets && result.assets[0]) {
         const photoUri = result.assets[0].uri;
         if (Platform.OS === 'web') setCropRequest({ uri: photoUri, aspect: 1, kind: 'profile' });
-        else updateProfile({ photo: photoUri });
+        else updateProfile({ photo: await persistPickedImage(photoUri, 'manager-profile') });
       }
     } catch (e) { notify((language === 'en' ? "Could not select the image." : (language === 'en' ? "Could not select the image." : "انتخاب تصویر انجام نشد.")), 'error'); }
   };
