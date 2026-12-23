@@ -5,7 +5,7 @@ import { C, ROW } from '../constants';
 import { supabase } from '../auth/supabaseClient';
 
 const inputStyle = { borderWidth: 1, borderColor: '#CBD5E1', backgroundColor: '#F8FAFC', borderRadius: 10, paddingHorizontal: 12, paddingVertical: 10, color: '#0F172A', textAlign: 'right', marginTop: 6, marginBottom: 10, minHeight: 44 };
-const monthsLabel = (m) => Number(m) === 9999 ? 'دائمی' : Number(m) === 1 ? 'یک‌ماهه' : Number(m) === 3 ? 'سه‌ماهه' : 'یک‌ساله';
+const monthsLabel = (m) => Number(m) === 9999 ? 'دائمی' : Number(m) === 1 ? 'یک‌ماهه' : Number(m) === 6 ? 'شش‌ماهه' : Number(m) === 12 ? 'یک‌ساله' : 'نامشخص';
 
 export function PremiumScreen({ userId, isAdmin, onBack, notify }) {
   const [requests, setRequests] = useState([]);
@@ -13,6 +13,7 @@ export function PremiumScreen({ userId, isAdmin, onBack, notify }) {
   const [busyId, setBusyId] = useState('');
   const [error, setError] = useState('');
   const [months, setMonths] = useState(12);
+  const planPrices = { 1: 50, 6: 250, 12: 450, 9999: 1500 };
   const [amount, setAmount] = useState('');
   const [currency, setCurrency] = useState('AFN');
   const [reference, setReference] = useState('');
@@ -35,10 +36,10 @@ export function PremiumScreen({ userId, isAdmin, onBack, notify }) {
 
   const submit = async () => {
     setError('');
-    if (!amount.trim() || !reference.trim()) { setError('مبلغ و شماره پیگیری پرداخت را وارد کنید.'); return; }
+    if (!reference.trim()) { setError('شماره پیگیری پرداخت را وارد کنید.'); return; }
     setBusyId('submit');
     try {
-      await call({ action: 'submit', requested_months: months, amount: Number(amount.replace(/,/g, '')), currency, payment_reference: reference.trim(), payment_note: note.trim() });
+      await call({ action: 'submit', requested_months: months, amount: planPrices[months], currency: 'AFN', payment_reference: reference.trim(), payment_note: note.trim() });
       setAmount(''); setReference(''); setNote('');
       await load(); notify && notify('درخواست ارتقای حساب برای مدیر ارسال شد.');
     } catch (e) { setError(e.message || 'ارسال درخواست انجام نشد.'); }
@@ -73,12 +74,10 @@ export function PremiumScreen({ userId, isAdmin, onBack, notify }) {
           <Text style={{ color: C.muted, textAlign: 'right', lineHeight: 23, fontSize: 12 }}>ابتدا هزینه اشتراک را طبق اطلاعات پرداختی که مدیریت در اختیارتان گذاشته پرداخت کنید. سپس مبلغ و شماره پیگیری را وارد کنید. تا زمان بررسی و تأیید مدیر، محدودیت‌های حساب رایگان باقی می‌ماند. ارسال درخواست به‌تنهایی به معنی تأیید پرداخت نیست.</Text>
           <Text style={{ color: C.text, textAlign: 'right', fontWeight: '800', marginTop: 12 }}>مدت اشتراک درخواستی</Text>
           <View style={{ flexDirection: ROW, gap: 7, marginTop: 8 }}>
-            {[{v:1,l:'۱ ماه'},{v:3,l:'۳ ماه'},{v:12,l:'۱ سال'},{v:9999,l:'دائمی'}].map(x => <TouchableOpacity key={x.v} onPress={() => setMonths(x.v)} style={{ flex:1, padding:9, borderRadius:9, alignItems:'center', backgroundColor: months===x.v ? C.primarySoft : C.bg, borderWidth:1, borderColor:months===x.v ? C.primary : C.border }}><Text style={{ color:months===x.v ? C.primary : C.text, fontSize:11, fontWeight:'800' }}>{x.l}</Text></TouchableOpacity>)}
+            {[{v:1,l:'۱ ماه'},{v:6,l:'۶ ماه'},{v:12,l:'۱ سال'},{v:9999,l:'دائمی'}].map(x => <TouchableOpacity key={x.v} onPress={() => setMonths(x.v)} style={{ flex:1, padding:9, borderRadius:9, alignItems:'center', backgroundColor: months===x.v ? C.primarySoft : C.bg, borderWidth:1, borderColor:months===x.v ? C.primary : C.border }}><Text style={{ color:months===x.v ? C.primary : C.text, fontSize:11, fontWeight:'800' }}>{x.l}</Text></TouchableOpacity>)}
           </View>
-          <Text style={{ color: C.text, textAlign: 'right', fontWeight: '800', marginTop: 12 }}>مبلغ پرداخت‌شده</Text>
-          <TextInput value={amount} onChangeText={setAmount} keyboardType="decimal-pad" placeholder="مثلاً ۵۰۰" style={inputStyle} />
-          <Text style={{ color: C.text, textAlign: 'right', fontWeight: '800' }}>واحد پول</Text>
-          <TextInput value={currency} onChangeText={v => setCurrency(v.toUpperCase().slice(0,8))} autoCapitalize="characters" placeholder="AFN" style={inputStyle} />
+          <Text style={{ color: C.text, textAlign: 'right', fontWeight: '800', marginTop: 12 }}>هزینه این طرح</Text>
+          <Text style={{ color: C.primary, textAlign: 'right', fontSize: 18, fontWeight: '900', marginTop: 6, marginBottom: 12 }}>{planPrices[months].toLocaleString('fa-IR')} افغانی</Text>
           <Text style={{ color: C.text, textAlign: 'right', fontWeight: '800' }}>شماره پیگیری یا شناسه پرداخت</Text>
           <TextInput value={reference} onChangeText={setReference} placeholder="شماره رسید یا تراکنش" style={inputStyle} />
           <Text style={{ color: C.text, textAlign: 'right', fontWeight: '800' }}>توضیحات (اختیاری)</Text>
