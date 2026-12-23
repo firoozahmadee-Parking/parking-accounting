@@ -57,13 +57,19 @@ Deno.serve(async (req) => {
 
   if (action === "list") {
     const isAdmin = profile.role === "admin";
-    const query = admin.from("premium_requests")
-      .select("id,user_id,requested_months,amount,currency,payment_reference,payment_note,status,admin_note,approved_at,created_at,profiles(email,full_name)")
+    let query = admin.from("premium_requests")
+      .select("id,user_id,requested_months,amount,currency,payment_reference,payment_note,status,admin_note,approved_at,created_at")
       .order("created_at", { ascending: false }).limit(100);
-    if (!isAdmin) query.eq("user_id", authData.user.id);
+    if (!isAdmin) query = query.eq("user_id", authData.user.id);
     const { data, error } = await query;
     if (error) return reply({ error: "خواندن درخواست‌ها انجام نشد." }, 500);
-    return reply({ success: true, requests: data || [] });
+    const userIds = [...new Set((data || []).map((item) => item.user_id))];
+    const { data: profiles } = userIds.length
+      ? await admin.from("profiles").select("id,email,full_name").in("id", userIds)
+      : { data: [] };
+    const profileById = new Map((profiles || []).map((item) => [item.id, item]));
+    const requests = (data || []).map((item) => ({ ...item, profiles: profileById.get(item.user_id) || null }));
+    return reply({ success: true, requests });
   }
 
   if (action === "approve" || action === "reject") {
