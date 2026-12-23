@@ -7,7 +7,7 @@ alter table public.profiles
 create table if not exists public.premium_requests (
   id uuid primary key default gen_random_uuid(),
   user_id uuid not null references auth.users(id) on delete cascade,
-  requested_months integer not null check (requested_months in (1,3,12,9999)),
+  requested_months integer not null check (requested_months in (1,6,12,9999)),
   amount numeric(14,2) not null check (amount > 0),
   currency text not null default 'AFN',
   payment_reference text not null,
