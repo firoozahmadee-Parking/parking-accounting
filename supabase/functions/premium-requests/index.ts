@@ -41,7 +41,9 @@ Deno.serve(async (req) => {
     const currency = String(input.currency || "AFN").trim().toUpperCase().slice(0, 8);
     const reference = String(input.payment_reference || "").trim().slice(0, 100);
     const note = String(input.payment_note || "").trim().slice(0, 500);
-    if (![1, 3, 12, 9999].includes(months)) return reply({ error: "مدت اشتراک معتبر نیست." }, 400);
+    if (![1, 6, 12, 9999].includes(months)) return reply({ error: "مدت اشتراک معتبر نیست." }, 400);
+    const expectedAmount = ({ 1: 50, 6: 250, 12: 450, 9999: 1500 } as Record<number, number>)[months];
+    if (currency !== 'AFN' || amount !== expectedAmount) return reply({ error: "مبلغ با تعرفه رسمی این طرح مطابقت ندارد." }, 400);
     if (!Number.isFinite(amount) || amount <= 0 || amount > 1000000000) return reply({ error: "مبلغ پرداخت معتبر نیست." }, 400);
     if (!reference) return reply({ error: "شماره پیگیری یا شناسه پرداخت را وارد کنید." }, 400);
     const { data: pending } = await admin.from("premium_requests").select("id")
@@ -84,7 +86,7 @@ Deno.serve(async (req) => {
 
     if (action === "approve") {
       const months = Number(input.approved_months || request.requested_months);
-      if (![1, 3, 12, 9999].includes(months)) return reply({ error: "مدت اشتراک معتبر نیست." }, 400);
+      if (![1, 6, 12, 9999].includes(months)) return reply({ error: "مدت اشتراک معتبر نیست." }, 400);
       const { data: target, error: targetError } = await admin.from("profiles")
         .select("subscription_plan,subscription_expires_at").eq("id", request.user_id).maybeSingle();
       if (targetError || !target) return reply({ error: "پروفایل کاربر پیدا نشد." }, 404);
