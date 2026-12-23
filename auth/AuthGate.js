@@ -7,6 +7,8 @@ import { LoginScreen, PasswordRecoveryScreen } from './LoginScreen';
 export const AuthContext = createContext({ session: null, profile: null, signOut: async () => {} });
 
 const cachedProfileKey = (userId) => `parking_accounting_verified_profile:${userId}`;
+const deviceSessionKey = (userId) => `parking_accounting_active_device_session:${userId}`;
+const newDeviceSessionId = () => `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}-${Math.random().toString(36).slice(2)}`;
 
 function LoadingScreen({ message = 'در حال بررسی حساب کاربری...' }) {
   return (
@@ -28,11 +30,13 @@ export function AuthGate({ children }) {
   const [checking, setChecking] = useState(true);
   const [authError, setAuthError] = useState('');
   const [recoveryMode, setRecoveryMode] = useState(false);
+  const [deviceSessionId, setDeviceSessionId] = useState('');
 
-  const validateSession = async (nextSession) => {
+  const validateSession = async (nextSession, isFreshLogin = false) => {
     if (!nextSession) {
       setSession(null);
       setProfile(null);
+      setDeviceSessionId('');
       setChecking(false);
       return;
     }
@@ -80,9 +84,46 @@ export function AuthGate({ children }) {
         setChecking(false);
         return;
       }
+      let activeSessionId = '';
+      if (isFreshLogin) {
+        activeSessionId = newDeviceSessionId();
+        const { data: claimData, error: claimError } = await supabase.functions.invoke('device-sessions', {
+          body: { action: 'claim', session_id: activeSessionId },
+        });
+        if (claimError || claimData?.error || !claimData?.active) {
+          await supabase.auth.signOut({ scope: 'local' });
+          setSession(null); setProfile(null); setDeviceSessionId('');
+          setAuthError(claimData?.error || 'ثبت ورود روی این موبایل انجام نشد. اتصال اینترنت و سرویس نشست را بررسی کنید.');
+          setChecking(false);
+          return;
+        }
+        await AsyncStorage.setItem(deviceSessionKey(userId), activeSessionId);
+      } else {
+        activeSessionId = await AsyncStorage.getItem(deviceSessionKey(userId)) || '';
+        if (!activeSessionId) {
+          await supabase.auth.signOut({ scope: 'local' });
+          setSession(null); setProfile(null); setDeviceSessionId('');
+          setAuthError('برای امنیت حساب، دوباره با ایمیل و رمز عبور وارد شوید.');
+          setChecking(false);
+          return;
+        }
+        const { data: validation, error: validationError } = await supabase.functions.invoke('device-sessions', {
+          body: { action: 'validate', session_id: activeSessionId },
+        });
+        if (validationError) throw validationError;
+        if (!validation?.active) {
+          await AsyncStorage.removeItem(deviceSessionKey(userId));
+          await supabase.auth.signOut({ scope: 'local' });
+          setSession(null); setProfile(null); setDeviceSessionId('');
+          setAuthError('این حساب در موبایل دیگری وارد شده است؛ نشست این موبایل بسته شد.');
+          setChecking(false);
+          return;
+        }
+      }
       await AsyncStorage.setItem(cachedProfileKey(userId), JSON.stringify(data));
       setSession(nextSession);
       setProfile(data);
+      setDeviceSessionId(activeSessionId);
       setAuthError('');
       setChecking(false);
     } catch (e) {
@@ -110,22 +151,9 @@ export function AuthGate({ children }) {
     const { data: listener } = supabase.auth.onAuthStateChange((event, nextSession) => {
       if (event === 'PASSWORD_RECOVERY') setRecoveryMode(true);
       if (mounted) {
-        // Defer Supabase queries until the auth callback has returned.
-        Promise.resolve().then(() => mounted && validateSession(nextSession));
-      }
-    });
-    supabase.auth.getSession().then(({ data, error }) => {
-      if (!mounted) return;
-      if (error) {
-        setAuthError('خواندن نشست کاربری ناموفق بود. دوباره تلاش کنید.');
-        setChecking(false);
-      } else {
-        validateSession(data.session);
-      }
-    }).catch(() => {
-      if (mounted) {
-        setAuthError('خواندن نشست ذخیره‌شده انجام نشد. یک‌بار با اینترنت وارد شوید.');
-        setChecking(false);
+        // A fresh SIGNED_IN event claims this phone as the sole active app session.
+        // INITIAL_SESSION only validates the previously claimed session; it never steals it.
+        Promise.resolve().then(() => mounted && validateSession(nextSession, event === 'SIGNED_IN'));
       }
     });
     return () => {
@@ -134,9 +162,37 @@ export function AuthGate({ children }) {
     };
   }, []);
 
+  useEffect(() => {
+    if (!session?.user?.id || !deviceSessionId) return undefined;
+    let checkingRemote = false;
+    const timer = setInterval(async () => {
+      if (checkingRemote) return;
+      checkingRemote = true;
+      try {
+        const { data, error } = await supabase.functions.invoke('device-sessions', {
+          body: { action: 'validate', session_id: deviceSessionId },
+        });
+        if (!error && data && data.active === false) {
+          await AsyncStorage.removeItem(deviceSessionKey(session.user.id));
+          await supabase.auth.signOut({ scope: 'local' });
+          setSession(null); setProfile(null); setDeviceSessionId('');
+          setAuthError('این حساب در موبایل دیگری وارد شده است؛ برای ادامه دوباره وارد شوید.');
+          setChecking(false);
+        }
+      } catch (_) {
+        // A temporary network outage does not erase the locally verified account.
+      } finally {
+        checkingRemote = false;
+      }
+    }, 10000);
+    return () => clearInterval(timer);
+  }, [session?.user?.id, deviceSessionId]);
+
   const signOut = async () => {
     setChecking(true);
-    const { error } = await supabase.auth.signOut();
+    const userId = session?.user?.id;
+    const { error } = await supabase.auth.signOut({ scope: 'local' });
+    if (userId) await AsyncStorage.removeItem(deviceSessionKey(userId)).catch(() => {});
     if (error) {
       setAuthError('خروج از حساب انجام نشد. دوباره تلاش کنید.');
       setChecking(false);
