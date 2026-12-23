@@ -41,7 +41,7 @@ export function AuthGate({ children }) {
     try {
       const { data, error } = await supabase
         .from('profiles')
-        .select('id,email,full_name,role,is_active,expires_at')
+        .select('id,email,full_name,role,is_active,expires_at,subscription_plan,subscription_expires_at')
         .eq('id', userId)
         .maybeSingle();
 
