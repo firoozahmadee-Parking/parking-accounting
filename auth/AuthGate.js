@@ -46,36 +46,38 @@ export function AuthGate({ children }) {
     let freshClaimSucceeded = false;
     try {
       if (isFreshLogin) {
-        // Every successful password login creates a new session claim.
-        activeSessionId = newDeviceSessionId();
+        // Device-session enforcement is supplemental: a missing Edge Function must
+        // never prevent a valid, active account from signing in.
+        const candidateId = newDeviceSessionId();
         const { data: claimData, error: claimError } = await supabase.functions.invoke('device-sessions', {
-          body: { action: 'claim', session_id: activeSessionId },
+          body: { action: 'claim', session_id: candidateId },
         });
-        if (claimError || claimData?.error || !claimData?.active) {
-          throw new Error(claimData?.error || 'ثبت ورود روی این موبایل انجام نشد. اتصال اینترنت و سرویس نشست را بررسی کنید.');
+        if (!claimError && !claimData?.error && claimData?.active === true) {
+          activeSessionId = candidateId;
+          freshClaimSucceeded = true;
+          await AsyncStorage.setItem(deviceSessionKey(userId), activeSessionId);
+        } else {
+          await AsyncStorage.removeItem(deviceSessionKey(userId)).catch(() => {});
         }
-        freshClaimSucceeded = true;
-        await AsyncStorage.setItem(deviceSessionKey(userId), activeSessionId);
       } else {
         activeSessionId = await AsyncStorage.getItem(deviceSessionKey(userId)) || '';
-        if (!activeSessionId) {
-          await supabase.auth.signOut({ scope: 'local' });
-          setSession(null); setProfile(null); setDeviceSessionId('');
-          setAuthError('برای امنیت حساب، دوباره با ایمیل و رمز عبور وارد شوید.');
-          setChecking(false);
-          return;
-        }
-        const { data: validation, error: validationError } = await supabase.functions.invoke('device-sessions', {
-          body: { action: 'validate', session_id: activeSessionId },
-        });
-        if (validationError) throw validationError;
-        if (!validation?.active) {
-          await AsyncStorage.removeItem(deviceSessionKey(userId));
-          await supabase.auth.signOut({ scope: 'local' });
-          setSession(null); setProfile(null); setDeviceSessionId('');
-          setAuthError('این حساب در موبایل دیگری وارد شده است؛ نشست این موبایل بسته شد.');
-          setChecking(false);
-          return;
+        if (activeSessionId) {
+          const { data: validation, error: validationError } = await supabase.functions.invoke('device-sessions', {
+            body: { action: 'validate', session_id: activeSessionId },
+          });
+          if (!validationError && validation?.active === false) {
+            await AsyncStorage.removeItem(deviceSessionKey(userId));
+            await supabase.auth.signOut({ scope: 'local' });
+            setSession(null); setProfile(null); setDeviceSessionId('');
+            setAuthError('نشست این دستگاه دیگر معتبر نیست؛ دوباره وارد شوید.');
+            setChecking(false);
+            return;
+          }
+          if (validationError || !validation) {
+            // Continue with server-side profile checks if the optional function is unavailable.
+            activeSessionId = '';
+            await AsyncStorage.removeItem(deviceSessionKey(userId)).catch(() => {});
+          }
         }
       }
 
@@ -107,8 +109,7 @@ export function AuthGate({ children }) {
       setAuthError('');
       setChecking(false);
     } catch (e) {
-      // Keep a previously verified local ledger available during a temporary outage.
-      // The device-session check will run again as soon as connectivity returns.
+      // A previously verified local profile may be used only while its local expiry remains valid.
       try {
         const cachedRaw = await AsyncStorage.getItem(cachedProfileKey(userId));
         const cached = cachedRaw ? JSON.parse(cachedRaw) : null;
@@ -126,8 +127,8 @@ export function AuthGate({ children }) {
       setProfile(null);
       setDeviceSessionId('');
       setAuthError(isFreshLogin
-        ? (e?.message || 'ورود امن روی این موبایل انجام نشد. دوباره تلاش کنید.')
-        : 'نشست این دستگاه تأیید نشد. برای ورود دوباره اینترنت را وصل کنید و وارد شوید.');
+        ? (e?.message || 'ورود انجام نشد. اتصال اینترنت و وضعیت حساب را بررسی کنید.')
+        : 'اطلاعات حساب از سرور دریافت نشد. اینترنت را بررسی و دوباره وارد شوید.');
       setChecking(false);
     }
   };
@@ -137,8 +138,6 @@ export function AuthGate({ children }) {
     const { data: listener } = supabase.auth.onAuthStateChange((event, nextSession) => {
       if (event === 'PASSWORD_RECOVERY') setRecoveryMode(true);
       if (mounted) {
-        // A fresh SIGNED_IN event claims this phone as the sole active app session.
-        // INITIAL_SESSION only validates the previously claimed session; it never steals it.
         Promise.resolve().then(() => mounted && validateSession(nextSession, event === 'SIGNED_IN'));
       }
     });
@@ -166,7 +165,7 @@ export function AuthGate({ children }) {
           setChecking(false);
         }
       } catch (_) {
-        // A temporary network outage does not erase the locally verified account.
+        // Temporary Edge Function/network failures do not erase a valid local session.
       } finally {
         checkingRemote = false;
       }
@@ -185,6 +184,7 @@ export function AuthGate({ children }) {
     } else {
       setSession(null);
       setProfile(null);
+      setDeviceSessionId('');
       setChecking(false);
     }
   };
