@@ -382,8 +382,8 @@ function Main() {
       ...d,
       transactions: exists ? d.transactions.map((t) => (t.id === tx.id ? tx : t)) : [tx, ...d.transactions],
     }));
-    // پس از ذخیره هر نوع معامله، فورم همان بخش خالی می‌شود و برای ثبت بعدی آماده می‌ماند.
-    setForm({ type: tx.type, editing: null, key: uid() });
+    // هنگام ثبت جدید، همان فرم باز می‌ماند؛ هنگام ویرایش، فرم به حالت ثبت جدید برمی‌گردد.
+    if (exists) setForm({ type: tx.type, editing: null, key: uid() });
     notify(exists ? 'تغییرات ذخیره شد.' : `${TYPE_META[tx.type].label} با موفقیت ثبت شد.`);
   };
   const deleteTx = (t) => {
@@ -453,7 +453,7 @@ function Main() {
           </View>
         ) : null}
 
-        {form ? <TxForm key={form.key} initialType={form.type} editing={form.editing} data={data} sessionRecords={sessionRecords} onSave={saveTx} onClose={closeForm} onEdit={openEdit} onDelete={deleteTx} onSessionTypeChange={() => setSessionRecords([])} /> : null}
+        {form ? <TxForm key={form.key} initialType={form.type} editing={form.editing} data={data} sessionRecords={sessionRecords} onSave={saveTx} onClose={closeForm} onEdit={openEdit} onDelete={deleteTx} onSessionTypeChange={() => setSessionRecords([])} onAddCategory={(kind, name) => setData((d) => { const key = kind === "income" ? "incomeCats" : "expenseCats"; const current = d[key] || []; if (current.some((item) => String(item).trim().toLocaleLowerCase() === name.toLocaleLowerCase())) return d; return { ...d, [key]: [...current, name].sort((x, y) => x.localeCompare(y, "fa")) }; })} /> : null}
 
         <ConfirmOverlay dlg={dlg} onClose={() => setDlg(null)} />
         {toast ? (
