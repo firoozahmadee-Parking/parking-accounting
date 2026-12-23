@@ -1,6 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { View, ScrollView, Modal, TouchableOpacity, Share, Image, Platform, BackHandler } from 'react-native';
+import { View, ScrollView, Modal, TouchableOpacity, Share, Image, Platform, BackHandler, Linking } from 'react-native';
 import * as FileSystem from 'expo-file-system/legacy';
 import * as DocumentPicker from 'expo-document-picker';
 import * as ImagePicker from 'expo-image-picker';
@@ -467,6 +467,7 @@ function Settings(props) {
             { id: 'backup', title: language === 'en' ? 'Backup & Data Protection' : 'پشتیبان‌گیری و محافظت اطلاعات', sub: language === 'en' ? 'Backup, restore and deletion protection' : 'پشتیبان‌گیری، بازیابی و محافظت از حذف اطلاعات', icon: 'cloud-upload-outline', color: '#0F8B8D' },
             { id: 'security', title: language === 'en' ? 'Security & Users' : 'امنیت و کاربران', sub: language === 'en' ? 'Account security, user management and sign out' : 'امنیت حساب، مدیریت کاربران و خروج از حساب', icon: 'shield-checkmark-outline', color: '#0875D1' },
             { id: 'premium', title: language === 'en' ? 'Premium Plan' : 'اشتراک و ارتقای حساب', sub: language === 'en' ? 'Request unlimited access and check approval' : 'درخواست امکانات نامحدود و پیگیری تأیید مدیر', icon: 'star-outline', color: '#B7791F' },
+            { id: 'contact', title: language === 'en' ? 'Contact Us' : 'ارتباط با ما', sub: language === 'en' ? 'WhatsApp and Telegram support' : 'پشتیبانی از طریق واتساپ و تلگرام', icon: 'chatbubbles-outline', color: '#159B72' },
           ].map(item => (
             <TouchableOpacity key={item.id} onPress={() => item.id === 'backup' ? (props.onOpenBackup && props.onOpenBackup()) : item.id === 'premium' ? (props.onOpenPremium && props.onOpenPremium()) : setActiveSection(item.id)} activeOpacity={0.82} style={{ flexDirection: ROW, alignItems: 'center', padding: 14, marginBottom: 10, borderRadius: 16, backgroundColor: C.card, borderWidth: 1, borderColor: C.border, gap: 12, elevation: 2 }}>
               <View style={{ width: 44, height: 44, borderRadius: 14, backgroundColor: C.primarySoft, alignItems: 'center', justifyContent: 'center' }}><Ionicons name={item.icon} size={23} color={item.color} /></View>
@@ -482,7 +483,7 @@ function Settings(props) {
           </TouchableOpacity>
           <View style={{ flexDirection: ROW, alignItems: 'center', gap: 9, marginBottom: 12 }}>
             <Ionicons name={activeSection === 'general' ? 'home-outline' : activeSection === 'appearance' ? 'color-palette-outline' : activeSection === 'currency' ? 'cash-outline' : activeSection === 'security' ? 'shield-checkmark-outline' : 'list-outline'} size={22} color={C.primary} />
-            <T style={{ fontSize: 16, fontWeight: '900' }}>{activeSection === 'general' ? (language === 'en' ? 'General & Home Screen' : 'عمومی و صفحه اصلی') : activeSection === 'appearance' ? (language === 'en' ? 'Appearance & Profile' : 'ظاهر و نمایه') : activeSection === 'currency' ? (language === 'en' ? 'Currencies' : 'واحدهای پولی') : activeSection === 'security' ? (language === 'en' ? 'Security & Users' : 'امنیت و کاربران') : (language === 'en' ? 'Categories' : 'دسته‌بندی‌ها')}</T>
+            <T style={{ fontSize: 16, fontWeight: '900' }}>{activeSection === 'general' ? (language === 'en' ? 'General & Home Screen' : 'عمومی و صفحه اصلی') : activeSection === 'appearance' ? (language === 'en' ? 'Appearance & Profile' : 'ظاهر و نمایه') : activeSection === 'currency' ? (language === 'en' ? 'Currencies' : 'واحدهای پولی') : activeSection === 'security' ? (language === 'en' ? 'Security & Users' : 'امنیت و کاربران') : (activeSection === 'contact' ? (language === 'en' ? 'Contact Us' : 'ارتباط با ما') : (language === 'en' ? 'Categories' : 'دسته‌بندی‌ها'))}</T>
           </View>{activeSection === 'security' && <>
             <Card style={{ padding: 14, marginBottom: 12 }}>
               <View style={{ flexDirection: ROW, alignItems: 'center', gap: 10, marginBottom: 8 }}>
@@ -688,7 +689,32 @@ function Settings(props) {
           </View>
         </Card>
 </>}
-{activeSection === 'categories' && <>
+{activeSection === 'contact' && <>
+            <Card style={{ padding: 16, marginBottom: 12 }}>
+              <View style={{ alignItems: 'center', marginBottom: 14 }}>
+                <Ionicons name="headset-outline" size={34} color={C.primary} />
+                <T style={{ fontSize: 15, fontWeight: '900', marginTop: 7 }}>{language === 'en' ? 'Contact our support team' : 'برای پشتیبانی با ما در تماس شوید'}</T>
+                <T style={{ color: C.muted, fontSize: 11, marginTop: 5, textAlign: 'center' }}>{language === 'en' ? 'Choose your preferred messaging app.' : 'یکی از راه‌های ارتباطی زیر را انتخاب کنید.'}</T>
+              </View>
+              <TouchableOpacity onPress={() => Linking.openURL('https://wa.me/93799464430').catch(() => notify(language === 'en' ? 'Could not open WhatsApp.' : 'بازکردن واتساپ ممکن نشد.', 'error'))} activeOpacity={0.82} style={{ flexDirection: ROW, alignItems: 'center', gap: 11, padding: 14, borderRadius: 13, backgroundColor: '#E8F7EF', marginBottom: 9 }}>
+                <Ionicons name="logo-whatsapp" size={25} color="#168B50" />
+                <View style={{ flex: 1 }}>
+                  <T style={{ color: '#166534', fontWeight: '900', fontSize: 13 }}>{language === 'en' ? 'WhatsApp' : 'واتساپ'}</T>
+                  <T style={{ color: '#166534', fontSize: 12, marginTop: 3, writingDirection: 'ltr', textAlign: 'left' }}>0799464430</T>
+                </View>
+                <Ionicons name="open-outline" size={18} color="#168B50" />
+              </TouchableOpacity>
+              <TouchableOpacity onPress={() => Linking.openURL('https://t.me/firooz1446').catch(() => notify(language === 'en' ? 'Could not open Telegram.' : 'بازکردن تلگرام ممکن نشد.', 'error'))} activeOpacity={0.82} style={{ flexDirection: ROW, alignItems: 'center', gap: 11, padding: 14, borderRadius: 13, backgroundColor: '#EAF4FC' }}>
+                <Ionicons name="paper-plane-outline" size={24} color="#1684C7" />
+                <View style={{ flex: 1 }}>
+                  <T style={{ color: '#12669A', fontWeight: '900', fontSize: 13 }}>{language === 'en' ? 'Telegram' : 'تلگرام'}</T>
+                  <T style={{ color: '#12669A', fontSize: 12, marginTop: 3, writingDirection: 'ltr', textAlign: 'left' }}>@firooz1446</T>
+                </View>
+                <Ionicons name="open-outline" size={18} color="#1684C7" />
+              </TouchableOpacity>
+            </Card>
+          </>}
+          {activeSection === 'categories' && <>
         <ListEditor language={language} title={language === 'en' ? "Income Categories" : "دسته‌بندی درآمدها"} items={data.incomeCats} onAdd={addCat('incomeCats')} onRemove={removeCat('incomeCats')} onInputFocus={handleCategoryInputFocus} placeholder={language === 'en' ? "New Income Category" : "دسته جدید درآمد"} />
         <ListEditor language={language} title={language === 'en' ? "Expense Categories" : "دسته‌بندی مصارف"} items={data.expenseCats} onAdd={addCat('expenseCats')} onRemove={removeCat('expenseCats')} onInputFocus={handleCategoryInputFocus} placeholder={language === 'en' ? "New Expense Category" : "دسته جدید مصرف"} />
 
