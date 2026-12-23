@@ -1,9 +1,12 @@
 import React, { createContext, useEffect, useMemo, useState } from 'react';
 import { View, Text, ActivityIndicator } from 'react-native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { supabase } from './supabaseClient';
 import { LoginScreen, PasswordRecoveryScreen } from './LoginScreen';
 
 export const AuthContext = createContext({ session: null, profile: null, signOut: async () => {} });
+
+const cachedProfileKey = (userId) => `parking_accounting_verified_profile:${userId}`;
 
 function LoadingScreen({ message = 'در حال بررسی حساب کاربری...' }) {
   return (
@@ -12,6 +15,11 @@ function LoadingScreen({ message = 'در حال بررسی حساب کاربری
       <Text style={{ marginTop: 14, color: '#1E3A8A', fontSize: 14, textAlign: 'center' }}>{message}</Text>
     </View>
   );
+}
+
+function isLocallyAllowed(profile, userId) {
+  if (!profile || profile.id !== userId || profile.is_active !== true) return false;
+  return !profile.expires_at || new Date(profile.expires_at).getTime() > Date.now();
 }
 
 export function AuthGate({ children }) {
@@ -29,31 +37,72 @@ export function AuthGate({ children }) {
       return;
     }
     setChecking(true);
-    const { data, error } = await supabase
-      .from('profiles')
-      .select('id,email,full_name,role,is_active,expires_at')
-      .eq('id', nextSession.user.id)
-      .maybeSingle();
-    if (error || !data) {
+    const userId = nextSession.user.id;
+    try {
+      const { data, error } = await supabase
+        .from('profiles')
+        .select('id,email,full_name,role,is_active,expires_at')
+        .eq('id', userId)
+        .maybeSingle();
+
+      if (error) {
+        // A previously verified account may continue using its local ledger offline.
+        // Cached profile is only a fallback; it never creates a new authenticated session.
+        const cachedRaw = await AsyncStorage.getItem(cachedProfileKey(userId));
+        const cached = cachedRaw ? JSON.parse(cachedRaw) : null;
+        if (isLocallyAllowed(cached, userId)) {
+          setSession(nextSession);
+          setProfile(cached);
+          setAuthError('');
+          setChecking(false);
+          return;
+        }
+        setSession(null);
+        setProfile(null);
+        setAuthError('برای ورود آفلاین، این حساب باید قبلاً روی همین دستگاه به‌صورت آنلاین تأیید شده باشد. اتصال اینترنت را برای ورود نخستین‌بار برقرار کنید.');
+        setChecking(false);
+        return;
+      }
+
+      if (!data) {
+        setSession(null);
+        setProfile(null);
+        setAuthError('پروفایل این حساب در سامانه پیدا نشد. با مدیر برنامه تماس بگیرید.');
+        setChecking(false);
+        return;
+      }
+      const expired = data.expires_at && new Date(data.expires_at).getTime() <= Date.now();
+      if (!data.is_active || expired) {
+        await supabase.auth.signOut();
+        setSession(null);
+        setProfile(null);
+        setAuthError('دسترسی این حساب غیرفعال شده یا اعتبار آن پایان یافته است.');
+        setChecking(false);
+        return;
+      }
+      await AsyncStorage.setItem(cachedProfileKey(userId), JSON.stringify(data));
+      setSession(nextSession);
+      setProfile(data);
+      setAuthError('');
+      setChecking(false);
+    } catch (e) {
+      // Network exceptions follow the same safe offline fallback as query errors.
+      try {
+        const cachedRaw = await AsyncStorage.getItem(cachedProfileKey(userId));
+        const cached = cachedRaw ? JSON.parse(cachedRaw) : null;
+        if (isLocallyAllowed(cached, userId)) {
+          setSession(nextSession);
+          setProfile(cached);
+          setAuthError('');
+          setChecking(false);
+          return;
+        }
+      } catch (_) {}
       setSession(null);
       setProfile(null);
-      setAuthError(error ? 'بررسی حساب در سرور انجام نشد. اتصال اینترنت و تنظیمات Supabase را بررسی کنید.' : 'پروفایل این حساب در سامانه پیدا نشد. با مدیر برنامه تماس بگیرید.');
+      setAuthError('حساب قبلاً روی این دستگاه تأیید نشده است؛ برای ورود نخستین‌بار به اینترنت نیاز دارید.');
       setChecking(false);
-      return;
     }
-    const expired = data.expires_at && new Date(data.expires_at).getTime() <= Date.now();
-    if (!data.is_active || expired) {
-      await supabase.auth.signOut();
-      setSession(null);
-      setProfile(null);
-      setAuthError('دسترسی این حساب غیرفعال شده یا اعتبار آن پایان یافته است.');
-      setChecking(false);
-      return;
-    }
-    setSession(nextSession);
-    setProfile(data);
-    setAuthError('');
-    setChecking(false);
   };
 
   useEffect(() => {
@@ -72,6 +121,11 @@ export function AuthGate({ children }) {
         setChecking(false);
       } else {
         validateSession(data.session);
+      }
+    }).catch(() => {
+      if (mounted) {
+        setAuthError('خواندن نشست ذخیره‌شده انجام نشد. یک‌بار با اینترنت وارد شوید.');
+        setChecking(false);
       }
     });
     return () => {
