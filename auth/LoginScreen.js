@@ -2,6 +2,26 @@ import React, { useState } from 'react';
 import { View, Text, TextInput, TouchableOpacity, ActivityIndicator, KeyboardAvoidingView, Platform, ScrollView } from 'react-native';
 import { supabase } from './supabaseClient';
 
+function readableAuthError(error, mode) {
+  const message = String(error?.message || '').toLowerCase();
+  const code = String(error?.code || '').toLowerCase();
+  if (message.includes('already registered') || message.includes('already been registered') || message.includes('user already exists')) {
+    return 'این ایمیل قبلاً ثبت شده است. وارد حساب شوید یا از بازیابی رمز استفاده کنید.';
+  }
+  if (message.includes('invalid login credentials')) return 'ایمیل یا رمز عبور نادرست است.';
+  if (message.includes('email not confirmed')) return 'ایمیل شما هنوز تأیید نشده است. صندوق ایمیل و پوشه هرزنامه را بررسی کنید.';
+  if (message.includes('signup is disabled') || message.includes('signups not allowed')) return 'ثبت‌نام جدید در تنظیمات سرور غیرفعال است؛ مدیر باید ثبت‌نام را فعال کند.';
+  if (message.includes('password should be') || message.includes('password is too short')) return 'رمز عبور باید حداقل ۸ نویسه داشته باشد.';
+  if (message.includes('rate limit')) return 'تعداد درخواست‌ها زیاد شده است. کمی بعد دوباره تلاش کنید.';
+  if (message.includes('network request failed') || message.includes('failed to fetch')) return 'اتصال به سرور برقرار نشد. اینترنت را بررسی کنید.';
+  if (code === 'user_already_exists') return 'این ایمیل قبلاً ثبت شده است.';
+  const original = String(error?.message || '').trim();
+  if (original && original.length <= 150) return original;
+  return mode === 'reset'
+    ? 'ارسال لینک بازنشانی انجام نشد. ایمیل و اتصال اینترنت را بررسی کنید.'
+    : 'عملیات انجام نشد. اتصال اینترنت و تنظیمات حساب را بررسی کنید.';
+}
+
 export function LoginScreen({ initialError = '' }) {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -39,9 +59,9 @@ export function LoginScreen({ initialError = '' }) {
         });
         if (signupError) throw signupError;
         if (data?.session) {
-          setNotice('حساب ساخته شد؛ در حال ورود امن هستید.');
+          setNotice('حساب ساخته شد؛ در حال ورود هستید.');
         } else {
-          setNotice('ثبت‌نام انجام شد. اگر تأیید ایمیل فعال باشد، لینک تأیید را از ایمیل خود باز کنید و سپس وارد شوید.');
+          setNotice('درخواست ثبت‌نام پذیرفته شد. اگر تأیید ایمیل فعال باشد، ابتدا لینک ایمیل را باز کنید و سپس وارد شوید.');
           setSignupMode(false);
           setPassword('');
           setConfirmPassword('');
@@ -56,7 +76,7 @@ export function LoginScreen({ initialError = '' }) {
         if (loginError) throw loginError;
       }
     } catch (e) {
-      setError(resetMode ? 'ارسال لینک بازنشانی انجام نشد. ایمیل و اتصال اینترنت را بررسی کنید.' : 'ایمیل یا رمز عبور درست نیست، یا ورود به حساب ممکن نیست.');
+      setError(readableAuthError(e, resetMode ? 'reset' : signupMode ? 'signup' : 'login'));
     } finally {
       setBusy(false);
     }
@@ -85,7 +105,7 @@ export function LoginScreen({ initialError = '' }) {
             </View>
             {signupMode ? <><Text style={{ color: '#334155', fontSize: 13, fontWeight: '700', marginBottom: 7, textAlign: 'right' }}>تکرار رمز عبور</Text><TextInput value={confirmPassword} onChangeText={setConfirmPassword} placeholder="تکرار رمز عبور" secureTextEntry={!showPassword} autoCapitalize="none" onSubmitEditing={submit} style={{ borderWidth: 1, borderColor: '#CBD5E1', backgroundColor: '#F8FAFC', borderRadius: 11, paddingHorizontal: 13, paddingVertical: 12, color: '#0F172A', textAlign: 'right', marginBottom: 14 }} /></> : null}
           </> : null}
-          {error ? <Text style={{ color: '#B91C1C', backgroundColor: '#FEF2F2', padding: 10, borderRadius: 9, textAlign: 'right', lineHeight: 21, marginBottom: 12 }}>{error}</Text> : null}
+          {error ? <Text accessibilityRole="alert" style={{ color: '#B91C1C', backgroundColor: '#FEF2F2', padding: 10, borderRadius: 9, textAlign: 'right', lineHeight: 21, marginBottom: 12 }}>{error}</Text> : null}
           {notice ? <Text style={{ color: '#047857', backgroundColor: '#ECFDF5', padding: 10, borderRadius: 9, textAlign: 'right', lineHeight: 21, marginBottom: 12 }}>{notice}</Text> : null}
           <TouchableOpacity disabled={busy} onPress={submit} style={{ minHeight: 48, borderRadius: 12, backgroundColor: '#1D4ED8', alignItems: 'center', justifyContent: 'center', marginTop: 3, opacity: busy ? 0.65 : 1 }}>
             {busy ? <ActivityIndicator color="#FFFFFF" /> : <Text style={{ color: '#FFFFFF', fontSize: 15, fontWeight: '800' }}>{resetMode ? 'ارسال لینک بازنشانی' : signupMode ? 'ثبت‌نام رایگان' : 'ورود'}</Text>}
@@ -125,7 +145,7 @@ export function PasswordRecoveryScreen({ onDone }) {
     const { error: updateError } = await supabase.auth.updateUser({ password });
     setBusy(false);
     if (updateError) {
-      setError('تغییر رمز انجام نشد. لینک بازیابی ممکن است منقضی شده باشد؛ دوباره درخواست لینک کنید.');
+      setError(readableAuthError(updateError, 'reset'));
       return;
     }
     setNotice('رمز عبور با موفقیت تغییر کرد.');
@@ -142,7 +162,7 @@ export function PasswordRecoveryScreen({ onDone }) {
           <Text style={{ color: '#64748B', fontSize: 12, textAlign: 'center', lineHeight: 20, marginBottom: 20 }}>رمز جدید را وارد کنید و برای تأیید یک بار دیگر بنویسید.</Text>
           <TextInput value={password} onChangeText={setPassword} secureTextEntry placeholder="رمز جدید (حداقل ۸ نویسه)" autoCapitalize="none" style={{ borderWidth: 1, borderColor: '#CBD5E1', backgroundColor: '#F8FAFC', borderRadius: 11, paddingHorizontal: 13, paddingVertical: 12, color: '#0F172A', textAlign: 'right', marginBottom: 12 }} />
           <TextInput value={confirmPassword} onChangeText={setConfirmPassword} secureTextEntry placeholder="تکرار رمز جدید" autoCapitalize="none" onSubmitEditing={updatePassword} style={{ borderWidth: 1, borderColor: '#CBD5E1', backgroundColor: '#F8FAFC', borderRadius: 11, paddingHorizontal: 13, paddingVertical: 12, color: '#0F172A', textAlign: 'right', marginBottom: 12 }} />
-          {error ? <Text style={{ color: '#B91C1C', backgroundColor: '#FEF2F2', padding: 10, borderRadius: 9, textAlign: 'right', lineHeight: 21, marginBottom: 12 }}>{error}</Text> : null}
+          {error ? <Text accessibilityRole="alert" style={{ color: '#B91C1C', backgroundColor: '#FEF2F2', padding: 10, borderRadius: 9, textAlign: 'right', lineHeight: 21, marginBottom: 12 }}>{error}</Text> : null}
           {notice ? <Text style={{ color: '#047857', backgroundColor: '#ECFDF5', padding: 10, borderRadius: 9, textAlign: 'right', lineHeight: 21, marginBottom: 12 }}>{notice}</Text> : null}
           <TouchableOpacity disabled={busy} onPress={updatePassword} style={{ minHeight: 48, borderRadius: 12, backgroundColor: '#1D4ED8', alignItems: 'center', justifyContent: 'center', opacity: busy ? 0.65 : 1 }}>
             {busy ? <ActivityIndicator color="#FFFFFF" /> : <Text style={{ color: '#FFFFFF', fontSize: 15, fontWeight: '800' }}>ذخیره رمز جدید</Text>}
