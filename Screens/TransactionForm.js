@@ -1,12 +1,12 @@
 import React, { useState, useRef } from 'react';
-import { View, Modal, KeyboardAvoidingView, Platform, ScrollView, TouchableOpacity } from 'react-native';
+import { View, Modal, KeyboardAvoidingView, Platform, ScrollView, TouchableOpacity, TextInput } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { C, ROW, TYPE_META, TRANSFER_OPTS, parseNum, parseJ, displayJ, todayJ, addDaysJ, toFa, toEn, fmt, longDate, rateText, calcBalances, negativeWarning, uid, useCur, MONTHS, j2g } from '../constants';
 import { S } from '../styles';
 import { T, Card, Btn, Chips, Field, Input, CurrencyPicker, ConfirmOverlay, TxItem, Empty } from '../components';
 
-function TxForm({ initialType, editing, data, sessionRecords = [], onSave, onClose, onEdit, onDelete, onSessionTypeChange }) {
+function TxForm({ initialType, editing, data, sessionRecords = [], onSave, onClose, onEdit, onDelete, onSessionTypeChange, onAddCategory }) {
   const cn = useCur();
   const insets = useSafeAreaInsets();
   const amountRef = useRef(null);
@@ -30,6 +30,8 @@ function TxForm({ initialType, editing, data, sessionRecords = [], onSave, onClo
   const [getAmt, setGetAmt] = useState(e && e.getAmount != null ? String(e.getAmount) : '');
   const [err, setErr] = useState('');
   const [dlg, setDlg] = useState(null);
+  const [categoryDialogVisible, setCategoryDialogVisible] = useState(false);
+  const [newCategoryName, setNewCategoryName] = useState('');
 
   const cats = type === 'income' ? data.incomeCats : data.expenseCats;
   const catList = [...(category && !cats.includes(category) ? [category, ...cats] : cats)].sort((a, b) => a.localeCompare(b, 'fa'));
@@ -66,6 +68,13 @@ function TxForm({ initialType, editing, data, sessionRecords = [], onSave, onClo
     const warn = type === 'transfer' || type === 'exchange' ? negativeWarning(base, tx, cn) : null;
     if (warn) return setErr(warn);
     onSave(tx);
+    if (!e && (type === 'income' || type === 'expense')) {
+      setAmount('');
+      setNote('');
+      setCategory('');
+      setErr('');
+      setTimeout(() => amountRef.current && amountRef.current.focus(), 180);
+    }
   };
 
   const typeBtns = ['income', 'expense', 'transfer'];
@@ -173,6 +182,10 @@ function TxForm({ initialType, editing, data, sessionRecords = [], onSave, onClo
             {type === 'income' || type === 'expense' ? (
               <Field label="دسته‌بندی">
                 <Chips options={catList.map((c) => ({ v: c, l: c }))} value={catValue} onChange={(v) => { setCategory(v); setTimeout(() => noteRef.current && noteRef.current.focus(), 120); }} color={meta.color} />
+                <TouchableOpacity onPress={() => { setNewCategoryName(''); setCategoryDialogVisible(true); }} activeOpacity={0.8} style={{ flexDirection: ROW, alignItems: 'center', justifyContent: 'center', gap: 7, marginTop: 10, paddingVertical: 10, borderRadius: 9, borderWidth: 1, borderStyle: 'dashed', borderColor: meta.color, backgroundColor: meta.soft }}>
+                  <Ionicons name="add-circle-outline" size={19} color={meta.color} />
+                  <T style={{ color: meta.color, fontSize: 13, fontWeight: '800' }}>افزودن دسته جدید</T>
+                </TouchableOpacity>
               </Field>
             ) : null}
             <Field label="جزئیات (اختیاری)">
@@ -203,6 +216,22 @@ function TxForm({ initialType, editing, data, sessionRecords = [], onSave, onClo
           )) : <Empty icon="document-text-outline" text="در این نوبت هنوز چیزی ثبت نشده است." />}
           <T style={{ color: C.muted, fontSize: 11, textAlign: 'center', marginTop: 8 }}>پیشینه همه معاملات در بخش «تمام معاملات» و فهرست‌های جداگانه قابل مشاهده است.</T>
         </ScrollView>
+        <Modal visible={categoryDialogVisible} transparent animationType="fade" onRequestClose={() => setCategoryDialogVisible(false)}>
+          <View style={{ flex: 1, backgroundColor: 'rgba(15,23,42,0.48)', justifyContent: 'center', padding: 20 }}>
+            <View style={{ backgroundColor: C.card, borderRadius: 16, padding: 18 }}>
+              <T style={{ color: C.text, fontSize: 16, fontWeight: '900', marginBottom: 12 }}>{'افزودن دسته ' + (type === 'income' ? 'درآمد' : 'مصارف')}</T>
+              <TextInput value={newCategoryName} onChangeText={setNewCategoryName} placeholder="نام دسته جدید" placeholderTextColor={C.muted} autoFocus textAlign="right" returnKeyType="done" style={{ borderWidth: 1, borderColor: C.border, borderRadius: 10, paddingHorizontal: 12, paddingVertical: 11, color: C.text, backgroundColor: C.bg, marginBottom: 14 }} />
+              <View style={{ flexDirection: ROW, gap: 9 }}>
+                <TouchableOpacity onPress={() => { const name = newCategoryName.trim(); if (!name) return; const list = type === 'income' ? data.incomeCats : data.expenseCats; const duplicate = list.find((item) => String(item).trim().toLocaleLowerCase() === name.toLocaleLowerCase()); if (duplicate) setCategory(duplicate); else { if (onAddCategory) onAddCategory(type, name); setCategory(name); } setCategoryDialogVisible(false); }} style={{ flex: 1, backgroundColor: meta.color, borderRadius: 9, paddingVertical: 12, alignItems: 'center' }}>
+                  <T style={{ color: '#fff', fontWeight: '800' }}>افزودن</T>
+                </TouchableOpacity>
+                <TouchableOpacity onPress={() => setCategoryDialogVisible(false)} style={{ flex: 1, backgroundColor: C.primarySoft, borderRadius: 9, paddingVertical: 12, alignItems: 'center' }}>
+                  <T style={{ color: C.text, fontWeight: '700' }}>انصراف</T>
+                </TouchableOpacity>
+              </View>
+            </View>
+          </View>
+        </Modal>
         <Modal visible={calendarVisible} transparent animationType="fade" onRequestClose={() => setCalendarVisible(false)}>
           <View style={{ flex: 1, backgroundColor: 'rgba(15,23,42,0.42)', justifyContent: 'center', padding: 18 }}>
             <View style={{ backgroundColor: C.card, borderRadius: 18, padding: 16 }}>
