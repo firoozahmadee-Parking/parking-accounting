@@ -16,9 +16,6 @@ import { Reports } from './Screens/ReportsScreen';
 import { Settings, BackupScreen, PasswordSettings } from './Screens/SettingsScreen';
 import { Loans } from './Screens/LoansScreen';
 import { ManagerLedger } from './Screens/ManagerLedgerScreen';
-import { GuideScreen } from './Screens/GuideScreen';
-import { UserManagementScreen } from './Screens/UserManagementScreen';
-import { PremiumScreen } from './Screens/PremiumScreen';
 
 function Main() {
   const { session, profile: authProfile, signOut } = useContext(AuthContext);
@@ -78,7 +75,6 @@ function Main() {
   };
   const handleMenuSelect = (next) => {
     navigationStack.current.push({ tab: 'home', reopenMenu: true });
-    if (next === 'guide') { setTab('guide'); return; }
     if (['income','expense','transfer'].includes(next)) { setTransactionFilter(next); setTransactionListType(next); setTab('tx'); return; }
     if (next === 'tx') { setTransactionFilter('all'); setTransactionListType(null); setTab('tx'); return; }
     if (next === 'rep' || next === 'loans' || next === 'manager') { setTab(next); return; }
@@ -96,7 +92,7 @@ function Main() {
         const scopedKey = `${KEY}:${session.user.id}`;
         let raw = await AsyncStorage.getItem(scopedKey);
         // Migrate the existing local ledger only into the original administrator account.
-        if (!raw && authProfile?.role === 'admin') {
+        if (!raw) {
           const legacyRaw = await AsyncStorage.getItem(KEY);
           if (legacyRaw) {
             raw = legacyRaw;
@@ -423,9 +419,6 @@ function Main() {
           {tab === 'managerLoans' && <Loans personal managerTitle={'حساب شخصی ' + String((profile && profile.name) || 'مدیر').trim()} showBismillah={showBismillah} companyName={companyName} data={data} setData={setData} balances={balances} notify={notify} confirm={setDlg} onBack={backToPrevious} onOpenManagerLedger={() => { navigationStack.current.push({ tab: 'managerLoans', reopenMenu: false }); setTab('manager'); }} />}
           {tab === 'manager' && <ManagerLedger showBismillah={showBismillah} data={data} setData={setData} notify={notify} confirm={setDlg} onBack={backToPrevious} profile={profile} onOpenLoans={() => { navigationStack.current.push({ tab: 'manager', reopenMenu: false }); setTab('managerLoans'); }} />}
           {tab === 'backup' && <BackupScreen data={data} setData={setData} userEmail={authProfile?.email || session?.user?.email || ''} cloudBackupInterval={cloudBackupInterval} onCloudBackupIntervalChange={(next) => { const value = [-1,0,1,60,1440,10080,43200].includes(Number(next)) ? Number(next) : -1; setCloudBackupInterval(value); AsyncStorage.setItem('parking_accounting_cloud_backup_interval', String(value)).catch(() => notify('ذخیره زمان‌بندی پشتیبان انجام نشد.', 'error')); }} cloudBackupStatus={cloudBackupStatus} onCloudBackup={saveCloudBackup} onCloudRestore={restoreCloudBackup} notify={notify} confirm={setDlg} onBack={backToPrevious} />}
-          {tab === 'guide' && <GuideScreen onBack={backToPrevious} />}
-          {tab === 'users' && authProfile?.role === 'admin' && <UserManagementScreen onBack={backToPrevious} notify={notify} />}
-          {tab === 'premium' && <PremiumScreen userId={session?.user?.id} isAdmin={authProfile?.role === 'admin'} onBack={backToPrevious} notify={notify} />}
           {tab === 'password' && <PasswordSettings mode='password' userEmail={authProfile?.email || session?.user?.email || ''} language={language} onBack={backToPrevious} />}
           {tab === 'email' && <PasswordSettings mode='email' userEmail={authProfile?.email || session?.user?.email || ''} language={language} onBack={backToPrevious} />}
           {tab === 'set' && <Settings isAdmin={authProfile?.role === 'admin'} onOpenPremium={() => { navigationStack.current.push({ tab: 'set', reopenMenu: false }); setTab('premium'); }} onOpenUsers={() => { navigationStack.current.push({ tab: 'set', reopenMenu: false }); setTab('users'); }} onOpenPassword={() => { navigationStack.current.push({ tab: 'set', reopenMenu: false }); setTab('password'); }} onOpenEmail={() => { navigationStack.current.push({ tab: 'set', reopenMenu: false }); setTab('email'); }} onLogout={signOut} onOpenBackup={openBackup} openBackupSection={openBackupSection} onBackupSectionOpened={() => setOpenBackupSection(false)} data={data} userEmail={authProfile?.email || session?.user?.email || ''} cloudBackupInterval={cloudBackupInterval} onCloudBackupIntervalChange={(next) => { const value = [-1,0,1,60,1440,10080,43200].includes(Number(next)) ? Number(next) : -1; setCloudBackupInterval(value); AsyncStorage.setItem('parking_accounting_cloud_backup_interval', String(value)).catch(() => notify('ذخیره زمان‌بندی پشتیبان انجام نشد.', 'error')); }} cloudBackupStatus={cloudBackupStatus} onCloudBackup={saveCloudBackup} onCloudRestore={restoreCloudBackup} setData={setData} notify={notify} confirm={setDlg} onBack={backToPrevious} backLabel='بازگشت' showBismillah={showBismillah} onBismillahChange={(next) => { setShowBismillah(!!next); AsyncStorage.setItem('parking_accounting_show_bismillah', next ? 'true' : 'false').catch(() => {}); }} companyName={companyName} onCompanyNameChange={(next) => { const clean = String(next || '').slice(0, 60); setCompanyName(clean); AsyncStorage.setItem('parking_accounting_company_name', clean).catch(() => {}); }} appTitle={appTitle} onAppTitleChange={(next) => { const clean = String(next || '').slice(0, 40); setAppTitle(clean); AsyncStorage.setItem('parking_accounting_app_title', clean).catch(() => {}); }} homeSubtitle={homeSubtitle} onHomeSubtitleChange={(next) => { const clean = String(next || '').slice(0, 80); setHomeSubtitle(clean); if (clean) AsyncStorage.setItem('parking_accounting_home_subtitle', clean).catch(() => {}); else AsyncStorage.removeItem('parking_accounting_home_subtitle').catch(() => {}); }} homeBackground={homeBackground} onHomeBackgroundChange={(next) => { setHomeBackground(next || ''); if (next) AsyncStorage.setItem('parking_accounting_home_background', next).catch(() => notify('ذخیره تصویر پس‌زمینه انجام نشد.', 'error')); else AsyncStorage.removeItem('parking_accounting_home_background').catch(() => {}); }} language={language} onLanguageChange={(next) => { setLanguage(next); AsyncStorage.setItem('parking_accounting_language', next).catch(() => {}); }} theme={theme} onThemeChange={(next) => { setTheme(next); AsyncStorage.setItem('parking_accounting_theme', next).catch(() => {}); }} isDark={isDark} onAppearanceChange={(next) => { setIsDark(next); AsyncStorage.setItem('parking_accounting_appearance', next ? 'dark' : 'day').catch(() => {}); }} numberStyle={numberStyle} onNumberStyleChange={(next) => { const value = next === 'en' ? 'en' : 'fa'; setNumberStyle(value); applyNumberStyle(value); AsyncStorage.setItem('parking_accounting_number_style', value).catch(() => {}); }} iconStyle={iconStyle} onIconStyleChange={(next) => { setIconStyle(next); AsyncStorage.setItem('parking_accounting_icons', next).catch(() => {}); }} profile={profile} onProfileChange={(next) => { setProfile(next); AsyncStorage.setItem('parking_accounting_profile', JSON.stringify(next)).catch(() => {}); }} />}
