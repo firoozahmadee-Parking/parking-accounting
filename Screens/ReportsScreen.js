@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { View, ScrollView, TextInput, TouchableOpacity, ActivityIndicator, Platform } from 'react-native';
 import * as Print from 'expo-print';
 import * as Sharing from 'expo-sharing';
@@ -8,6 +8,18 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { C, ROW, PERIODS, rangeFor, parseJ, todayJ, displayJ, toFa, toEn, fmt, faDate, longDate, txInfo, TYPE_META, buildReport, buildHtml, useCur, MONTHS, j2g } from '../constants';
 import { S } from '../styles';
 import { BackButton, T, Card, Btn, Chips, Field, Input, SectionTitle, PdfNameDialog } from '../components';
+
+
+const normalizeReportSearch = (value) => toEn(String(value == null ? '' : value))
+  .normalize('NFKC')
+  .replace(/[\\u064B-\\u065F\\u0670]/g, '')
+  .replace(/ي/g, 'ی')
+  .replace(/ك/g, 'ک')
+  .replace(/ۀ/g, 'ه')
+  .replace(/[\\u200c\\u200f\\u200e]/g, ' ')
+  .replace(/\\s+/g, ' ')
+  .trim()
+  .toLowerCase();
 
 function Bars({ obj, color, total }) {
   const entries = Object.entries(obj).filter(([, value]) => Number(value) > 0).sort((a, b) => b[1] - a[1]);
@@ -59,7 +71,6 @@ function Reports({ showBismillah = true, companyName = 'پارکینگ', data, b
     });
     return [{ v: 'all', l: 'همه دسته‌ها' }, ...Array.from(names).sort((a, b) => a.localeCompare(b, 'fa')).map((name) => ({ v: name, l: name }))];
   }, [data.transactions, data.mainCurrency, categoryType, cn, from, to]);
-  const cur = 'AFN';
   const [busy, setBusy] = useState(false);
   const [pdfNameOpen, setPdfNameOpen] = useState(false);
   const [pdfName, setPdfName] = useState('');
@@ -67,9 +78,12 @@ function Reports({ showBismillah = true, companyName = 'پارکینگ', data, b
 
   const curValid = data.mainCurrency || 'AFN';
   const customErr = period === 'custom' && (!parseJ(cf) || !parseJ(ct) || parseJ(cf) > parseJ(ct));
+  // A category chosen in a previous date range must not silently hide all results
+  // when the user changes the period and that category is no longer present.
+  useEffect(() => { setCategoryFilter('all'); }, [categoryType, from, to]);
   // جستجو در تمام متن‌های ثبت‌شده: جزئیات، دسته، نوع معامله، تاریخ و حساب.
   const reportTransactions = useMemo(() => {
-    const q = toEn(searchText).trim().toLowerCase();
+    const q = normalizeReportSearch(searchText);
     const inPeriod = data.transactions.filter((tx) => {
       if (tx.date < from || tx.date > to) return false;
       if ((categoryType === 'income' || categoryType === 'expense') && !(Number(tx.amount) > 0)) return false;
@@ -78,9 +92,9 @@ function Reports({ showBismillah = true, companyName = 'پارکینگ', data, b
       if (categoryType === 'transfer' && tx.type !== 'transfer') return false;
       if (categoryFilter !== 'all') {
         const selectedValue = categoryType === 'transfer'
-          ? (tx.type === 'transfer' ? (txInfo(tx, cn).title || 'انتقال مالی') : '')
-          : (tx.category || 'بدون دسته');
-        if (selectedValue !== categoryFilter) return false;
+          ? (tx.type === 'transfer' ? String(txInfo(tx, cn).title || 'انتقال مالی').trim() : '')
+          : String(tx.category || 'بدون دسته').trim();
+        if (selectedValue !== String(categoryFilter).trim()) return false;
       }
       return true;
     });
@@ -91,8 +105,8 @@ function Reports({ showBismillah = true, companyName = 'پارکینگ', data, b
         TYPE_META[tx.type] ? TYPE_META[tx.type].label : 'معامله', tx.amount, tx.giveAmount,
         tx.getAmount, tx.currency, tx.giveCurrency, tx.getCurrency]
         .filter((v) => v !== null && v !== undefined && v !== '')
-        .join(' ').toLowerCase();
-      return toEn(text).includes(q);
+        .join(' ');
+      return normalizeReportSearch(text).includes(q);
     });
   }, [data.transactions, from, to, searchText, categoryType, categoryFilter, cn]);
   const report = useMemo(() => buildReport(reportTransactions, from, to, curValid), [reportTransactions, from, to, curValid]);
@@ -267,7 +281,7 @@ function Reports({ showBismillah = true, companyName = 'پارکینگ', data, b
           <Field label="نوع گزارش">
             <Chips options={categoryTypeOptions} value={categoryType} onChange={(value) => { if (value === 'loans') { onOpenLoans?.(); return; } setCategoryType(value); setCategoryFilter('all'); }} />
           </Field>
-          {categoryType !== 'all' && categoryOptions.length > 1 ? (
+          {categoryType !== 'all' ? (
             <Field label={categoryType === 'income' ? 'انتخاب دسته درآمد' : categoryType === 'expense' ? 'انتخاب دسته مصارف' : 'انتخاب نوع انتقال'}>
               <Chips options={categoryOptions} value={categoryFilter} onChange={setCategoryFilter} />
             </Field>
