@@ -5,6 +5,7 @@ on:
     branches:
       - main
       - supabase-auth-integration-stage1
+      - backup-before-core-stability-20261224
   workflow_dispatch:
 
 permissions:
