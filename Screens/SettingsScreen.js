@@ -477,7 +477,7 @@ function Settings(props) {
           ))}
         </ScrollView>
       ) : (
-        <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 125 }} keyboardShouldPersistTaps="handled">
+        <ScrollView ref={settingsScrollRef} style={{ flex: 1 }} contentContainerStyle={{ padding: 16, paddingBottom: 300 }} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" scrollEventThrottle={16} onScroll={(event) => { settingsScrollY.current = event.nativeEvent.contentOffset.y; }}>
           <TouchableOpacity onPress={() => setActiveSection('menu')} activeOpacity={0.75} style={{ flexDirection: ROW, alignItems: 'center', gap: 7, alignSelf: 'flex-start', marginBottom: 12, paddingVertical: 8, paddingHorizontal: 12, borderRadius: 10, backgroundColor: C.primarySoft }}>
             <Ionicons name="arrow-forward" size={17} color={C.primary} /><T style={{ color: C.primary, fontSize: 12, fontWeight: '900' }}>{language === 'en' ? 'Back to Settings Menu' : 'بازگشت به فهرست تنظیمات'}</T>
           </TouchableOpacity>
