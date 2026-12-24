@@ -12,12 +12,12 @@ import { BackButton, T, Card, Btn, Chips, Field, Input, SectionTitle, PdfNameDia
 
 const normalizeReportSearch = (value) => toEn(String(value == null ? '' : value))
   .normalize('NFKC')
-  .replace(/[\\u064B-\\u065F\\u0670]/g, '')
+  .replace(/[\u064B-\u065F\u0670]/g, '')
   .replace(/ي/g, 'ی')
   .replace(/ك/g, 'ک')
   .replace(/ۀ/g, 'ه')
-  .replace(/[\\u200c\\u200f\\u200e]/g, ' ')
-  .replace(/\\s+/g, ' ')
+  .replace(/[\u200c\u200f\u200e]/g, ' ')
+  .replace(/\s+/g, ' ')
   .trim()
   .toLowerCase();
 
@@ -65,7 +65,7 @@ function Reports({ showBismillah = true, companyName = 'پارکینگ', data, b
     data.transactions.forEach((tx) => {
       if (tx.date < from || tx.date > to || !(Number(tx.amount) > 0)) return;
       if ((tx.currency || 'AFN') !== (data.mainCurrency || 'AFN') && categoryType !== 'transfer') return;
-      if (categoryType === 'income' && tx.type === 'income') names.add(tx.category || 'بدون دسته');
+      if (categoryType === 'income' && tx.type === 'income') names.add(String(tx.category || 'بدون دسته').trim());
       else if (categoryType === 'expense' && tx.type === 'expense') names.add(tx.category || 'بدون دسته');
       else if (categoryType === 'transfer' && tx.type === 'transfer') names.add(txInfo(tx, cn).title || 'انتقال مالی');
     });
@@ -101,7 +101,7 @@ function Reports({ showBismillah = true, companyName = 'پارکینگ', data, b
     if (!q) return inPeriod;
     return inPeriod.filter((tx) => {
       const info = txInfo(tx, cn);
-      const text = [tx.note, tx.category, tx.date, faDate(tx.date), info.title, info.acc,
+      const text = [tx.note, tx.details, tx.category, tx.date, faDate(tx.date), info.title, info.acc,
         TYPE_META[tx.type] ? TYPE_META[tx.type].label : 'معامله', tx.amount, tx.giveAmount,
         tx.getAmount, tx.currency, tx.giveCurrency, tx.getCurrency]
         .filter((v) => v !== null && v !== undefined && v !== '')
