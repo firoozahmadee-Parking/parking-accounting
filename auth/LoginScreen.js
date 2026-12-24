@@ -30,7 +30,7 @@ export function LoginScreen({ initialError = '' }) {
   const [error, setError] = useState(initialError);
   const [notice, setNotice] = useState('');
   const [resetMode, setResetMode] = useState(false);
-  const [signupMode, setSignupMode] = useState(false);
+  const signupMode = false;
   const [confirmPassword, setConfirmPassword] = useState('');
 
   const submit = async () => {
@@ -91,7 +91,7 @@ export function LoginScreen({ initialError = '' }) {
               <Text style={{ color: '#1D4ED8', fontSize: 32, fontWeight: '900' }}>ح</Text>
             </View>
             <Text style={{ color: '#102A56', fontSize: 23, fontWeight: '900', textAlign: 'center' }}>حسابداری آسان</Text>
-            <Text style={{ color: '#64748B', fontSize: 13, marginTop: 6, textAlign: 'center' }}>{resetMode ? 'بازیابی رمز عبور' : signupMode ? 'ایجاد حساب رایگان' : 'ورود به حساب کاربری'}</Text>
+            <Text style={{ color: '#64748B', fontSize: 13, marginTop: 6, textAlign: 'center' }}>{resetMode ? 'بازیابی رمز عبور' : 'ورود به حساب مشترک'}</Text>
           </View>
           <Text style={{ color: '#334155', fontSize: 13, fontWeight: '700', marginBottom: 7, textAlign: 'right' }}>ایمیل</Text>
           <TextInput value={email} onChangeText={setEmail} placeholder="example@email.com" keyboardType="email-address" autoCapitalize="none" autoCorrect={false} textContentType="emailAddress" style={{ borderWidth: 1, borderColor: '#CBD5E1', backgroundColor: '#F8FAFC', borderRadius: 11, paddingHorizontal: 13, paddingVertical: 12, color: '#0F172A', textAlign: 'left', writingDirection: 'ltr', marginBottom: 15 }} />
@@ -108,16 +108,13 @@ export function LoginScreen({ initialError = '' }) {
           {error ? <Text accessibilityRole="alert" style={{ color: '#B91C1C', backgroundColor: '#FEF2F2', padding: 10, borderRadius: 9, textAlign: 'right', lineHeight: 21, marginBottom: 12 }}>{error}</Text> : null}
           {notice ? <Text style={{ color: '#047857', backgroundColor: '#ECFDF5', padding: 10, borderRadius: 9, textAlign: 'right', lineHeight: 21, marginBottom: 12 }}>{notice}</Text> : null}
           <TouchableOpacity disabled={busy} onPress={submit} style={{ minHeight: 48, borderRadius: 12, backgroundColor: '#1D4ED8', alignItems: 'center', justifyContent: 'center', marginTop: 3, opacity: busy ? 0.65 : 1 }}>
-            {busy ? <ActivityIndicator color="#FFFFFF" /> : <Text style={{ color: '#FFFFFF', fontSize: 15, fontWeight: '800' }}>{resetMode ? 'ارسال لینک بازنشانی' : signupMode ? 'ثبت‌نام رایگان' : 'ورود'}</Text>}
+            {busy ? <ActivityIndicator color="#FFFFFF" /> : <Text style={{ color: '#FFFFFF', fontSize: 15, fontWeight: '800' }}>{resetMode ? 'ارسال لینک بازنشانی' : 'ورود'}</Text>}
           </TouchableOpacity>
           <TouchableOpacity disabled={busy} onPress={() => { setResetMode(!resetMode); setSignupMode(false); setError(''); setNotice(''); }} style={{ padding: 13, alignItems: 'center' }}>
             <Text style={{ color: '#1D4ED8', fontSize: 13, fontWeight: '700' }}>{resetMode ? 'بازگشت به ورود' : 'رمز عبور را فراموش کرده‌ام'}</Text>
           </TouchableOpacity>
-          {!resetMode ? <TouchableOpacity disabled={busy} onPress={() => { setSignupMode(!signupMode); setError(''); setNotice(''); setPassword(''); setConfirmPassword(''); }} style={{ padding: 9, alignItems: 'center' }}>
-            <Text style={{ color: '#047857', fontSize: 13, fontWeight: '800' }}>{signupMode ? 'قبلاً حساب دارم؛ ورود' : 'ایجاد حساب رایگان'}</Text>
-          </TouchableOpacity> : null}
         </View>
-        <Text style={{ color: '#94A3B8', fontSize: 11, textAlign: 'center', marginTop: 18 }}>دسترسی فقط برای حساب‌های فعال مجاز است.</Text>
+        <Text style={{ color: '#94A3B8', fontSize: 11, textAlign: 'center', marginTop: 18 }}>همین ایمیل و رمز را در موبایل‌های دیگر نیز وارد کنید.</Text>
       </ScrollView>
     </KeyboardAvoidingView>
   );
