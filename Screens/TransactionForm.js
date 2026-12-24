@@ -34,7 +34,7 @@ function TxForm({ initialType, editing, data, sessionRecords = [], onSave, onClo
   const [newCategoryName, setNewCategoryName] = useState('');
 
   const cats = type === 'income' ? data.incomeCats : data.expenseCats;
-  const catList = [...(category && !cats.includes(category) ? [category, ...cats] : cats)].sort((a, b) => a.localeCompare(b, 'fa'));
+  const catList = [...(category && !cats.includes(category) ? [category, ...cats] : cats)];
   const catValue = category || cats[0] || '';
   const meta = TYPE_META[type] || TYPE_META.income;
   const a = parseNum(amount);
