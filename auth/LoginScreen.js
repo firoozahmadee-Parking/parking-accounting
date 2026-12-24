@@ -110,7 +110,7 @@ export function LoginScreen({ initialError = '' }) {
           <TouchableOpacity disabled={busy} onPress={submit} style={{ minHeight: 48, borderRadius: 12, backgroundColor: '#1D4ED8', alignItems: 'center', justifyContent: 'center', marginTop: 3, opacity: busy ? 0.65 : 1 }}>
             {busy ? <ActivityIndicator color="#FFFFFF" /> : <Text style={{ color: '#FFFFFF', fontSize: 15, fontWeight: '800' }}>{resetMode ? 'ارسال لینک بازنشانی' : 'ورود'}</Text>}
           </TouchableOpacity>
-          <TouchableOpacity disabled={busy} onPress={() => { setResetMode(!resetMode); setSignupMode(false); setError(''); setNotice(''); }} style={{ padding: 13, alignItems: 'center' }}>
+          <TouchableOpacity disabled={busy} onPress={() => { setResetMode(!resetMode); setError(''); setNotice(''); }} style={{ padding: 13, alignItems: 'center' }}>
             <Text style={{ color: '#1D4ED8', fontSize: 13, fontWeight: '700' }}>{resetMode ? 'بازگشت به ورود' : 'رمز عبور را فراموش کرده‌ام'}</Text>
           </TouchableOpacity>
         </View>
