@@ -66,8 +66,8 @@ function Reports({ showBismillah = true, companyName = 'پارکینگ', data, b
       if (tx.date < from || tx.date > to || !(Number(tx.amount) > 0)) return;
       if ((tx.currency || 'AFN') !== (data.mainCurrency || 'AFN') && categoryType !== 'transfer') return;
       if (categoryType === 'income' && tx.type === 'income') names.add(String(tx.category || 'بدون دسته').trim());
-      else if (categoryType === 'expense' && tx.type === 'expense') names.add(tx.category || 'بدون دسته');
-      else if (categoryType === 'transfer' && tx.type === 'transfer') names.add(txInfo(tx, cn).title || 'انتقال مالی');
+      else if (categoryType === 'expense' && tx.type === 'expense') names.add(String(tx.category || 'بدون دسته').trim());
+      else if (categoryType === 'transfer' && tx.type === 'transfer') names.add(String(txInfo(tx, cn).title || 'انتقال مالی').trim());
     });
     return [{ v: 'all', l: 'همه دسته‌ها' }, ...Array.from(names).sort((a, b) => a.localeCompare(b, 'fa')).map((name) => ({ v: name, l: name }))];
   }, [data.transactions, data.mainCurrency, categoryType, cn, from, to]);
