@@ -60,8 +60,8 @@ const DEFAULT_DATA = {
   managerLoans: [],
   managerEntries: [],
   currencies: [{ code: 'AFN', name: 'افغانی' }, { code: 'IRR', name: 'ریال' }, { code: 'USD', name: 'دالر' }, { code: 'PKR', name: 'کلدار' }],
-  incomeCats: ['عواید روزانه پارکینگ', 'اشتراک ماهانه', 'پارکینگ شبانه', 'جریمه تأخیر', 'خدمات جانبی', 'سایر'],
-  expenseCats: ['مصارف عمومی', 'حقوق کارکنان', 'برق و آب', 'اجاره', 'تعمیر و نگهداری', 'مالیات و عوارض', 'تجهیزات', 'سایر'],
+  incomeCats: ['پارچه ها', 'گاز', 'تیل', 'تیل ماشین ها اسلام قلعه', 'متفرقه'],
+  expenseCats: ['آشپزخانه', 'معاش', 'مصرف ترمینال', 'متفرقه', 'حبیب الله', 'روفا', 'سعید', 'کاکا احمد', 'حاجی گلاب'],
   mainCurrency: 'AFN',
 };
 
@@ -81,9 +81,13 @@ function normalize(raw) {
   d.managerEntries = Array.isArray(d.managerEntries) ? d.managerEntries.filter((x) => x && typeof x.id === 'string' && ['income','expense'].includes(x.type) && Number(x.amount) > 0 && !!parseJ(x.date)).map((x) => ({ ...x, amount: Number(x.amount), date: parseJ(x.date), note: String(x.note || ''), currency: x.currency || 'AFN' })) : [];
   d.currencies = Array.isArray(d.currencies) ? d.currencies.filter((c) => c && c.code && c.name) : [];
   if (!d.currencies.length) d.currencies = [...DEFAULT_DATA.currencies];
-  if (!Array.isArray(d.incomeCats)) d.incomeCats = DEFAULT_DATA.incomeCats;
+  // مهاجرت دسته‌بندی‌های پیش‌فرض قدیمی به فهرست جدید؛ دسته‌های سفارشی کاربر حفظ می‌شوند.
+  const sameCategorySet = (items, legacy) => Array.isArray(items) && items.length === legacy.length && legacy.every((item) => items.includes(item));
+  const legacyIncomeCats = ['عواید روزانه پارکینگ', 'اشتراک ماهانه', 'پارکینگ شبانه', 'جریمه تأخیر', 'خدمات جانبی', 'سایر'];
+  const legacyExpenseCats = ['مصارف عمومی', 'حقوق کارکنان', 'برق و آب', 'اجاره', 'تعمیر و نگهداری', 'مالیات و عوارض', 'تجهیزات', 'سایر'];
+  if (!Array.isArray(d.incomeCats) || sameCategorySet(d.incomeCats, legacyIncomeCats)) d.incomeCats = [...DEFAULT_DATA.incomeCats];
   d.incomeCats = d.incomeCats.filter((c) => c !== 'موجودی اول دوره');
-  if (!Array.isArray(d.expenseCats)) d.expenseCats = DEFAULT_DATA.expenseCats;
+  if (!Array.isArray(d.expenseCats) || sameCategorySet(d.expenseCats, legacyExpenseCats)) d.expenseCats = [...DEFAULT_DATA.expenseCats];
   if (!d.currencies.some((currency) => currency.code === d.mainCurrency)) d.mainCurrency = d.currencies[0]?.code || 'AFN';
   return d;
 }
