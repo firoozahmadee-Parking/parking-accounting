@@ -128,6 +128,32 @@ function Settings(props) {
   const [homeBackground, setHomeBackground] = useState(props.homeBackground || '');
   const [exitPrompt, setExitPrompt] = useState(false);
   const [activeSection, setActiveSection] = useState('menu');
+  const [showWhatsAppContact, setShowWhatsAppContact] = useState(true);
+  const [showTelegramContact, setShowTelegramContact] = useState(true);
+  useEffect(() => {
+    let mounted = true;
+    (async () => {
+      try {
+        const [whatsapp, telegram] = await Promise.all([
+          AsyncStorage.getItem('easy_accounting_show_whatsapp_contact'),
+          AsyncStorage.getItem('easy_accounting_show_telegram_contact'),
+        ]);
+        if (!mounted) return;
+        setShowWhatsAppContact(whatsapp !== 'false');
+        setShowTelegramContact(telegram !== 'false');
+      } catch (_) {}
+    })();
+    return () => { mounted = false; };
+  }, []);
+  const updateContactVisibility = (channel, visible) => {
+    if (channel === 'whatsapp') {
+      setShowWhatsAppContact(visible);
+      AsyncStorage.setItem('easy_accounting_show_whatsapp_contact', String(visible)).catch(() => notify(language === 'en' ? 'Could not save this setting.' : 'ذخیره تنظیم انجام نشد.', 'error'));
+    } else {
+      setShowTelegramContact(visible);
+      AsyncStorage.setItem('easy_accounting_show_telegram_contact', String(visible)).catch(() => notify(language === 'en' ? 'Could not save this setting.' : 'ذخیره تنظیم انجام نشد.', 'error'));
+    }
+  };
   const settingsScrollRef = useRef(null);
   const settingsScrollY = useRef(0);
   const handleCategoryInputFocus = () => {
@@ -696,22 +722,33 @@ function Settings(props) {
                 <T style={{ fontSize: 15, fontWeight: '900', marginTop: 7 }}>{language === 'en' ? 'Contact our support team' : 'برای پشتیبانی با ما در تماس شوید'}</T>
                 <T style={{ color: C.muted, fontSize: 11, marginTop: 5, textAlign: 'center' }}>{language === 'en' ? 'Choose your preferred messaging app.' : 'یکی از راه‌های ارتباطی زیر را انتخاب کنید.'}</T>
               </View>
-              <TouchableOpacity onPress={() => Linking.openURL('https://wa.me/93799464430').catch(() => notify(language === 'en' ? 'Could not open WhatsApp.' : 'بازکردن واتساپ ممکن نشد.', 'error'))} activeOpacity={0.82} style={{ flexDirection: ROW, alignItems: 'center', gap: 11, padding: 14, borderRadius: 13, backgroundColor: '#E8F7EF', marginBottom: 9 }}>
+              {showWhatsAppContact && <TouchableOpacity onPress={() => Linking.openURL('https://wa.me/93799464430').catch(() => notify(language === 'en' ? 'Could not open WhatsApp.' : 'بازکردن واتساپ ممکن نشد.', 'error'))} activeOpacity={0.82} style={{ flexDirection: ROW, alignItems: 'center', gap: 11, padding: 14, borderRadius: 13, backgroundColor: '#E8F7EF', marginBottom: 9 }}>
                 <Ionicons name="logo-whatsapp" size={25} color="#168B50" />
                 <View style={{ flex: 1 }}>
                   <T style={{ color: '#166534', fontWeight: '900', fontSize: 13 }}>{language === 'en' ? 'WhatsApp' : 'واتساپ'}</T>
                   <T style={{ color: '#166534', fontSize: 12, marginTop: 3, writingDirection: 'ltr', textAlign: 'left' }}>0799464430</T>
                 </View>
                 <Ionicons name="open-outline" size={18} color="#168B50" />
-              </TouchableOpacity>
-              <TouchableOpacity onPress={() => Linking.openURL('https://t.me/firooz1446').catch(() => notify(language === 'en' ? 'Could not open Telegram.' : 'بازکردن تلگرام ممکن نشد.', 'error'))} activeOpacity={0.82} style={{ flexDirection: ROW, alignItems: 'center', gap: 11, padding: 14, borderRadius: 13, backgroundColor: '#EAF4FC' }}>
+              </TouchableOpacity>}
+              {showTelegramContact && <TouchableOpacity onPress={() => Linking.openURL('https://t.me/firooz1446').catch(() => notify(language === 'en' ? 'Could not open Telegram.' : 'بازکردن تلگرام ممکن نشد.', 'error'))} activeOpacity={0.82} style={{ flexDirection: ROW, alignItems: 'center', gap: 11, padding: 14, borderRadius: 13, backgroundColor: '#EAF4FC' }}>
                 <Ionicons name="paper-plane-outline" size={24} color="#1684C7" />
                 <View style={{ flex: 1 }}>
                   <T style={{ color: '#12669A', fontWeight: '900', fontSize: 13 }}>{language === 'en' ? 'Telegram' : 'تلگرام'}</T>
                   <T style={{ color: '#12669A', fontSize: 12, marginTop: 3, writingDirection: 'ltr', textAlign: 'left' }}>@firooz1446</T>
                 </View>
                 <Ionicons name="open-outline" size={18} color="#1684C7" />
-              </TouchableOpacity>
+              </TouchableOpacity>}
+              <View style={{ marginTop: 12, paddingTop: 12, borderTopWidth: 1, borderColor: C.border }}>
+                <T style={{ fontWeight: '900', fontSize: 13, marginBottom: 9 }}>{language === 'en' ? 'Visible contact options' : 'انتخاب گزینه‌های قابل نمایش'}</T>
+                {[{ key: 'whatsapp', title: language === 'en' ? 'Show WhatsApp' : 'نمایش واتساپ', value: showWhatsAppContact }, { key: 'telegram', title: language === 'en' ? 'Show Telegram' : 'نمایش تلگرام', value: showTelegramContact }].map(option => (
+                  <TouchableOpacity key={option.key} onPress={() => updateContactVisibility(option.key, !option.value)} activeOpacity={0.8} style={{ flexDirection: ROW, alignItems: 'center', justifyContent: 'space-between', paddingVertical: 10 }}>
+                    <T style={{ fontSize: 12.5, fontWeight: '800' }}>{option.title}</T>
+                    <View style={{ width: 50, height: 29, borderRadius: 16, padding: 3, backgroundColor: option.value ? C.primary : C.border, justifyContent: 'center', alignItems: option.value ? 'flex-end' : 'flex-start' }}>
+                      <View style={{ width: 23, height: 23, borderRadius: 12, backgroundColor: '#FFFFFF' }} />
+                    </View>
+                  </TouchableOpacity>
+                ))}
+              </View>
             </Card>
           </>}
           {activeSection === 'categories' && <>
