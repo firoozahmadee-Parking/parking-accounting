@@ -1,12 +1,18 @@
 {
   "name": "seeda-tailor",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
-  "description": "Independent Seeda Tailor customer and measurement management app",
+  "description": "Independent Seeda Tailor Android app",
   "scripts": {
-    "preview": "serve ."
+    "preview": "serve .",
+    "android:debug": "mkdir -p www && cp index.html manifest.webmanifest www/ && npx cap add android && npx cap sync android && cd android && ./gradlew assembleDebug"
+  },
+  "dependencies": {
+    "@capacitor/android": "^7.4.3",
+    "@capacitor/core": "^7.4.3"
   },
   "devDependencies": {
+    "@capacitor/cli": "^7.4.3",
     "serve": "^14.2.4"
   }
 }
