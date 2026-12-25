@@ -26,7 +26,8 @@
     "@supabase/supabase-js": "^2.90.1",
     "react-native-url-polyfill": "^2.0.0",
     "expo-document-picker": "~56.0.4",
-    "expo-file-system": "~56.0.7"
+    "expo-file-system": "~56.0.7",
+    "expo-secure-store": "~56.0.4"
   },
   "devDependencies": {
     "expo-doctor": "^1.17.0"
