@@ -1,0 +1,12 @@
+{
+  "name": "خیاطی سیدا",
+  "short_name": "خیاطی سیدا",
+  "description": "سامانه مدیریت خیاطی و مشتریان",
+  "lang": "fa",
+  "dir": "rtl",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f2f5fa",
+  "theme_color": "#172b4d"
+}
