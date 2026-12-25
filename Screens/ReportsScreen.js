@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { View, ScrollView, TextInput, TouchableOpacity, ActivityIndicator, Platform } from 'react-native';
 import * as Print from 'expo-print';
+import * as FileSystem from 'expo-file-system/legacy';
 import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { C, ROW, PERIODS, rangeFor, parseJ, todayJ, displayJ, toFa, toEn, fmt, faDate, longDate, txInfo, TYPE_META, buildReport, buildHtml, useCur, MONTHS, j2g } from '../constants';
@@ -150,8 +151,20 @@ function Reports({ showBismillah = true, companyName = 'پارکینگ', data, b
       if (titleStart >= 0 && titleEnd > titleStart) {
         namedHtml = namedHtml.slice(0, titleStart) + '<title>' + cleanName.replace(/\\.pdf$/i, '') + '</title>' + namedHtml.slice(titleEnd + 8);
       }
-      // Use the native print flow, matching the personal manager reports, so Android can save the PDF on the device.
-      await Print.printAsync({ html: namedHtml });
+      // On Android, create the PDF first and write it through the system folder picker
+      // so the exact filename entered by the user is preserved.
+      if (Platform.OS === 'android') {
+        const file = await Print.printToFileAsync({ html: namedHtml });
+        const base64 = await FileSystem.readAsStringAsync(file.uri, { encoding: FileSystem.EncodingType.Base64 });
+        const fileName = (cleanName.replace(/\\.pdf$/i, '') || 'گزارش') + '.pdf';
+        const permission = await FileSystem.StorageAccessFramework.requestDirectoryPermissionsAsync();
+        if (!permission.granted) { setBusy(false); return; }
+        const targetUri = await FileSystem.StorageAccessFramework.createFileAsync(permission.directoryUri, fileName, 'application/pdf');
+        await FileSystem.writeAsStringAsync(targetUri, base64, { encoding: FileSystem.EncodingType.Base64 });
+        notify('گزارش با نام «' + fileName + '» ذخیره شد.', 'success');
+      } else {
+        await Print.printAsync({ html: namedHtml });
+      }
     } catch (e) {
       notify('ذخیره گزارش ناموفق بود: ' + (e.message || 'خطا'), 'error');
     }
