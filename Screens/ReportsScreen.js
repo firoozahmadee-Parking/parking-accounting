@@ -156,7 +156,7 @@ function Reports({ showBismillah = true, companyName = 'پارکینگ', data, b
       if (Platform.OS === 'android') {
         const file = await Print.printToFileAsync({ html: namedHtml });
         const base64 = await FileSystem.readAsStringAsync(file.uri, { encoding: FileSystem.EncodingType.Base64 });
-        const fileName = (cleanName.replace(/\\.pdf$/i, '') || 'گزارش') + '.pdf';
+        const fileName = (cleanName.replace(/\.pdf$/i, '') || 'گزارش') + '.pdf';
         const permission = await FileSystem.StorageAccessFramework.requestDirectoryPermissionsAsync();
         if (!permission.granted) { setBusy(false); return; }
         const targetUri = await FileSystem.StorageAccessFramework.createFileAsync(permission.directoryUri, fileName, 'application/pdf');
