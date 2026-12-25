@@ -206,7 +206,7 @@ export function AuthGate({ children }) {
     }
   };
 
-  const value = useMemo(() => ({ session, profile, signOut, openPinSettings }), [session, profile]);
+  const value = useMemo(() => ({ session, profile, signOut, openPinSettings, pinEnabled }), [session, profile, pinEnabled]);
   if (checking) return <LoadingScreen />;
   if (recoveryMode) return <PasswordRecoveryScreen onDone={() => setRecoveryMode(false)} />;
   if (!session) {
@@ -216,7 +216,7 @@ export function AuthGate({ children }) {
       </AuthContext.Provider>
     );
   }
-  if (pinMode === 'manage') return <AuthContext.Provider value={value}><PinScreen mode="manage" busy={pinBusy} error={pinError} onSave={savePinSettings} onCancel={() => setPinMode('')} /></AuthContext.Provider>;
+  if (pinMode === 'manage') return <AuthContext.Provider value={value}><PinScreen mode="manage" enabled={pinEnabled} busy={pinBusy} error={pinError} onSave={savePinSettings} onCancel={() => setPinMode('')} /></AuthContext.Provider>;
   if (pinLocked) return <AuthContext.Provider value={value}><PinScreen mode="unlock" busy={pinBusy} error={pinError} onUnlock={async (entered) => { setPinBusy(true); const ok = await verifyStoredPin(entered); setPinBusy(false); if (ok) { setPinLocked(false); setPinError(''); } }} /></AuthContext.Provider>;
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
