@@ -29,7 +29,8 @@
     },
     "plugins": [
       "@config-plugins/react-native-blob-util",
-      "@config-plugins/react-native-pdf"
+      "@config-plugins/react-native-pdf",
+      "expo-secure-store"
     ],
     "icon": "./assets/app-icon.png"
   }
