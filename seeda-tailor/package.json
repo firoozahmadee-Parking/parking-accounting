@@ -2,7 +2,11 @@
   "name": "seeda-tailor",
   "version": "0.1.0",
   "private": true,
-  "description": "Independent Seeda Tailor application",
-  "scripts": {},
-  "note": "Starter manifest only. App dependencies and build scripts will be added in the isolated Seeda Tailor workspace."
+  "description": "Independent Seeda Tailor customer and measurement management app",
+  "scripts": {
+    "preview": "serve ."
+  },
+  "devDependencies": {
+    "serve": "^14.2.4"
+  }
 }
