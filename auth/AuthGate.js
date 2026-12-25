@@ -43,7 +43,8 @@ export function AuthGate({ children }) {
     const enabled = await SecureStore.getItemAsync(pinKey(userId, 'enabled'));
     const hasPin = await SecureStore.getItemAsync(pinKey(userId, 'value'));
     const active = enabled === 'true' && !!hasPin;
-    const isSameUser = pinUserRef.current === userId;\n    setPinEnabled(active); if (!isSameUser) setPinLocked(active); pinUserRef.current = userId;
+    const isSameUser = pinUserRef.current === userId;
+    setPinEnabled(active); if (!isSameUser) setPinLocked(active); pinUserRef.current = userId;
     return active;
   };
   const openPinSettings = () => { setPinError(''); setPinMode('manage'); };
@@ -60,7 +61,8 @@ export function AuthGate({ children }) {
     return false;
   };
   const savePinSettings = async (current, next, repeated) => {
-    const userId = pinUserRef.current; if (!userId) return;\n    if (Platform.OS === 'web') { setPinError('تنظیم رمز چهاررقمی فقط در نسخه نصب‌شده موبایل امکان‌پذیر است.'); return; }\n    setPinBusy(true); setPinError('');
+    const userId = pinUserRef.current; if (!userId) return;
+    if (Platform.OS === 'web') { setPinError('تنظیم رمز چهاررقمی فقط در نسخه نصب‌شده موبایل امکان‌پذیر است.'); return; }\n    setPinBusy(true); setPinError('');
     try {
       if (pinEnabled) { const ok = await verifyStoredPin(current); if (!ok) return; }
       if (!next) { await SecureStore.deleteItemAsync(pinKey(userId, 'value')); await SecureStore.setItemAsync(pinKey(userId, 'enabled'), 'false'); setPinEnabled(false); setPinLocked(false); setPinMode(''); return; }
@@ -74,6 +76,7 @@ export function AuthGate({ children }) {
 
   const validateSession = async (nextSession) => {
     if (!nextSession) {
+      setPinEnabled(false); setPinLocked(false); pinUserRef.current = null;
       setSession(null);
       setProfile(null);
       setChecking(false);
@@ -136,6 +139,7 @@ export function AuthGate({ children }) {
         const cachedRaw = await AsyncStorage.getItem(cachedProfileKey(userId));
         const cached = cachedRaw ? JSON.parse(cachedRaw) : null;
         if (isLocallyAllowed(cached, userId)) {
+          await readPinEnabled(userId);
           setSession(nextSession);
           setProfile(cached);
           setAuthError('');
@@ -202,6 +206,7 @@ export function AuthGate({ children }) {
     } else {
       setSession(null);
       setProfile(null);
+      setPinEnabled(false); setPinLocked(false); pinUserRef.current = null;
       setChecking(false);
     }
   };
