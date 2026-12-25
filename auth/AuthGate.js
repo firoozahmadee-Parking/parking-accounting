@@ -216,7 +216,19 @@ export function AuthGate({ children }) {
       </AuthContext.Provider>
     );
   }
-  if (pinMode === 'manage') return <AuthContext.Provider value={value}><PinScreen mode="manage" enabled={pinEnabled} busy={pinBusy} error={pinError} onSave={savePinSettings} onCancel={() => setPinMode('')} /></AuthContext.Provider>;
-  if (pinLocked) return <AuthContext.Provider value={value}><PinScreen mode="unlock" busy={pinBusy} error={pinError} onUnlock={async (entered) => { setPinBusy(true); const ok = await verifyStoredPin(entered); setPinBusy(false); if (ok) { setPinLocked(false); setPinError(''); } }} /></AuthContext.Provider>;
-  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
+  return (
+    <AuthContext.Provider value={value}>
+      <View style={{ flex: 1 }}>
+        {children}
+        {(pinMode === 'manage' || pinLocked) ? (
+          <View style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, zIndex: 99999, elevation: 30 }}>
+            {pinMode === 'manage'
+              ? <PinScreen mode="manage" enabled={pinEnabled} busy={pinBusy} error={pinError} onSave={savePinSettings} onCancel={() => setPinMode('')} />
+              : <PinScreen mode="unlock" busy={pinBusy} error={pinError} onUnlock={async (entered) => { setPinBusy(true); try { const ok = await verifyStoredPin(entered); if (ok) { setPinLocked(false); setPinError(''); } } catch (_) { setPinError('بررسی رمز انجام نشد؛ دوباره تلاش کنید.'); } finally { setPinBusy(false); } }} />
+            }
+          </View>
+        ) : null}
+      </View>
+    </AuthContext.Provider>
+  );
 }
