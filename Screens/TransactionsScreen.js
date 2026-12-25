@@ -9,7 +9,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { C, ROW, TYPE_META, ACC_OPTS, toEn, toFa, txInfo, faDate, todayJ, longDate, fmt, esc, useCur, addDaysJ, MONTHS, parseJ, j2g } from '../constants';
 import { S } from '../styles';
-import { T, Empty, TxItem, BackButton } from '../components';
+import { T, Empty, TxItem, BackButton, PdfNameDialog } from '../components';
 import { useLanguage, translate } from '../i18n';
 
 function Transactions({ showBismillah = true, companyName = 'پارکینگ', data, sorted, onEdit, onDelete, initialFilter = 'all', listType = null, onBack, notify, allTransactions = false, balances }) {
@@ -31,6 +31,9 @@ function Transactions({ showBismillah = true, companyName = 'پارکینگ', da
   const [pendingPdf, setPendingPdf] = useState(null);
   const [pdfActionsVisible, setPdfActionsVisible] = useState(false);
   const [pdfPreviewVisible, setPdfPreviewVisible] = useState(false);
+  const [pdfNameOpen, setPdfNameOpen] = useState(false);
+  const [pdfName, setPdfName] = useState('');
+  const [pdfNameBusy, setPdfNameBusy] = useState(false);
   const pageSize = 15;
   const openPrintableReport = (reportHtml, printWindow) => {
     if (Platform.OS !== 'web' || !printWindow) return false;
@@ -167,9 +170,10 @@ function Transactions({ showBismillah = true, companyName = 'پارکینگ', da
         if (Platform.OS === 'web') {
           if (!openPrintableReport(html, printWindow)) { try { printWindow.close(); } catch (_) {} return; }
         } else {
-          const file = await Print.printToFileAsync({ html });
-          setPendingPdf({ uri: file.uri, title: titleText, fileName: titleText });
-          setPdfActionsVisible(true);
+          setPendingPdf({ html, title: titleText, fileName: titleText });
+          setPdfName(titleText);
+          setPdfNameOpen(true);
+          return;
         }
       } catch (e) {
         if (printWindow && !printWindow.closed) { try { printWindow.close(); } catch (_) {} }
@@ -225,9 +229,10 @@ function Transactions({ showBismillah = true, companyName = 'پارکینگ', da
         const opened = openPrintableReport(html, printWindow);
         if (!opened) { try { printWindow.close(); } catch (_) {} return; }
       } else {
-        const file = await Print.printToFileAsync({ html });
-        setPendingPdf({ uri: file.uri, title, fileName }); 
-        setPdfActionsVisible(true);
+        setPendingPdf({ html, title, fileName });
+        setPdfName(fileName || title || 'گزارش تمام معاملات');
+        setPdfNameOpen(true);
+        return;
       }
     } catch (e) {
       if (printWindow && !printWindow.closed) { try { printWindow.close(); } catch (_) {} }
@@ -235,6 +240,34 @@ function Transactions({ showBismillah = true, companyName = 'پارکینگ', da
     }
   };
 
+
+  // Dedicated save flow for income, expense and transaction-list PDFs.
+  const saveListPdf = async () => {
+    const cleanName = String(pdfName || '').trim().replace(/\\\\.pdf$/i, '').replace(/[\\\\/:*?\"<>|]/g, '-');
+    if (!cleanName || !pendingPdf?.html) { if (notify) notify('نام فایل را وارد کنید.', 'error'); return; }
+    setPdfNameOpen(false);
+    setPdfNameBusy(true);
+    try {
+      const namedHtml = pendingPdf.html.replace(/<title>[\\s\\S]*?<\\/title>/i, '<title>' + esc(cleanName) + '</title>');
+      if (Platform.OS === 'android') {
+        const file = await Print.printToFileAsync({ html: namedHtml });
+        const base64 = await FileSystem.readAsStringAsync(file.uri, { encoding: FileSystem.EncodingType.Base64 });
+        const fileName = cleanName + '.pdf';
+        const permission = await FileSystem.StorageAccessFramework.requestDirectoryPermissionsAsync();
+        if (!permission.granted) return;
+        const targetUri = await FileSystem.StorageAccessFramework.createFileAsync(permission.directoryUri, fileName, 'application/pdf');
+        await FileSystem.writeAsStringAsync(targetUri, base64, { encoding: FileSystem.EncodingType.Base64 });
+        if (notify) notify('گزارش با نام «' + fileName + '» ذخیره شد.', 'success');
+      } else {
+        await Print.printAsync({ html: namedHtml });
+      }
+      setPendingPdf(null);
+    } catch (e) {
+      if (notify) notify('ذخیره PDF ناموفق بود: ' + (e.message || 'خطا'), 'error');
+    } finally {
+      setPdfNameBusy(false);
+    }
+  };
 
   // Actions available directly from the report preview.
   const savePreviewPdf = async () => {
@@ -547,6 +580,8 @@ function Transactions({ showBismillah = true, companyName = 'پارکینگ', da
 
   return (
     <>
+      <PdfNameDialog visible={pdfNameOpen} value={pdfName} onChange={setPdfName} onCancel={() => { setPdfNameOpen(false); setPendingPdf(null); }} onSave={saveListPdf} />
+      {pdfNameBusy ? <Modal visible transparent animationType="fade"><View style={{ flex: 1, backgroundColor: 'rgba(15,23,42,0.35)', alignItems: 'center', justifyContent: 'center' }}><View style={{ backgroundColor: C.card, borderRadius: 12, padding: 18 }}><T style={{ color: C.text, fontWeight: '800' }}>در حال ساخت و ذخیره PDF...</T></View></View></Modal> : null}
       <Modal visible={pdfActionsVisible} transparent animationType="fade" onRequestClose={() => setPdfActionsVisible(false)}>
           <View style={{ flex: 1, backgroundColor: 'rgba(15,23,42,0.5)', justifyContent: 'center', padding: 22 }}>
             <View style={{ backgroundColor: C.card, borderRadius: 18, padding: 20, borderWidth: 1, borderColor: C.border }}>
