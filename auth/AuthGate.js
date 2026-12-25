@@ -62,7 +62,8 @@ export function AuthGate({ children }) {
   };
   const savePinSettings = async (current, next, repeated) => {
     const userId = pinUserRef.current; if (!userId) return;
-    if (Platform.OS === 'web') { setPinError('تنظیم رمز چهاررقمی فقط در نسخه نصب‌شده موبایل امکان‌پذیر است.'); return; }\n    setPinBusy(true); setPinError('');
+    if (Platform.OS === 'web') { setPinError('تنظیم رمز چهاررقمی فقط در نسخه نصب‌شده موبایل امکان‌پذیر است.'); return; }
+    setPinBusy(true); setPinError('');
     try {
       if (pinEnabled) { const ok = await verifyStoredPin(current); if (!ok) return; }
       if (!next) { await SecureStore.deleteItemAsync(pinKey(userId, 'value')); await SecureStore.setItemAsync(pinKey(userId, 'enabled'), 'false'); setPinEnabled(false); setPinLocked(false); setPinMode(''); return; }
@@ -195,15 +196,15 @@ export function AuthGate({ children }) {
 
   const signOut = async () => {
     setChecking(true);
-    if (session?.user?.id && Platform.OS !== 'web') {
-      await SecureStore.deleteItemAsync(pinKey(session.user.id, 'value')).catch(() => {});
-      await SecureStore.deleteItemAsync(pinKey(session.user.id, 'enabled')).catch(() => {});
-    }
     const { error } = await supabase.auth.signOut();
     if (error) {
       setAuthError('خروج از حساب انجام نشد. دوباره تلاش کنید.');
       setChecking(false);
     } else {
+      if (session?.user?.id && Platform.OS !== 'web') {
+        await SecureStore.deleteItemAsync(pinKey(session.user.id, 'value')).catch(() => {});
+        await SecureStore.deleteItemAsync(pinKey(session.user.id, 'enabled')).catch(() => {});
+      }
       setSession(null);
       setProfile(null);
       setPinEnabled(false); setPinLocked(false); pinUserRef.current = null;
