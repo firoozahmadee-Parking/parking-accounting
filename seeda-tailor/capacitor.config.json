@@ -1,0 +1,8 @@
+{
+  "appId": "com.firoozahmadee.seedatailor",
+  "appName": "خیاطی سیدا",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  }
+}
