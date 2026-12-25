@@ -149,7 +149,7 @@ function Reports({ showBismillah = true, companyName = 'پارکینگ', data, b
       const titleStart = namedHtml.indexOf('<title>');
       const titleEnd = namedHtml.indexOf('</title>');
       if (titleStart >= 0 && titleEnd > titleStart) {
-        namedHtml = namedHtml.slice(0, titleStart) + '<title>' + cleanName.replace(/\\.pdf$/i, '') + '</title>' + namedHtml.slice(titleEnd + 8);
+        namedHtml = namedHtml.slice(0, titleStart) + '<title>' + cleanName.replace(/\.pdf$/i, '') + '</title>' + namedHtml.slice(titleEnd + 8);
       }
       // On Android, create the PDF first and write it through the system folder picker
       // so the exact filename entered by the user is preserved.
