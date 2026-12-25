@@ -4,7 +4,7 @@ import * as Print from 'expo-print';
 import * as Sharing from 'expo-sharing';
 import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { C, ROW, uid, todayJ, displayJ, parseJ, toFa, toEn, parseNum, fmt, faDate, longDate, ACC_OPTS, PERIODS, rangeFor, esc, MONTHS, j2g } from '../constants';
+import { C, ROW, uid, todayJ, displayJ, parseJ, toFa, toEn, parseNum, fmt, faDate, longDate, PERIODS, rangeFor, esc, MONTHS, j2g } from '../constants';
 import { S } from '../styles';
 import { BackButton, T, Card, Btn, Chips, Field, Input, CurrencyPicker, Empty, SectionTitle, PdfNameDialog } from '../components';
 
