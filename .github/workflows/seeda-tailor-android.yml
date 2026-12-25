@@ -1,0 +1,53 @@
+name: Build Seeda Tailor Android APK
+on:
+  push:
+    branches: [seeda-tailor]
+    paths:
+      - 'seeda-tailor/**'
+      - '.github/workflows/seeda-tailor-android.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: seeda-tailor-android
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Install dependencies
+        working-directory: seeda-tailor
+        run: npm install
+      - name: Prepare web assets
+        working-directory: seeda-tailor
+        run: |
+          mkdir -p www
+          cp index.html manifest.webmanifest www/
+      - name: Add Android platform
+        working-directory: seeda-tailor
+        run: npx cap add android
+      - name: Sync Android project
+        working-directory: seeda-tailor
+        run: npx cap sync android
+      - name: Build debug APK
+        working-directory: seeda-tailor/android
+        run: ./gradlew assembleDebug
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: seeda-tailor-debug-apk
+          path: seeda-tailor/android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 14
