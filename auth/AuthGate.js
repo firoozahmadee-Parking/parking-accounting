@@ -1,11 +1,13 @@
 import React, { createContext, useEffect, useMemo, useState } from 'react';
-import { View, Text, ActivityIndicator } from 'react-native';
+import { View, Text, ActivityIndicator, AppState, Platform } from 'react-native';
+import * as SecureStore from 'expo-secure-store';
+import { PinScreen } from './PinLockScreen';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { supabase } from './supabaseClient';
 import { LoginScreen, PasswordRecoveryScreen } from './LoginScreen';
 
 // Profile-based login: do not require the separately deployed device-sessions Edge Function.
-export const AuthContext = createContext({ session: null, profile: null, signOut: async () => {} });
+export const AuthContext = createContext({ session: null, profile: null, signOut: async () => {}, openPinSettings: () => {} });
 
 const cachedProfileKey = (userId) => `parking_accounting_verified_profile:${userId}`;
 
@@ -29,6 +31,46 @@ export function AuthGate({ children }) {
   const [checking, setChecking] = useState(true);
   const [authError, setAuthError] = useState('');
   const [recoveryMode, setRecoveryMode] = useState(false);
+  const [pinEnabled, setPinEnabled] = useState(false);
+  const [pinLocked, setPinLocked] = useState(false);
+  const [pinMode, setPinMode] = useState('');
+  const [pinBusy, setPinBusy] = useState(false);
+  const [pinError, setPinError] = useState('');
+  const pinUserRef = React.useRef(null);
+  const pinKey = (userId, suffix) => 'easy_accounting_pin:' + userId + ':' + suffix;
+  const readPinEnabled = async (userId) => {
+    if (Platform.OS === 'web') { setPinEnabled(false); setPinLocked(false); return false; }
+    const enabled = await SecureStore.getItemAsync(pinKey(userId, 'enabled'));
+    const hasPin = await SecureStore.getItemAsync(pinKey(userId, 'value'));
+    const active = enabled === 'true' && !!hasPin;
+    setPinEnabled(active); setPinLocked(active); pinUserRef.current = userId;
+    return active;
+  };
+  const openPinSettings = () => { setPinError(''); setPinMode('manage'); };
+  const verifyStoredPin = async (entered) => {
+    const userId = pinUserRef.current; if (!userId) return false;
+    const lockKey = pinKey(userId, 'lock'); const failKey = pinKey(userId, 'fails'); const now = Date.now();
+    const lockUntil = Number(await SecureStore.getItemAsync(lockKey) || 0);
+    if (lockUntil > now) { setPinError('به دلیل تلاش‌های ناموفق، ورود موقتاً قفل است. چند دقیقه دیگر تلاش کنید.'); return false; }
+    const saved = await SecureStore.getItemAsync(pinKey(userId, 'value'));
+    if (saved === entered) { await SecureStore.deleteItemAsync(failKey); await SecureStore.deleteItemAsync(lockKey); return true; }
+    const fails = Number(await SecureStore.getItemAsync(failKey) || 0) + 1; await SecureStore.setItemAsync(failKey, String(fails));
+    if (fails >= 5) { const duration = Math.min(30, 5 * Math.pow(2, Math.floor((fails - 5) / 5))) * 60 * 1000; await SecureStore.setItemAsync(lockKey, String(now + duration)); setPinError('۵ بار رمز نادرست بود؛ ورود موقتاً قفل شد.'); }
+    else setPinError('رمز نادرست است. ' + (5 - fails) + ' فرصت دیگر باقی مانده.');
+    return false;
+  };
+  const savePinSettings = async (current, next, repeated) => {
+    const userId = pinUserRef.current; if (!userId) return; setPinBusy(true); setPinError('');
+    try {
+      if (pinEnabled) { const ok = await verifyStoredPin(current); if (!ok) return; }
+      if (!next) { await SecureStore.deleteItemAsync(pinKey(userId, 'value')); await SecureStore.setItemAsync(pinKey(userId, 'enabled'), 'false'); setPinEnabled(false); setPinLocked(false); setPinMode(''); return; }
+      if (!/^\\d{4}$/.test(next)) { setPinError('رمز باید دقیقاً چهار رقم باشد.'); return; }
+      if (next !== repeated) { setPinError('تکرار رمز یکسان نیست.'); return; }
+      await SecureStore.setItemAsync(pinKey(userId, 'value'), next); await SecureStore.setItemAsync(pinKey(userId, 'enabled'), 'true');
+      await SecureStore.deleteItemAsync(pinKey(userId, 'fails')); await SecureStore.deleteItemAsync(pinKey(userId, 'lock'));
+      setPinEnabled(true); setPinLocked(false); setPinMode('');
+    } catch (_) { setPinError('ذخیره امن رمز در این دستگاه انجام نشد. دوباره تلاش کنید.'); } finally { setPinBusy(false); }
+  };
 
   const validateSession = async (nextSession) => {
     if (!nextSession) {
@@ -52,6 +94,7 @@ export function AuthGate({ children }) {
         const cachedRaw = await AsyncStorage.getItem(cachedProfileKey(userId));
         const cached = cachedRaw ? JSON.parse(cachedRaw) : null;
         if (isLocallyAllowed(cached, userId)) {
+          await readPinEnabled(userId);
           setSession(nextSession);
           setProfile(cached);
           setAuthError('');
@@ -82,6 +125,7 @@ export function AuthGate({ children }) {
         return;
       }
       await AsyncStorage.setItem(cachedProfileKey(userId), JSON.stringify(data));
+      await readPinEnabled(userId);
       setSession(nextSession);
       setProfile(data);
       setAuthError('');
@@ -135,8 +179,22 @@ export function AuthGate({ children }) {
     };
   }, []);
 
+  useEffect(() => {
+    if (Platform.OS === 'web') return undefined;
+    let prior = AppState.currentState;
+    const sub = AppState.addEventListener('change', (next) => {
+      if (prior === 'active' && next !== 'active' && pinEnabled && session?.user?.id) setPinLocked(true);
+      prior = next;
+    });
+    return () => sub.remove();
+  }, [pinEnabled, session?.user?.id]);
+
   const signOut = async () => {
     setChecking(true);
+    if (session?.user?.id && Platform.OS !== 'web') {
+      await SecureStore.deleteItemAsync(pinKey(session.user.id, 'value')).catch(() => {});
+      await SecureStore.deleteItemAsync(pinKey(session.user.id, 'enabled')).catch(() => {});
+    }
     const { error } = await supabase.auth.signOut();
     if (error) {
       setAuthError('خروج از حساب انجام نشد. دوباره تلاش کنید.');
@@ -148,7 +206,7 @@ export function AuthGate({ children }) {
     }
   };
 
-  const value = useMemo(() => ({ session, profile, signOut }), [session, profile]);
+  const value = useMemo(() => ({ session, profile, signOut, openPinSettings }), [session, profile]);
   if (checking) return <LoadingScreen />;
   if (recoveryMode) return <PasswordRecoveryScreen onDone={() => setRecoveryMode(false)} />;
   if (!session) {
@@ -158,5 +216,7 @@ export function AuthGate({ children }) {
       </AuthContext.Provider>
     );
   }
+  if (pinMode === 'manage') return <AuthContext.Provider value={value}><PinScreen mode="manage" busy={pinBusy} error={pinError} onSave={savePinSettings} onCancel={() => setPinMode('')} /></AuthContext.Provider>;
+  if (pinLocked) return <AuthContext.Provider value={value}><PinScreen mode="unlock" busy={pinBusy} error={pinError} onUnlock={async (entered) => { setPinBusy(true); const ok = await verifyStoredPin(entered); setPinBusy(false); if (ok) { setPinLocked(false); setPinError(''); } }} /></AuthContext.Provider>;
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
