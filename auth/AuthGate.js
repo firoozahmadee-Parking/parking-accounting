@@ -1,6 +1,6 @@
 import React, { createContext, useEffect, useMemo, useState } from 'react';
 import { View, Text, ActivityIndicator, AppState, Platform } from 'react-native';
-import * as SecureStore from 'expo-secure-store';
+import * as SecureStore from './pinSecureStore';
 import { PinScreen } from './PinLockScreen';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { supabase } from './supabaseClient';
