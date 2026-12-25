@@ -499,6 +499,7 @@ function Transactions({ showBismillah = true, companyName = 'پارکینگ', da
     const headerCell = (label, width) => <View style={{ width, minHeight: 43, paddingHorizontal: listType ? 2 : 2, justifyContent: 'center', backgroundColor: C.primary, borderLeftWidth: 1, borderColor: 'rgba(255,255,255,0.25)' }}><T style={{ color: '#fff', fontSize: listType ? 9.5 : 8.5, fontWeight: '900', textAlign: 'center' }}>{label}</T></View>;
     return (
       <View style={{ flex: 1, backgroundColor: C.bg }}>
+        <PdfNameDialog visible={pdfNameOpen} value={pdfName} onChange={setPdfName} onCancel={() => { setPdfNameOpen(false); setPendingPdf(null); }} onSave={saveListPdf} />
         <View style={[S.pageHead, { paddingTop: insets.top + 7, paddingBottom: 13, gap: 0 }]}>
           {showBismillah ? <T style={{ color: '#FFFFFF', fontSize: 15, fontWeight: '900', textAlign: 'center', alignSelf: 'center', marginBottom: 9, textShadowColor: 'rgba(0,0,0,0.75)', textShadowOffset: { width: 1, height: 2 }, textShadowRadius: 4 }}>بسم الله الرحمن الرحیم</T> : null}
           <View style={{ flexDirection: ROW, alignItems: 'center', justifyContent: 'space-between', minHeight: 76 }}>
