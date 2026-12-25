@@ -69,10 +69,11 @@ function TxForm({ initialType, editing, data, sessionRecords = [], onSave, onClo
     const warn = !paymentToExchange && (type === 'transfer' || type === 'exchange') ? negativeWarning(base, tx, cn) : null;
     if (warn) return setErr(warn);
     onSave(tx);
-    if (!e && (type === 'income' || type === 'expense')) {
+    if (!e && (type === 'income' || type === 'expense' || type === 'transfer')) {
       setAmount('');
       setNote('');
       setCategory('');
+      if (type === 'transfer') setTransferRoute('cash_exchange');
       setErr('');
       setTimeout(() => amountRef.current && amountRef.current.focus(), 180);
     }
