@@ -243,12 +243,12 @@ function Transactions({ showBismillah = true, companyName = 'پارکینگ', da
 
   // Dedicated save flow for income, expense and transaction-list PDFs.
   const saveListPdf = async () => {
-    const cleanName = String(pdfName || '').trim().replace(/\\\\.pdf$/i, '').replace(/[\\\\/:*?\"<>|]/g, '-');
+    const cleanName = String(pdfName || '').trim().replace(/\.pdf$/i, '').replace(/[\\/:*?"<>|]/g, '-');
     if (!cleanName || !pendingPdf?.html) { if (notify) notify('نام فایل را وارد کنید.', 'error'); return; }
     setPdfNameOpen(false);
     setPdfNameBusy(true);
     try {
-      const namedHtml = pendingPdf.html.replace(/<title>[\\s\\S]*?<\\/title>/i, '<title>' + esc(cleanName) + '</title>');
+      const namedHtml = pendingPdf.html.replace(/<title>[\s\S]*?<\/title>/i, '<title>' + esc(cleanName) + '</title>');
       if (Platform.OS === 'android') {
         const file = await Print.printToFileAsync({ html: namedHtml });
         const base64 = await FileSystem.readAsStringAsync(file.uri, { encoding: FileSystem.EncodingType.Base64 });
