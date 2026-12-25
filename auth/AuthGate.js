@@ -4,6 +4,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { supabase } from './supabaseClient';
 import { LoginScreen, PasswordRecoveryScreen } from './LoginScreen';
 
+// Profile-based login: do not require the separately deployed device-sessions Edge Function.
 export const AuthContext = createContext({ session: null, profile: null, signOut: async () => {} });
 
 const cachedProfileKey = (userId) => `parking_accounting_verified_profile:${userId}`;
