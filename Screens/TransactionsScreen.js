@@ -258,7 +258,7 @@ function Transactions({ showBismillah = true, companyName = 'پارکینگ', da
         setTimeout(() => URL.revokeObjectURL(url), 5 * 60 * 1000);
         if (notify) notify('دانلود فایل PDF آغاز شد؛ پوشه دانلودها را بررسی کن.', 'success');
       } else if (pendingPdf.uri && Platform.OS === 'android') {
-        const baseName = String(pendingPdf.fileName || pendingPdf.title || 'گزارش').trim().replace(/\\.pdf$/i, '').replace(/[\\\\/:*?\"<>|]/g, '-');
+        const baseName = String(pendingPdf.fileName || pendingPdf.title || 'گزارش').trim().replace(/\.pdf$/i, '').replace(/[\\\\/:*?\"<>|]/g, '-');
         const fileName = (baseName || 'گزارش') + '.pdf';
         const permission = await FileSystem.StorageAccessFramework.requestDirectoryPermissionsAsync();
         if (!permission.granted) return;
