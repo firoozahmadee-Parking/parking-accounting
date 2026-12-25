@@ -63,9 +63,10 @@ function TxForm({ initialType, editing, data, sessionRecords = [], onSave, onClo
     }
 
     const base = calcBalances(data.transactions, e ? e.id : null, data.loans);
-    // ثبت مصارف حتی با موجودی ناکافی مجاز است؛ مانده حساب می‌تواند منفی شود.
-    // کنترل موجودی برای انتقالات مالی حفظ می‌شود تا انتقال از حساب خالی ناخواسته ثبت نشود.
-    const warn = type === 'transfer' || type === 'exchange' ? negativeWarning(base, tx, cn) : null;
+    // پرداخت به صرافی حتی با موجودی ناکافی مجاز است؛ مانده صرافی می‌تواند منفی شود.
+    // دریافت از صرافی و سایر انتقالات همچنان باید موجودی کافی داشته باشند.
+    const paymentToExchange = type === 'transfer' && account === 'cash' && toAccount === 'exchange';
+    const warn = !paymentToExchange && (type === 'transfer' || type === 'exchange') ? negativeWarning(base, tx, cn) : null;
     if (warn) return setErr(warn);
     onSave(tx);
     if (!e && (type === 'income' || type === 'expense')) {
