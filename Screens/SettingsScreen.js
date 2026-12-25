@@ -510,6 +510,19 @@ function Settings(props) {
             <Ionicons name={activeSection === 'general' ? 'home-outline' : activeSection === 'appearance' ? 'color-palette-outline' : activeSection === 'currency' ? 'cash-outline' : activeSection === 'security' ? 'shield-checkmark-outline' : 'list-outline'} size={22} color={C.primary} />
             <T style={{ fontSize: 16, fontWeight: '900' }}>{activeSection === 'general' ? (language === 'en' ? 'General & Home Screen' : 'عمومی و صفحه اصلی') : activeSection === 'appearance' ? (language === 'en' ? 'Appearance & Profile' : 'ظاهر و نمایه') : activeSection === 'currency' ? (language === 'en' ? 'Currencies' : 'واحدهای پولی') : activeSection === 'security' ? (language === 'en' ? 'Security & Users' : 'امنیت و کاربران') : (activeSection === 'contact' ? (language === 'en' ? 'Contact Us' : 'ارتباط با ما') : (language === 'en' ? 'Categories' : 'دسته‌بندی‌ها'))}</T>
           </View>{activeSection === 'security' && <>
+            <Card style={{ padding: 14, marginBottom: 12, borderColor: C.primary }}>
+              <View style={{ flexDirection: ROW, alignItems: 'center', gap: 10, marginBottom: 8 }}>
+                <Ionicons name="keypad-outline" size={22} color={C.primary} />
+                <T style={{ fontSize: 14, fontWeight: '900' }}>ورود با رمز چهاررقمی</T>
+              </View>
+              <T style={{ color: C.muted, fontSize: 11, lineHeight: 18, marginBottom: 10 }}>
+                {props.pinEnabled ? 'این قابلیت فعال است؛ با خروج از برنامه یا رفتن آن به پس‌زمینه، برای ورود دوباره رمز چهاررقمی خواسته می‌شود.' : 'این قابلیت غیرفعال است؛ برنامه بدون رمز چهاررقمی باز می‌شود.'}
+              </T>
+              <TouchableOpacity onPress={() => props.onOpenPinSettings && props.onOpenPinSettings()} activeOpacity={0.8} style={{ flexDirection: ROW, alignItems: 'center', justifyContent: 'center', gap: 8, padding: 12, borderRadius: 12, backgroundColor: props.pinEnabled ? '#E6F6ED' : C.primarySoft }}>
+                <Ionicons name={props.pinEnabled ? 'lock-closed' : 'lock-open-outline'} size={20} color={props.pinEnabled ? C.green : C.primary} />
+                <T style={{ color: props.pinEnabled ? C.green : C.primary, fontWeight: '900', fontSize: 12.5 }}>{props.pinEnabled ? 'فعال است؛ تغییر یا غیرفعال‌سازی' : 'غیرفعال است؛ فعال‌سازی رمز'}</T>
+              </TouchableOpacity>
+            </Card>
             <Card style={{ padding: 14, marginBottom: 12 }}>
               <View style={{ flexDirection: ROW, alignItems: 'center', gap: 10, marginBottom: 8 }}>
                 <Ionicons name="lock-closed-outline" size={22} color={C.primary} />
