@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import * as Print from 'expo-print';
 import * as Sharing from 'expo-sharing';
+import * as FileSystem from 'expo-file-system/legacy';
 import { Platform, useWindowDimensions } from 'react-native';
 import PdfDocumentPreview from '../components/PdfDocumentPreview';
 import { View, TextInput, TouchableOpacity, ScrollView, FlatList, Modal } from 'react-native';
@@ -256,6 +257,15 @@ function Transactions({ showBismillah = true, companyName = 'پارکینگ', da
         link.remove();
         setTimeout(() => URL.revokeObjectURL(url), 5 * 60 * 1000);
         if (notify) notify('دانلود فایل PDF آغاز شد؛ پوشه دانلودها را بررسی کن.', 'success');
+      } else if (pendingPdf.uri && Platform.OS === 'android') {
+        const baseName = String(pendingPdf.fileName || pendingPdf.title || 'گزارش').trim().replace(/\\.pdf$/i, '').replace(/[\\\\/:*?\"<>|]/g, '-');
+        const fileName = (baseName || 'گزارش') + '.pdf';
+        const permission = await FileSystem.StorageAccessFramework.requestDirectoryPermissionsAsync();
+        if (!permission.granted) return;
+        const base64 = await FileSystem.readAsStringAsync(pendingPdf.uri, { encoding: FileSystem.EncodingType.Base64 });
+        const targetUri = await FileSystem.StorageAccessFramework.createFileAsync(permission.directoryUri, fileName, 'application/pdf');
+        await FileSystem.writeAsStringAsync(targetUri, base64, { encoding: FileSystem.EncodingType.Base64 });
+        if (notify) notify('فایل PDF با نام «' + fileName + '» ذخیره شد.', 'success');
       } else if (pendingPdf.uri) {
         await Sharing.shareAsync(pendingPdf.uri, { mimeType: 'application/pdf', UTI: 'com.adobe.pdf', dialogTitle: 'ذخیره گزارش PDF' });
       } else if (notify) {
@@ -317,7 +327,14 @@ function Transactions({ showBismillah = true, companyName = 'پارکینگ', da
       return toEn(hay).includes(s);
     });
   }, [sorted, q, typeF, accF, cn]);
-  const reportRows = useMemo(() => sorted.filter((tx) => ['income', 'expense', 'transfer', 'exchange'].includes(tx.type) && (typeF === 'all' || tx.type === typeF || (typeF === 'transfer' && tx.type === 'exchange')) && (!fromDate || tx.date >= toEn(fromDate).replace(/-/g,'/')) && (!toDate || tx.date <= toEn(toDate).replace(/-/g,'/'))), [sorted, fromDate, toDate, typeF]);
+  const reportRows = useMemo(() => sorted.filter((tx) => {
+    if (!['income', 'expense', 'transfer', 'exchange'].includes(tx.type)) return false;
+    if (listType === 'income' && tx.type !== 'income') return false;
+    if (listType === 'expense' && tx.type !== 'expense') return false;
+    if (listType === 'transfer' && tx.type !== 'transfer' && tx.type !== 'exchange') return false;
+    if (!listType && typeF !== 'all' && tx.type !== typeF && !(typeF === 'transfer' && tx.type === 'exchange')) return false;
+    return (!fromDate || tx.date >= toEn(fromDate).replace(/-/g,'/')) && (!toDate || tx.date <= toEn(toDate).replace(/-/g,'/'));
+  }), [sorted, fromDate, toDate, typeF, listType]);
   const reportRowsFiltered = useMemo(() => reportRows.filter((tx) => { if (!q.trim()) return true; const info=txInfo(tx,cn); return toEn([tx.note,tx.category,tx.date,faDate(tx.date),tx.amount,tx.currency,info.title].join(' ')).toLowerCase().includes(toEn(q).trim().toLowerCase()); }), [reportRows,q,cn]);
   const pageCount = Math.max(1, Math.ceil(reportRowsFiltered.length / pageSize));
   const pageRows = reportRowsFiltered.slice(page * pageSize, (page + 1) * pageSize);
