@@ -43,7 +43,7 @@ export function AuthGate({ children }) {
     const enabled = await SecureStore.getItemAsync(pinKey(userId, 'enabled'));
     const hasPin = await SecureStore.getItemAsync(pinKey(userId, 'value'));
     const active = enabled === 'true' && !!hasPin;
-    setPinEnabled(active); setPinLocked(active); pinUserRef.current = userId;
+    const isSameUser = pinUserRef.current === userId;\n    setPinEnabled(active); if (!isSameUser) setPinLocked(active); pinUserRef.current = userId;
     return active;
   };
   const openPinSettings = () => { setPinError(''); setPinMode('manage'); };
@@ -60,7 +60,7 @@ export function AuthGate({ children }) {
     return false;
   };
   const savePinSettings = async (current, next, repeated) => {
-    const userId = pinUserRef.current; if (!userId) return; setPinBusy(true); setPinError('');
+    const userId = pinUserRef.current; if (!userId) return;\n    if (Platform.OS === 'web') { setPinError('تنظیم رمز چهاررقمی فقط در نسخه نصب‌شده موبایل امکان‌پذیر است.'); return; }\n    setPinBusy(true); setPinError('');
     try {
       if (pinEnabled) { const ok = await verifyStoredPin(current); if (!ok) return; }
       if (!next) { await SecureStore.deleteItemAsync(pinKey(userId, 'value')); await SecureStore.setItemAsync(pinKey(userId, 'enabled'), 'false'); setPinEnabled(false); setPinLocked(false); setPinMode(''); return; }
