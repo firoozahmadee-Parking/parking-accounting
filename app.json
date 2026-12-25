@@ -8,11 +8,11 @@
     "newArchEnabled": true,
     "android": {
       "package": "com.firoozahmadee.parkingaccounting",
-      "versionCode": 3,
+      "versionCode": 4,
       "edgeToEdgeEnabled": true,
       "adaptiveIcon": {
         "foregroundImage": "./assets/app-icon.png",
-        "backgroundColor": "#087BEB"
+        "backgroundColor": "#FFFFFF"
       },
       "softwareKeyboardLayoutMode": "resize"
     },
