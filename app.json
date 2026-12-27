@@ -24,9 +24,9 @@
     "web": {
       "bundler": "metro"
     },
-    "experiments": {
-      "baseUrl": "/parking-accounting"
-    },
+   "experiments": {
+  "baseUrl": "/"
+},
     "plugins": [
       "@config-plugins/react-native-blob-util",
       "@config-plugins/react-native-pdf",
