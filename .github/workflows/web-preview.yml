@@ -47,10 +47,13 @@ jobs:
           from pathlib import Path
           p = Path("dist/index.html")
           html = p.read_text(encoding="utf-8")
+          # Expo baseUrl="/" emits /_expo/; older builds emitted /parking-accounting/_expo/.
+          # GitHub Pages serves this app under /parking-accounting/, so use a relative bundle path.
           html = html.replace('src="/parking-accounting/_expo/', 'src="./_expo/')
-          count = 1 if 'src="./_expo/' in html else 0
+          html = html.replace('src="/_expo/', 'src="./_expo/')
+          count = html.count('src="./_expo/')
           if count != 1:
-              raise SystemExit(f"Expected one Expo bundle script, found {count}")
+              raise SystemExit(f"Expected one Expo bundle script after path normalization, found {count}")
           diagnostic = """<script>
           (function () {
             function showError(message) {
