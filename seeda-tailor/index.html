@@ -56,6 +56,10 @@ button,input,textarea,select{font:inherit}button{cursor:pointer;border:0;border-
 </main>
 <section id="screen" class="hidden"></section>
 </div>
+<nav id="homeBottomNav" class="homeBottomNav" aria-label="منوی پایین">
+  <button class="homeNavSettings" onclick="showSettings()" aria-label="تنظیمات"><span class="homeNavIcon">⚙</span><span>تنظیمات</span></button>
+  <button class="homeNavProfile" onclick="renderSettingsCategory(1)" aria-label="پروفایل مدیر"><span class="homeNavAvatar" id="managerAvatarNav">م</span><span class="homeNavText"><b id="managerNameNav">نام مدیر</b><small>پروفایل مدیر</small></span></button>
+ </nav>
 <div id="bottom" class="bottom hidden"><div class="bottominner"><button class="secondary" onclick="goBack()">برگشت</button><button id="saveBtn" onclick="saveCurrent()">ذخیره کردن</button></div></div>
 <div id="modal" class="modal hidden" onclick="closeModal()"><img id="modalImg" alt="تصویر مشتری"></div>
 <div id="lockScreen" class="hidden" style="position:fixed;inset:0;z-index:1000;background:linear-gradient(145deg,#10213d,#285b91);color:white;display:none;align-items:center;justify-content:center;padding:24px"><div style="width:100%;max-width:360px;text-align:center"><div style="font-size:42px;margin-bottom:12px">🔒</div><h2 style="margin:0 0 8px">قفل خیاطی سیدا</h2><p style="color:#d8e6f8;font-size:13px">برای ورود، رمز چهاررقمی را وارد کن.</p><input id="unlockPin" type="password" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="••••" style="text-align:center;letter-spacing:12px;font-size:24px;background:white;color:#17243b;margin:12px 0"><button style="width:100%" onclick="unlockApp()">ورود به برنامه</button><p id="lockError" style="color:#ffd2d2;font-size:12px"></p></div></div>
