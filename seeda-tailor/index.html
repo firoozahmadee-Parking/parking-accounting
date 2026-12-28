@@ -351,5 +351,80 @@ window.printSidaReport=async function(kind){
  };
 })();
 </script>
+
+<style>
+.reportHub{display:grid;gap:14px}
+.reportHubIntro{padding:18px;border-radius:18px;background:linear-gradient(135deg,#173b68,#2876a8);color:#fff;box-shadow:0 10px 24px rgba(20,55,95,.16)}
+.reportHubIntro h2{margin:0 0 6px;font-size:19px}.reportHubIntro p{margin:0;color:rgba(255,255,255,.86);font-size:12px;line-height:1.8}
+.reportHubGrid{display:grid;grid-template-columns:1fr;gap:12px}
+.reportHubCard{width:100%;display:flex;align-items:center;gap:13px;text-align:right;padding:15px;border:1px solid var(--line);border-radius:17px;background:var(--panel);color:var(--ink);box-shadow:0 5px 18px rgba(20,45,80,.06)}
+.reportHubIcon{width:48px;height:48px;flex:0 0 48px;border-radius:15px;display:grid;place-items:center;font-size:23px;background:var(--accent2)}
+.reportHubText{min-width:0;flex:1;display:grid;gap:5px}.reportHubText b{font-size:14px}.reportHubText small{font-size:11px;color:var(--muted);line-height:1.6}
+.reportHubArrow{font-size:25px;color:var(--muted)}
+.reportPreviewPage{display:grid;gap:12px}
+.reportPreviewTop{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.reportPreviewTop h2{font-size:18px;margin:0}
+.reportPreviewSummary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.reportPreviewStat{padding:12px;border:1px solid var(--line);border-radius:14px;background:var(--panel);min-width:0}
+.reportPreviewStat small{display:block;color:var(--muted);font-size:10px;margin-bottom:5px}.reportPreviewStat b{font-size:16px;overflow-wrap:anywhere}
+.reportPreviewList{display:grid;gap:9px}
+.reportPreviewItem{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;padding:13px;border:1px solid var(--line);border-radius:14px;background:var(--panel)}
+.reportPreviewItemMain{min-width:0}.reportPreviewItem b{font-size:13px}.reportPreviewItem small{display:block;color:var(--muted);font-size:10px;line-height:1.7;margin-top:4px}
+.reportPreviewAmount{align-self:center;white-space:nowrap;font-size:12px;font-weight:800;color:var(--accent)}
+.reportPreviewCustomer{grid-template-columns:74px minmax(0,1fr)}
+.reportPreviewCustomer img{width:70px;height:88px;object-fit:cover;border-radius:10px;border:1px solid var(--line)}
+.reportPreviewMeasures{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px}
+.reportPreviewMeasure{display:inline-flex;gap:4px;align-items:center;padding:4px 6px;border-radius:7px;background:var(--accent2);font-size:9px}
+.reportPreviewActions{position:sticky;bottom:82px;display:flex;gap:9px;padding:10px 0;background:var(--bg);z-index:3}
+.reportPreviewActions button{flex:1;min-height:46px}
+.reportPreviewEmpty{padding:25px 14px;text-align:center;border:1px dashed var(--line);border-radius:15px;color:var(--muted);background:var(--panel)}
+@media(min-width:560px){.reportHubGrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<script>
+(function(){
+ function reportData(kind){
+  return debtEntries().then(function(entries){
+   if(kind==='customers')return customers.map(function(c){return {name:c.name,phone:c.phone||(c.details&&c.details['شماره تلفن'])||'',amount:Number(c.debt||0),images:(c.images||[]).slice(0,1),measure:c.measure||{},note:'مشتری ثبت‌شده'}});
+   if(kind==='debtors'){
+    var own=customers.filter(function(c){return Number(c.debt||0)>0}).map(function(c){return {name:c.name,note:'باقی‌مانده قیمت دوخت',amount:Number(c.debt||0)}});
+    var independent=entries.filter(function(x){return x.kind==='debt'&&Number(x.amount)>Number(x.paid)}).map(function(x){return {name:x.name,note:x.note||'قرض مستقل',amount:Number(x.amount)-Number(x.paid)}});
+    return own.concat(independent);
+   }
+   return entries.filter(function(x){return x.kind==='credit'&&Number(x.amount)>Number(x.paid)}).map(function(x){return {name:x.name,note:x.note||'طلب مستقل',amount:Number(x.amount)-Number(x.paid)}});
+  });
+ }
+ window.showSidaReportPreview=async function(kind){
+  var labels={customers:'فهرست مشتریان',debtors:'فهرست بدهکارها',creditors:'فهرست طلبکارها'};
+  var title=labels[kind]||'گزارش';
+  openScreen('<div class="reportPreviewPage"><div class="reportPreviewTop"><h2>پیش‌نمایش '+title+'</h2><button class="secondary" onclick="showReports()">بازگشت</button></div><div class="panel muted">در حال آماده‌سازی پیش‌نمایش…</div></div>','reportPreview');
+  try{
+   var rows=await reportData(kind),total=rows.reduce(function(sum,x){return sum+Number(x.amount||0)},0);
+   var summary='<div class="reportPreviewSummary"><div class="reportPreviewStat"><small>تعداد موارد</small><b>'+fa(rows.length)+'</b></div><div class="reportPreviewStat"><small>مجموع مبلغ</small><b>'+fa(total)+' افغانی</b></div></div>';
+   var html=rows.map(function(x){
+    if(kind==='customers'){
+     var photo=x.images&&x.images[0]?'<img src="'+x.images[0]+'" alt="تصویر مشتری">':'<div class="customerCardNoPhoto" style="width:70px;height:88px;border-radius:10px">بدون تصویر</div>';
+     var measures=Object.entries(x.measure||{}).filter(function(pair){return String(pair[1]||'').trim()!==''}).map(function(pair){return '<span class="reportPreviewMeasure"><b>'+esc(pair[0])+'</b>'+esc(pair[1])+'</span>'}).join('');
+     return '<article class="reportPreviewItem reportPreviewCustomer">'+photo+'<div class="reportPreviewItemMain"><b>'+esc(x.name)+'</b><small>'+(x.phone?'☎ '+esc(x.phone):'شماره تلفن ثبت نشده')+'</small><div class="reportPreviewMeasures">'+(measures||'<small>اندازه‌ای ثبت نشده است.</small>')+'</div><small>باقی‌مانده: '+fa(x.amount)+' افغانی</small></div></article>';
+    }
+    return '<article class="reportPreviewItem"><div class="reportPreviewItemMain"><b>'+esc(x.name)+'</b><small>'+esc(x.note)+'</small></div><div class="reportPreviewAmount">'+fa(x.amount)+' افغانی</div></article>';
+   }).join('');
+   var empty='<div class="reportPreviewEmpty">موردی برای نمایش در این گزارش وجود ندارد.</div>';
+   $('screen').innerHTML='<div class="reportPreviewPage"><div class="reportPreviewTop"><h2>پیش‌نمایش '+title+'</h2><button class="secondary" onclick="showReports()">بازگشت</button></div><div class="muted small">'+esc(settings.name||'خیاطی سیدا')+' · '+afghanDate(new Date(),{day:'numeric',month:'long',year:'numeric'})+'</div>'+summary+'<div class="reportPreviewList">'+(html||empty)+'</div><div class="reportPreviewActions"><button class="secondary" onclick="showReports()">بازگشت به گزارش‌ها</button><button onclick="printSidaReport(\''+kind+'\')">ذخیره PDF</button></div></div>';
+   window.scrollTo({top:0,behavior:'instant'});
+  }catch(error){$('screen').innerHTML='<div class="reportPreviewPage"><h2>پیش‌نمایش گزارش</h2><div class="notice">ساخت پیش‌نمایش با مشکل روبه‌رو شد: '+esc(error.message||error)+'</div><button onclick="showReports()">بازگشت</button></div>'}
+ };
+ window.showReports=function(){
+  var items=[
+   {kind:'customers',icon:'👗',title:'فهرست مشتریان',desc:'مشاهده نام، شماره تلفن، اندازه‌ها و تصاویر مشتریان'},
+   {kind:'debtors',icon:'📒',title:'فهرست بدهکارها',desc:'باقی‌مانده حساب مشتریان و قرض‌های مستقل'},
+   {kind:'creditors',icon:'💰',title:'فهرست طلبکارها',desc:'طلب‌های ثبت‌شده و مانده هر شخص'}
+  ];
+  var cards=items.map(function(x){return '<button class="reportHubCard" onclick="showSidaReportPreview(\''+x.kind+'\')"><span class="reportHubIcon">'+x.icon+'</span><span class="reportHubText"><b>'+x.title+'</b><small>'+x.desc+'</small></span><span class="reportHubArrow">‹</span></button>'}).join('');
+  openScreen('<div class="reportHub"><div class="reportHubIntro"><h2>گزارش‌های خیاطی سیدا</h2><p>گزارش مورد نظر را انتخاب کن، ابتدا پیش‌نمایش کامل را ببین و سپس در صورت تأیید، فایل PDF را ذخیره کن.</p></div><div class="reportHubGrid">'+cards+'</div></div>','reports');
+ };
+ var previousBack=window.goBack;
+ window.goBack=function(){if(screenMode==='reportPreview'){showReports();return}return previousBack.apply(this,arguments)};
+})();
+</script>
 </body>
 </html>
