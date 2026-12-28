@@ -178,8 +178,35 @@ async function cloudRestore(){if(!cloudSession?.access_token){alert('ابتدا 
 function showBackupCenter(){openScreen('<div class="top"><h2>پشتیبان‌گیری و بازیابی</h2></div><div class="panel"><button style="width:100%;margin:5px 0" onclick="cloudBackup(false)">ذخیره ابری</button><button class="secondary" style="width:100%;margin:5px 0" onclick="cloudRestore()">بازیابی ابری</button><button class="secondary" style="width:100%;margin:5px 0" onclick="backup()">ذخیره در تلفن</button><button class="secondary" style="width:100%;margin:5px 0" onclick="restoreInput.click()">بازیابی از تلفن</button><input id="restoreInput" type="file" accept="application/json,.json" class="hidden" onchange="restoreBackup(this.files[0])"><label>زمان‌بندی ذخیره ابری</label><select id="cloudBackupInterval"><option value="0">دستی</option><option value="900000">هر ۱۵ دقیقه</option><option value="3600000">هر یک ساعت</option><option value="86400000">هر یک روز</option><option value="604800000">هر یک هفته</option></select><button style="width:100%;margin-top:8px" onclick="saveCloudBackupInterval()">ذخیره زمان‌بندی</button><p class="muted small">ذخیره زمان‌بندی‌شده فقط هنگام بازبودن صفحه و دسترسی اینترنت اجرا می‌شود؛ مرورگر هنگام بسته‌بودن صفحه اجرای پس‌زمینه را تضمین نمی‌کند.</p><button class="ghost" style="width:100%" onclick="showAutoBackups()">نسخه‌های خودکار محلی</button><div id="autoBackupList"></div></div>','backup');$('cloudBackupInterval').value=String(settings.cloudBackupInterval||0)}
 async function saveCloudBackupInterval(){settings.cloudBackupInterval=Number($('cloudBackupInterval').value||0);await put('settings',settings);startCloudBackupSchedule();alert('زمان‌بندی ذخیره شد.')}
 let cloudBackupTimer=null;function startCloudBackupSchedule(){if(cloudBackupTimer)clearInterval(cloudBackupTimer);let n=Number(settings.cloudBackupInterval||0);if(n>0)cloudBackupTimer=setInterval(()=>{if(document.visibilityState==='visible'&&cloudSession?.access_token)cloudBackup(true)},Math.max(n,900000))}
-function renderSettingsCategory(index){renderSettingsCategoryOriginal(0);let h=document.querySelector('#screen .settingsHead');if(h)h.innerHTML='<h2>تنظیمات</h2>';document.querySelectorAll('#screen .settingsGroup').forEach(g=>{g.style.display='block';g.open=true;g.querySelector('summary')?.remove()});document.querySelector('#screen .settingsBack')?.remove();let save=document.querySelector('#screen .settingsSave');if(save)save.innerHTML='<button style="width:100%" onclick="saveSettingsPage()">ذخیره تنظیمات</button><button class="ghost" style="width:100%;margin-top:7px" onclick="goBack()">بازگشت</button>';renderCloudAccount()}
-function showSettings(){renderSettingsCategory(0)}
+function renderSettingsCategory(index){
+ renderSettingsCategoryOriginal(Number(index)||0);
+ const h=document.querySelector('#screen .settingsHead');
+ if(h){h.classList.add('settingsCategoryHead');}
+ const save=document.querySelector('#screen .settingsSave');
+ if(save){save.style.display='block';save.innerHTML='<button style="width:100%" onclick="saveSettingsPage()">ذخیره تغییرات</button><button class="ghost" style="width:100%;margin-top:7px" onclick="goBack()">بازگشت</button>';}
+ renderCloudAccount();
+}
+function showSettings(){
+ renderSettingsCategoryOriginal(0);
+ const groups=[...document.querySelectorAll('#screen .settingsGroup')];
+ const menu=[
+  ['✉️','حساب ایمیل و پشتیبان ابری','ورود، ثبت‌نام و پشتیبان اینترنتی'],
+  ['🏷','مشخصات خیاطی و مدیر','نام خیاطی و تصویر مدیر'],
+  ['🎨','ظاهر و شخصی‌سازی','حالت روز و شب، رنگ و آیکون‌ها'],
+  ['🌐','زبان و نمایش اعداد','زبان محیط و شکل ارقام'],
+  ['🔐','امنیت و قفل برنامه','قفل چهاررقمی و تغییر رمز حساب'],
+  ['💾','پشتیبان‌گیری و بازیابی','فایل پشتیبان و نسخه‌های خودکار'],
+  ['🧵','مدیریت فرم‌ها و اندازه‌ها','اندازه‌ها و خانه‌های دلخواه مشتری']
+ ];
+ groups.forEach(g=>g.style.display='none');
+ const head=document.querySelector('#screen .settingsHead');
+ if(head)head.innerHTML='<h2>تنظیمات</h2><p class="muted small">بخش مورد نظر را انتخاب کن؛ هر بخش جداگانه باز می‌شود.</p>';
+ const list=document.createElement('div');list.className='settingsModernMenu';
+ list.innerHTML=menu.map((item,i)=>'<button type="button" class="settingsMenuItem" onclick="renderSettingsCategory('+i+')"><span class="settingsMenuIcon">'+item[0]+'</span><span class="settingsMenuText"><b>'+item[1]+'</b><small>'+item[2]+'</small></span><span class="settingsMenuArrow">‹</span></button>').join('');
+ const first=groups[0];if(first)first.parentNode.insertBefore(list,first);
+ const save=document.querySelector('#screen .settingsSave');if(save)save.style.display='none';
+ renderCloudAccount();
+}
 
 </script>
 <script>
@@ -599,6 +626,16 @@ window.printSidaReport=async function(kind){
 #screen .settingsMenuText small{font-size:11px;color:var(--muted)}
 #screen .settingsMenuIcon{width:36px;height:36px;display:grid;place-items:center;border-radius:10px;background:var(--accent2);font-size:18px}
 #screen .settingsMenuArrow{font-size:22px;color:var(--muted)}
+/* Modern settings navigation: one category at a time. */
+#screen .settingsModernMenu{display:grid;gap:9px;margin:12px 0 18px}
+#screen .settingsMenuItem{display:flex;align-items:center;gap:12px;width:100%;padding:14px 12px;text-align:right;border:1px solid var(--line);border-radius:15px;background:var(--panel);color:var(--ink);box-shadow:0 3px 12px rgba(20,45,80,.045)}
+#screen .settingsMenuItem:active{transform:scale(.99)}
+#screen .settingsMenuText{display:grid;gap:4px;flex:1;min-width:0}
+#screen .settingsMenuText b{font-size:13px;font-weight:850}
+#screen .settingsMenuText small{font-size:11px;color:var(--muted)}
+#screen .settingsMenuIcon{width:40px;height:40px;flex:0 0 40px;display:grid;place-items:center;border-radius:12px;background:var(--accent2);font-size:19px}
+#screen .settingsMenuArrow{font-size:24px;color:var(--muted)}
+#screen .settingsCategoryHead{margin-bottom:10px}
 </style>
 
 </body>
