@@ -300,27 +300,27 @@ window.printSidaReport=async function(kind){
  function rememberScreen(){
   var screen=document.getElementById('screen');
   if(!screen||screen.classList.contains('hidden'))return;
-  customerListNavStack.push({html:screen.innerHTML,mode:window.screenMode||'list'});
+  customerListNavStack.push({html:screen.innerHTML,mode:screenMode||'list'});
  }
  window.openCustomerSearchFromList=function(){rememberScreen();showSearch()};
  window.openNewCustomerFromList=function(){rememberScreen();newCustomer()};
  var originalEditCustomer=window.editCustomer;
  window.editCustomer=function(id){
-  if(window.screenMode==='search'||window.screenMode==='list')rememberScreen();
+  if(screenMode==='search'||screenMode==='list')rememberScreen();
   return originalEditCustomer(id);
  };
  var originalGoBack=window.goBack;
  window.goBack=function(){
   if(customerListNavStack.length){
    var previous=customerListNavStack.pop(),screen=document.getElementById('screen');
-   if(window.current&&window.screenMode==='customer')window.current=null;
+   if(screenMode==='customer')current=null;
    screen.innerHTML=previous.html;
    screen.classList.remove('hidden');
    document.getElementById('home').classList.add('hidden');
    document.getElementById('heroHeader').classList.add('hidden');
    document.getElementById('homeBottomNav').classList.add('hidden');
    document.getElementById('bottom').classList.remove('hidden');
-   window.screenMode=previous.mode;
+   screenMode=previous.mode;
    window.scrollTo({top:0,behavior:'instant'});
    return;
   }
