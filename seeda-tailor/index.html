@@ -173,7 +173,7 @@ async function printSidaReport(kind){
 function showReports(){openScreen('<div class="top"><h2>گزارشات</h2></div><div class="panel"><button style="width:100%;margin:6px 0" onclick="printSidaReport(\'customers\')">فهرست مشتریان با اندازه و تصاویر</button><button class="secondary" style="width:100%;margin:6px 0" onclick="printSidaReport(\'debtors\')">فهرست قرض‌دارها</button><button class="secondary" style="width:100%;margin:6px 0" onclick="printSidaReport(\'creditors\')">فهرست طلبکارها</button><p class="muted small">در پنجره چاپ، «ذخیره به PDF» را انتخاب کن.</p></div>','reports')}
 async function backup(){let payload={app:'seeda-tailor',schemaVersion:3,createdAt:new Date().toISOString(),customers,settings,debtEntries:await debtEntries()};let blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='seeda-tailor-backup-'+new Date().toISOString().slice(0,10)+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500)}
 async function restoreBackup(file){if(!file)return;try{let x=JSON.parse(await file.text());if(x.app!=='seeda-tailor'||!Array.isArray(x.customers)||!x.settings)throw Error('فایل پشتیبان معتبر نیست.');if(!confirm('اطلاعات فعلی با پشتیبان جایگزین شود؟'))return;let tx=db.transaction('data','readwrite');tx.objectStore('data').put(x.customers,'customers');tx.objectStore('data').put(x.settings,'settings');tx.objectStore('data').put(Array.isArray(x.debtEntries)?x.debtEntries:[],'debtEntries');await new Promise((r,j)=>{tx.oncomplete=r;tx.onerror=j});customers=x.customers;settings={...settings,...x.settings};applyTheme();refreshHome();alert('بازیابی انجام شد.')}catch(e){alert('بازیابی ناموفق: '+e.message)}finally{if($('restoreInput'))$('restoreInput').value=''}}
-async function cloudBackup(silent=true){if(!cloudSession?.access_token)return;if(cloudBusy)return;cloudBusy=true;try{let payload={app:'seeda-tailor',schemaVersion:3,createdAt:new Date().toISOString(),customers,settings,debtEntries:await debtEntries()},file=new Blob([JSON.stringify(payload)],{type:'application/json'}),path=encodeURIComponent(cloudSession.user.id)+'/latest.json';await cloudRequest('/storage/v1/object/seeda-backups/'+path,{method:'POST',headers:{'Content-Type':'application/json','x-upsert':'true'},body:file});if(!silent)alert('پشتیبان ابری ذخیره شد.')}catch(e){alert('ذخیره ابری ناموفق: '+e.message)}finally{cloudBusy=false}}
+async function cloudBackup(silent=true){if(!cloudSession?.access_token)return;if(cloudBusy)return;cloudBusy=true;try{let payload={app:'seeda-tailor',schemaVersion:3,createdAt:new Date().toISOString(),customers,settings,debtEntries:await debtEntries()},file=new Blob([JSON.stringify(payload)],{type:'application/json'}),path=encodeURIComponent(cloudSession.user.id)+'/latest.json';await cloudRequest('/storage/v1/object/seeda-backups/'+path,{method:'POST',headers:{'Content-Type':'application/json','x-upsert':'true'},body:file});if(!silent)alert('پشتیبان ابری ذخیره شد.')}catch(e){if(!silent)alert('ذخیره ابری ناموفق: '+e.message)}finally{cloudBusy=false}}
 async function cloudRestore(){if(!cloudSession?.access_token){alert('ابتدا وارد حساب ابری شو.');return}if(!confirm('اطلاعات فعلی با پشتیبان ابری جایگزین شود؟'))return;try{let path=encodeURIComponent(cloudSession.user.id)+'/latest.json',r=await fetch(SUPABASE_URL+'/storage/v1/object/seeda-backups/'+path,{headers:cloudHeaders()});if(!r.ok)throw Error(await r.text());let x=await r.json();if(x.app!=='seeda-tailor'||!Array.isArray(x.customers)||!x.settings)throw Error('فایل ابری معتبر نیست.');let tx=db.transaction('data','readwrite');tx.objectStore('data').put(x.customers,'customers');tx.objectStore('data').put(x.settings,'settings');tx.objectStore('data').put(Array.isArray(x.debtEntries)?x.debtEntries:[],'debtEntries');await new Promise((a,b)=>{tx.oncomplete=a;tx.onerror=b});customers=x.customers;settings={...settings,...x.settings};applyTheme();refreshHome();alert('بازیابی ابری انجام شد.')}catch(e){alert('بازیابی ابری ناموفق: '+e.message)}}
 function showBackupCenter(){openScreen('<div class="top"><h2>پشتیبان‌گیری و بازیابی</h2></div><div class="panel"><button style="width:100%;margin:5px 0" onclick="cloudBackup(false)">ذخیره ابری</button><button class="secondary" style="width:100%;margin:5px 0" onclick="cloudRestore()">بازیابی ابری</button><button class="secondary" style="width:100%;margin:5px 0" onclick="backup()">ذخیره در تلفن</button><button class="secondary" style="width:100%;margin:5px 0" onclick="restoreInput.click()">بازیابی از تلفن</button><input id="restoreInput" type="file" accept="application/json,.json" class="hidden" onchange="restoreBackup(this.files[0])"><label>زمان‌بندی ذخیره ابری</label><select id="cloudBackupInterval"><option value="0">دستی</option><option value="900000">هر ۱۵ دقیقه</option><option value="3600000">هر یک ساعت</option><option value="86400000">هر یک روز</option><option value="604800000">هر یک هفته</option></select><button style="width:100%;margin-top:8px" onclick="saveCloudBackupInterval()">ذخیره زمان‌بندی</button><p class="muted small">ذخیره زمان‌بندی‌شده فقط هنگام بازبودن صفحه و دسترسی اینترنت اجرا می‌شود؛ مرورگر هنگام بسته‌بودن صفحه اجرای پس‌زمینه را تضمین نمی‌کند.</p><button class="ghost" style="width:100%" onclick="showAutoBackups()">نسخه‌های خودکار محلی</button><div id="autoBackupList"></div></div>','backup');$('cloudBackupInterval').value=String(settings.cloudBackupInterval||0)}
 async function saveCloudBackupInterval(){settings.cloudBackupInterval=Number($('cloudBackupInterval').value||0);await put('settings',settings);startCloudBackupSchedule();alert('زمان‌بندی ذخیره شد.')}
@@ -549,6 +549,56 @@ window.printSidaReport=async function(kind){
 .inlineFieldRow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 10px;border-radius:10px;background:var(--panel)}
 .inlineFieldRow .danger{padding:6px 12px;min-width:54px}
 .inlineFieldGroup>button{width:100%;margin-top:8px}
+</style>
+
+
+<script>
+(function(){
+ var priorSchedule=window.scheduleSettingsAutoSave;
+ window.scheduleSettingsAutoSave=function(){
+   var active=document.activeElement;
+   if(active&&['pinEnabled','pinCode','pinConfirm','securityEmail','securityPassword','securityPasswordConfirm'].includes(active.id))return;
+   if(typeof priorSchedule==='function')priorSchedule();
+ };
+ var priorCategory=window.renderSettingsCategory;
+ window.renderSettingsCategory=function(index){
+   priorCategory(index);
+   if(Number(index)!==4)return;
+   var group=document.querySelector('#screen .settingsGroup[style*="display: block"]');
+   var body=group&&group.querySelector('.settingsBody');
+   if(!body||body.querySelector('.accountSecuritySettings'))return;
+   var section=document.createElement('div');
+   section.className='accountSecuritySettings';
+   section.innerHTML='<div class="line"></div><h3>تغییر ایمیل و رمز حساب</h3><p class="muted small">این بخش فقط برای حسابی فعال است که اکنون با آن وارد شده‌ای. رمز جدید در برنامه ذخیره نمی‌شود.</p><label>ایمیل جدید (اختیاری)</label><input id="securityEmail" type="email" autocomplete="email" placeholder="ایمیل جدید"><label>رمز جدید حساب (اختیاری)</label><input id="securityPassword" type="password" autocomplete="new-password" placeholder="حداقل ۶ حرف یا رقم"><label>تکرار رمز جدید</label><input id="securityPasswordConfirm" type="password" autocomplete="new-password" placeholder="تکرار رمز جدید"><button type="button" class="secondary" style="width:100%;margin-top:10px" onclick="cloudUpdateCredentials()">به‌روزرسانی ایمیل یا رمز حساب</button><p class="muted small">برای تغییر ایمیل ممکن است تأیید از طریق ایمیل تازه لازم باشد. برای این کار باید ابتدا به حساب ابری وارد شده باشی.</p>';
+   body.appendChild(section);
+ };
+ window.cloudUpdateCredentials=async function(){
+   if(!cloudSession||!cloudSession.access_token){alert('ابتدا وارد حساب ایمیل خودت شو.');return}
+   var email=($('securityEmail')?.value||'').trim(),password=$('securityPassword')?.value||'',confirmPassword=$('securityPasswordConfirm')?.value||'';
+   if(!email&&!password){alert('ایمیل جدید یا رمز جدید را وارد کن.');return}
+   if(password&&(password.length<6||password!==confirmPassword)){alert(password.length<6?'رمز جدید باید حداقل ۶ حرف یا رقم داشته باشد.':'رمز جدید و تکرار آن یکسان نیست.');return}
+   var updates={};if(email)updates.email=email;if(password)updates.password=password;
+   try{
+     var result=await cloudRequest('/auth/v1/user',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(updates)});
+     if(result&&cloudSession){cloudSession.user=result;localStorage.setItem('seeda_cloud_session',JSON.stringify(cloudSession));renderCloudAccount()}
+     $('securityEmail').value='';$('securityPassword').value='';$('securityPasswordConfirm').value='';
+     alert(email&&password?'درخواست تغییر ایمیل و رمز ارسال شد. اگر تأیید ایمیل خواسته شد، صندوق ورودی را بررسی کن.':email?'درخواست تغییر ایمیل ارسال شد. اگر تأیید خواسته شد، ایمیل تازه را بررسی کن.':'رمز حساب با موفقیت تغییر کرد.');
+   }catch(e){alert('تغییر اطلاعات حساب انجام نشد: '+e.message)}
+ };
+})();
+</script>
+<style>
+/* Honor the selected settings category despite legacy display rules. */
+#screen .settingsGroup[style*="display: none"]{display:none!important}
+#screen .settingsGroup[style*="display: block"]{display:block!important}
+#screen .accountSecuritySettings{border-top:1px solid var(--line);margin-top:14px;padding-top:12px}
+#screen .accountSecuritySettings h3{font-size:14px;margin:0 0 8px}
+#screen .accountSecuritySettings label{display:block;margin:10px 0 5px}
+#screen .settingsMenuItem{display:flex;align-items:center;gap:12px;width:100%;padding:14px 12px;margin:0 0 8px;text-align:right;border:1px solid var(--line);border-radius:13px;background:var(--panel);color:var(--ink)}
+#screen .settingsMenuText{display:grid;gap:4px;flex:1}
+#screen .settingsMenuText small{font-size:11px;color:var(--muted)}
+#screen .settingsMenuIcon{width:36px;height:36px;display:grid;place-items:center;border-radius:10px;background:var(--accent2);font-size:18px}
+#screen .settingsMenuArrow{font-size:22px;color:var(--muted)}
 </style>
 
 </body>
