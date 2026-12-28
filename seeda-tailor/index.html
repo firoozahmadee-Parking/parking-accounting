@@ -278,7 +278,7 @@ window.showSettings=function(){renderSettingsCategory(0)};
 window.printSidaReport=async function(kind){
  var w=window.open('','_blank');if(!w){alert('اجازه بازشدن صفحه چاپ داده نشد.');return}
  try{
-  var entries=await debtEntries(),isDebt=kind==='debtors',title=kind==='customers'?'فهرست کامل مشتریان':isDebt?'فهرست بدهکارها':'فهرست طلبکارها';
+  var entries=await debtEntries(),isDebt=kind==='debtors'||kind==='loans',isLoan=kind==='loans',title=kind==='customers'?'فهرست کامل مشتریان':isLoan?'فهرست قرض‌دارها':isDebt?'فهرست بدهکارها':'فهرست طلبکارها';
   var money=function(n){return fa(Math.max(0,Number(n)||0))+' افغانی'};
   var total=0,receivedTotal=0,paidTotal=0,remainingTotal=0,count=0,rows='';
   var dateTime=function(v){if(!v)return 'زمان دقیق این پرداخت در اطلاعات قبلی موجود نیست';var d=new Date(v);if(Number.isNaN(d.getTime()))return 'تاریخ نامعتبر';return afghanDate(d,{day:'numeric',month:'long',year:'numeric'})+' · '+new Intl.DateTimeFormat('fa-AF',{hour:'2-digit',minute:'2-digit'}).format(d)};
@@ -293,10 +293,10 @@ window.printSidaReport=async function(kind){
     return '<article class="customer"><div class="photo">'+(pics||'<div class="noPhoto">بدون تصویر</div>')+'</div><div class="info"><h3>'+esc(c.name||'بدون نام')+'</h3><p class="phone">شماره تلفن: '+esc(c.phone||(c.details&&c.details['شماره تلفن'])||'—')+'</p><h4>اندازه‌ها</h4><ul class="measures">'+(fields||'<li>اندازه‌ای ثبت نشده</li>')+'</ul><div class="payments"><div>مبلغ کل<b>'+money(amount)+'</b></div><div>مقدار دریافت‌شده<b>'+money(received)+'</b></div><div>مقدار پرداخت‌شده<b>'+money(0)+'</b></div><div>باقی‌مانده<b>'+money(left)+'</b></div></div><small class="createdStamp">'+esc(stamp)+'</small>'+historyHtml(c.paymentHistory)+'</div></article>';
    }).join('');
   }else{
-   var customerRecords=customers.filter(function(c){return isDebt?Number(c.debt||0)>0:Number(c.credit||0)>0}).map(function(c){
+   var customerRecords=kind==='debtors'?customers.filter(function(c){return Number(c.debt||0)>0}).map(function(c){
     var left=isDebt?Number(c.debt||0):Number(c.credit||0),amount=isDebt?Number(c.amount??c.debt??0):Number(c.credit||0),received=isDebt?Number(c.paid||0):0,paid=isDebt?0:Math.max(0,amount-left);
     return {name:c.name,note:isDebt?'باقی‌مانده حساب دوخت':'طلب ثبت‌شده',amount:amount,received:received,paid:paid,left:left,history:c.paymentHistory,created:c.created};
-   });
+   }):[];
    var independent=entries.filter(function(x){return x.kind===(isDebt?'debt':'credit')&&Number(x.amount||0)>Number(x.paid||0)}).map(function(x){
     var amount=Number(x.amount||0),paid=Number(x.paid||0),left=Math.max(0,amount-paid);
     return {name:x.name,note:x.note||(isDebt?'قرض مستقل':'طلب مستقل'),amount:amount,received:isDebt?paid:0,paid:isDebt?amount:paid,left:left,history:x.paymentHistory,created:x.created};
@@ -393,16 +393,13 @@ window.printSidaReport=async function(kind){
  function reportData(kind){
   return debtEntries().then(function(entries){
    if(kind==='customers')return customers.map(function(c){var amount=Number(c.amount??c.debt??0),received=Number(c.paid||0);return {name:c.name,phone:c.phone||(c.details&&c.details['شماره تلفن'])||'',amount:amount,received:received,paid:0,left:Math.max(0,amount-received),images:(c.images||[]).slice(0,1),measure:c.measure||{},created:c.created||'',history:c.paymentHistory||[],note:'مشتری ثبت‌شده'}});
-   if(kind==='debtors'){
-    var own=customers.filter(function(c){return Number(c.debt||0)>0}).map(function(c){var amount=Number(c.amount??c.debt??0),received=Number(c.paid||0);return {name:c.name,note:'باقی‌مانده قیمت دوخت',amount:amount,received:received,paid:0,left:Number(c.debt||0),created:c.created||'',history:c.paymentHistory||[]}});
-    var independent=entries.filter(function(x){return x.kind==='debt'&&Number(x.amount)>Number(x.paid)}).map(function(x){var amount=Number(x.amount||0),received=Number(x.paid||0);return {name:x.name,note:x.note||'قرض مستقل',amount:amount,received:received,paid:amount,left:Math.max(0,amount-received),created:x.created||'',history:x.paymentHistory||[]}});
-    return own.concat(independent);
-   }
+   if(kind==='debtors')return customers.filter(function(c){return Number(c.debt||0)>0}).map(function(c){var amount=Number(c.amount??c.debt??0),received=Number(c.paid||0);return {name:c.name,note:'باقی‌مانده قیمت دوخت',amount:amount,received:received,paid:0,left:Number(c.debt||0),created:c.created||'',history:c.paymentHistory||[]}});
+   if(kind==='loans')return entries.filter(function(x){return x.kind==='debt'&&Number(x.amount)>Number(x.paid)}).map(function(x){var amount=Number(x.amount||0),received=Number(x.paid||0);return {name:x.name,note:x.note||'قرض مستقل',amount:amount,received:received,paid:amount,left:Math.max(0,amount-received),created:x.created||'',history:x.paymentHistory||[]}});
    return entries.filter(function(x){return x.kind==='credit'&&Number(x.amount)>Number(x.paid)}).map(function(x){var amount=Number(x.amount||0),paid=Number(x.paid||0);return {name:x.name,note:x.note||'طلب مستقل',amount:amount,received:0,paid:paid,left:Math.max(0,amount-paid),created:x.created||'',history:x.paymentHistory||[]}});
   });
  }
  window.showSidaReportPreview=async function(kind){
-  var labels={customers:'فهرست مشتریان',debtors:'فهرست بدهکارها',creditors:'فهرست طلبکارها'};
+  var labels={customers:'فهرست مشتریان',debtors:'فهرست بدهکارها',loans:'فهرست قرض‌دارها',creditors:'فهرست طلبکارها'};
   var title=labels[kind]||'گزارش';
   openScreen('<div class="reportPreviewPage"><div class="reportPreviewTop"><h2>پیش‌نمایش '+title+'</h2><button class="secondary" onclick="showReports()">بازگشت</button></div><div class="panel muted">در حال آماده‌سازی پیش‌نمایش…</div></div>','reportPreview');
   try{
@@ -425,7 +422,8 @@ window.printSidaReport=async function(kind){
  window.showReports=function(){
   var items=[
    {kind:'customers',icon:'👗',title:'فهرست مشتریان',desc:'مشاهده نام، شماره تلفن، اندازه‌ها و تصاویر مشتریان'},
-   {kind:'debtors',icon:'📒',title:'فهرست بدهکارها',desc:'باقی‌مانده حساب مشتریان و قرض‌های مستقل'},
+   {kind:'debtors',icon:'📒',title:'فهرست بدهکارها',desc:'باقی‌مانده حساب دوخت مشتریان'},
+   {kind:'loans',icon:'🤝',title:'فهرست قرض‌دارها',desc:'اشخاصی که به‌صورت مستقل قرض گرفته‌اند'},
    {kind:'creditors',icon:'💰',title:'فهرست طلبکارها',desc:'طلب‌های ثبت‌شده و مانده هر شخص'}
   ];
   var cards=items.map(function(x){return '<button class="reportHubCard" onclick="showSidaReportPreview(\''+x.kind+'\')"><span class="reportHubIcon">'+x.icon+'</span><span class="reportHubText"><b>'+x.title+'</b><small>'+x.desc+'</small></span><span class="reportHubArrow">‹</span></button>'}).join('');
