@@ -254,3 +254,37 @@ window.showSettings=function(){renderSettingsCategory(0)};
 #screen .settingsFlatItem .settingsBody{padding:0}
 #screen .settingsFlatItem .settingsBody>div{margin-bottom:12px}
 </style>
+
+<script>
+(function(){
+window.printSidaReport=async function(kind){
+ var w=window.open('','_blank');if(!w){alert('اجازه بازشدن صفحه چاپ داده نشد.');return}
+ try{
+  var entries=await debtEntries(),title=kind==='customers'?'فهرست کامل مشتریان':kind==='debtors'?'فهرست قرض‌دارها':'فهرست طلبکارها';
+  var money=function(n){return fa(Math.max(0,Number(n)||0))+' افغانی'};
+  var total=0,paid=0,remaining=0,rows='';
+  if(kind==='customers'){
+   rows=customers.map(function(c){
+    var amount=Number(c.amount??c.debt??0)||0,got=Number(c.paid||0)||0,left=Math.max(0,amount-got);
+    total+=amount;paid+=got;remaining+=left;
+    var fields=Object.entries(c.measure||{}).map(function(pair){return '<li><span>'+esc(pair[0])+'</span><b>'+esc(pair[1]||'—')+'</b></li>'}).join('');
+    var pics=(c.images||[]).slice(0,2).map(function(src){return '<img src="'+src+'" alt="تصویر مشتری">'}).join('');
+    return '<article class="customer"><div class="photo">'+(pics||'<div class="noPhoto">بدون تصویر</div>')+'</div><div class="info"><h3>'+esc(c.name||'بدون نام')+'</h3><p class="phone">شماره تلفن: '+esc(c.phone||(c.details&&c.details['شماره تلفن'])||'—')+'</p><h4>اندازه‌ها</h4><ul class="measures">'+(fields||'<li>اندازه‌ای ثبت نشده</li>')+'</ul><div class="payments"><div>مبلغ کل<b>'+money(amount)+'</b></div><div>مقدار تحویلی<b>'+money(got)+'</b></div><div>باقی‌مانده<b>'+money(left)+'</b></div></div></div></article>';
+   }).join('');
+  }else{
+   var isDebt=kind==='debtors';
+   var customerRecords=customers.filter(function(c){return isDebt?Number(c.debt||0)>0:Number(c.credit||0)>0}).map(function(c){
+    var left=isDebt?Number(c.debt||0):Number(c.credit||0),amount=isDebt?Number(c.amount??c.debt??0):left,got=isDebt?Number(c.paid||0):Math.max(0,amount-left);
+    return {name:c.name,note:isDebt?'باقی‌مانده دوخت':'طلب ثبت‌شده',amount:amount,paid:got,left:left};
+   });
+   var independent=entries.filter(function(x){return x.kind===(isDebt?'debt':'credit')&&Number(x.amount||0)>Number(x.paid||0)}).map(function(x){return {name:x.name,note:x.note||'ثبت مستقل',amount:Number(x.amount||0),paid:Number(x.paid||0),left:Math.max(0,Number(x.amount||0)-Number(x.paid||0))}});
+   var records=customerRecords.concat(independent);
+   rows=records.map(function(x){total+=x.amount;paid+=x.paid;remaining+=x.left;return '<article class="debtRow"><h3>'+esc(x.name||'بدون نام')+'</h3><p>'+esc(x.note)+'</p><div class="payments"><div>مبلغ کل<b>'+money(x.amount)+'</b></div><div>مقدار پرداختی<b>'+money(x.paid)+'</b></div><div>باقی‌مانده<b>'+money(x.left)+'</b></div></div></article>'}).join('');
+  }
+  var summary='<section class="summary"><div>مجموع مبلغ کل<b>'+money(total)+'</b></div><div>مجموع پرداختی<b>'+money(paid)+'</b></div><div>مجموع باقی‌مانده<b>'+money(remaining)+'</b></div><div>تعداد موارد<b>'+fa(kind==='customers'?customers.length:rows?((kind==='debtors'?customers.filter(c=>Number(c.debt||0)>0):customers.filter(c=>Number(c.credit||0)>0)).length+entries.filter(x=>x.kind===(kind==='debtors'?'debt':'credit')&&Number(x.amount||0)>Number(x.paid||0)).length):0)+'</b></div></section>';
+  w.document.write('<!doctype html><html lang="fa" dir="rtl"><meta charset="utf-8"><title>'+title+'</title><style>@page{size:A4;margin:10mm}*{box-sizing:border-box}body{font-family:Arial,sans-serif;color:#17243b;margin:0;font-size:12px}h1{text-align:center;font-size:20px;margin:0 0 5px} .date{text-align:center;color:#68758a;margin:0 0 18px}.customer,.debtRow{display:flex;gap:15px;border:1px solid #aeb9c8;border-radius:9px;padding:12px;margin:0 0 12px;break-inside:avoid}.photo{width:190px;flex:0 0 190px;display:flex;flex-direction:column;gap:8px}.photo img{width:100%;height:210px;object-fit:contain;border:1px solid #d4dbe5;border-radius:6px}.noPhoto{height:150px;display:grid;place-items:center;background:#f1f4f8;color:#667}.info{flex:1;min-width:0}.info h3,.debtRow h3{font-size:16px;margin:0 0 5px}.phone,.debtRow p{margin:4px 0 10px;color:#536176}.info h4{margin:10px 0 5px}.measures{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:1fr 1fr;gap:5px 12px}.measures li{display:flex;justify-content:space-between;border-bottom:1px dotted #c5ced9;padding:4px 0;gap:8px}.payments{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:12px}.payments div{background:#f1f5f9;padding:8px;border-radius:6px;font-size:10px}.payments b{display:block;margin-top:4px;font-size:12px}.debtRow{display:block}.summary{border:2px solid #64748b;border-radius:9px;padding:12px;margin-top:18px;display:grid;grid-template-columns:repeat(2,1fr);gap:10px;break-inside:avoid}.summary div{background:#f1f5f9;padding:10px;border-radius:6px}.summary b{display:block;margin-top:5px;font-size:14px}@media print{.customer,.debtRow{break-inside:avoid}}</style><h1>'+esc(settings.name||'خیاطی سیدا')+' - '+title+'</h1><p class="date">'+afghanDate(new Date(),{day:'numeric',month:'long',year:'numeric'})+'</p>'+(rows||'<p>موردی برای نمایش ثبت نشده است.</p>')+summary+'<script>onload=()=>setTimeout(()=>print(),500)<\/script></html>');
+  w.document.close();
+ }catch(e){w.close();alert('ساخت گزارش ناموفق بود: '+e.message)}
+};
+})();
+</script>
