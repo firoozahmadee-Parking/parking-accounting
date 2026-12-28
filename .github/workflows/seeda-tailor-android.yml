@@ -34,13 +34,21 @@ jobs:
         working-directory: seeda-tailor
         run: |
           mkdir -p www
-          cp index.html manifest.webmanifest www/
+          cp index.html manifest.webmanifest icon.svg www/
       - name: Add Android platform
         working-directory: seeda-tailor
         run: npx cap add android
       - name: Sync Android project
         working-directory: seeda-tailor
         run: npx cap sync android
+      - name: Install lightweight Seeda Tailor launcher icon
+        working-directory: seeda-tailor
+        run: |
+          mkdir -p android/app/src/main/res/drawable android/app/src/main/res/values android/app/src/main/res/mipmap-anydpi-v26
+          cp android-icon/ic_launcher_foreground.xml android/app/src/main/res/drawable/ic_launcher_foreground.xml
+          cp android-icon/ic_launcher_background.xml android/app/src/main/res/values/ic_launcher_background.xml
+          cp android-icon/ic_launcher.xml android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml
+          cp android-icon/ic_launcher_round.xml android/app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml
       - name: Build debug APK
         working-directory: seeda-tailor/android
         run: ./gradlew assembleDebug
