@@ -440,5 +440,59 @@ window.printSidaReport=async function(kind){
  window.goBack=function(){if(screenMode==='reportPreview'){showReports();return}return previousBack.apply(this,arguments)};
 })();
 </script>
+
+<script>
+(function(){
+  var previousSaveCurrent=window.saveCurrent;
+  window.saveCurrent=async function(){
+    if(screenMode!=='negin') return previousSaveCurrent.apply(this,arguments);
+    if(!current){alert('فرم مشتری پیدا نشد.');return}
+    var saveButton=$('saveBtn');
+    if(saveButton&&saveButton.disabled)return;
+    if(saveButton)saveButton.disabled=true;
+    try{
+      current.name=$('cname').value.trim();
+      current.phone=$('cphone').value.trim();
+      current.amount=Math.max(0,Number($('amount').value||0));
+      current.paid=Math.max(0,Number($('paid').value||0));
+      current.description=$('description').value.trim();
+      current.serviceType='نگین‌کاری';
+      current.customFields=current.customFields||{};
+      document.querySelectorAll('[data-negin-field]').forEach(function(x){
+        var field=(settings.neginFields||[])[Number(x.dataset.neginField)];
+        if(field)current.customFields[field]=x.value;
+      });
+      if(!current.name){alert('نام مشتری را وارد کن.');return}
+      if(current.paid>current.amount){alert('مقدار تحویلی نمی‌تواند از مبلغ کل بیشتر باشد.');return}
+      current.remaining=Math.max(0,current.amount-current.paid);
+      current.debt=current.remaining;
+      var index=customers.findIndex(function(c){return c.id===current.id});
+      var now=new Date().toISOString();
+      current.paymentHistory=Array.isArray(current.paymentHistory)?current.paymentHistory:[];
+      if(index<0){
+        current.created=current.created||now;
+        if(current.paid>0)current.paymentHistory.push({type:'received',amount:current.paid,createdAt:now,note:'پرداخت هنگام ثبت نگین‌کاری'});
+        customers.unshift(current);
+      }else{
+        var oldPaid=Number(current._originalPaid??customers[index].paid??0);
+        var delta=current.paid-oldPaid;
+        if(delta>0)current.paymentHistory.push({type:'received',amount:delta,createdAt:now,note:'پرداخت جدید نگین‌کاری'});
+        current.created=customers[index].created||current.created||now;
+        delete current._originalPaid;
+        customers[index]=current;
+      }
+      await put('customers',customers);
+      if(cloudSession&&cloudSession.access_token)cloudBackup();
+      alert('اطلاعات مشتری نگین‌کاری با موفقیت ذخیره شد.');
+      showNeginCustomers();
+    }catch(error){
+      console.error('Negin customer save failed:',error);
+      alert('ذخیره انجام نشد: '+(error&&error.message?error.message:'خطای نامشخص')+'؛ دوباره تلاش کن.');
+    }finally{
+      if(saveButton)saveButton.disabled=false;
+    }
+  };
+})();
+</script>
 </body>
 </html>
