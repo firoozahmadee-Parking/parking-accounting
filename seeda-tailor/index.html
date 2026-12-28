@@ -195,3 +195,20 @@ function showSettings(){renderSettingsCategory(0)}
 .customerCardModern .customerCardActions button{padding:7px 12px;font-size:11px;border-radius:10px}
 @media(max-width:390px){.customerCardPhotos{grid-template-columns:repeat(2,52px)}.customerCardPhotos .customerCardPhoto,.customerCardPhotos .customerCardNoPhoto{width:52px;height:64px}.customerCardModern .customerCardMain{gap:8px;padding:9px}}
 </style>
+<style>
+.customerCardModern .customerCardMain{display:flex;align-items:stretch;gap:12px;padding:12px}
+.customerCardPhotos{display:block;flex:0 0 116px;width:116px}
+.customerCardPhotos .customerCardPhoto{display:block;width:116px;height:146px;object-fit:cover;border-radius:13px;cursor:zoom-in;background:var(--accent2);box-shadow:0 3px 10px rgba(0,0,0,.12)}
+.customerCardPhotos .customerCardNoPhoto{width:116px;height:146px;display:flex;align-items:center;justify-content:center;border-radius:13px;font-size:11px}
+.customerCardInfo{min-width:0;flex:1}
+.customerImageZoom{position:fixed;inset:0;z-index:99999;background:rgba(8,15,28,.92);display:flex;align-items:center;justify-content:center;padding:18px;cursor:zoom-out}
+.customerImageZoom img{max-width:96vw;max-height:88vh;object-fit:contain;border-radius:12px}
+.customerImageZoom button{position:absolute;top:18px;right:18px;width:40px;height:40px;border:1px solid rgba(255,255,255,.4);border-radius:50%;background:rgba(255,255,255,.16);color:#fff;font-size:26px}
+@media(max-width:390px){.customerCardModern .customerCardMain{gap:9px;padding:9px}.customerCardPhotos{flex-basis:104px;width:104px}.customerCardPhotos .customerCardPhoto,.customerCardPhotos .customerCardNoPhoto{width:104px;height:132px}.customerCardModern .customerCardMeasures{gap:5px}.customerCardModern .measureChip{padding:5px 6px}}
+</style>
+<script>
+(function(){
+window.openCustomerImage=function(ev,img){if(ev){ev.preventDefault();ev.stopPropagation()}var layer=document.createElement('div');layer.className='customerImageZoom';layer.setAttribute('role','dialog');layer.setAttribute('aria-label','نمایش بزرگ تصویر');layer.innerHTML='<button type="button" aria-label="بستن">×</button><img alt="تصویر بزرگ‌شده">';layer.querySelector('img').src=img.currentSrc||img.src;layer.addEventListener('click',function(){layer.remove()});layer.querySelector('button').addEventListener('click',function(e){e.stopPropagation();layer.remove()});document.body.appendChild(layer)};
+window.showList=function(){var rows=customers.map(function(c){var first=(c.images||[])[0];var photo=first?'<img class="customerCardPhoto" src="'+first+'" alt="تصویر '+esc(c.name)+'" onclick="openCustomerImage(event,this)">':'<div class="customerCardNoPhoto">بدون عکس</div>';var measureRows=(settings.fields||[]).map(function(f){return '<span class="measureChip"><b>'+esc(f)+'</b><small>'+esc(c.measure&&c.measure[f]?c.measure[f]:'—')+'</small></span>'}).join('');var ph=c.phone||(c.details&&c.details['شماره تلفن']);var phone=ph?'<div class="customerCardPhone">☎ '+esc(ph)+'</div>':'';return '<article class="customerCard customerCardModern" data-customer-id="'+esc(c.id)+'"><div class="customerCardMain" role="button" tabindex="0" onclick="editCustomer(this.parentElement.dataset.customerId)" onkeydown="if(event.keyCode===13||event.keyCode===32){event.preventDefault();editCustomer(this.parentElement.dataset.customerId)}"><div class="customerCardPhotos">'+photo+'</div><div class="customerCardInfo"><b class="customerCardName">'+esc(c.name)+'</b>'+phone+'<div class="customerCardMeasures">'+measureRows+'</div></div></div><div class="customerCardActions"><button class="secondary" onclick="editCustomer(this.parentElement.parentElement.dataset.customerId)">✎ ویرایش</button><button class="danger" onclick="deleteCustomer(this.parentElement.parentElement.dataset.customerId)">حذف مشتری</button></div></article>'}).join('');openScreen('<div class="top"><h2>لیست مشتریان</h2><button onclick="newCustomer()">＋ مشتری جدید</button></div><div class="customerCardList">'+(rows||'<div class="panel"><p class="muted">هنوز مشتری ثبت نشده است.</p></div>')+'</div>','list')};
+})();
+</script>
