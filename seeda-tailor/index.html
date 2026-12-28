@@ -249,27 +249,31 @@ window.scheduleSettingsAutoSave=function(){
   try{await saveSettingsPage(true,true)}finally{settingsSaveBusy=false;if(settingsSaveAgain){settingsSaveAgain=false;window.scheduleSettingsAutoSave()}}
  },850);
 };
-window.renderSettingsCategory=function(){
- renderSettingsCategoryOriginal(0);
+window.showSettings=function(){
+ var items=[
+  ['حساب ایمیل و پشتیبان ابری','ورود و پشتیبان‌گیری اینترنتی','✉'],
+  ['مشخصات خیاطی و مدیر','نام خیاطی و تصویر مدیر','♙'],
+  ['ظاهر و شخصی‌سازی','حالت روز و شب، رنگ و آیکون‌ها','⚙'],
+  ['زبان و نمایش اعداد','فارسی یا انگلیسی و شکل ارقام','文'],
+  ['امنیت و قفل برنامه','رمز چهاررقمی ورود','▣'],
+  ['پشتیبان‌گیری و بازیابی','ذخیره و بازگردانی فایل','⇧'],
+  ['مدیریت فرم‌ها و اندازه‌ها','اندازه‌ها و فیلدهای مشتری','☷']
+ ];
+ var html=items.map(function(it,i){return '<button type="button" class="settingsMenuItem" onclick="renderSettingsCategory('+i+')"><span class="settingsMenuIcon">'+it[2]+'</span><span class="settingsMenuText"><b>'+it[0]+'</b><small>'+it[1]+'</small></span><span class="settingsMenuArrow">‹</span></button>'}).join('');
+ openScreen('<div class="settingsHead"><h2>تنظیمات خیاطی سیدا</h2><p class="muted small">برای جلوگیری از شلوغی، هر بخش را جداگانه انتخاب کن.</p></div><div class="settingsMenu">'+html+'</div>','settingsMenu');
+};
+window.renderSettingsCategory=function(index){
+ index=Number(index)||0;
+ renderSettingsCategoryOriginal(index);
  var root=document.querySelector('#screen');
  if(!root)return;
  var head=root.querySelector('.settingsHead');
- if(head)head.innerHTML='<h2>تنظیمات</h2>';
- root.querySelectorAll('.settingsBack,.settingsSave').forEach(function(el){el.remove()});
- root.querySelectorAll('details.settingsGroup').forEach(function(old){
-  var flat=document.createElement('div');flat.className='settingsGroup settingsFlatItem';
-  var summary=old.querySelector(':scope > summary');
-  if(summary){var title=document.createElement('div');title.className='settingsFlatTitle';title.innerHTML=summary.innerHTML;flat.appendChild(title)}
-  Array.from(old.children).forEach(function(child){if(child!==summary)flat.appendChild(child)});
-  old.replaceWith(flat);
- });
- root.querySelectorAll('.settingsGroup').forEach(function(g){g.style.display='block'});
+ if(head)head.querySelector('h2')?.replaceChildren(document.createTextNode('تنظیمات'));
  root.addEventListener('input',function(e){if(e.target.matches('input:not([type=file]):not([type=hidden]),textarea'))window.scheduleSettingsAutoSave()});
  root.addEventListener('change',function(e){if(e.target.matches('select,input[type=checkbox],input[type=radio]'))window.scheduleSettingsAutoSave()});
  root.addEventListener('click',function(e){if(e.target.closest('button[onclick*="pickSetting"]'))window.scheduleSettingsAutoSave()});
  renderCloudAccount();
 };
-window.showSettings=function(){renderSettingsCategory(0)};
 })();
 </script>
 <style>
