@@ -84,7 +84,7 @@ function applyTheme(){document.body.classList.toggle('night',settings.theme==='n
 function updateSetting(key,value){settings[key]=value;applyTheme()}
 function pickSetting(key,value,button){const input=$(key);if(input)input.value=value;updateSetting(key,value);button.parentElement.querySelectorAll('button').forEach(b=>b.classList.toggle('active',b===button))}
 async function makePinHash(pin,salt){if(!crypto.subtle)throw new Error('امکان رمزنگاری امن در این محیط وجود ندارد.');let enc=new TextEncoder(),key=await crypto.subtle.importKey('raw',enc.encode(pin),'PBKDF2',false,['deriveBits']);let bits=await crypto.subtle.deriveBits({name:'PBKDF2',salt:enc.encode(salt),iterations:120000,hash:'SHA-256'},key,256);return btoa(String.fromCharCode(...new Uint8Array(bits)))}
-async function saveSettingsPage(){const el=id=>$(id);const val=id=>el(id)?.value;const checked=id=>el(id)?.checked;if(val('shopName')!==undefined)settings.name=val('shopName').trim()||'خیاطی سیدا';if(val('managerName')!==undefined)settings.managerName=val('managerName').trim()||'نام مدیر';if(val('theme')!==undefined)settings.theme=val('theme');if(val('palette')!==undefined)settings.palette=val('palette');if(val('iconStyle')!==undefined)settings.iconStyle=val('iconStyle');if(val('digits')!==undefined)settings.digits=val('digits');if(val('lang')!==undefined)settings.lang=val('lang');if(val('fontSize')!==undefined)settings.fontSize=Number(val('fontSize'))||14;if(checked('autoBackup')!==undefined)settings.autoBackup=checked('autoBackup');if(checked('pinEnabled')!==undefined){let newPin=(val('pinCode')||'').trim(),confirmPin=(val('pinConfirm')||'').trim(),enabled=checked('pinEnabled');if(enabled&&newPin){if(!/^\d{4}$/.test(newPin)){alert('رمز باید دقیقاً چهار رقم باشد.');return}if(newPin!==confirmPin){alert('رمز جدید و تکرار آن یکسان نیست.');return}try{settings.pinSalt=crypto.randomUUID();settings.pinHash=await makePinHash(newPin,settings.pinSalt);settings.pin=''}catch(e){alert(e.message||'ذخیره رمز ممکن نشد.');return}}else if(enabled&&!settings.pinHash){alert('برای فعال‌کردن قفل، رمز جدید و تکرار آن را وارد کن.');return}else if(!enabled){settings.pinHash='';settings.pinSalt='';settings.pin=''}settings.pinEnabled=enabled}try{await put('settings',settings);applyTheme();if(cloudSession?.access_token)cloudBackup();alert('تنظیمات ذخیره شد.');goBack()}catch(e){alert('ذخیره تنظیمات انجام نشد. دوباره تلاش کن.')}}
+async function saveSettingsPage(stay=false,silent=false){const el=id=>$(id);const val=id=>el(id)?.value;const checked=id=>el(id)?.checked;if(val('shopName')!==undefined)settings.name=val('shopName').trim()||'خیاطی سیدا';if(val('managerName')!==undefined)settings.managerName=val('managerName').trim()||'نام مدیر';if(val('theme')!==undefined)settings.theme=val('theme');if(val('palette')!==undefined)settings.palette=val('palette');if(val('iconStyle')!==undefined)settings.iconStyle=val('iconStyle');if(val('digits')!==undefined)settings.digits=val('digits');if(val('lang')!==undefined)settings.lang=val('lang');if(val('fontSize')!==undefined)settings.fontSize=Number(val('fontSize'))||14;if(checked('autoBackup')!==undefined)settings.autoBackup=checked('autoBackup');if(checked('pinEnabled')!==undefined){let newPin=(val('pinCode')||'').trim(),confirmPin=(val('pinConfirm')||'').trim(),enabled=checked('pinEnabled');if(enabled&&newPin){if(!/^\d{4}$/.test(newPin)){alert('رمز باید دقیقاً چهار رقم باشد.');return}if(newPin!==confirmPin){alert('رمز جدید و تکرار آن یکسان نیست.');return}try{settings.pinSalt=crypto.randomUUID();settings.pinHash=await makePinHash(newPin,settings.pinSalt);settings.pin=''}catch(e){alert(e.message||'ذخیره رمز ممکن نشد.');return}}else if(enabled&&!settings.pinHash){alert('برای فعال‌کردن قفل، رمز جدید و تکرار آن را وارد کن.');return}else if(!enabled){settings.pinHash='';settings.pinSalt='';settings.pin=''}settings.pinEnabled=enabled}try{await put('settings',settings);applyTheme();if(cloudSession?.access_token)cloudBackup();if(!silent)alert('تنظیمات ذخیره شد.');if(!stay)goBack()}catch(e){if(!silent)alert('ذخیره تنظیمات انجام نشد. دوباره تلاش کن.')}}
 function renderProfile(){const name=settings.managerName||'نام مدیر';const shop=settings.name||'خیاطی سیدا';if($('managerNameView'))$('managerNameView').textContent=name;if($('shopNameView'))$('shopNameView').textContent=shop;if($('managerNameNav'))$('managerNameNav').textContent=name;[['managerAvatar','managerAvatar'],['managerAvatarNav','managerAvatarNav']].forEach(([id])=>{let av=$(id);if(!av)return;if(settings.managerPhoto){av.style.backgroundImage='url("'+settings.managerPhoto+'")';av.textContent=''}else{av.style.backgroundImage='';av.textContent=name.trim().charAt(0)||'م'}})}
 const AFGHAN_MONTHS=['حمل','ثور','جوزا','سرطان','اسد','سنبله','میزان','عقرب','قوس','جدی','دلو','حوت'];
 const AFGHAN_WEEKDAYS=['یکشنبه','دوشنبه','سه‌شنبه','چهارشنبه','پنجشنبه','جمعه','شنبه'];
@@ -212,3 +212,45 @@ window.openCustomerImage=function(ev,img){if(ev){ev.preventDefault();ev.stopProp
 window.showList=function(){var rows=customers.map(function(c){var first=(c.images||[])[0];var photo=first?'<img class="customerCardPhoto" src="'+first+'" alt="تصویر '+esc(c.name)+'" onclick="openCustomerImage(event,this)">':'<div class="customerCardNoPhoto">بدون عکس</div>';var measureRows=(settings.fields||[]).map(function(f){return '<span class="measureChip"><b>'+esc(f)+'</b><small>'+esc(c.measure&&c.measure[f]?c.measure[f]:'—')+'</small></span>'}).join('');var ph=c.phone||(c.details&&c.details['شماره تلفن']);var phone=ph?'<div class="customerCardPhone">☎ '+esc(ph)+'</div>':'';return '<article class="customerCard customerCardModern" data-customer-id="'+esc(c.id)+'"><div class="customerCardMain" role="button" tabindex="0" onclick="editCustomer(this.parentElement.dataset.customerId)" onkeydown="if(event.keyCode===13||event.keyCode===32){event.preventDefault();editCustomer(this.parentElement.dataset.customerId)}"><div class="customerCardPhotos">'+photo+'</div><div class="customerCardInfo"><b class="customerCardName">'+esc(c.name)+'</b>'+phone+'<div class="customerCardMeasures">'+measureRows+'</div></div></div><div class="customerCardActions"><button class="secondary" onclick="editCustomer(this.parentElement.parentElement.dataset.customerId)">✎ ویرایش</button><button class="danger" onclick="deleteCustomer(this.parentElement.parentElement.dataset.customerId)">حذف مشتری</button></div></article>'}).join('');openScreen('<div class="top"><h2>لیست مشتریان</h2><button onclick="newCustomer()">＋ مشتری جدید</button></div><div class="customerCardList">'+(rows||'<div class="panel"><p class="muted">هنوز مشتری ثبت نشده است.</p></div>')+'</div>','list')};
 })();
 </script>
+
+<script>
+(function(){
+var settingsSaveTimer=null,settingsSaveBusy=false,settingsSaveAgain=false;
+window.scheduleSettingsAutoSave=function(){
+ if(settingsSaveTimer)clearTimeout(settingsSaveTimer);
+ settingsSaveTimer=setTimeout(async function(){
+  if(settingsSaveBusy){settingsSaveAgain=true;return}
+  settingsSaveBusy=true;
+  try{await saveSettingsPage(true,true)}finally{settingsSaveBusy=false;if(settingsSaveAgain){settingsSaveAgain=false;window.scheduleSettingsAutoSave()}}
+ },850);
+};
+window.renderSettingsCategory=function(){
+ renderSettingsCategoryOriginal(0);
+ var root=document.querySelector('#screen');
+ if(!root)return;
+ var head=root.querySelector('.settingsHead');
+ if(head)head.innerHTML='<h2>تنظیمات</h2>';
+ root.querySelectorAll('.settingsBack,.settingsSave').forEach(function(el){el.remove()});
+ root.querySelectorAll('details.settingsGroup').forEach(function(old){
+  var flat=document.createElement('div');flat.className='settingsGroup settingsFlatItem';
+  var summary=old.querySelector(':scope > summary');
+  if(summary){var title=document.createElement('div');title.className='settingsFlatTitle';title.innerHTML=summary.innerHTML;flat.appendChild(title)}
+  Array.from(old.children).forEach(function(child){if(child!==summary)flat.appendChild(child)});
+  old.replaceWith(flat);
+ });
+ root.querySelectorAll('.settingsGroup').forEach(function(g){g.style.display='block'});
+ root.addEventListener('input',function(e){if(e.target.matches('input:not([type=file]):not([type=hidden]),textarea'))window.scheduleSettingsAutoSave()});
+ root.addEventListener('change',function(e){if(e.target.matches('select,input[type=checkbox],input[type=radio]'))window.scheduleSettingsAutoSave()});
+ root.addEventListener('click',function(e){if(e.target.closest('button[onclick*="pickSetting"]'))window.scheduleSettingsAutoSave()});
+ renderCloudAccount();
+};
+window.showSettings=function(){renderSettingsCategory(0)};
+})();
+</script>
+<style>
+#screen .settingsFlatItem{display:block!important;border:0;border-radius:0;background:transparent;margin:0;padding:14px 0;border-bottom:1px solid var(--line);box-shadow:none}
+#screen .settingsFlatTitle{display:flex;align-items:center;gap:10px;font-weight:800;font-size:14px;margin:0 0 12px;padding:0 2px}
+#screen .settingsFlatTitle small{display:block}
+#screen .settingsFlatItem .settingsBody{padding:0}
+#screen .settingsFlatItem .settingsBody>div{margin-bottom:12px}
+</style>
