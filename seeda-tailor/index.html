@@ -140,7 +140,7 @@ window.addEventListener('beforeunload',()=>{});
     event.preventDefault();
     event.stopPropagation();
     var action=button.getAttribute('data-home-action');
-    var handlers={newCustomer:window.newCustomer,showList:window.showList,showSearch:window.showSearch,showDebtors:window.showDebtors};
+    var handlers={newCustomer:typeof newCustomer==='function'?newCustomer:null,showList:typeof showList==='function'?showList:null,showSearch:typeof showSearch==='function'?showSearch:null,showDebtors:typeof showDebtors==='function'?showDebtors:null};
     var handler=handlers[action];
     if(typeof handler!=='function'){alert('برنامه به‌درستی بارگذاری نشده است. صفحه را یک‌بار تازه‌سازی کن.');return}
     try{handler()}catch(error){console.error('Home action failed:',action,error);alert('بازکردن این بخش با خطا روبه‌رو شد: '+(error&&error.message?error.message:'خطای نامشخص'))}
