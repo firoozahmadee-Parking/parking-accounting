@@ -727,5 +727,94 @@ window.printSidaReport=async function(kind){
 })();
 </script>
 
+
+<script>
+(function(){
+  function pinVerify(pin){
+    return /^\\d{4}$/.test(pin||'') && settings.pinHash && settings.pinSalt
+      ? makePinHash(pin,settings.pinSalt).then(function(hash){return hash===settings.pinHash;})
+      : Promise.resolve(false);
+  }
+  window.clearAllSidaRecords=async function(){
+    if(!settings.pinHash || !settings.pinSalt){
+      alert('برای حذف اطلاعات، ابتدا در بخش امنیت یک رمز چهاررقمی تعیین و ذخیره کن.');
+      return;
+    }
+    var pin=await sidaPrompt('برای تأیید حذف اطلاعات، رمز چهاررقمی برنامه را وارد کن:');
+    if(pin===null)return;
+    if(!await pinVerify(String(pin).trim())){alert('رمز چهاررقمی نادرست است. هیچ اطلاعاتی حذف نشد.');return;}
+    if(!await sidaConfirm('هشدار نهایی: تمام پرونده‌های مشتریان، سفارش‌ها، پرداخت‌ها و قرض‌و‌طلب‌ها حذف می‌شوند. تنظیمات و رمز امنیتی باقی می‌مانند. ادامه می‌دهی؟'))return;
+    try{
+      var debt=await get('debtEntries')||[];
+      var snapshot={createdAt:new Date().toISOString(),customers:customers,settings:settings,debtEntries:debt};
+      var tx=db.transaction('data','readwrite');
+      tx.objectStore('data').put(snapshot,'beforeClearAllSafetyBackup');
+      tx.objectStore('data').delete('customers');
+      tx.objectStore('data').delete('debtEntries');
+      await new Promise(function(resolve,reject){tx.oncomplete=resolve;tx.onerror=function(){reject(tx.error||new Error('خطا در ذخیره‌سازی'))}});
+      customers=[];refreshHome();
+      alert('اطلاعات ثبت‌شده حذف شد. یک نسخه پشتیبان احتیاطی در همین دستگاه نگهداری شد.');
+      showSettings();
+    }catch(e){alert('حذف اطلاعات انجام نشد: '+(e.message||'خطای نامشخص'))}
+  };
+  window.showSettings=function(){
+    renderSettingsCategoryOriginal(0);
+    var root=document.querySelector('#screen');if(!root)return;
+    var head=root.querySelector('.settingsHead');
+    if(head)head.innerHTML='<h2>تنظیمات خیاطی سیدا</h2><p class="muted small">تنظیمات بر اساس موضوع مرتب شده‌اند؛ همه گزینه‌های مرتبط کنار هم قرار دارند.</p>';
+    var list=root.querySelector('.settingsList');
+    var groups=Array.from(root.querySelectorAll('details.settingsGroup'));
+    // ترتیب: اطلاعات پایه، ظاهر، زبان، فرم‌ها، امنیت، سپس همه روش‌های پشتیبان‌گیری.
+    var order=[1,2,3,6,4,0,5];
+    order.forEach(function(index){
+      var group=groups[index];if(!group)return;
+      group.open=true;group.style.display='block';
+      if(list)list.appendChild(group);
+    });
+    // فقط دو زبان پشتیبانی‌شده در فهرست انتخاب باقی بماند.
+    var lang=root.querySelector('#lang');
+    if(lang){
+      var current=['fa','en'].includes(settings.lang)?settings.lang:'fa';
+      lang.innerHTML='<option value="fa">فارسی</option><option value="en">English</option>';
+      lang.value=current;
+      settings.lang=current;
+    }
+    // ابزار حذف اطلاعات در انتهای گروه امنیت؛ فقط با رمز چهاررقمی.
+    var security=groups[4],body=security&&security.querySelector('.settingsBody');
+    if(body&&!body.querySelector('.sidaDangerZone')){
+      var danger=document.createElement('section');
+      danger.className='sidaDangerZone';
+      danger.innerHTML='<div class="sidaDangerTitle">حذف اطلاعات ثبت‌شده</div><p>حذف پرونده‌های مشتریان، سفارش‌ها، پرداخت‌ها و قرض‌و‌طلب فقط پس از واردکردن رمز چهاررقمی و تأیید نهایی انجام می‌شود. پیش از حذف، نسخه احتیاطی در همین دستگاه ساخته می‌شود.</p><button type="button" class="sidaDangerButton" onclick="clearAllSidaRecords()">حذف تمام اطلاعات ثبت‌شده</button>';
+      body.appendChild(danger);
+    }
+    var save=root.querySelector('.settingsSave');
+    if(save){
+      save.style.display='flex';save.style.flexDirection='column';save.style.gap='8px';
+      var buttons=save.querySelectorAll('button');
+      if(buttons[0]){buttons[0].textContent='ذخیره تنظیمات';buttons[0].style.display='block';}
+      if(buttons[1]){buttons[1].textContent='بازگشت به صفحه اصلی';buttons[1].style.display='block';}
+      Array.from(buttons).slice(2).forEach(function(b){b.remove()});
+    }
+    root.addEventListener('input',function(e){if(e.target.matches('input:not([type=file]):not([type=hidden]):not(#pinCode):not(#pinConfirm),textarea'))window.scheduleSettingsAutoSave()});
+    root.addEventListener('change',function(e){if(e.target.matches('select,input[type=checkbox],input[type=radio]'))window.scheduleSettingsAutoSave()});
+    root.addEventListener('click',function(e){if(e.target.closest('button[onclick*="pickSetting"]'))window.scheduleSettingsAutoSave()});
+    if(typeof renderCloudAccount==='function')renderCloudAccount();
+  };
+})();
+</script>
+<style>
+#screen .settingsList{gap:15px;padding-bottom:18px}
+#screen details.settingsGroup{border-radius:20px!important;border:1px solid color-mix(in srgb,var(--accent) 16%,var(--line))!important;box-shadow:0 7px 22px rgba(18,38,68,.07)!important}
+#screen details.settingsGroup>summary{padding:16px!important;background:linear-gradient(115deg,var(--panel),color-mix(in srgb,var(--accent) 9%,var(--panel)))!important}
+#screen details.settingsGroup>.settingsBody{padding:16px!important;gap:15px!important}
+#screen .settingsSave{display:flex!important;gap:9px!important}
+#screen .settingsSave button{min-height:49px;border-radius:15px!important}
+#screen .sidaDangerZone{margin-top:8px;padding:15px;border:1px solid rgba(210,55,65,.28);border-radius:17px;background:color-mix(in srgb,#dc3545 6%,var(--panel))}
+#screen .sidaDangerTitle{font-weight:900;color:#d43b48;margin-bottom:7px}
+#screen .sidaDangerZone p{font-size:12px;line-height:1.9;color:var(--muted);margin:0 0 12px}
+#screen .sidaDangerButton{width:100%;min-height:46px;border-radius:13px;background:#b92d3a;color:white;border:0;font-weight:850}
+@media(prefers-reduced-motion:no-preference){#screen details.settingsGroup{animation:sidaSettingsIn .28s ease both}@keyframes sidaSettingsIn{from{opacity:.75;transform:translateY(5px)}to{opacity:1;transform:none}}}
+</style>
+
 </body>
 </html>
