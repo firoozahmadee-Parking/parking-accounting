@@ -48,6 +48,42 @@ button,input,textarea,select{font:inherit}button{cursor:pointer;border:0;border-
 body.night .themeChoices{background:rgba(5,12,24,.28);border-color:var(--line)}
 body.night .themeChoice.active{background:rgba(52,76,108,.55);box-shadow:0 5px 18px rgba(0,0,0,.22),inset 0 0 0 1px color-mix(in srgb,var(--accent) 18%,transparent)}
 @media(max-width:360px){.themeChoice{gap:7px;padding:10px 5px}.themeChoiceIcon{width:36px;height:36px;flex-basis:36px}.themeChoice b{font-size:12px}}
+
+/* Readability improvements for compact Android screens */
+body{font-size:max(16px,var(--app-font-size,16px))}
+.brandBlock h1{font-size:25px}
+.brandBlock p{font-size:14px}
+.dateBar{font-size:13px}
+.managerText strong{font-size:14px}
+.managerText span{font-size:12px}
+.tile.actionTile{min-height:94px}
+.tile.actionTile span:last-child{font-size:15px;line-height:1.5}
+.tile.actionTile .ico{font-size:28px}
+.section h2{font-size:19px}
+.top h2{font-size:20px}
+.small{font-size:13px}
+label{font-size:14px}
+.formPageHead h2{font-size:23px}
+.formPageHead p{font-size:14px}
+.formEyebrow{font-size:12px}
+.formSection{padding:16px}
+.formSectionTitle b{font-size:16px}
+.formSectionTitle small{font-size:12px}
+.measureField{padding:12px}
+.measureField label{font-size:14px;line-height:1.5}
+.measureFieldIndex{width:23px;height:23px;font-size:12px}
+.measureField input,.nameField input{font-size:18px!important;min-height:36px}
+.nameField input{font-size:19px!important}
+.tinyManage{font-size:13px!important}
+#screen input:not([type=file]):not([type=checkbox]),#screen select,#screen textarea{font-size:16px}
+@media(max-width:390px){
+ .grid{gap:9px}
+ .tile.actionTile{min-height:90px;padding:10px 7px;gap:7px}
+ .tile.actionTile span:last-child{font-size:14px}
+ .formSection{padding:13px}
+ .measureGrid{gap:8px}
+}
+
 </style>
 </head>
 <body>
@@ -96,11 +132,11 @@ async function put(key,val){if(!db)throw new Error('پایگاه داده محل
 function get(key){return new Promise(res=>{let tx=db.transaction('data');let r=tx.objectStore('data').get(key);r.onsuccess=()=>res(r.result)})}
 async function loadData(){await restoreCloudSession();customers=await get('customers')||[];settings={...settings,...(await get('settings')||{}),lang:'fa',digits:'fa'};settings.neginFields=settings.neginFields||[];const fixed=['دامن','قد','سینه','شانه','آستین','کمر','باسن','کاور جلو'];const key=x=>String(x??'').replace(/\s+/g,'').trim();const fixedKeys=new Set(fixed.map(key));const seen=new Set(fixedKeys);settings.fields=[...fixed,...(settings.fields||[]).filter(x=>{const k=key(x);if(!k||k==='شلوار'||seen.has(k))return false;seen.add(k);return true})];applyTheme();refreshHome();showLockIfNeeded();if(typeof startCloudBackupSchedule==='function')startCloudBackupSchedule()}
 function fa(n){return String(n).replace(/[0-9]/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d])}
-function applyTheme(){document.body.classList.toggle('night',settings.theme==='night');document.body.dataset.palette=settings.palette||'blue';document.body.dataset.icons=settings.iconStyle||'rounded';document.documentElement.style.setProperty('--app-font-size',(Number(settings.fontSize)||14)+'px');renderProfile()}
+function applyTheme(){document.body.classList.toggle('night',settings.theme==='night');document.body.dataset.palette=settings.palette||'blue';document.body.dataset.icons=settings.iconStyle||'rounded';document.documentElement.style.setProperty('--app-font-size',Math.max(16,Number(settings.fontSize)||16)+'px');renderProfile()}
 function updateSetting(key,value){settings[key]=value;applyTheme()}
 function pickSetting(key,value,button){const input=$(key);if(input)input.value=value;updateSetting(key,value);button.parentElement.querySelectorAll('button').forEach(b=>b.classList.toggle('active',b===button))}
 async function makePinHash(pin,salt){if(!crypto.subtle)throw new Error('امکان رمزنگاری امن در این محیط وجود ندارد.');let enc=new TextEncoder(),key=await crypto.subtle.importKey('raw',enc.encode(pin),'PBKDF2',false,['deriveBits']);let bits=await crypto.subtle.deriveBits({name:'PBKDF2',salt:enc.encode(salt),iterations:120000,hash:'SHA-256'},key,256);return btoa(String.fromCharCode(...new Uint8Array(bits)))}
-async function saveSettingsPage(stay=false,silent=false){const el=id=>$(id);const val=id=>el(id)?.value;const checked=id=>el(id)?.checked;if(val('shopName')!==undefined)settings.name=val('shopName').trim()||'خیاطی سیدا';if(val('managerName')!==undefined)settings.managerName=val('managerName').trim()||'نام مدیر';if(val('theme')!==undefined)settings.theme=val('theme');if(val('palette')!==undefined)settings.palette=val('palette');if(val('iconStyle')!==undefined)settings.iconStyle=val('iconStyle');settings.digits='fa';settings.lang='fa';if(val('fontSize')!==undefined)settings.fontSize=Number(val('fontSize'))||14;if(checked('autoBackup')!==undefined)settings.autoBackup=checked('autoBackup');if(checked('pinEnabled')!==undefined){let newPin=(val('pinCode')||'').trim(),confirmPin=(val('pinConfirm')||'').trim(),enabled=checked('pinEnabled');if(enabled&&newPin){if(!/^\d{4}$/.test(newPin)){alert('رمز باید دقیقاً چهار رقم باشد.');return}if(newPin!==confirmPin){alert('رمز جدید و تکرار آن یکسان نیست.');return}try{settings.pinSalt=crypto.randomUUID();settings.pinHash=await makePinHash(newPin,settings.pinSalt);settings.pin=''}catch(e){alert(e.message||'ذخیره رمز ممکن نشد.');return}}else if(enabled&&!settings.pinHash){alert('برای فعال‌کردن قفل، رمز جدید و تکرار آن را وارد کن.');return}else if(!enabled){settings.pinHash='';settings.pinSalt='';settings.pin=''}settings.pinEnabled=enabled}try{await put('settings',settings);applyTheme();/* پشتیبان ابری فقط با انتخاب کاربر انجام می‌شود. */if(!silent)alert('تنظیمات ذخیره شد.');if(!stay)goBack()}catch(e){if(!silent)alert('ذخیره تنظیمات انجام نشد. دوباره تلاش کن.')}}
+async function saveSettingsPage(stay=false,silent=false){const el=id=>$(id);const val=id=>el(id)?.value;const checked=id=>el(id)?.checked;if(val('shopName')!==undefined)settings.name=val('shopName').trim()||'خیاطی سیدا';if(val('managerName')!==undefined)settings.managerName=val('managerName').trim()||'نام مدیر';if(val('theme')!==undefined)settings.theme=val('theme');if(val('palette')!==undefined)settings.palette=val('palette');if(val('iconStyle')!==undefined)settings.iconStyle=val('iconStyle');settings.digits='fa';settings.lang='fa';if(val('fontSize')!==undefined)settings.fontSize=Math.max(16,Number(val('fontSize'))||16);if(checked('autoBackup')!==undefined)settings.autoBackup=checked('autoBackup');if(checked('pinEnabled')!==undefined){let newPin=(val('pinCode')||'').trim(),confirmPin=(val('pinConfirm')||'').trim(),enabled=checked('pinEnabled');if(enabled&&newPin){if(!/^\d{4}$/.test(newPin)){alert('رمز باید دقیقاً چهار رقم باشد.');return}if(newPin!==confirmPin){alert('رمز جدید و تکرار آن یکسان نیست.');return}try{settings.pinSalt=crypto.randomUUID();settings.pinHash=await makePinHash(newPin,settings.pinSalt);settings.pin=''}catch(e){alert(e.message||'ذخیره رمز ممکن نشد.');return}}else if(enabled&&!settings.pinHash){alert('برای فعال‌کردن قفل، رمز جدید و تکرار آن را وارد کن.');return}else if(!enabled){settings.pinHash='';settings.pinSalt='';settings.pin=''}settings.pinEnabled=enabled}try{await put('settings',settings);applyTheme();/* پشتیبان ابری فقط با انتخاب کاربر انجام می‌شود. */if(!silent)alert('تنظیمات ذخیره شد.');if(!stay)goBack()}catch(e){if(!silent)alert('ذخیره تنظیمات انجام نشد. دوباره تلاش کن.')}}
 function renderProfile(){const name=settings.managerName||'نام مدیر';const shop=settings.name||'خیاطی سیدا';if($('managerNameView'))$('managerNameView').textContent=name;if($('shopNameView'))$('shopNameView').textContent=shop;if($('managerNameNav'))$('managerNameNav').textContent=name;[['managerAvatar','managerAvatar'],['managerAvatarNav','managerAvatarNav']].forEach(([id])=>{let av=$(id);if(!av)return;if(settings.managerPhoto){av.style.backgroundImage='url("'+settings.managerPhoto+'")';av.textContent=''}else{av.style.backgroundImage='';av.textContent=name.trim().charAt(0)||'م'}})}
 const AFGHAN_MONTHS=['حمل','ثور','جوزا','سرطان','اسد','سنبله','میزان','عقرب','قوس','جدی','دلو','حوت'];
 const AFGHAN_WEEKDAYS=['یکشنبه','دوشنبه','سه‌شنبه','چهارشنبه','پنجشنبه','جمعه','شنبه'];
@@ -168,25 +204,28 @@ async function saveDebtEntry(){let x=currentDebt;x.name=$('debtName').value.trim
 async function deleteDebtEntry(id){if(!await sidaConfirm('این ثبت حذف شود؟'))return;await put('debtEntries',(await debtEntries()).filter(x=>x.id!==id));showDebtors()}
 async function showDebtors(){let a=await debtEntries(),d=a.filter(x=>x.kind==='debt'&&x.amount>x.paid),cr=a.filter(x=>x.kind==='credit'&&x.amount>x.paid),cd=customers.filter(x=>Number(x.debt||0)>0),sumD=cd.reduce((n,x)=>n+Number(x.debt||0),0)+d.reduce((n,x)=>n+x.amount-x.paid,0),sumC=cr.reduce((n,x)=>n+x.amount-x.paid,0)+customers.reduce((n,x)=>n+Number(x.credit||0),0);let row=x=>'<div class="customer"><div><b>'+esc(x.name)+'</b><div class="muted small">باقی‌مانده: '+fa(x.amount-x.paid)+(x.note?' · '+esc(x.note):'')+'</div></div><button class="secondary" onclick="editDebtEntry(\''+x.id+'\')">ویرایش</button><button class="ghost" onclick="deleteDebtEntry(\''+x.id+'\')">حذف</button></div>';let customerRows=cd.map(x=>'<div class="customer"><div><b>'+esc(x.name)+'</b><div class="muted small">باقی‌مانده دوخت: '+fa(x.debt)+'</div></div><button class="secondary" onclick="editCustomer(\''+x.id+'\')">پرونده</button></div>').join('');openScreen('<div class="top"><h2>لیست قرض‌دارها و طلبکارها</h2></div><div class="debtSummary"><div>تعداد مجموع قرض‌دارها<b>'+fa(cd.length+d.length)+'</b></div><div>مجموع پول قرض<b>'+fa(sumD)+'</b></div><div>تعداد طلبکارها<b>'+fa(cr.length)+'</b></div><div>مجموع طلب<b>'+fa(sumC)+'</b></div></div><div class="panel"><div class="row"><button onclick="newDebtEntry(\'debt\')">＋ ثبت قرض‌دار جدید</button><button class="secondary" onclick="newDebtEntry(\'credit\')">＋ ثبت طلب / بدهی جدید</button></div><h3>قرض‌دارها</h3>'+(customerRows+d.map(row).join('')||'<p>قرض‌داری ثبت نشده است.</p>')+'<h3>طلبکارها</h3>'+(cr.map(row).join('')||'<p>طلبکاری ثبت نشده است.</p>')+'</div>','debts')}
 async function printSidaReport(kind){
- let w=window.open('','_blank');
- if(!w){alert('اجازه بازشدن صفحه چاپ داده نشد.');return}
- let a=await debtEntries(),title=kind==='customers'?'فهرست کامل مشتریان':kind==='debtors'?'فهرست قرض‌دارها':'فهرست طلبکارها',rows='';
- if(kind==='customers'){
-  rows=customers.map(c=>{
-   let measures=Object.entries(c.measure||{}).map(([k,v])=>'<span class="measureBox"><b>'+esc(k)+'</b><small>'+esc(v||'—')+'</small></span>').join('');
-   let images=(c.images||[]).slice(0,2).map(src=>'<img class="reportCustomerPhoto" src="'+src+'" alt="تصویر '+esc(c.name)+'">').join('');
-   let stamp=c.created?('تاریخ و ساعت ثبت: '+afghanDate(c.created,{day:'numeric',month:'long',year:'numeric'})+' · '+new Intl.DateTimeFormat('fa-AF',{hour:'2-digit',minute:'2-digit'}).format(new Date(c.created))):'تاریخ و ساعت ثبت موجود نیست';
-   return '<tr><td class="customerName">'+esc(c.name)+'</td><td>'+esc(c.phone||c.details?.['شماره تلفن']||'—')+'</td><td class="measureCell"><div class="measureGrid">'+(measures||'—')+'</div><div class="pdfCreatedAt">'+esc(stamp)+'</div></td><td class="imageCell">'+(images||'—')+'</td><td>'+fa(c.debt||0)+'</td></tr>';
-  }).join('');
- }else{
-  let own=kind==='debtors'?customers.filter(c=>c.debt>0).map(c=>'<tr><td>'+esc(c.name)+'</td><td>باقی‌مانده دوخت</td><td>'+fa(c.debt)+'</td></tr>').join(''):'';
-  rows=own+a.filter(x=>x.kind===(kind==='debtors'?'debt':'credit')&&x.amount>x.paid).map(x=>'<tr><td>'+esc(x.name)+'</td><td>'+esc(x.note||'ثبت مستقل')+'</td><td>'+fa(x.amount-x.paid)+'</td></tr>').join('');
- }
- let heads=kind==='customers'?'<th>نام مشتری</th><th>تلفن</th><th>اندازه‌ها</th><th>تصاویر</th><th>باقی‌مانده</th>':'<th>نام</th><th>شرح</th><th>مبلغ</th>';
- let customerStyles=kind==='customers'?'.customerName{width:15%;font-weight:700}.measureCell{width:39%;padding:4px!important}.measureGrid{display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:center;gap:4px}.measureBox{display:inline-flex;align-items:center;justify-content:center;gap:4px;width:auto;min-width:52px;max-width:100%;padding:3px 5px;border:1px solid #b9c4d2;border-radius:5px;background:#f7f9fc;white-space:nowrap;font-size:9px;line-height:1.35}.measureBox b{font-weight:700}.measureBox small{font-size:9px;color:#17243b}.imageCell{width:20%;white-space:normal}.pdfCreatedAt{margin-top:5px;padding-top:4px;border-top:1px dashed #c5ccd5;color:#667085;font-size:7px;line-height:1.4;font-weight:400}.reportCustomerPhoto{width:72px;height:86px;object-fit:cover;object-position:center;border:1px solid #aeb9c8;border-radius:4px;margin:2px}':'';
- w.document.write('<!doctype html><html lang="fa" dir="rtl"><meta charset="utf-8"><title>'+title+'</title><style>@page{size:A4;margin:9mm}*{box-sizing:border-box}body{font-family:Arial,sans-serif;color:#17243b;margin:0}h2{text-align:center;font-size:17px;margin:0 0 8px}p.date{text-align:center;margin:0 0 12px;font-size:11px}table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:10px}th,td{border:1px solid #aeb9c8;padding:5px 4px;text-align:center;vertical-align:middle;overflow-wrap:anywhere}th{background:#edf2f8;font-size:10px}tr{break-inside:avoid;page-break-inside:avoid}td{line-height:1.45}img{max-width:100%}'+customerStyles+'</style><h2>'+esc(settings.name||'خیاطی سیدا')+' - '+title+'</h2><p class="date">'+afghanDate(new Date(),{day:'numeric',month:'long',year:'numeric'})+'</p><table><tr>'+heads+'</tr>'+rows+'</table><script>onload=()=>setTimeout(()=>print(),400)<\/script></html>');
- w.document.close();
+ try{
+  let a=await debtEntries(),title=kind==='customers'?'فهرست کامل مشتریان':kind==='debtors'?'فهرست قرض‌دارها':'فهرست طلبکارها',rows='';
+  if(kind==='customers'){
+   rows=customers.map(c=>{
+    let measures=Object.entries(c.measure||{}).map(([k,v])=>'<span class="measureBox"><b>'+esc(k)+'</b><small>'+esc(v||'—')+'</small></span>').join('');
+    let images=(c.images||[]).slice(0,2).map(src=>'<img class="reportCustomerPhoto" src="'+src+'" alt="تصویر '+esc(c.name)+'">').join('');
+    let stamp=c.created?('تاریخ و ساعت ثبت: '+afghanDate(c.created,{day:'numeric',month:'long',year:'numeric'})+' · '+new Intl.DateTimeFormat('fa-AF',{hour:'2-digit',minute:'2-digit'}).format(new Date(c.created))):'تاریخ و ساعت ثبت موجود نیست';
+    return '<tr><td class="customerName">'+esc(c.name)+'</td><td>'+esc(c.phone||c.details?.['شماره تلفن']||'—')+'</td><td class="measureCell"><div class="measureGrid">'+(measures||'—')+'</div><div class="pdfCreatedAt">'+esc(stamp)+'</div></td><td class="imageCell">'+(images||'—')+'</td><td>'+fa(c.debt||0)+'</td></tr>';
+   }).join('');
+  }else{
+   let own=kind==='debtors'?customers.filter(c=>c.debt>0).map(c=>'<tr><td>'+esc(c.name)+'</td><td>باقی‌مانده دوخت</td><td>'+fa(c.debt)+'</td></tr>').join(''):'';
+   rows=own+a.filter(x=>x.kind===(kind==='debtors'?'debt':'credit')&&x.amount>x.paid).map(x=>'<tr><td>'+esc(x.name)+'</td><td>'+esc(x.note||'ثبت مستقل')+'</td><td>'+fa(x.amount-x.paid)+'</td></tr>').join('');
+  }
+  let heads=kind==='customers'?'<th>نام مشتری</th><th>تلفن</th><th>اندازه‌ها</th><th>تصاویر</th><th>باقی‌مانده</th>':'<th>نام</th><th>شرح</th><th>مبلغ</th>';
+  let customerStyles=kind==='customers'?'.customerName{width:15%;font-weight:700}.measureCell{width:39%;padding:4px!important}.measureGrid{display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:center;gap:4px}.measureBox{display:inline-flex;align-items:center;justify-content:center;gap:4px;width:auto;min-width:52px;max-width:100%;padding:3px 5px;border:1px solid #b9c4d2;border-radius:5px;background:#f7f9fc;white-space:nowrap;font-size:9px;line-height:1.35}.measureBox b{font-weight:700}.measureBox small{font-size:9px;color:#17243b}.imageCell{width:20%;white-space:normal}.pdfCreatedAt{margin-top:5px;padding-top:4px;border-top:1px dashed #c5ccd5;color:#667085;font-size:7px;line-height:1.4;font-weight:400}.reportCustomerPhoto{width:72px;height:86px;object-fit:cover;object-position:center;border:1px solid #aeb9c8;border-radius:4px;margin:2px}':'';
+  let report='<style id="sidaReportStyles">@page{size:A4;margin:9mm}#sidaReportPreview{position:fixed;inset:0;z-index:9999;background:#e8edf5;overflow:auto;padding:12px;color:#17243b;direction:rtl}#sidaReportToolbar{position:sticky;top:0;z-index:2;display:flex;gap:8px;justify-content:space-between;max-width:900px;margin:0 auto 10px;padding:8px;background:#fff;border-radius:12px;box-shadow:0 3px 12px #0002}#sidaReportToolbar button{border:0;border-radius:10px;padding:11px 14px;font:700 14px Tahoma,Arial,sans-serif;background:#245ca6;color:#fff}#sidaReportToolbar .closeReport{background:#e7edf6;color:#17243b}#sidaReportPaper{max-width:900px;min-height:70vh;margin:0 auto;background:#fff;padding:18px;box-shadow:0 4px 20px #0002;font-family:Arial,Tahoma,sans-serif;color:#17243b}#sidaReportPaper h2{text-align:center;font-size:17px;margin:0 0 8px}#sidaReportPaper p.date{text-align:center;margin:0 0 12px;font-size:11px}#sidaReportPaper table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:10px}#sidaReportPaper th,#sidaReportPaper td{border:1px solid #aeb9c8;padding:5px 4px;text-align:center;vertical-align:middle;overflow-wrap:anywhere}#sidaReportPaper th{background:#edf2f8;font-size:10px}#sidaReportPaper tr{break-inside:avoid;page-break-inside:avoid}#sidaReportPaper td{line-height:1.45}#sidaReportPaper img{max-width:100%}'+customerStyles+'</style><div id="sidaReportPreview"><div id="sidaReportToolbar"><button type="button" onclick="window.print()">چاپ / ذخیره به PDF</button><button type="button" class="closeReport" onclick="closeSidaReport()">بازگشت به برنامه</button></div><main id="sidaReportPaper"><h2>'+esc(settings.name||'خیاطی سیدا')+' - '+title+'</h2><p class="date">'+afghanDate(new Date(),{day:'numeric',month:'long',year:'numeric'})+'</p><table><tr>'+heads+'</tr>'+rows+'</table></main></div>';
+  closeSidaReport();
+  document.body.insertAdjacentHTML('beforeend',report);
+ }catch(e){console.error(e);alert('ساخت پیش‌نمایش گزارش انجام نشد. دوباره تلاش کن.')}
 }
+function closeSidaReport(){const old=document.getElementById('sidaReportPreview');if(old)old.remove();const style=document.getElementById('sidaReportStyles');if(style)style.remove()}
+
 function showReports(){openScreen('<div class="top"><h2>گزارشات</h2></div><div class="panel"><button style="width:100%;margin:6px 0" onclick="printSidaReport(\'customers\')">فهرست مشتریان با اندازه و تصاویر</button><button class="secondary" style="width:100%;margin:6px 0" onclick="printSidaReport(\'debtors\')">فهرست قرض‌دارها</button><button class="secondary" style="width:100%;margin:6px 0" onclick="printSidaReport(\'creditors\')">فهرست طلبکارها</button><p class="muted small">در پنجره چاپ، «ذخیره به PDF» را انتخاب کن.</p></div>','reports')}
 async function backup(){let payload={app:'seeda-tailor',schemaVersion:3,createdAt:new Date().toISOString(),customers,settings,debtEntries:await debtEntries()};let blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='seeda-tailor-backup-'+new Date().toISOString().slice(0,10)+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500)}
 async function restoreBackup(file){if(!file)return;try{let x=JSON.parse(await file.text());if(x.app!=='seeda-tailor'||!Array.isArray(x.customers)||!x.settings)throw Error('فایل پشتیبان معتبر نیست.');if(!await sidaConfirm('اطلاعات فعلی با پشتیبان جایگزین شود؟'))return;let tx=db.transaction('data','readwrite');tx.objectStore('data').put(x.customers,'customers');tx.objectStore('data').put(x.settings,'settings');tx.objectStore('data').put(Array.isArray(x.debtEntries)?x.debtEntries:[],'debtEntries');await new Promise((r,j)=>{tx.oncomplete=r;tx.onerror=j});customers=x.customers;settings={...settings,...x.settings};applyTheme();refreshHome();alert('بازیابی انجام شد.')}catch(e){alert('بازیابی ناموفق: '+e.message)}finally{if($('restoreInput'))$('restoreInput').value=''}}
