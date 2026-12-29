@@ -32,6 +32,22 @@ button,input,textarea,select{font:inherit}button{cursor:pointer;border:0;border-
 .paletteMark{display:none;width:20px;height:20px;flex:0 0 20px;border-radius:50%;place-items:center;background:var(--palette-accent);color:white;font-size:12px}.paletteChoice.active .paletteMark{display:grid}
 .paletteBlue{--palette-accent:#2867b2;--palette-mid:#5599df;--palette-light:#9fc8f3;--palette-soft:#e5f0ff}.paletteEmerald{--palette-accent:#147d62;--palette-mid:#37ae88;--palette-light:#8bd7ba;--palette-soft:#e1f5ed}.paletteViolet{--palette-accent:#6746a5;--palette-mid:#9674d1;--palette-light:#c3b0ee;--palette-soft:#f0eafd}.paletteRose{--palette-accent:#b64c75;--palette-mid:#dc7fa0;--palette-light:#f0b7cb;--palette-soft:#fbeaf0}.paletteSlate{--palette-accent:#52657c;--palette-mid:#8094aa;--palette-light:#b9c7d5;--palette-soft:#eaf0f5}
 @media(max-width:390px){.paletteChoices{grid-template-columns:1fr}.paletteChoice{min-height:68px}}
+
+/* Modern theme selector: compact segmented cards with CSS-drawn icons */
+.themeChoices{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:5px;border:1px solid var(--line);border-radius:20px;background:var(--bg)}
+.themeChoice{min-height:76px;flex-direction:row;justify-content:center;gap:11px;border:1px solid transparent;border-radius:15px;padding:12px 9px;background:transparent;box-shadow:none;transition:background .2s ease,border-color .2s ease,transform .2s ease}
+.themeChoice:active{transform:scale(.98)}
+.themeChoice.active{background:var(--panel);border-color:var(--accent);box-shadow:0 5px 16px rgba(20,45,80,.10),inset 0 0 0 1px color-mix(in srgb,var(--accent) 12%,transparent)}
+.themeChoiceIcon{width:42px;height:42px;flex:0 0 42px;border-radius:14px;display:grid;place-items:center;font-size:0;position:relative;overflow:hidden}
+.sunIcon{background:linear-gradient(145deg,#fff2c9,#ffe09a);color:#d58a00}
+.sunIcon:before{content:"";width:15px;height:15px;border-radius:50%;background:#e6a21b;box-shadow:0 -12px 0 -6px #e6a21b,0 12px 0 -6px #e6a21b,12px 0 0 -6px #e6a21b,-12px 0 0 -6px #e6a21b,8.5px 8.5px 0 -6px #e6a21b,-8.5px -8.5px 0 -6px #e6a21b,8.5px -8.5px 0 -6px #e6a21b,-8.5px 8.5px 0 -6px #e6a21b}
+.moonIcon{background:linear-gradient(145deg,#253d64,#142642);color:#d8e7ff}
+.moonIcon:before{content:"";width:23px;height:23px;border-radius:50%;background:#e4efff;box-shadow:-8px -4px 0 1px #253d64;transform:translate(3px,1px)}
+.themeChoice b{font-size:13px}
+.themeChoice small{font-size:10px;display:block;margin-top:3px}
+body.night .themeChoices{background:rgba(5,12,24,.28);border-color:var(--line)}
+body.night .themeChoice.active{background:rgba(52,76,108,.55);box-shadow:0 5px 18px rgba(0,0,0,.22),inset 0 0 0 1px color-mix(in srgb,var(--accent) 18%,transparent)}
+@media(max-width:360px){.themeChoice{gap:7px;padding:10px 5px}.themeChoiceIcon{width:36px;height:36px;flex-basis:36px}.themeChoice b{font-size:12px}}
 </style>
 </head>
 <body>
