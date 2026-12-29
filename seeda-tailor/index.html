@@ -687,43 +687,41 @@ window.printSidaReport=async function(kind){
 
 
 <style>
-/* Settings: one page, all options visible without nested category navigation */
-#screen .settingsList{display:flex;flex-direction:column;gap:0}
-#screen details.settingsGroup{display:block!important;margin:0!important;padding:0 0 15px!important;border:0!important;border-bottom:1px solid var(--line)!important}
-#screen details.settingsGroup>summary{display:flex!important;align-items:center;gap:10px;list-style:none;cursor:default;pointer-events:none;padding:15px 2px 11px!important;margin:0!important;font-size:14px;font-weight:850}
+/* Modern single-page settings: one clean list, one action bar */
+#screen .settingsList{display:flex;flex-direction:column;gap:13px;padding-bottom:8px}
+#screen details.settingsGroup{display:block!important;overflow:hidden;margin:0!important;padding:0!important;border:1px solid var(--line)!important;border-radius:19px!important;background:var(--panel);box-shadow:0 5px 18px rgba(20,45,80,.055)}
+#screen details.settingsGroup>summary{display:flex!important;align-items:center;gap:12px;list-style:none;cursor:default;pointer-events:none;padding:14px 14px 12px!important;margin:0!important;font-size:14px;font-weight:850;background:linear-gradient(110deg,var(--panel),var(--accent2))}
 #screen details.settingsGroup>summary::-webkit-details-marker{display:none}
 #screen details.settingsGroup>summary::marker{content:""}
-#screen details.settingsGroup>summary .settingsSymbol{width:36px;height:36px;flex:0 0 36px;display:grid;place-items:center;border-radius:12px;background:var(--accent2);font-size:18px}
+#screen details.settingsGroup>summary .settingsSymbol{width:42px;height:42px;flex:0 0 42px;display:grid;place-items:center;border-radius:14px;background:var(--accent);color:white;font-size:19px;box-shadow:0 4px 10px color-mix(in srgb,var(--accent) 22%,transparent)}
 #screen details.settingsGroup>summary small{display:block;margin-top:3px;font-size:11px;font-weight:500;color:var(--muted)}
-#screen details.settingsGroup>.settingsBody{display:block!important;padding:4px 2px 8px!important}
-#screen .settingsHead p{margin-top:5px}
-#screen .settingsSave{display:block!important;position:sticky;bottom:calc(58px + env(safe-area-inset-bottom));z-index:5;padding:10px 0 5px;background:var(--bg)}
-#screen .settingsSave button{min-height:45px}
+#screen details.settingsGroup>.settingsBody{display:grid!important;gap:13px;padding:14px!important;border-top:1px solid var(--line)}
+#screen details.settingsGroup .settingsBody>div>label,#screen details.settingsGroup .settingsBody>label:not(.settingToggle){display:block;margin:0 0 7px;font-size:12px;font-weight:750;color:var(--ink)}
+#screen details.settingsGroup .settingsBody input:not([type=checkbox]):not([type=radio]):not([type=file]),#screen details.settingsGroup .settingsBody select,#screen details.settingsGroup .settingsBody textarea{width:100%;min-height:47px;border-radius:13px;border:1px solid var(--line);background:var(--bg);padding:11px 13px;color:var(--ink);font:inherit;outline:none;transition:border-color .18s,box-shadow .18s}
+#screen details.settingsGroup .settingsBody input:focus,#screen details.settingsGroup .settingsBody select:focus,#screen details.settingsGroup .settingsBody textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 14%,transparent)}
+#screen details.settingsGroup .settingsBody .actions{display:flex;gap:9px;flex-wrap:wrap}
+#screen details.settingsGroup .settingsBody button{border-radius:13px;min-height:43px}
+#screen .settingsHead{padding:7px 3px 14px}
+#screen .settingsHead h2{font-size:19px;font-weight:900;letter-spacing:-.3px}
+#screen .settingsHead p{margin-top:5px;line-height:1.8}
+#screen .settingsSave{display:block!important;position:sticky;bottom:calc(8px + env(safe-area-inset-bottom));z-index:8;padding:10px 0 calc(8px + env(safe-area-inset-bottom));background:linear-gradient(0deg,var(--bg) 75%,transparent)}
+#screen .settingsSave button{min-height:48px;border-radius:15px;font-size:14px;font-weight:800}
+#bottom{display:none!important}
+#screen .settingsSave .ghost{background:var(--panel);border:1px solid var(--line);color:var(--ink)}
 </style>
 <script>
 (function(){
- var oldShowSettings=window.showSettings;
  window.showSettings=function(){
   renderSettingsCategoryOriginal(0);
-  var root=document.querySelector('#screen');
-  if(!root)return;
+  var root=document.querySelector('#screen');if(!root)return;
   var head=root.querySelector('.settingsHead');
-  if(head)head.innerHTML='<h2>تنظیمات خیاطی سیدا</h2><p class="muted small">تمام تنظیمات در همین صفحه نمایش داده می‌شوند؛ برای دیدن گزینه‌ها نیازی به بازکردن زیرشاخه‌ها نیست.</p>';
-  root.querySelectorAll('details.settingsGroup').forEach(function(group){
-   group.open=true;
-   group.style.display='block';
-  });
+  if(head)head.innerHTML='<h2>تنظیمات خیاطی سیدا</h2><p class="muted small">همه گزینه‌ها در یک فهرست مرتب و در دسترس هستند.</p>';
+  root.querySelectorAll('details.settingsGroup').forEach(function(group){group.open=true;group.style.display='block'});
   var save=root.querySelector('.settingsSave');
-  if(save)save.style.display='block';
-  root.addEventListener('input',function(e){
-   if(e.target.matches('input:not([type=file]):not([type=hidden]),textarea'))window.scheduleSettingsAutoSave();
-  });
-  root.addEventListener('change',function(e){
-   if(e.target.matches('select,input[type=checkbox],input[type=radio]'))window.scheduleSettingsAutoSave();
-  });
-  root.addEventListener('click',function(e){
-   if(e.target.closest('button[onclick*="pickSetting"]'))window.scheduleSettingsAutoSave();
-  });
+  if(save){save.style.display='flex';save.style.flexDirection='column';save.style.gap='8px';var buttons=save.querySelectorAll('button');if(buttons[0])buttons[0].textContent='ذخیره تنظیمات';if(buttons[1])buttons[1].textContent='بازگشت به صفحه اصلی'}
+  root.addEventListener('input',function(e){if(e.target.matches('input:not([type=file]):not([type=hidden]),textarea'))window.scheduleSettingsAutoSave()});
+  root.addEventListener('change',function(e){if(e.target.matches('select,input[type=checkbox],input[type=radio]'))window.scheduleSettingsAutoSave()});
+  root.addEventListener('click',function(e){if(e.target.closest('button[onclick*="pickSetting"]'))window.scheduleSettingsAutoSave()});
   if(typeof renderCloudAccount==='function')renderCloudAccount();
  };
 })();
