@@ -685,5 +685,49 @@ window.printSidaReport=async function(kind){
 })();
 </script>
 
+
+<style>
+/* Settings: one page, all options visible without nested category navigation */
+#screen .settingsList{display:flex;flex-direction:column;gap:0}
+#screen details.settingsGroup{display:block!important;margin:0!important;padding:0 0 15px!important;border:0!important;border-bottom:1px solid var(--line)!important}
+#screen details.settingsGroup>summary{display:flex!important;align-items:center;gap:10px;list-style:none;cursor:default;pointer-events:none;padding:15px 2px 11px!important;margin:0!important;font-size:14px;font-weight:850}
+#screen details.settingsGroup>summary::-webkit-details-marker{display:none}
+#screen details.settingsGroup>summary::marker{content:""}
+#screen details.settingsGroup>summary .settingsSymbol{width:36px;height:36px;flex:0 0 36px;display:grid;place-items:center;border-radius:12px;background:var(--accent2);font-size:18px}
+#screen details.settingsGroup>summary small{display:block;margin-top:3px;font-size:11px;font-weight:500;color:var(--muted)}
+#screen details.settingsGroup>.settingsBody{display:block!important;padding:4px 2px 8px!important}
+#screen .settingsHead p{margin-top:5px}
+#screen .settingsSave{display:block!important;position:sticky;bottom:calc(58px + env(safe-area-inset-bottom));z-index:5;padding:10px 0 5px;background:var(--bg)}
+#screen .settingsSave button{min-height:45px}
+</style>
+<script>
+(function(){
+ var oldShowSettings=window.showSettings;
+ window.showSettings=function(){
+  renderSettingsCategoryOriginal(0);
+  var root=document.querySelector('#screen');
+  if(!root)return;
+  var head=root.querySelector('.settingsHead');
+  if(head)head.innerHTML='<h2>تنظیمات خیاطی سیدا</h2><p class="muted small">تمام تنظیمات در همین صفحه نمایش داده می‌شوند؛ برای دیدن گزینه‌ها نیازی به بازکردن زیرشاخه‌ها نیست.</p>';
+  root.querySelectorAll('details.settingsGroup').forEach(function(group){
+   group.open=true;
+   group.style.display='block';
+  });
+  var save=root.querySelector('.settingsSave');
+  if(save)save.style.display='block';
+  root.addEventListener('input',function(e){
+   if(e.target.matches('input:not([type=file]):not([type=hidden]),textarea'))window.scheduleSettingsAutoSave();
+  });
+  root.addEventListener('change',function(e){
+   if(e.target.matches('select,input[type=checkbox],input[type=radio]'))window.scheduleSettingsAutoSave();
+  });
+  root.addEventListener('click',function(e){
+   if(e.target.closest('button[onclick*="pickSetting"]'))window.scheduleSettingsAutoSave();
+  });
+  if(typeof renderCloudAccount==='function')renderCloudAccount();
+ };
+})();
+</script>
+
 </body>
 </html>
