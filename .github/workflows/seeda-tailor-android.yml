@@ -44,13 +44,26 @@ jobs:
       - name: Install lightweight Seeda Tailor launcher icon
         working-directory: seeda-tailor
         run: |
-          mkdir -p android/app/src/main/res/drawable android/app/src/main/res/values android/app/src/main/res/mipmap-anydpi android/app/src/main/res/mipmap-anydpi-v26
+          mkdir -p android/app/src/main/res/drawable android/app/src/main/res/drawable-anydpi-v24 android/app/src/main/res/values android/app/src/main/res/mipmap-anydpi android/app/src/main/res/mipmap-anydpi-v26
           cp android-icon/ic_launcher_legacy.xml android/app/src/main/res/mipmap-anydpi/ic_launcher.xml
           cp android-icon/ic_launcher_legacy.xml android/app/src/main/res/mipmap-anydpi/ic_launcher_round.xml
           cp android-icon/ic_launcher_foreground.xml android/app/src/main/res/drawable/ic_launcher_foreground.xml
+          cp android-icon/ic_launcher_foreground.xml android/app/src/main/res/drawable-anydpi-v24/ic_launcher_foreground.xml
           cp android-icon/ic_launcher_background.xml android/app/src/main/res/values/ic_launcher_background.xml
           cp android-icon/ic_launcher.xml android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml
           cp android-icon/ic_launcher_round.xml android/app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml
+          python3 -m pip install --quiet cairosvg
+          python3 - <<'PY'
+          import cairosvg
+          from pathlib import Path
+          source='icon.svg'
+          sizes={'mdpi':48,'hdpi':72,'xhdpi':96,'xxhdpi':144,'xxxhdpi':192}
+          for density,size in sizes.items():
+              folder=Path('android/app/src/main/res')/f'mipmap-{density}-v4'
+              folder.mkdir(parents=True,exist_ok=True)
+              for name in ('ic_launcher.png','ic_launcher_round.png'):
+                  cairosvg.svg2png(url=source,write_to=str(folder/name),output_width=size,output_height=size)
+          PY
       - name: Build debug APK
         working-directory: seeda-tailor/android
         run: ./gradlew assembleDebug
