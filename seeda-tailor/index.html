@@ -601,7 +601,7 @@ window.printSidaReport=async function(kind){
    box.innerHTML='<div class="formSectionTitle"><div><b>مدیریت خانه‌های فرم مشتری</b><small>این بخش در پایین فرم است؛ خانه‌ها را هر وقت خواستی اضافه یا حذف کن.</small></div></div><div class="inlineFieldGroup"><b>خانه‌های اندازه‌ها</b>'+list(fields,'measure')+'<button type="button" class="secondary" onclick="addCustomerFormField(\'measure\')">＋ افزودن خانه اندازه</button></div><div class="inlineFieldGroup"><b>خانه‌های دلخواه</b>'+list(details,'detail')+'<button type="button" class="secondary" onclick="addCustomerFormField(\'detail\')">＋ افزودن خانه دلخواه</button></div>';
    var customSection=page.querySelector('.tinyManage')?.closest('.formSection');if(customSection&&customSection.parentNode===page)customSection.insertAdjacentElement('afterend',box);else page.appendChild(box);
  };
- window.addCustomerFormField=function(type){
+ window.addCustomerFormField=async function(type){
    if(screenMode==='customer')syncCustomerForm();
    var label=type==='measure'?'نام اندازه جدید را بنویس:':'نام خانه دلخواه جدید را بنویس:';
    var name=await sidaPrompt(label);if(!name||!name.trim())return;
@@ -611,7 +611,7 @@ window.printSidaReport=async function(kind){
    target.push(name);
    put('settings',settings).then(function(){renderCustomer()}).catch(function(e){alert('ذخیره خانه جدید انجام نشد: '+e.message)});
  };
- window.removeCustomerFormField=function(type,index){
+ window.removeCustomerFormField=async function(type,index){
    if(screenMode==='customer')syncCustomerForm();
    var target=type==='measure'?settings.fields:settings.details;
    if(!Array.isArray(target)||!target[index])return;
