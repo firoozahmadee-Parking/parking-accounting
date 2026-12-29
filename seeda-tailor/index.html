@@ -706,7 +706,7 @@ window.printSidaReport=async function(kind){
 #screen .settingsHead p{margin-top:5px;line-height:1.8}
 #screen .settingsSave{display:block!important;position:sticky;bottom:calc(8px + env(safe-area-inset-bottom));z-index:8;padding:10px 0 calc(8px + env(safe-area-inset-bottom));background:linear-gradient(0deg,var(--bg) 75%,transparent)}
 #screen .settingsSave button{min-height:48px;border-radius:15px;font-size:14px;font-weight:800}
-#bottom{display:none!important}
+/* نوار ذخیره و بازگشت فقط داخل تنظیمات پنهان می‌شود؛ در فرم‌ها و فهرست‌ها باید فعال بماند. */
 #screen .settingsSave .ghost{background:var(--panel);border:1px solid var(--line);color:var(--ink)}
 </style>
 <script>
@@ -760,6 +760,7 @@ window.printSidaReport=async function(kind){
   window.showSettings=function(){
     renderSettingsCategoryOriginal(0);
     var root=document.querySelector('#screen');if(!root)return;
+    var bottom=document.getElementById('bottom');if(bottom)bottom.classList.add('hidden');
     var head=root.querySelector('.settingsHead');
     if(head)head.innerHTML='<h2>تنظیمات خیاطی سیدا</h2><p class="muted small">تنظیمات بر اساس موضوع مرتب شده‌اند؛ همه گزینه‌های مرتبط کنار هم قرار دارند.</p>';
     var list=root.querySelector('.settingsList');
