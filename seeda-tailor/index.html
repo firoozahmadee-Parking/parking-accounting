@@ -731,7 +731,7 @@ window.printSidaReport=async function(kind){
 <script>
 (function(){
   function pinVerify(pin){
-    return /^\\d{4}$/.test(pin||'') && settings.pinHash && settings.pinSalt
+    return /^\d{4}$/.test(pin||'') && settings.pinHash && settings.pinSalt
       ? makePinHash(pin,settings.pinSalt).then(function(hash){return hash===settings.pinHash;})
       : Promise.resolve(false);
   }
