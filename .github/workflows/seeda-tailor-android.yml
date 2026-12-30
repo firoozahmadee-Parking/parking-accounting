@@ -41,6 +41,43 @@ jobs:
       - name: Sync Android project
         working-directory: seeda-tailor
         run: npx cap sync android
+      - name: Decode permanent Seeda signing key
+        env:
+          SEEDA_KEYSTORE_BASE64: ${{ secrets.SEEDA_KEYSTORE_BASE64 }}
+        run: |
+          test -n "$SEEDA_KEYSTORE_BASE64" || { echo "Missing SEEDA_KEYSTORE_BASE64 repository secret"; exit 1; }
+          mkdir -p "$RUNNER_TEMP/seeda-signing"
+          printf '%s' "$SEEDA_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/seeda-signing/seeda-upload-key.p12"
+          echo "SEEDA_KEYSTORE_FILE=$RUNNER_TEMP/seeda-signing/seeda-upload-key.p12" >> "$GITHUB_ENV"
+      - name: Configure permanent APK signing
+        working-directory: seeda-tailor
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("android/app/build.gradle")
+          s = p.read_text()
+          if "seedaPermanent" in s:
+              raise SystemExit("Permanent signing config already exists; refusing duplicate injection")
+          if "android {" not in s or "buildTypes {" not in s:
+              raise SystemExit("Unexpected generated Gradle file structure; signing was not configured")
+          s = s.replace("android {", """android {
+              signingConfigs {
+                  seedaPermanent {
+                      storeFile file(System.getenv("SEEDA_KEYSTORE_FILE"))
+                      storePassword System.getenv("SEEDA_KEYSTORE_PASSWORD")
+                      keyAlias System.getenv("SEEDA_KEY_ALIAS")
+                      keyPassword System.getenv("SEEDA_KEY_PASSWORD")
+                      storeType "PKCS12"
+                  }
+              }
+          """, 1)
+          s = s.replace("buildTypes {", """buildTypes {
+                  debug {
+                      signingConfig signingConfigs.seedaPermanent
+                  }
+          """, 1)
+          p.write_text(s)
+          PY
       - name: Install lightweight Seeda Tailor launcher icon
         working-directory: seeda-tailor
         run: |
@@ -64,9 +101,17 @@ jobs:
               for name in ('ic_launcher.png','ic_launcher_round.png'):
                   cairosvg.svg2png(url=source,write_to=str(folder/name),output_width=size,output_height=size)
           PY
-      - name: Build debug APK
+      - name: Build permanently signed debug APK
         working-directory: seeda-tailor/android
-        run: ./gradlew assembleDebug
+        env:
+          SEEDA_KEYSTORE_PASSWORD: ${{ secrets.SEEDA_KEYSTORE_PASSWORD }}
+          SEEDA_KEY_ALIAS: ${{ secrets.SEEDA_KEY_ALIAS }}
+          SEEDA_KEY_PASSWORD: ${{ secrets.SEEDA_KEY_PASSWORD }}
+        run: |
+          test -n "$SEEDA_KEYSTORE_PASSWORD" || { echo "Missing SEEDA_KEYSTORE_PASSWORD repository secret"; exit 1; }
+          test -n "$SEEDA_KEY_ALIAS" || { echo "Missing SEEDA_KEY_ALIAS repository secret"; exit 1; }
+          test -n "$SEEDA_KEY_PASSWORD" || { echo "Missing SEEDA_KEY_PASSWORD repository secret"; exit 1; }
+          ./gradlew assembleDebug
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
