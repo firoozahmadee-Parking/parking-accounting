@@ -940,8 +940,8 @@ button{font-size:15px}
       var html=printableReportHtml();
       var cap=window.Capacitor;
       var printer=cap&&cap.Plugins&&cap.Plugins.Printer;
-      if(printer&&typeof printer.printHtml==='function'){
-        await printer.printHtml({name:'گزارش خیاطی سیدا',html:html});
+      if(printer&&typeof printer.print==='function'){
+        await printer.print({name:'گزارش خیاطی سیدا',content:html,orientation:'portrait'});
         return;
       }
       if(window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches){
