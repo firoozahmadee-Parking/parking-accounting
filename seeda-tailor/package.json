@@ -10,7 +10,7 @@
   "dependencies": {
     "@capacitor/android": "^7.4.3",
     "@capacitor/core": "^7.4.3",
-    "@capawesome-team/capacitor-printer": "^7.0.0"
+    "@bcyesil/capacitor-plugin-printer": "^0.0.6"
   },
   "devDependencies": {
     "@capacitor/cli": "^7.4.3",
