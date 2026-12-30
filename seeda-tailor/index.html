@@ -898,5 +898,65 @@ window.localLogout=async function(){
  if($('unlockPin')){$('unlockPin').value='';$('unlockPin').focus()}
 };
 </script><style>.sidaLocalSessionTools{padding-top:5px}.sidaLocalSessionTools h3{font-size:14px;margin:0 0 7px}</style>
+
+<style id="seeda-readable-font-fix">
+/* Readable Persian text on home and all registration forms */
+body{font-size:16px!important}
+label{font-size:14px!important;line-height:1.7!important}
+input,textarea,select{font-size:17px!important;min-height:46px}
+button{font-size:15px}
+.brandBlock .bism{font-size:18px!important}
+.brandBlock h1{font-size:27px!important}
+.brandBlock p{font-size:15px!important;line-height:1.7}
+.dateBar{font-size:13px!important}
+.tile.actionTile{min-height:98px!important}
+.tile.actionTile span:last-child{font-size:16px!important;line-height:1.6}
+.tile.actionTile .ico{font-size:29px!important}
+.section h2,.top h2,.formPageHead h2{font-size:21px!important}
+.formSectionTitle b{font-size:16px!important}
+.formSection{padding:12px!important;margin:10px 0!important}
+.measureField{padding:8px!important}
+.measureField label{font-size:14px!important;margin-bottom:5px!important}
+.measureField input{font-size:17px!important;min-height:44px!important;padding:8px 10px!important}
+.formSection .stack{gap:12px!important}
+.customerPage .nameField input,.customerPage input:not([data-measure]){font-size:17px!important;min-height:48px}
+#screen .small{font-size:13px}
+@media(max-width:390px){.tile.actionTile span:last-child{font-size:15px!important}.brandBlock h1{font-size:25px!important}}
+</style>
+<script>
+(function(){
+  function printableReportHtml(){
+    var screen=document.getElementById('screen');
+    var page=screen&&screen.querySelector('.reportPreviewPage');
+    if(!page) throw new Error('ابتدا پیش‌نمایش گزارش را باز کن.');
+    var clone=page.cloneNode(true);
+    clone.querySelectorAll('.reportPreviewActions,.reportPreviewTop button').forEach(function(el){el.remove()});
+    var css=Array.from(document.querySelectorAll('style')).map(function(s){return s.textContent||''}).join('\n');
+    var printCss='@page{size:A4;margin:10mm}html,body{margin:0;padding:0;background:#fff;color:#17243b;font-family:Tahoma,Arial,sans-serif;direction:rtl}body{font-size:12pt}.reportPreviewPage{display:block!important;gap:0!important}.reportPreviewTop{display:block!important;margin-bottom:10px}.reportPreviewTop h2{text-align:center;font-size:18pt!important}.reportPreviewSummary{margin:12px 0;grid-template-columns:repeat(2,minmax(0,1fr))}.reportPreviewStat{break-inside:avoid;background:#f7f9fc!important}.reportPreviewList{display:block!important}.reportPreviewItem{break-inside:avoid;page-break-inside:avoid;margin:8px 0;padding:10px!important;grid-template-columns:74px minmax(0,1fr)}.reportPreviewItem b{font-size:13pt!important}.reportPreviewItem small{font-size:10pt!important;color:#27364b!important}.reportPreviewMeasure{font-size:9pt!important}.reportCreatedAt{font-size:9pt!important}.reportPreviewCustomer img{width:70px;height:88px;object-fit:cover}';
+    return '<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>گزارش خیاطی سیدا</title><style>'+css+'\n'+printCss+'</style></head><body>'+clone.outerHTML+'</body></html>';
+  }
+  window.printSidaReport=async function(kind){
+    try{
+      var html=printableReportHtml();
+      var cap=window.Capacitor;
+      var printer=cap&&cap.Plugins&&cap.Plugins.Printer;
+      if(printer&&typeof printer.printHtml==='function'){
+        await printer.printHtml({name:'گزارش خیاطی سیدا',html:html});
+        return;
+      }
+      if(window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches){
+        alert('بخش چاپ داخلی در این نسخه فعال نیست. لطفاً نسخه جدید را نصب کن.');
+        return;
+      }
+      var old=document.getElementById('sidaPrintFrame');if(old)old.remove();
+      var frame=document.createElement('iframe');frame.id='sidaPrintFrame';
+      frame.style.cssText='position:fixed;right:0;bottom:0;width:1px;height:1px;border:0;opacity:0';
+      document.body.appendChild(frame);
+      var doc=frame.contentDocument;doc.open();doc.write(html);doc.close();
+      setTimeout(function(){try{frame.contentWindow.focus();frame.contentWindow.print()}catch(e){alert('چاپ گزارش انجام نشد: '+e.message)}},500);
+    }catch(e){console.error(e);alert('ساخت PDF ناموفق بود: '+(e.message||e))}
+  };
+})();
+</script>
 </body>
 </html>
