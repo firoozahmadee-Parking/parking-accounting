@@ -383,7 +383,7 @@ const esc = (s) =>
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;');
 
-function buildHtml({ data, report, label, searchTerm = '', cur, balances, cn, companyName = 'پارکینگ', showBismillah = true }) {
+function buildHtml({ data, report, label, searchTerm = '', cur, balances, cn, companyName = 'پارکینگ', showBismillah = true, focusedCategory = null }) {
   const catRows = (obj) =>
     Object.entries(obj)
       .filter(([, v]) => Number(v) !== 0)
@@ -447,6 +447,17 @@ function buildHtml({ data, report, label, searchTerm = '', cur, balances, cn, co
 <table><thead><tr><th>شرح</th><th>مجموع ${esc(cn(cur))}</th></tr></thead><tbody>
 <tr><td>درآمد</td><td class="n">${fmt(report.income.total)}</td></tr><tr><td>مصارف</td><td class="n">${fmt(report.expense.total)}</td></tr><tr><td>پرداخت به صرافی</td><td class="n">${fmt(report.transfers.toSarafi)}</td></tr><tr><td>دریافت از صرافی</td><td class="n">${fmt(report.transfers.fromSarafi)}</td></tr><tr><td>واریز به بانک</td><td class="n">${fmt(report.transfers.toBank)}</td></tr><tr><td>برداشت از بانک</td><td class="n">${fmt(report.transfers.fromBank)}</td></tr><tr class="total"><td>مجموع گردش معاملات و انتقالات</td><td class="n">${fmt(totalTurnover)}</td></tr>
 </tbody></table>`;
+  }
+  if (focusedCategory && (focusedCategory.type === 'income' || focusedCategory.type === 'expense') && focusedCategory.name) {
+    const focusedIncome = focusedCategory.type === 'income';
+    const focusedTotal = focusedIncome ? report.income.total : report.expense.total;
+    const focusedTitle = 'گزارش اختصاصی ' + (focusedIncome ? 'درآمد' : 'مصارف') + ': ' + focusedCategory.name;
+    return '<!DOCTYPE html><html dir="rtl" lang="fa"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><title>' + esc(focusedTitle) + '</title>' +
+      '<style>@page{size:A4 portrait;margin:12mm}*{box-sizing:border-box}body{font-family:Tahoma,Arial,sans-serif;color:#172033;direction:rtl;font-size:14px;line-height:1.8}.head{text-align:center;border-bottom:2px solid #244b78;padding:8px;margin-bottom:12px}h1{font-size:19px;color:#173b63;margin:5px}h2{font-size:15px;background:#eef3f8;padding:6px 9px;border-right:3px solid #315b85}table{width:100%;border-collapse:collapse;table-layout:fixed;margin:10px 0}th,td{border:1px solid #aebdcd;padding:7px 5px;text-align:right;overflow-wrap:anywhere}th{background:#e6edf5;color:#173b63}.n{white-space:nowrap}.total td{font-weight:bold;background:#e6edf5}.empty{text-align:center;color:#64748b}</style></head><body>' +
+      '<div class="head">' + (showBismillah ? '<div>بسم الله الرحمن الرحیم</div>' : '') + '<h1>' + esc(focusedTitle) + '</h1><div>بازه گزارش: ' + esc(label) + '</div><div>تاریخ ترتیب: ' + faDate(todayJ()) + '</div></div>' +
+      '<h2>فهرست ثبت‌های مربوط به همین دسته</h2><table><thead><tr><th style="width:18%">تاریخ</th><th style="width:22%">مبلغ</th><th style="width:60%">توضیحات</th></tr></thead><tbody>' +
+      (report.list.map((t) => '<tr><td>' + faDate(t.date) + '</td><td class="n">' + fmt(t.amount) + ' ' + esc(cn(t.currency || 'AFN')) + '</td><td>' + esc(t.note || '—') + '</td></tr>').join('') || '<tr><td colspan="3" class="empty">در این بازه ثبت مربوط به این دسته وجود ندارد.</td></tr>') +
+      '</tbody></table><h2>خلاصه گزارش</h2><table><tbody><tr><td>دسته</td><td>' + esc(focusedCategory.name) + '</td></tr><tr><td>تعداد ثبت‌ها</td><td>' + toFa(report.list.length) + '</td></tr><tr class="total"><td>مجموع ' + (focusedIncome ? 'درآمد' : 'مصارف') + '</td><td>' + fmt(focusedTotal) + ' ' + esc(cn(cur)) + '</td></tr></tbody></table></body></html>';
   }
   return `<!DOCTYPE html><html dir="rtl" lang="fa"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><title>${esc(reportTitle)}</title>
 <style>
