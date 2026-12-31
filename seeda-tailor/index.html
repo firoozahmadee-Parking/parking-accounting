@@ -808,7 +808,7 @@ window.printSidaReport=async function(kind){
   if(head)head.innerHTML='<h2>تنظیمات خیاطی سیدا</h2><p class="muted small">همه گزینه‌ها در یک فهرست مرتب و در دسترس هستند.</p>';
   root.querySelectorAll('details.settingsGroup').forEach(function(group){group.open=true;group.style.display='block'});
   var save=root.querySelector('.settingsSave');
-  if(save){save.style.display='flex';save.style.flexDirection='column';save.style.gap='8px';var buttons=save.querySelectorAll('button');if(buttons[0])buttons[0].textContent='ذخیره تنظیمات';if(buttons[1])buttons[1].textContent='بازگشت به صفحه اصلی'}
+  if(save){save.style.display='flex';save.style.flexDirection='row';save.style.gap='8px';var buttons=save.querySelectorAll('button');if(buttons[0])buttons[0].textContent='ذخیره تنظیمات';if(buttons[1])buttons[1].textContent='بازگشت به صفحه اصلی'}
   root.addEventListener('input',function(e){if(e.target.matches('input:not([type=file]):not([type=hidden]),textarea'))window.scheduleSettingsAutoSave()});
   root.addEventListener('change',function(e){if(e.target.matches('select,input[type=checkbox],input[type=radio]'))window.scheduleSettingsAutoSave()});
   root.addEventListener('click',function(e){if(e.target.closest('button[onclick*="pickSetting"]'))window.scheduleSettingsAutoSave()});
@@ -889,10 +889,10 @@ window.printSidaReport=async function(kind){
     if(body&&!body.querySelector('.sidaLocalSessionTools')){var localTools=document.createElement('div');localTools.className='sidaLocalSessionTools';localTools.innerHTML='<div class="line"></div><h3>ورود و خروج آفلاین</h3><p class="muted small">برای ورود و خروج محلی، همان رمز چهاررقمی اختیاری استفاده می‌شود. خروج از برنامه اطلاعات ذخیره‌شده در این دستگاه را حذف نمی‌کند.</p><button type="button" class="secondary" style="width:100%" onclick="localLogout()">خروج از برنامه در همین دستگاه</button>';body.appendChild(localTools)}
     var save=root.querySelector('.settingsSave');
     if(save){
-      save.style.display='flex';save.style.flexDirection='column';save.style.gap='8px';
+      save.style.display='flex';save.style.flexDirection='row';save.style.gap='8px';
       var buttons=save.querySelectorAll('button');
-      if(buttons[0]){buttons[0].textContent='ذخیره تنظیمات';buttons[0].style.display='block';}
-      if(buttons[1]){buttons[1].textContent='بازگشت به صفحه اصلی';buttons[1].style.display='block';}
+      if(buttons[0]){buttons[0].textContent='ذخیره تنظیمات';buttons[0].style.display='block';buttons[0].style.flex='1';buttons[0].style.width='100%';buttons[0].style.margin='0';}
+      if(buttons[1]){buttons[1].textContent='بازگشت به صفحه اصلی';buttons[1].style.display='block';buttons[1].style.flex='1';buttons[1].style.width='100%';buttons[1].style.margin='0';}
       Array.from(buttons).slice(2).forEach(function(b){b.remove()});
     }
     root.addEventListener('input',function(e){if(e.target.matches('input:not([type=file]):not([type=hidden]):not(#pinCode):not(#pinConfirm),textarea'))window.scheduleSettingsAutoSave()});
@@ -959,7 +959,30 @@ button{font-size:15px}
     clone.querySelectorAll('.reportPreviewActions,.reportPreviewTop button,button').forEach(function(el){el.remove()});
     var css=Array.from(document.querySelectorAll('style')).map(function(st){return st.textContent||''}).join('\n');
     var printCss='@page{size:A4;margin:10mm}html,body{margin:0;padding:0;background:#fff!important;color:#17243b!important;font-family:Tahoma,Arial,sans-serif;direction:rtl}body{font-size:12pt}.reportPreviewPage{display:block!important;gap:0!important;padding:0!important;background:#fff!important}.reportPreviewTop{display:block!important;margin-bottom:10px}.reportPreviewTop h2{text-align:center;font-size:18pt!important}.reportPreviewSummary{margin:12px 0;grid-template-columns:repeat(2,minmax(0,1fr))}.reportPreviewStat{break-inside:avoid;background:#f7f9fc!important}.reportPreviewList{display:block!important}.reportPreviewItem{break-inside:avoid;page-break-inside:avoid;margin:8px 0;padding:10px!important;grid-template-columns:74px minmax(0,1fr)}.reportPreviewItem b{font-size:13pt!important}.reportPreviewItem small{font-size:10pt!important;color:#27364b!important}.reportPreviewMeasure{font-size:9pt!important}.reportCreatedAt{font-size:9pt!important}.reportPreviewCustomer img{width:70px;height:88px;object-fit:cover}';
-    return '<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>گزارش خیاطی سیدا</title><style>'+css+'\n'+printCss+'</style></head><body>'+clone.outerHTML+'</body></html>';
+    return '<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>گزارش خیاطی سیدا</title><style>'+css+'\n'+printCss+'</style></head><body>'+clone.outerHTML+'
+<style id="seeda-layout-final-fix">
+/* Final layout: payment values and settings actions stay side by side. */
+#screen .customerPage .paymentGrid{
+ display:grid!important;
+ grid-template-columns:repeat(3,minmax(0,1fr))!important;
+ gap:6px!important;
+ width:100%!important;
+ align-items:end!important;
+}
+#screen .customerPage .paymentGrid>div{display:block!important;min-width:0!important;width:100%!important}
+#screen .customerPage .paymentGrid label{display:block!important;font-size:10px!important;line-height:1.45!important;white-space:normal!important;margin:0 0 4px!important}
+#screen .customerPage .paymentGrid input{display:block!important;width:100%!important;min-width:0!important;max-width:100%!important;box-sizing:border-box!important;height:40px!important;min-height:40px!important;padding:4px 2px!important;font-size:13px!important;text-align:center!important}
+#screen .settingsSave{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important;align-items:stretch!important}
+#screen .settingsSave button{display:block!important;width:100%!important;min-width:0!important;margin:0!important;white-space:nowrap!important;min-height:47px!important}
+@media(max-width:360px){
+ #screen .customerPage .paymentGrid{gap:4px!important}
+ #screen .customerPage .paymentGrid label{font-size:9px!important}
+ #screen .customerPage .paymentGrid input{font-size:12px!important;padding:3px 1px!important}
+ #screen .settingsSave{gap:6px!important}
+ #screen .settingsSave button{font-size:12px!important;padding-left:3px!important;padding-right:3px!important}
+}
+</style>
+</body></html>';
   }
   window.printSidaReport=async function(kind){
     try{
