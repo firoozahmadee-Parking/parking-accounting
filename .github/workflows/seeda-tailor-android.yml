@@ -35,6 +35,9 @@ jobs:
         run: |
           mkdir -p www
           cp index.html manifest.webmanifest icon.svg www/
+      - name: Bundle native printer bridge
+        working-directory: seeda-tailor
+        run: npx --yes esbuild printer-bridge.js --bundle --format=iife --outfile=www/print-bridge.js
       - name: Add Android platform
         working-directory: seeda-tailor
         run: npx cap add android

@@ -110,19 +110,6 @@ label{font-size:14px}
  .customerPage .paymentGrid label{font-size:10px!important}
  .customerPage .paymentGrid input{font-size:14px!important;padding:4px 2px!important}
 }
-
-/* اصلاح واقعی صفحه برنامه: اندازه‌ها و مبلغ‌ها */
-#screen .customerPage .measureGrid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;column-gap:5px!important;row-gap:4px!important}
-#screen .customerPage .measureField{padding:4px 5px!important;margin:0!important;min-width:0!important}
-#screen .customerPage .measureField label{margin:0 0 2px!important;gap:3px!important;font-size:11px!important;line-height:1.25!important}
-#screen .customerPage .measureField input{height:32px!important;min-height:32px!important;padding:3px 5px!important;font-size:16px!important}
-#screen .customerPage .paymentGrid{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:4px!important;align-items:end!important}
-#screen .customerPage .paymentGrid>div{min-width:0!important}
-#screen .customerPage .paymentGrid label{font-size:10px!important;white-space:normal!important}
-#screen .customerPage .paymentGrid input{width:100%!important;min-width:0!important;height:36px!important;min-height:36px!important;padding:3px 2px!important;font-size:14px!important;text-align:center!important}
-#screen .settingsSave{display:flex!important;flex-direction:row!important;align-items:stretch!important;gap:7px!important}
-#screen .settingsSave>button{display:block!important;flex:1 1 0!important;width:auto!important;min-width:0!important;margin:0!important;white-space:nowrap!important}
-@media(max-width:360px){#screen .customerPage .measureGrid{column-gap:3px!important;row-gap:3px!important}#screen .customerPage .measureField{padding:3px!important}#screen .customerPage .paymentGrid{gap:3px!important}#screen .customerPage .paymentGrid label{font-size:9px!important}#screen .customerPage .paymentGrid input{font-size:13px!important;padding:2px 1px!important}#screen .settingsSave{gap:4px!important}#screen .settingsSave>button{font-size:11px!important;padding:8px 2px!important}}
 </style>
 </head>
 <body>
@@ -194,7 +181,7 @@ function updateNeginBalance(){let av=$('amount').value.trim(),pv=$('paid').value
 function showNeginCustomers(){let rows=customers.filter(c=>c.serviceType==='نگین‌کاری').map(c=>{let img=(c.images||[])[0]?'<img class="customerCardPhoto" src="'+c.images[0]+'" alt="تصویر '+esc(c.name)+'">':'<div class="customerCardNoPhoto">بدون عکس</div>';let phone=c.phone?'<div class="customerCardPhone">☎ '+esc(c.phone)+'</div>':'';let desc=c.description?'<div class="customerCardDescription">'+esc(c.description)+'</div>':'';return '<article class="customerCard customerCardModern"><div class="customerCardMain" role="button" tabindex="0" onclick="editNeginCustomer(\''+c.id+'\')"><div class="customerCardPhotos">'+img+'</div><div class="customerCardInfo"><b class="customerCardName">'+esc(c.name)+'</b>'+phone+desc+'<div class="customerCardPhone">مبلغ کل: '+fa(c.amount||0)+' | تحویلی: '+fa(c.paid||0)+' | باقی‌مانده: '+fa(Math.max(0,Number(c.amount||0)-Number(c.paid||0)))+'</div></div></div><div class="customerCardActions"><button class="secondary" onclick="editNeginCustomer(\''+c.id+'\')">✎ ویرایش</button><button class="danger" onclick="deleteNeginCustomer(\''+c.id+'\')">حذف</button></div></article>'}).join('');openScreen('<div class="top"><h2>لیست مشتریان نگین‌کاری</h2><button onclick="newNeginCustomer()">＋ ثبت جدید</button></div><div class="customerCardList">'+(rows||'<div class="panel"><p class="muted">هنوز مشتری نگین‌کاری ثبت نشده است.</p></div>')+'</div>','neginList')}
 async function deleteNeginCustomer(id){let c=customers.find(x=>x.id===id&&x.serviceType==='نگین‌کاری');if(!c||!await sidaConfirm('پرونده نگین‌کاری «'+c.name+'» حذف شود؟'))return;customers=customers.filter(x=>x.id!==id);await put('customers',customers);/* پشتیبان ابری فقط با انتخاب کاربر انجام می‌شود. */showNeginCustomers()}
 function editCustomer(id){current=customers.find(c=>c.id===id);if(current)current._originalPaid=Number(current.paid||0);renderCustomer()}
-function renderCustomer(){let c=current;let measureOrder=['قد','دامن','شانه','سینه','کمر','آستین','کاور جلو','کاورجلو','باسن'];let orderedFields=measureOrder.map(key=>settings.fields.find(f=>f===key||((key==='کاور جلو'||key==='کاورجلو')&&['کاور جلو','کاورجلو'].includes(f)))).filter((f,i,a)=>f&&a.indexOf(f)===i);settings.fields.forEach(f=>{if(!orderedFields.includes(f))orderedFields.push(f)});let measures=orderedFields.map((f,i)=>'<div class="measureField"><label><span class="measureFieldIndex">'+fa(i+1)+'</span>'+esc(f)+'</label><input type="text" inputmode="numeric" maxlength="2" data-measure="'+esc(f)+'" value="'+esc(c.measure[f]||'')+'" placeholder="--" oninput="advanceMeasure(this)"></div>').join('');let details=settings.details.filter(f=>f!=='توضیحات').map((f,i)=>'<div class="measureField detailField"><label>'+esc(f)+'</label><input data-detail="'+esc(f)+'" value="'+esc(c.details[f]||'')+'" placeholder=""></div>').join('');let photos=(c.images||[]).map((src,i)=>'<div class="photo"><img src="'+src+'" onclick="viewPhoto('+i+')" alt="تصویر مشتری"><button onclick="removePhoto('+i+')" type="button">×</button></div>').join('');let total=Number(c.amount??c.debt??0),paid=Number(c.paid??0),remaining=Math.max(0,total-paid),totalValue=(c.amount??c.debt??'')||'',paidValue=c.paid||'',remainingValue=(c.amount||c.debt||c.paid)?remaining:'';
+function renderCustomer(){let c=current;let measures=settings.fields.map((f,i)=>'<div class="measureField"><label><span class="measureFieldIndex">'+fa(i+1)+'</span>'+esc(f)+'</label><input type="text" inputmode="numeric" maxlength="2" data-measure="'+esc(f)+'" value="'+esc(c.measure[f]||'')+'" placeholder="--" oninput="advanceMeasure(this)"></div>').join('');let details=settings.details.filter(f=>f!=='توضیحات').map((f,i)=>'<div class="measureField detailField"><label>'+esc(f)+'</label><input data-detail="'+esc(f)+'" value="'+esc(c.details[f]||'')+'" placeholder=""></div>').join('');let photos=(c.images||[]).map((src,i)=>'<div class="photo"><img src="'+src+'" onclick="viewPhoto('+i+')" alt="تصویر مشتری"><button onclick="removePhoto('+i+')" type="button">×</button></div>').join('');let total=Number(c.amount??c.debt??0),paid=Number(c.paid??0),remaining=Math.max(0,total-paid),totalValue=(c.amount??c.debt??'')||'',paidValue=c.paid||'',remainingValue=(c.amount||c.debt||c.paid)?remaining:'';
 openScreen('<div class="customerPage"><div class="formPageHead"><div><h2>'+(c.serviceType==='نگین‌کاری'?'ثبت مشتری نگین‌کاری':'ثبت مشتری جدید')+'</h2></div></div><div class="formSection"><div class="measureField nameField"><label>نام مشتری</label><input id="cname" value="'+esc(c.name)+'" placeholder="نام مشتری"></div></div><div class="formSection"><div class="formSectionTitle"><div><b>اندازه‌ها</b></div></div><div class="fieldrow measureGrid">'+measures+'</div></div><div class="formSection"><div class="formSectionTitle"><div><b>قیمت دوخت، پرداخت و باقی‌مانده</b></div></div><div class="paymentGrid"><div><label>قیمت دوخت</label><input id="amount" type="number" min="0" inputmode="decimal" value="'+totalValue+'" oninput="updatePaymentBalance()"></div><div><label>مقدار پرداختی</label><input id="paid" type="number" min="0" inputmode="decimal" value="'+paidValue+'" oninput="updatePaymentBalance()"></div><div><label>مقدار باقی‌مانده</label><input id="remaining" type="number" value="'+remainingValue+'" readonly></div></div><div class="notice" id="paymentNotice">'+(remaining>0?'باقی‌مانده در فهرست قرض‌دارها ثبت می‌شود.':'پرداخت کامل است.')+'</div></div><div class="formSection"><div class="formSectionTitle"><div><b>توضیحات</b></div></div><textarea id="description" class="modernTextarea" placeholder="">'+esc(c.details['توضیحات']||'')+'</textarea></div><div class="formSection"><div class="formSectionTitle"><div><b>تصویر</b></div></div><div class="row"><button type="button" class="secondary" onclick="cameraInput.click()">گرفتن عکس</button><button type="button" class="secondary" onclick="galleryInput.click()">انتخاب تصویر</button></div><input id="cameraInput" class="hidden" type="file" accept="image/*" capture="environment" multiple onchange="addImages(this.files)"><input id="galleryInput" class="hidden" type="file" accept="image/*" multiple onchange="addImages(this.files)"><div class="photoGrid">'+photos+'</div></div><div class="formSection"><div class="formSectionTitle"><div><b>خانه‌های دلخواه</b></div><button class="tinyManage" onclick="showFieldManager()">تنظیمات</button></div><div class="fieldrow measureGrid">'+details+'</div></div><div class="formSection"><div class="measureField nameField"><label>شماره تلفن</label><input id="cphone" type="tel" inputmode="tel" autocomplete="tel" value="'+esc(c.phone||(c.details&&c.details['شماره تلفن'])||'')+'" placeholder="شماره تلفن مشتری"></div></div></div>','customer')}
 function advanceMeasure(input){let digits=input.value.replace(/[^0-9]/g,'').slice(0,2);input.value=digits;if(digits.length===2){let fields=[...document.querySelectorAll('[data-measure]')],i=fields.indexOf(input);if(i>=0&&fields[i+1]){fields[i+1].focus();fields[i+1].select()}else if(i===fields.length-1){$('amount')?.focus()}}}
 function updatePaymentBalance(){let av=$('amount').value.trim(),pv=$('paid').value.trim(),total=Math.max(0,Number(av||0)),paid=Math.max(0,Number(pv||0)),remaining=Math.max(0,total-paid);$('remaining').value=(av||pv)?remaining:'';$('paymentNotice').textContent=paid>total?'مقدار پرداخت‌شده از مبلغ کل بیشتر است. لطفاً اصلاح کن.':remaining>0?'باقی‌مانده در فهرست قرض‌دارها ثبت می‌شود.':'پرداخت کامل است.'}
@@ -973,73 +960,19 @@ button{font-size:15px}
     var css=Array.from(document.querySelectorAll('style')).map(function(s){return s.textContent||''}).join('\n');
     var printCss='@page{size:A4;margin:10mm}html,body{margin:0;padding:0;background:#fff;color:#17243b;font-family:Tahoma,Arial,sans-serif;direction:rtl}body{font-size:12pt}.reportPreviewPage{display:block!important;gap:0!important}.reportPreviewTop{display:block!important;margin-bottom:10px}.reportPreviewTop h2{text-align:center;font-size:18pt!important}.reportPreviewSummary{margin:12px 0;grid-template-columns:repeat(2,minmax(0,1fr))}.reportPreviewStat{break-inside:avoid;background:#f7f9fc!important}.reportPreviewList{display:block!important}.reportPreviewItem{break-inside:avoid;page-break-inside:avoid;margin:8px 0;padding:10px!important;grid-template-columns:74px minmax(0,1fr)}.reportPreviewItem b{font-size:13pt!important}.reportPreviewItem small{font-size:10pt!important;color:#27364b!important}.reportPreviewMeasure{font-size:9pt!important}.reportCreatedAt{font-size:9pt!important}.reportPreviewCustomer img{width:70px;height:88px;object-fit:cover}';
     return '<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>گزارش خیاطی سیدا</title><style>'+css+'\n'+printCss+'
-/* فرم مشتری: فشرده‌سازی واقعی چیدمان، نه فقط کوچک‌کردن فونت */
-.customerPage{gap:7px!important}
-.customerPage .formSection{padding:7px 8px!important;margin:0!important;border-radius:12px!important}
-.customerPage .formSectionTitle{margin-bottom:5px!important;gap:5px!important}
-.customerPage .formSectionTitle b{font-size:13px!important}
-.customerPage .measureGrid{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:5px!important}
-.customerPage .measureField{padding:4px 5px!important;border-radius:8px!important;min-width:0!important}
-.customerPage .measureField label{display:flex!important;gap:3px!important;align-items:center!important;font-size:10px!important;line-height:1.2!important;margin:0 0 2px!important;min-height:19px!important}
-.customerPage .measureFieldIndex{width:15px!important;height:15px!important;flex:0 0 15px!important;font-size:9px!important;border-radius:4px!important}
-.customerPage .measureField input{height:27px!important;min-height:27px!important;padding:1px 2px!important;font-size:15px!important;line-height:1.2!important}
-.customerPage .paymentGrid{gap:5px!important}
-.customerPage .paymentGrid label{font-size:10px!important;margin-bottom:2px!important;line-height:1.2!important}
-.customerPage .paymentGrid input{height:34px!important;min-height:34px!important;font-size:14px!important;padding:3px 2px!important}
-.customerPage .notice{margin-top:4px!important;padding:5px 7px!important;line-height:1.4!important}
-.customerPage .modernTextarea{min-height:55px!important;padding:6px 8px!important}
-.customerPage .nameField{padding:5px 7px!important}
-.customerPage .nameField label{font-size:11px!important;margin-bottom:1px!important}
-.customerPage .nameField input{height:32px!important;min-height:32px!important;padding:3px!important}
-.customerPage .photoGrid{gap:5px!important}
-.customerPage .row{gap:5px!important}
-.settingsSave{display:flex!important;flex-direction:row!important;align-items:stretch!important;gap:8px!important}
-.settingsSave>button{width:auto!important;min-width:0!important;flex:1 1 0!important;margin:0!important;padding:10px 6px!important;font-size:13px!important;white-space:nowrap!important}
-@media(max-width:340px){
- .customerPage .measureGrid{gap:3px!important}
- .customerPage .measureField{padding:3px!important}
- .customerPage .measureField label{font-size:9px!important}
- .customerPage .measureFieldIndex{width:13px!important;height:13px!important;flex-basis:13px!important}
- .settingsSave{gap:5px!important}
- .settingsSave>button{font-size:12px!important}
-}
-/* اصلاحات فشرده‌سازی فرم مشتری و دکمه‌های تنظیمات */
-.customerPage .formSection{padding:6px 7px!important;margin:0 0 5px!important}
-.customerPage .formSectionTitle{margin-bottom:3px!important}
-.customerPage .measureGrid{gap:3px!important}
-.customerPage .measureField{padding:3px 4px!important}
-.customerPage .measureField label{margin-bottom:1px!important}
-.customerPage .paymentGrid{gap:4px!important}
-.settingsSave{display:flex!important;flex-direction:row!important;align-items:stretch!important;gap:8px!important}
-.settingsSave>button{flex:1 1 0!important;width:auto!important;min-width:0!important;margin:0!important;white-space:nowrap!important}
-@media(max-width:340px){.settingsSave{gap:5px!important}.settingsSave>button{font-size:11px!important;padding:9px 3px!important}}
-</style></head><body>'+clone.outerHTML+'<style id="seeda-customer-layout-final">
-/* ترتیب دقیق اندازه‌های ثبت مشتری و چیدمان فشرده */
-#screen .customerPage .measureGrid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;column-gap:5px!important;row-gap:4px!important}
-#screen .customerPage .measureField{padding:4px 6px!important;margin:0!important;min-width:0!important}
-#screen .customerPage .measureField label{margin:0 0 2px!important;gap:3px!important;font-size:12px!important;line-height:1.3!important}
-#screen .customerPage .measureField input{height:32px!important;min-height:32px!important;padding:3px 5px!important;font-size:16px!important}
-#screen .customerPage .paymentGrid{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:5px!important;align-items:end!important}
-#screen .customerPage .paymentGrid>div{min-width:0!important}
-#screen .customerPage .paymentGrid input{width:100%!important;min-width:0!important;height:38px!important;min-height:38px!important;padding:4px 3px!important;text-align:center!important}
-#screen .settingsSave{display:flex!important;flex-direction:row!important;align-items:stretch!important;gap:8px!important}
-#screen .settingsSave>button{display:block!important;flex:1 1 0!important;width:auto!important;min-width:0!important;margin:0!important;white-space:nowrap!important}
-@media(max-width:360px){#screen .customerPage .measureGrid{column-gap:4px!important;row-gap:3px!important}#screen .customerPage .measureField{padding:3px 4px!important}#screen .customerPage .paymentGrid{gap:3px!important}#screen .customerPage .paymentGrid label{font-size:10px!important}#screen .customerPage .paymentGrid input{font-size:13px!important;padding:3px 1px!important}#screen .settingsSave{gap:5px!important}#screen .settingsSave>button{font-size:12px!important;padding:8px 3px!important}}
-</style>
+</style></head><body>'+clone.outerHTML+'<script src="./print-bridge.js"></script>
 </body></html>';
   }
   window.printSidaReport=async function(kind){
     try{
       var html=printableReportHtml();
-      var cap=window.Capacitor;
-      var printer=cap&&cap.Plugins&&cap.Plugins.Printer;
+      var printer=window.SidaPrinter;
       if(printer&&typeof printer.print==='function'){
         await printer.print({name:'گزارش خیاطی سیدا',content:html,orientation:'portrait'});
         return;
       }
-      if(window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches){
-        alert('بخش چاپ داخلی در این نسخه فعال نیست. لطفاً نسخه جدید را نصب کن.');
-        return;
+      if(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform()){
+        throw new Error('چاپگر داخلی بارگذاری نشد. برنامه را یک‌بار ببند و دوباره باز کن.');
       }
       var old=document.getElementById('sidaPrintFrame');if(old)old.remove();
       var frame=document.createElement('iframe');frame.id='sidaPrintFrame';
