@@ -987,21 +987,23 @@ button{font-size:15px}
   window.printSidaReport=async function(kind){
     try{
       var html=printableReportHtml();
+      var nativeApp=!!(window.Capacitor&&typeof window.Capacitor.isNativePlatform==='function'&&window.Capacitor.isNativePlatform());
       var printer=window.SidaPrinter;
       if(printer&&typeof printer.print==='function'){
         await printer.print({name:'گزارش خیاطی سیدا',content:html,orientation:'portrait'});
         return;
       }
-      if(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform()){
-        throw new Error('چاپگر داخلی در دسترس نیست. اتصال چاپگر در برنامه بارگذاری نشده است.');
+      if(nativeApp||window.location.protocol==='capacitor:'){
+        throw new Error('چاپگر PDF داخلی برنامه بارگذاری نشده است. برنامه را با نسخه جدید به‌روزرسانی کن؛ گزارش به Chrome فرستاده نمی‌شود.');
       }
+      // Browser preview only: never use this route inside the installed Android app.
       var old=document.getElementById('sidaPrintFrame');if(old)old.remove();
       var frame=document.createElement('iframe');frame.id='sidaPrintFrame';
       frame.style.cssText='position:fixed;left:0;bottom:0;width:1px;height:1px;border:0;opacity:0';
       document.body.appendChild(frame);
       var doc=frame.contentDocument;doc.open();doc.write(html);doc.close();
       setTimeout(function(){try{frame.contentWindow.focus();frame.contentWindow.print()}catch(e){alert('چاپ گزارش انجام نشد: '+e.message)}},700);
-    }catch(e){console.error(e);alert('ساخت PDF ناموفق بود: '+(e.message||e))}
+    }catch(e){console.error(e);alert('ذخیره PDF ناموفق بود: '+(e.message||e))}
   };
 })();
 </script>
