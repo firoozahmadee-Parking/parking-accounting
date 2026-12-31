@@ -39,7 +39,8 @@ export function PinScreen({ mode = 'unlock', enabled = false, onUnlock, onSave, 
         <TouchableOpacity onPress={submit} disabled={busy} style={{ backgroundColor: '#1D4ED8', borderRadius: 12, padding: 13, alignItems: 'center', marginTop: 16 }}>
           {busy ? <ActivityIndicator color="#FFFFFF" /> : <Text style={{ color: '#FFFFFF', fontWeight: '900', fontSize: 14 }}>{isManage ? 'ذخیره تنظیم' : isSetup ? 'فعال‌سازی رمز' : 'ورود'}</Text>}
         </TouchableOpacity>
-        {isManage && enabled ? <TouchableOpacity onPress={() => onSave && onSave(current, '', '')} disabled={busy} style={{ padding: 11, alignItems: 'center', marginTop: 5 }}><Text style={{ color: '#B91C1C', fontWeight: '800' }}>غیرفعال‌کردن رمز چهاررقمی</Text></TouchableOpacity> : null}\n        {onCancel ? <TouchableOpacity onPress={onCancel} disabled={busy} style={{ padding: 12, alignItems: 'center', marginTop: 5 }}><Text style={{ color: '#64748B', fontWeight: '700' }}>انصراف</Text></TouchableOpacity> : null}
+        {isManage && enabled ? <TouchableOpacity onPress={() => onSave && onSave(current, '', '')} disabled={busy} style={{ padding: 11, alignItems: 'center', marginTop: 5 }}><Text style={{ color: '#B91C1C', fontWeight: '800' }}>غیرفعال‌کردن رمز چهاررقمی</Text></TouchableOpacity> : null}
+        {onCancel ? <TouchableOpacity onPress={onCancel} disabled={busy} style={{ padding: 12, alignItems: 'center', marginTop: 5 }}><Text style={{ color: '#64748B', fontWeight: '700' }}>انصراف</Text></TouchableOpacity> : null}
         {Platform.OS === 'web' ? <Text style={{ color: '#B45309', fontSize: 11, textAlign: 'center', marginTop: 12 }}>قفل چهاررقمی فقط در نسخه نصب‌شده اندروید و iOS با حافظه امن دستگاه پشتیبانی می‌شود.</Text> : null}
       </View>
     </View>
