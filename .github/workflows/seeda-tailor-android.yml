@@ -1,4 +1,5 @@
 name: Build Seeda Tailor Android APK
+# Rebuild after the PDF report save-button routing fix.
 on:
   push:
     branches: [seeda-tailor]
