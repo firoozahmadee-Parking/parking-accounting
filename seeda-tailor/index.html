@@ -960,44 +960,21 @@ button{font-size:15px}
     clone.querySelectorAll('.reportPreviewActions,.reportPreviewTop button,button').forEach(function(el){el.remove()});
     var css=Array.from(document.querySelectorAll('style')).map(function(st){return st.textContent||''}).join('\n');
     var printCss='@page{size:A4;margin:10mm}html,body{margin:0;padding:0;background:#fff!important;color:#17243b!important;font-family:Tahoma,Arial,sans-serif;direction:rtl}body{font-size:12pt}.reportPreviewPage{display:block!important;gap:0!important;padding:0!important;background:#fff!important}.reportPreviewTop{display:block!important;margin-bottom:10px}.reportPreviewTop h2{text-align:center;font-size:18pt!important}.reportPreviewSummary{margin:12px 0;grid-template-columns:repeat(2,minmax(0,1fr))}.reportPreviewStat{break-inside:avoid;background:#f7f9fc!important}.reportPreviewList{display:block!important}.reportPreviewItem{break-inside:avoid;page-break-inside:avoid;margin:8px 0;padding:10px!important;grid-template-columns:74px minmax(0,1fr)}.reportPreviewItem b{font-size:13pt!important}.reportPreviewItem small{font-size:10pt!important;color:#27364b!important}.reportPreviewMeasure{font-size:9pt!important}.reportCreatedAt{font-size:9pt!important}.reportPreviewCustomer img{width:70px;height:88px;object-fit:cover}';
-    return '<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>گزارش خیاطی سیدا</title><style>'+css+'\n'+printCss+'</style></head><body>'+clone.outerHTML+'
-<style id="seeda-layout-final-fix">
-/* Final layout: payment values and settings actions stay side by side. */
-#screen .customerPage .paymentGrid{
- display:grid!important;
- grid-template-columns:repeat(3,minmax(0,1fr))!important;
- gap:6px!important;
- width:100%!important;
- align-items:end!important;
-}
-#screen .customerPage .paymentGrid>div{display:block!important;min-width:0!important;width:100%!important}
-#screen .customerPage .paymentGrid label{display:block!important;font-size:10px!important;line-height:1.45!important;white-space:normal!important;margin:0 0 4px!important}
-#screen .customerPage .paymentGrid input{display:block!important;width:100%!important;min-width:0!important;max-width:100%!important;box-sizing:border-box!important;height:40px!important;min-height:40px!important;padding:4px 2px!important;font-size:13px!important;text-align:center!important}
-#screen .settingsSave{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important;align-items:stretch!important}
-#screen .settingsSave button{display:block!important;width:100%!important;min-width:0!important;margin:0!important;white-space:nowrap!important;min-height:47px!important}
-@media(max-width:360px){
- #screen .customerPage .paymentGrid{gap:4px!important}
- #screen .customerPage .paymentGrid label{font-size:9px!important}
- #screen .customerPage .paymentGrid input{font-size:12px!important;padding:3px 1px!important}
- #screen .settingsSave{gap:6px!important}
- #screen .settingsSave button{font-size:12px!important;padding-left:3px!important;padding-right:3px!important}
-}
-</style>
-</body></html>';
+    return '<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>گزارش خیاطی سیدا</title><style>'+css+'\n'+printCss+'</style></head><body>'+clone.outerHTML+'</body></html>';
   }
   window.printSidaReport=async function(kind){
     try{
       var html=printableReportHtml();
-      var nativeApp=!!(window.Capacitor&&typeof window.Capacitor.isNativePlatform==='function'&&window.Capacitor.isNativePlatform());
+      var cap=window.Capacitor;
+      var nativeApp=!!(cap&&(typeof cap.isNativePlatform==='function'&&cap.isNativePlatform()||typeof cap.getPlatform==='function'&&cap.getPlatform()!=='web'))||window.location.protocol==='capacitor:'||/; wv\)|\bCapacitor\b/i.test(navigator.userAgent);
       var printer=window.SidaPrinter;
       if(printer&&typeof printer.print==='function'){
         await printer.print({name:'گزارش خیاطی سیدا',content:html,orientation:'portrait'});
         return;
       }
-      if(nativeApp||window.location.protocol==='capacitor:'){
-        throw new Error('چاپگر PDF داخلی برنامه بارگذاری نشده است. برنامه را با نسخه جدید به‌روزرسانی کن؛ گزارش به Chrome فرستاده نمی‌شود.');
+      if(nativeApp){
+        throw new Error('چاپگر داخلی PDF در برنامه بارگذاری نشده است. برای جلوگیری از بازشدن Chrome، گزارش متوقف شد.');
       }
-      // Browser preview only: never use this route inside the installed Android app.
       var old=document.getElementById('sidaPrintFrame');if(old)old.remove();
       var frame=document.createElement('iframe');frame.id='sidaPrintFrame';
       frame.style.cssText='position:fixed;left:0;bottom:0;width:1px;height:1px;border:0;opacity:0';
