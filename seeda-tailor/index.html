@@ -960,7 +960,7 @@ button{font-size:15px}
     var css=Array.from(document.querySelectorAll('style')).map(function(s){return s.textContent||''}).join('\n');
     var printCss='@page{size:A4;margin:10mm}html,body{margin:0;padding:0;background:#fff;color:#17243b;font-family:Tahoma,Arial,sans-serif;direction:rtl}body{font-size:12pt}.reportPreviewPage{display:block!important;gap:0!important}.reportPreviewTop{display:block!important;margin-bottom:10px}.reportPreviewTop h2{text-align:center;font-size:18pt!important}.reportPreviewSummary{margin:12px 0;grid-template-columns:repeat(2,minmax(0,1fr))}.reportPreviewStat{break-inside:avoid;background:#f7f9fc!important}.reportPreviewList{display:block!important}.reportPreviewItem{break-inside:avoid;page-break-inside:avoid;margin:8px 0;padding:10px!important;grid-template-columns:74px minmax(0,1fr)}.reportPreviewItem b{font-size:13pt!important}.reportPreviewItem small{font-size:10pt!important;color:#27364b!important}.reportPreviewMeasure{font-size:9pt!important}.reportCreatedAt{font-size:9pt!important}.reportPreviewCustomer img{width:70px;height:88px;object-fit:cover}';
     return '<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>گزارش خیاطی سیدا</title><style>'+css+'\n'+printCss+'
-</style></head><body>'+clone.outerHTML+'<script src="./print-bridge.js"></script>
+</style></head><body>'+clone.outerHTML+'<script src="./print-bridge.js"><\/script>
 </body></html>';
   }
   window.printSidaReport=async function(kind){
@@ -984,5 +984,6 @@ button{font-size:15px}
   };
 })();
 </script>
+<script src="./print-bridge.js"></script>
 </body>
 </html>
