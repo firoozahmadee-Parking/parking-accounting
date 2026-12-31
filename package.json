@@ -27,7 +27,8 @@
     "react-native-url-polyfill": "^2.0.0",
     "expo-document-picker": "~56.0.4",
     "expo-file-system": "~56.0.7",
-    "expo-secure-store": "~56.0.4"
+    "expo-secure-store": "~56.0.4",
+    "expo-font": "~56.0.7"
   },
   "devDependencies": {
     "expo-doctor": "^1.17.0"
