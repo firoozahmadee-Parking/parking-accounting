@@ -49,15 +49,26 @@ function Reports({ showBismillah = true, companyName = 'پارکینگ', data, b
   const categoryOptions = useMemo(() => {
     if (categoryType === 'all') return [];
     const names = new Set();
-    data.transactions.forEach((tx) => {
-      if (tx.date < from || tx.date > to || !(Number(tx.amount) > 0)) return;
-      if ((tx.currency || 'AFN') !== (data.mainCurrency || 'AFN') && categoryType !== 'transfer') return;
-      if (categoryType === 'income' && tx.type === 'income') names.add(tx.category || 'بدون دسته');
-      else if (categoryType === 'expense' && tx.type === 'expense') names.add(tx.category || 'بدون دسته');
-      else if (categoryType === 'transfer' && tx.type === 'transfer') names.add(txInfo(tx, cn).title || 'انتقال مالی');
-    });
+    // دسته‌های درآمد و مصارف مستقل از بازه انتخاب‌شده هستند؛
+    // تا حتی در روزی که معامله‌ای ثبت نشده، امکان انتخاب دسته وجود داشته باشد.
+    if (categoryType === 'income') {
+      (data.incomeCats || []).forEach((name) => { if (name) names.add(name); });
+      data.transactions.forEach((tx) => {
+        if (tx.type === 'income' && Number(tx.amount) > 0) names.add(tx.category || 'بدون دسته');
+      });
+    } else if (categoryType === 'expense') {
+      (data.expenseCats || []).forEach((name) => { if (name) names.add(name); });
+      data.transactions.forEach((tx) => {
+        if (tx.type === 'expense' && Number(tx.amount) > 0) names.add(tx.category || 'بدون دسته');
+      });
+    } else {
+      data.transactions.forEach((tx) => {
+        if (tx.date < from || tx.date > to || !(Number(tx.amount) > 0)) return;
+        if (tx.type === 'transfer') names.add(txInfo(tx, cn).title || 'انتقال مالی');
+      });
+    }
     return [{ v: 'all', l: 'همه دسته‌ها' }, ...Array.from(names).sort((a, b) => a.localeCompare(b, 'fa')).map((name) => ({ v: name, l: name }))];
-  }, [data.transactions, data.mainCurrency, categoryType, cn, from, to]);
+  }, [data.transactions, data.incomeCats, data.expenseCats, categoryType, cn, from, to]);
   const cur = 'AFN';
   const [busy, setBusy] = useState(false);
   const [pdfNameOpen, setPdfNameOpen] = useState(false);
