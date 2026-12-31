@@ -891,6 +891,7 @@ window.printSidaReport=async function(kind){
     if(save){
       save.style.display='flex';save.style.flexDirection='row';save.style.gap='8px';
       var buttons=save.querySelectorAll('button');
+      if(buttons[0]&&buttons[1])save.insertBefore(buttons[1],buttons[0]);
       if(buttons[0]){buttons[0].textContent='ذخیره تنظیمات';buttons[0].style.display='block';buttons[0].style.flex='1';buttons[0].style.width='100%';buttons[0].style.margin='0';}
       if(buttons[1]){buttons[1].textContent='بازگشت به صفحه اصلی';buttons[1].style.display='block';buttons[1].style.flex='1';buttons[1].style.width='100%';buttons[1].style.margin='0';}
       Array.from(buttons).slice(2).forEach(function(b){b.remove()});
