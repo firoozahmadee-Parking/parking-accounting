@@ -114,7 +114,8 @@ function Reports({ showBismillah = true, companyName = 'پارکینگ', data, b
   const exportPdf = async () => {
     setBusy(true);
     try {
-      const html = buildHtml({ data, report, label, searchTerm: searchText.trim(), cur: curValid, balances, cn, companyName, showBismillah });
+      const focusedCategory = (categoryType === 'income' || categoryType === 'expense') && categoryFilter !== 'all' ? { type: categoryType, name: categoryFilter } : null;
+      const html = buildHtml({ data, report, label, searchTerm: searchText.trim(), cur: curValid, balances, cn, companyName, showBismillah, focusedCategory });
       if (Platform.OS === 'web') {
         const printWindow = window.open('', '_blank');
         if (!printWindow) throw new Error('مرورگر پنجرهٔ چاپ را مسدود کرد؛ اجازهٔ بازشدن پنجرهٔ جدید را فعال کنید.');
