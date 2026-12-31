@@ -29,6 +29,8 @@ function TxForm({ initialType, editing, data, sessionRecords = [], onSave, onClo
   const [getCur, setGetCur] = useState((e && e.getCurrency) || 'AFN');
   const [getAmt, setGetAmt] = useState(e && e.getAmount != null ? String(e.getAmount) : '');
   const [err, setErr] = useState('');
+  const submitLock = useRef(false);
+  const [saving, setSaving] = useState(false);
   const [dlg, setDlg] = useState(null);
   const [categoryDialogVisible, setCategoryDialogVisible] = useState(false);
   const [newCategoryName, setNewCategoryName] = useState('');
@@ -68,6 +70,10 @@ function TxForm({ initialType, editing, data, sessionRecords = [], onSave, onClo
     const paymentToExchange = type === 'transfer' && account === 'cash' && toAccount === 'exchange';
     const warn = !paymentToExchange && (type === 'transfer' || type === 'exchange') ? negativeWarning(base, tx, cn) : null;
     if (warn) return setErr(warn);
+    // جلوگیری از ثبت تکراری در اثر چند بار لمس سریع دکمه ذخیره
+    if (submitLock.current) return;
+    submitLock.current = true;
+    setSaving(true);
     onSave(tx);
     if (!e && (type === 'income' || type === 'expense' || type === 'transfer')) {
       setAmount('');
@@ -76,6 +82,7 @@ function TxForm({ initialType, editing, data, sessionRecords = [], onSave, onClo
       if (type === 'transfer') setTransferRoute('cash_exchange');
       setErr('');
       setTimeout(() => amountRef.current && amountRef.current.focus(), 180);
+      setTimeout(() => { submitLock.current = false; setSaving(false); }, 700);
     }
   };
 
@@ -196,7 +203,7 @@ function TxForm({ initialType, editing, data, sessionRecords = [], onSave, onClo
           </Card>
 
           {err ? <View style={S.errBox}><Ionicons name="alert-circle" size={18} color={C.red} /><T style={{ color: C.red, flex: 1, fontSize: 13 }}>{err}</T></View> : null}
-          <Btn label={e ? 'ذخیره تغییرات' : `ثبت ${meta.label}`} icon="checkmark-circle" color={meta.color} onPress={submit} style={{ marginTop: 14, paddingVertical: 14 }} />
+          <Btn label={saving ? 'در حال ذخیره...' : e ? 'ذخیره تغییرات' : `ثبت ${meta.label}`} icon="checkmark-circle" color={meta.color} onPress={submit} disabled={saving} style={{ marginTop: 14, paddingVertical: 14 }} />
 
           <View style={{ marginTop: 22, marginBottom: 8 }}>
             <T style={{ fontSize: 16, fontWeight: '800', color: C.text }}>پیشینه {meta.label} همین بخش</T>
