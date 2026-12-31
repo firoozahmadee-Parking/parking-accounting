@@ -110,6 +110,19 @@ label{font-size:14px}
  .customerPage .paymentGrid label{font-size:10px!important}
  .customerPage .paymentGrid input{font-size:14px!important;padding:4px 2px!important}
 }
+
+/* اصلاح واقعی صفحه برنامه: اندازه‌ها و مبلغ‌ها */
+#screen .customerPage .measureGrid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;column-gap:5px!important;row-gap:4px!important}
+#screen .customerPage .measureField{padding:4px 5px!important;margin:0!important;min-width:0!important}
+#screen .customerPage .measureField label{margin:0 0 2px!important;gap:3px!important;font-size:11px!important;line-height:1.25!important}
+#screen .customerPage .measureField input{height:32px!important;min-height:32px!important;padding:3px 5px!important;font-size:16px!important}
+#screen .customerPage .paymentGrid{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:4px!important;align-items:end!important}
+#screen .customerPage .paymentGrid>div{min-width:0!important}
+#screen .customerPage .paymentGrid label{font-size:10px!important;white-space:normal!important}
+#screen .customerPage .paymentGrid input{width:100%!important;min-width:0!important;height:36px!important;min-height:36px!important;padding:3px 2px!important;font-size:14px!important;text-align:center!important}
+#screen .settingsSave{display:flex!important;flex-direction:row!important;align-items:stretch!important;gap:7px!important}
+#screen .settingsSave>button{display:block!important;flex:1 1 0!important;width:auto!important;min-width:0!important;margin:0!important;white-space:nowrap!important}
+@media(max-width:360px){#screen .customerPage .measureGrid{column-gap:3px!important;row-gap:3px!important}#screen .customerPage .measureField{padding:3px!important}#screen .customerPage .paymentGrid{gap:3px!important}#screen .customerPage .paymentGrid label{font-size:9px!important}#screen .customerPage .paymentGrid input{font-size:13px!important;padding:2px 1px!important}#screen .settingsSave{gap:4px!important}#screen .settingsSave>button{font-size:11px!important;padding:8px 2px!important}}
 </style>
 </head>
 <body>
