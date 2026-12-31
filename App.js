@@ -4,6 +4,7 @@ import { supabase } from './auth/supabaseClient';
 import { View, StatusBar, ActivityIndicator, TouchableOpacity, StyleSheet, AppState } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Ionicons } from '@expo/vector-icons';
+import { useFonts } from 'expo-font';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { LanguageContext } from './i18n';
 import { C, ROW, TYPE_META, KEY, normalize, uid, sortTx, calcBalances, txInfo, faDate, CurCtx, applyNumberStyle } from './constants';
@@ -496,6 +497,14 @@ class WebRuntimeErrorBoundary extends React.Component {
 }
 
 export default function App() {
+  const [iconsLoaded, iconsError] = useFonts(Ionicons.font);
+  if (!iconsLoaded && !iconsError) {
+    return (
+      <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: '#F3F7FE' }}>
+        <ActivityIndicator size="large" color="#1D4ED8" />
+      </View>
+    );
+  }
   return (
     <SafeAreaProvider>
       <WebRuntimeErrorBoundary>
