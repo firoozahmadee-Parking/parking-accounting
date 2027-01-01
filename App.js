@@ -3,6 +3,7 @@ import { AuthGate, AuthContext } from './auth/AuthGate';
 import { supabase } from './auth/supabaseClient';
 import { View, StatusBar, ActivityIndicator, TouchableOpacity, StyleSheet, AppState } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import * as FileSystem from 'expo-file-system/legacy';
 import { Ionicons } from '@expo/vector-icons';
 import { useFonts } from 'expo-font';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
@@ -14,6 +15,7 @@ import { Home } from './Screens/HomeScreen';
 import { Transactions } from './Screens/TransactionsScreen';
 import { TxForm } from './Screens/TransactionForm';
 import { Reports } from './Screens/ReportsScreen';
+import { PhotoArchive } from './Screens/PhotoArchiveScreen';
 import { Settings, BackupScreen, PasswordSettings } from './Screens/SettingsScreen';
 import { Loans } from './Screens/LoansScreen';
 import { ManagerLedger } from './Screens/ManagerLedgerScreen';
@@ -388,6 +390,27 @@ function Main() {
     if (exists) setForm({ type: tx.type, editing: null, key: uid() });
     notify(exists ? 'تغییرات ذخیره شد.' : `${TYPE_META[tx.type].label} با موفقیت ثبت شد.`);
   };
+  const addPhoto = async (photo) => {
+    const id = uid();
+    let uri = photo.uri;
+    let base64 = null;
+    if (Platform.OS === 'web') {
+      base64 = photo.base64 || null;
+      if (base64) uri = 'data:image/jpeg;base64,' + base64;
+    } else {
+      try {
+        const target = (FileSystem.documentDirectory || '') + 'accounting-photo-' + id + '.jpg';
+        await FileSystem.copyAsync({ from: photo.uri, to: target });
+        uri = target;
+      } catch (error) {
+        base64 = photo.base64 || null;
+        if (base64) uri = 'data:image/jpeg;base64,' + base64;
+        else throw error;
+      }
+    }
+    setData((d) => ({ ...d, photos: [...(d.photos || []), { id, type: photo.type, title: photo.title, createdAt: photo.createdAt || Date.now(), uri, base64 }] }));
+    notify('تصویر در دفترچهٔ تصاویر ذخیره شد.');
+  };
   const deleteTx = (t) => {
     setSessionRecords((items) => items.filter((item) => item.id !== t.id));
     setData((d) => ({ ...d, transactions: d.transactions.filter((x) => x.id !== t.id) }));
@@ -419,7 +442,7 @@ function Main() {
         <View style={{ flex: 1 }}>
           {tab === 'home' && <Home isAdmin={authProfile?.role === 'admin'} data={data} balances={balances} sorted={sorted} onAdd={openAdd} onEdit={openEdit} onDelete={askDelete} setTab={setTab} theme={theme} isDark={isDark} iconStyle={iconStyle} profile={profile} appTitle={appTitle} homeSubtitle={homeSubtitle} homeBackground={homeBackground} managementMenuSignal={managementMenuSignal} homeTabSignal={homeTabSignal} onMenuSelect={handleMenuSelect} onManagementMenuOpened={() => setManagementMenuSignal(0)} language={language} />}
           {tab === 'tx' && <Transactions showBismillah={showBismillah} companyName={companyName} data={data} sorted={sorted} onEdit={openEdit} onDelete={askDelete} initialFilter={transactionFilter} listType={transactionListType} onBack={backToPrevious} notify={notify} allTransactions={transactionFilter === "all"} balances={balances} />}
-          {tab === 'rep' && <Reports showBismillah={showBismillah} companyName={companyName} data={data} balances={balances} notify={notify} onBack={backToPrevious} onOpenLoans={() => { navigationStack.current.push({ tab: 'rep', reopenMenu: false }); setTab('loans'); }} />}
+          {tab === 'rep' && <Reports showBismillah={showBismillah} companyName={companyName} data={data} setData={setData} balances={balances} notify={notify} onBack={backToPrevious} onOpenLoans={() => { navigationStack.current.push({ tab: 'rep', reopenMenu: false }); setTab('loans'); }} />}
           {tab === 'loans' && <Loans reportOnly={navigationStack.current.length > 0 && navigationStack.current[navigationStack.current.length - 1]?.tab === 'rep'} showBismillah={showBismillah} companyName={companyName} data={data} setData={setData} balances={balances} notify={notify} confirm={setDlg} onBack={backToPrevious} />}
           {tab === 'managerLoans' && <Loans personal managerTitle={'حساب شخصی ' + String((profile && profile.name) || 'مدیر').trim()} showBismillah={showBismillah} companyName={companyName} data={data} setData={setData} balances={balances} notify={notify} confirm={setDlg} onBack={backToPrevious} onOpenManagerLedger={() => { navigationStack.current.push({ tab: 'managerLoans', reopenMenu: false }); setTab('manager'); }} />}
           {tab === 'manager' && <ManagerLedger showBismillah={showBismillah} data={data} setData={setData} notify={notify} confirm={setDlg} onBack={backToPrevious} profile={profile} onOpenLoans={() => { navigationStack.current.push({ tab: 'manager', reopenMenu: false }); setTab('managerLoans'); }} />}
@@ -456,7 +479,7 @@ function Main() {
           </View>
         ) : null}
 
-        {form ? <TxForm key={form.key} initialType={form.type} editing={form.editing} data={data} sessionRecords={sessionRecords} onSave={saveTx} onClose={closeForm} onEdit={openEdit} onDelete={deleteTx} onSessionTypeChange={() => setSessionRecords([])} onAddCategory={(kind, name) => setData((d) => { const key = kind === "income" ? "incomeCats" : "expenseCats"; const current = d[key] || []; if (current.some((item) => String(item).trim().toLocaleLowerCase() === name.toLocaleLowerCase())) return d; return { ...d, [key]: [...current, name].sort((x, y) => x.localeCompare(y, "fa")) }; })} /> : null}
+        {form ? <TxForm key={form.key} initialType={form.type} editing={form.editing} data={data} sessionRecords={sessionRecords} onAddPhoto={addPhoto} onSave={saveTx} onClose={closeForm} onEdit={openEdit} onDelete={deleteTx} onSessionTypeChange={() => setSessionRecords([])} onAddCategory={(kind, name) => setData((d) => { const key = kind === "income" ? "incomeCats" : "expenseCats"; const current = d[key] || []; if (current.some((item) => String(item).trim().toLocaleLowerCase() === name.toLocaleLowerCase())) return d; return { ...d, [key]: [...current, name].sort((x, y) => x.localeCompare(y, "fa")) }; })} /> : null}
 
         <ConfirmOverlay dlg={dlg} onClose={() => setDlg(null)} />
         {toast ? (
