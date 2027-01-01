@@ -53,29 +53,32 @@ jobs:
         run: |
           python3 - <<'PY'
           from pathlib import Path
-          import re
           p = Path('android/app/src/main/AndroidManifest.xml')
           s = p.read_text()
+          marker = '<application'
+          pos = s.find(marker)
+          if pos < 0:
+              raise SystemExit('AndroidManifest.xml application element not found')
+          line_start = s.rfind('\\n', 0, pos) + 1
+          indent = s[line_start:pos]
+          if not indent.strip():
+              pass
+          else:
+              indent = '    '
           required = [
               'android.permission.READ_EXTERNAL_STORAGE',
               'android.permission.WRITE_EXTERNAL_STORAGE',
           ]
-          match = re.search(r'(?m)^(\\s*)<application\\b', s)
-          if not match:
-              raise SystemExit('AndroidManifest.xml application element not found')
-          indent = match.group(1)
           missing = [name for name in required if name not in s]
           if missing:
-              lines = ''.join(f'{indent}<uses-permission android:name="{name}" />\\n' for name in missing)
-              s = s[:match.start()] + lines + s[match.start():]
+              permissions = ''.join(f'{indent}<uses-permission android:name="{name}" />\\n' for name in missing)
+              s = s[:line_start] + permissions + s[line_start:]
               p.write_text(s)
-          check = p.read_text()
+          verified = p.read_text()
           for name in required:
-              if name not in check:
+              if name not in verified:
                   raise SystemExit(f'Missing required manifest permission: {name}')
-          print('Verified Android manifest permissions:')
-          for name in required:
-              print(name)
+          print('Verified Android storage permissions for Android 9.')
           PY
       - name: Install simple needle and thread launcher icon
         working-directory: seeda-tailor
