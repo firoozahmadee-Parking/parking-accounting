@@ -539,7 +539,7 @@ window.printSidaReport=async function(kind){
    var rows=await reportData(kind),total=rows.reduce(function(sum,x){return sum+Number(x.amount||0)},0);
    var totals=rows.reduce(function(t,x){t.received+=Number(x.received||0);t.paid+=Number(x.paid||0);t.left+=Number(x.left||0);return t},{received:0,paid:0,left:0});var summary='<div class="reportPreviewSummary"><div class="reportPreviewStat"><small>تعداد اشخاص</small><b>'+fa(rows.length)+'</b></div><div class="reportPreviewStat"><small>مجموع مبلغ کل</small><b>'+fa(rows.reduce(function(t,x){return t+Number(x.amount||0)},0))+' افغانی</b></div><div class="reportPreviewStat"><small>دریافت‌شده</small><b>'+fa(totals.received)+' افغانی</b></div><div class="reportPreviewStat"><small>پرداخت‌شده</small><b>'+fa(totals.paid)+' افغانی</b></div><div class="reportPreviewStat"><small>باقی‌مانده</small><b>'+fa(totals.left)+' افغانی</b></div></div>';
    var html=rows.map(function(x){
-    if(kind==='customers'){
+    if(kind==='tailoringCustomers'||kind==='neginCustomers'){
      var photo=x.images&&x.images[0]?'<img src="'+x.images[0]+'" alt="تصویر مشتری">':'<div class="customerCardNoPhoto" style="width:70px;height:88px;border-radius:10px">بدون تصویر</div>';
      var measures=Object.entries(x.measure||{}).filter(function(pair){return String(pair[1]||'').trim()!==''}).map(function(pair){return '<span class="reportPreviewMeasure"><b>'+esc(pair[0])+'</b>'+esc(pair[1])+'</span>'}).join('');
      var stamp=x.created?('تاریخ و ساعت ثبت: '+afghanDate(x.created,{day:'numeric',month:'long',year:'numeric'})+' · '+new Intl.DateTimeFormat('fa-AF',{hour:'2-digit',minute:'2-digit'}).format(new Date(x.created))):'تاریخ و ساعت ثبت موجود نیست';
