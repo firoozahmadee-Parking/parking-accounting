@@ -1,0 +1,38 @@
+name: Native Android preview APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - lightweight-native-copy
+    paths:
+      - 'native-android/**'
+      - '.github/workflows/native-android-preview.yml'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - name: Build debug APK
+        working-directory: native-android
+        run: gradle :app:assembleDebug --no-daemon
+      - name: Verify and report APK size
+        working-directory: native-android
+        run: |
+          APK=app/build/outputs/apk/debug/app-debug.apk
+          test -s "$APK"
+          du -h "$APK"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: easy-accounting-native-preview
+          path: native-android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 14
