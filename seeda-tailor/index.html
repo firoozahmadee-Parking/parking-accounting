@@ -236,7 +236,7 @@ async function showDebtors(){let a=await debtEntries(),d=a.filter(x=>x.kind==='d
 async function printSidaReport(kind){
  try{
   let a=await debtEntries(),title=kind==='customers'?'فهرست کامل مشتریان':kind==='debtors'?'فهرست قرض‌دارها':'فهرست طلبکارها',rows='';
-  if(kind==='customers'){
+  if(kind==='tailoringCustomers'||kind==='neginCustomers'){
    rows=customers.map(c=>{
     let measures=Object.entries(c.measure||{}).map(([k,v])=>'<span class="measureBox"><b>'+esc(k)+'</b><small>'+esc(v||'—')+'</small></span>').join('');
     let images=(c.images||[]).slice(0,2).map(src=>'<img class="reportCustomerPhoto" src="'+src+'" alt="تصویر '+esc(c.name)+'">').join('');
@@ -515,14 +515,24 @@ window.printSidaReport=async function(kind){
 (function(){
  function reportData(kind){
   return debtEntries().then(function(entries){
-   if(kind==='customers')return customers.map(function(c){var amount=Number(c.amount??c.debt??0),received=Number(c.paid||0);return {name:c.name,phone:c.phone||(c.details&&c.details['شماره تلفن'])||'',amount:amount,received:received,paid:0,left:Math.max(0,amount-received),images:(c.images||[]).slice(0,1),measure:c.measure||{},created:c.created||'',history:c.paymentHistory||[],note:'مشتری ثبت‌شده'}});
-   if(kind==='debtors')return customers.filter(function(c){return Number(c.debt||0)>0}).map(function(c){var amount=Number(c.amount??c.debt??0),received=Number(c.paid||0);return {name:c.name,note:'باقی‌مانده قیمت دوخت',amount:amount,received:received,paid:0,left:Number(c.debt||0),created:c.created||'',history:c.paymentHistory||[]}});
-   if(kind==='loans')return entries.filter(function(x){return x.kind==='debt'&&Number(x.amount)>Number(x.paid)}).map(function(x){var amount=Number(x.amount||0),received=Number(x.paid||0);return {name:x.name,note:x.note||'قرض مستقل',amount:amount,received:received,paid:amount,left:Math.max(0,amount-received),created:x.created||'',history:x.paymentHistory||[]}});
-   return entries.filter(function(x){return x.kind==='credit'&&Number(x.amount)>Number(x.paid)}).map(function(x){var amount=Number(x.amount||0),paid=Number(x.paid||0);return {name:x.name,note:x.note||'طلب مستقل',amount:amount,received:0,paid:paid,left:Math.max(0,amount-paid),created:x.created||'',history:x.paymentHistory||[]}});
+   var activeCustomers=customers.filter(function(c){return !c.deletedAt});
+   if(kind==='tailoringCustomers')return activeCustomers.filter(function(c){return c.serviceType!=='نگین‌کاری'}).map(function(c){var amount=Number(c.amount??c.debt??0),received=Number(c.paid||0);return {name:c.name,phone:c.phone||(c.details&&c.details['شماره تلفن'])||'',amount:amount,received:received,paid:0,left:Math.max(0,Number(c.debt??(amount-received))||0),images:(c.images||[]).slice(0,1),measure:c.measure||{},created:c.created||'',history:c.paymentHistory||[],note:'مشتری خیاطی'}});
+   if(kind==='neginCustomers')return activeCustomers.filter(function(c){return c.serviceType==='نگین‌کاری'}).map(function(c){var amount=Number(c.amount||0),received=Number(c.paid||0);return {name:c.name,phone:c.phone||'',amount:amount,received:received,paid:0,left:Math.max(0,Number(c.debt??(amount-received))||0),images:(c.images||[]).slice(0,1),measure:{},created:c.created||'',history:c.paymentHistory||[],note:'مشتری نگین‌کاری'}});
+   if(kind==='debtors'){
+    var customerDebts=activeCustomers.filter(function(c){return Number(c.debt||0)>0}).map(function(c){var amount=Number(c.amount??c.debt??0),received=Number(c.paid||0);return {name:c.name,note:c.serviceType==='نگین‌کاری'?'باقی‌مانده نگین‌کاری':'باقی‌مانده حساب خیاطی',amount:amount,received:received,paid:0,left:Number(c.debt||0),created:c.created||'',history:c.paymentHistory||[]}});
+    var independentDebts=entries.filter(function(x){return x.kind==='debt'&&Number(x.amount)>Number(x.paid)}).map(function(x){var amount=Number(x.amount||0),paid=Number(x.paid||0);return {name:x.name,note:x.note||'قرض مستقل',amount:amount,received:paid,paid:0,left:Math.max(0,amount-paid),created:x.created||'',history:x.paymentHistory||[]}});
+    return customerDebts.concat(independentDebts);
+   }
+   if(kind==='creditors'){
+    var customerCredits=activeCustomers.filter(function(c){return Number(c.credit||0)>0}).map(function(c){var amount=Number(c.credit||0);return {name:c.name,note:c.serviceType==='نگین‌کاری'?'طلب مربوط به نگین‌کاری':'طلب مربوط به خیاطی',amount:amount,received:0,paid:0,left:amount,created:c.created||'',history:c.paymentHistory||[]}});
+    var independentCredits=entries.filter(function(x){return x.kind==='credit'&&Number(x.amount)>Number(x.paid)}).map(function(x){var amount=Number(x.amount||0),paid=Number(x.paid||0);return {name:x.name,note:x.note||'طلب مستقل',amount:amount,received:0,paid:paid,left:Math.max(0,amount-paid),created:x.created||'',history:x.paymentHistory||[]}});
+    return customerCredits.concat(independentCredits);
+   }
+   return [];
   });
  }
  window.showSidaReportPreview=async function(kind){
-  var labels={customers:'فهرست مشتریان',debtors:'فهرست بدهکارها',loans:'فهرست قرض‌دارها',creditors:'فهرست طلبکارها'};
+  var labels={tailoringCustomers:'فهرست مشتریان خیاطی',neginCustomers:'فهرست مشتریان نگین‌کاری',debtors:'فهرست تمام قرض‌دارها',creditors:'فهرست تمام طلبکارها'};
   var title=labels[kind]||'گزارش';
   openScreen('<div class="reportPreviewPage"><div class="reportPreviewTop"><h2>پیش‌نمایش '+title+'</h2><button class="secondary" onclick="showReports()">بازگشت</button></div><div class="panel muted">در حال آماده‌سازی پیش‌نمایش…</div></div>','reportPreview');
   try{
@@ -544,10 +554,10 @@ window.printSidaReport=async function(kind){
  };
  window.showReports=function(){
   var items=[
-   {kind:'customers',icon:'👗',title:'فهرست مشتریان',desc:'مشاهده نام، شماره تلفن، اندازه‌ها و تصاویر مشتریان'},
-   {kind:'debtors',icon:'📒',title:'فهرست بدهکارها',desc:'باقی‌مانده حساب دوخت مشتریان'},
-   {kind:'loans',icon:'🤝',title:'فهرست قرض‌دارها',desc:'اشخاصی که به‌صورت مستقل قرض گرفته‌اند'},
-   {kind:'creditors',icon:'💰',title:'فهرست طلبکارها',desc:'طلب‌های ثبت‌شده و مانده هر شخص'}
+   {kind:'tailoringCustomers',icon:'👗',title:'لیست مشتریان خیاطی',desc:'پرونده‌ها و اندازه‌های مشتریان خیاطی'},
+   {kind:'neginCustomers',icon:'💎',title:'لیست مشتریان نگین‌کاری',desc:'پرونده‌ها و حساب مشتریان نگین‌کاری'},
+   {kind:'debtors',icon:'📒',title:'لیست تمام قرض‌دارها',desc:'قرض‌دارهای خیاطی و نگین‌کاری در یک فهرست'},
+   {kind:'creditors',icon:'💰',title:'لیست تمام طلبکارها',desc:'طلبکارهای خیاطی و نگین‌کاری در یک فهرست'}
   ];
   var cards=items.map(function(x){return '<button class="reportHubCard" onclick="showSidaReportPreview(\''+x.kind+'\')"><span class="reportHubIcon">'+x.icon+'</span><span class="reportHubText"><b>'+x.title+'</b><small>'+x.desc+'</small></span><span class="reportHubArrow">‹</span></button>'}).join('');
   openScreen('<div class="reportHub"><div class="reportHubIntro"><h2>گزارش‌های خیاطی سیدا</h2><p>گزارش مورد نظر را انتخاب کن، ابتدا پیش‌نمایش کامل را ببین و سپس در صورت تأیید، فایل PDF را ذخیره کن.</p></div><div class="reportHubGrid">'+cards+'</div></div>','reports');
