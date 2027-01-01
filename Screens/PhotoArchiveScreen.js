@@ -28,6 +28,7 @@ function PhotoArchive({ data, setData, onBack, notify }) {
   const [editing, setEditing] = useState(null);
   const [title, setTitle] = useState('');
   const [stamp, setStamp] = useState('');
+  const [editingType, setEditingType] = useState('income');
   const [busy, setBusy] = useState(false);
   const photos = useMemo(() => [...(data.photos || [])].filter((p) => filter === 'all' || p.type === filter).sort((a,b) => Number(a.createdAt)-Number(b.createdAt)), [data.photos, filter]);
   const update = (id, patch) => setData((d) => ({ ...d, photos: (d.photos || []).map((p) => p.id === id ? { ...p, ...patch } : p) }));
@@ -45,11 +46,12 @@ function PhotoArchive({ data, setData, onBack, notify }) {
   const saveEdit = () => {
     const parsed = new Date(stamp.replace(' ', 'T') + (stamp.length === 16 ? ':00' : ''));
     if (!title.trim() || Number.isNaN(parsed.getTime())) { notify('عنوان و تاریخ/ساعت معتبر وارد کنید.', 'error'); return; }
-    update(editing.id, { title: title.trim(), createdAt: parsed.getTime() });
+    update(editing.id, { title: title.trim(), createdAt: parsed.getTime(), type: editingType });
     setEditing(null);
     notify('عنوان و تاریخ تصویر اصلاح شد.');
   };
-  const removePhoto = (photo) => {
+  const removePhoto = async (photo) => {
+    if (photo.uri && !/^data:|^https?:/.test(photo.uri)) { try { await FileSystem.deleteAsync(photo.uri, { idempotent: true }); } catch (_) {} }
     setData((d) => ({ ...d, photos: (d.photos || []).filter((p) => p.id !== photo.id) }));
     if (selected?.id === photo.id) setSelected(null);
     notify('تصویر حذف شد.');
@@ -57,7 +59,13 @@ function PhotoArchive({ data, setData, onBack, notify }) {
   const downloadPhoto = async (photo) => {
     try {
       if (Platform.OS === 'web') { window.open(photo.uri, '_blank'); return; }
-      await Sharing.shareAsync(photo.uri, { mimeType: 'image/jpeg', dialogTitle: 'ذخیره یا ارسال تصویر' });
+      let uri = photo.uri;
+      if (photo.base64 && /^data:/.test(uri)) {
+        const temp = (FileSystem.cacheDirectory || FileSystem.documentDirectory) + 'photo-share-' + photo.id + '.jpg';
+        await FileSystem.writeAsStringAsync(temp, photo.base64, { encoding: FileSystem.EncodingType.Base64 });
+        uri = temp;
+      }
+      await Sharing.shareAsync(uri, { mimeType: 'image/jpeg', dialogTitle: 'ذخیره یا ارسال تصویر' });
     } catch (e) { notify('دریافت تصویر ناموفق بود: ' + (e.message || 'خطا'), 'error'); }
   };
   const makePdf = async () => {
@@ -127,7 +135,7 @@ function PhotoArchive({ data, setData, onBack, notify }) {
           <T style={{ color: C.text, fontWeight: '800', marginTop: 4 }}>{p.title}</T>
           <View style={{ flexDirection: ROW, gap: 7, marginTop: 9 }}>
             <TouchableOpacity onPress={() => downloadPhoto(p)} style={{ flex: 1, padding: 9, borderRadius: 8, backgroundColor: C.primarySoft, alignItems: 'center' }}><T style={{ color: C.primary, fontWeight: '800', fontSize: 12 }}>دریافت</T></TouchableOpacity>
-            <TouchableOpacity onPress={() => { setEditing(p); setTitle(p.title || ''); setStamp(inputDate(p.createdAt)); }} style={{ flex: 1, padding: 9, borderRadius: 8, backgroundColor: C.primarySoft, alignItems: 'center' }}><T style={{ color: C.primary, fontWeight: '800', fontSize: 12 }}>ویرایش</T></TouchableOpacity>
+            <TouchableOpacity onPress={() => { setEditing(p); setTitle(p.title || ''); setStamp(inputDate(p.createdAt)); setEditingType(p.type); }} style={{ flex: 1, padding: 9, borderRadius: 8, backgroundColor: C.primarySoft, alignItems: 'center' }}><T style={{ color: C.primary, fontWeight: '800', fontSize: 12 }}>ویرایش</T></TouchableOpacity>
             <TouchableOpacity onPress={() => removePhoto(p)} style={{ flex: 1, padding: 9, borderRadius: 8, backgroundColor: C.redSoft, alignItems: 'center' }}><T style={{ color: C.red, fontWeight: '800', fontSize: 12 }}>حذف</T></TouchableOpacity>
           </View>
         </Card>) : <Empty icon="images-outline" text="هنوز تصویری ثبت نشده است."/>}
@@ -151,6 +159,11 @@ function PhotoArchive({ data, setData, onBack, notify }) {
             <TextInput value={title} onChangeText={setTitle} textAlign="right" style={{ borderWidth: 1, borderColor: C.border, borderRadius: 9, padding: 11, color: C.text, marginBottom: 10 }}/>
             <T style={{ color: C.muted, fontSize: 12, marginBottom: 5 }}>تاریخ و ساعت (میلادی: YYYY-MM-DD HH:mm)</T>
             <TextInput value={stamp} onChangeText={setStamp} textAlign="center" placeholder="2027-01-01 14:30" style={{ borderWidth: 1, borderColor: C.border, borderRadius: 9, padding: 11, color: C.text, marginBottom: 12 }}/>
+            <T style={{ color: C.muted, fontSize: 12, marginBottom: 6 }}>بخش تصویر</T>
+            <View style={{ flexDirection: ROW, gap: 8, marginBottom: 12 }}>
+              <TouchableOpacity onPress={() => setEditingType('income')} style={{ flex: 1, padding: 9, borderRadius: 8, alignItems: 'center', backgroundColor: editingType === 'income' ? C.green : C.primarySoft }}><T style={{ color: editingType === 'income' ? '#fff' : C.text, fontWeight: '800' }}>درآمد</T></TouchableOpacity>
+              <TouchableOpacity onPress={() => setEditingType('expense')} style={{ flex: 1, padding: 9, borderRadius: 8, alignItems: 'center', backgroundColor: editingType === 'expense' ? C.red : C.primarySoft }}><T style={{ color: editingType === 'expense' ? '#fff' : C.text, fontWeight: '800' }}>مصارف</T></TouchableOpacity>
+            </View>
             <View style={{ flexDirection: ROW, gap: 8 }}>
               <Btn label="ذخیره" onPress={saveEdit} style={{ flex: 1 }}/>
               <Btn label="انصراف" onPress={() => setEditing(null)} color={C.muted} style={{ flex: 1 }}/>
