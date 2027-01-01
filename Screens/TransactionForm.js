@@ -1,12 +1,13 @@
 import React, { useState, useRef } from 'react';
 import { View, Modal, KeyboardAvoidingView, Platform, ScrollView, TouchableOpacity, TextInput } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import * as ImagePicker from 'expo-image-picker';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { C, ROW, TYPE_META, TRANSFER_OPTS, parseNum, parseJ, displayJ, todayJ, addDaysJ, toFa, toEn, fmt, longDate, rateText, calcBalances, negativeWarning, uid, useCur, MONTHS, j2g } from '../constants';
 import { S } from '../styles';
 import { T, Card, Btn, Chips, Field, Input, CurrencyPicker, ConfirmOverlay, TxItem, Empty } from '../components';
 
-function TxForm({ initialType, editing, data, sessionRecords = [], onSave, onClose, onEdit, onDelete, onSessionTypeChange, onAddCategory }) {
+function TxForm({ initialType, editing, data, sessionRecords = [], onSave, onClose, onEdit, onDelete, onSessionTypeChange, onAddCategory, onAddPhoto }) {
   const cn = useCur();
   const insets = useSafeAreaInsets();
   const amountRef = useRef(null);
@@ -34,6 +35,20 @@ function TxForm({ initialType, editing, data, sessionRecords = [], onSave, onClo
   const [dlg, setDlg] = useState(null);
   const [categoryDialogVisible, setCategoryDialogVisible] = useState(false);
   const [newCategoryName, setNewCategoryName] = useState('');
+  const [photoBusy, setPhotoBusy] = useState(false);
+  const addPhoto = async (source) => {
+    try {
+      setPhotoBusy(true);
+      const permission = source === 'camera' ? await ImagePicker.requestCameraPermissionsAsync() : await ImagePicker.requestMediaLibraryPermissionsAsync();
+      if (!permission.granted) { setErr('برای انتخاب یا گرفتن عکس، اجازهٔ دسترسی لازم است.'); return; }
+      const options = { mediaTypes: ['images'], quality: 0.82, allowsEditing: false, base64: true };
+      const result = source === 'camera' ? await ImagePicker.launchCameraAsync(options) : await ImagePicker.launchImageLibraryAsync(options);
+      if (result.canceled || !result.assets?.[0]) return;
+      const asset = result.assets[0];
+      if (onAddPhoto) await onAddPhoto({ type, uri: asset.uri, base64: asset.base64 || null, title: type === 'income' ? 'تصویر ثبت درآمد' : 'تصویر ثبت مصارف', createdAt: Date.now() });
+    } catch (error) { setErr('ثبت تصویر انجام نشد: ' + (error?.message || 'خطا')); }
+    finally { setPhotoBusy(false); }
+  };
 
   const cats = type === 'income' ? data.incomeCats : data.expenseCats;
   const catList = [...(category && !cats.includes(category) ? [category, ...cats] : cats)].sort((a, b) => a.localeCompare(b, 'fa'));
@@ -196,6 +211,20 @@ function TxForm({ initialType, editing, data, sessionRecords = [], onSave, onClo
                   <T style={{ color: meta.color, fontSize: 13, fontWeight: '800' }}>افزودن دسته جدید</T>
                 </TouchableOpacity>
               </Field>
+            ) : null}
+            {type === 'income' || type === 'expense' ? (
+              <View style={{ marginTop: 4, marginBottom: 12, padding: 12, borderWidth: 1, borderColor: meta.color, borderStyle: 'dashed', borderRadius: 12, backgroundColor: meta.soft }}>
+                <T style={{ color: meta.color, fontSize: 14, fontWeight: '900', marginBottom: 5 }}>دفترچهٔ تصاویر {type === 'income' ? 'درآمد' : 'مصارف'}</T>
+                <T style={{ color: C.text, fontSize: 12, marginBottom: 10 }}>تصویرها مستقل از مبلغ و ثبت معامله ذخیره می‌شوند.</T>
+                <View style={{ flexDirection: ROW, gap: 8 }}>
+                  <TouchableOpacity disabled={photoBusy} onPress={() => addPhoto('camera')} style={{ flex: 1, alignItems: 'center', justifyContent: 'center', paddingVertical: 11, borderRadius: 9, backgroundColor: meta.color, flexDirection: ROW, gap: 6 }}>
+                    <Ionicons name="camera-outline" size={18} color="#fff" /><T style={{ color: '#fff', fontWeight: '800', fontSize: 12 }}>{photoBusy ? 'در حال ثبت...' : 'گرفتن عکس'}</T>
+                  </TouchableOpacity>
+                  <TouchableOpacity disabled={photoBusy} onPress={() => addPhoto('gallery')} style={{ flex: 1, alignItems: 'center', justifyContent: 'center', paddingVertical: 11, borderRadius: 9, borderWidth: 1, borderColor: meta.color, flexDirection: ROW, gap: 6 }}>
+                    <Ionicons name="images-outline" size={18} color={meta.color} /><T style={{ color: meta.color, fontWeight: '800', fontSize: 12 }}>انتخاب از گالری</T>
+                  </TouchableOpacity>
+                </View>
+              </View>
             ) : null}
             <Field label="جزئیات (اختیاری)">
               <Input ref={noteRef} value={note} onChangeText={setNote} onFocus={() => { const end = note.length; setTimeout(() => noteRef.current && noteRef.current.setNativeProps({ selection: { start: end, end } }), 0); }} placeholder={type === 'income' ? "مثلاً دریافتی بابت پارچه‌های امروز" : type === 'expense' ? "مثلاً پرداخت معاش" : type === 'transfer' ? (transferRoute === 'cash_exchange' ? "مثلاً پرداخت پول به صرافی جهت ذخیره" : transferRoute === 'exchange_cash' ? "مثلاً دریافت پول از صرافی" : transferRoute === 'cash_bank' ? "مثلاً واریز درآمد به حساب بانکی" : "مثلاً برداشت پول از بانک") : "مثلاً نام طرف حساب یا توضیحات معامله"} multiline />
