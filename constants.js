@@ -56,6 +56,7 @@ const TRANSFER_OPTS = [
 const KEY = 'parking_accounting_v1';
 const DEFAULT_DATA = {
   transactions: [],
+  photos: [],
   loans: [],
   managerLoans: [],
   managerEntries: [],
@@ -76,6 +77,7 @@ function normalize(raw) {
         return { ...t, date: parseJ(t.date), currency: t.currency || 'AFN' };
       })
     : [];
+  d.photos = Array.isArray(d.photos) ? d.photos.filter((p) => p && typeof p.id === 'string' && ['income','expense'].includes(p.type) && typeof p.uri === 'string').map((p) => ({ ...p, title: String(p.title || (p.type === 'income' ? 'تصویر ثبت درآمد' : 'تصویر ثبت مصارف')), createdAt: Number(p.createdAt) || Date.now() })) : [];
   d.loans = Array.isArray(d.loans) ? d.loans.filter((x) => x && typeof x.id === 'string' && ['given', 'taken'].includes(x.kind) && Number(x.amount) > 0 && !!parseJ(x.date)).map((x) => ({ ...x, date: parseJ(x.date), amount: Number(x.amount), currency: x.currency || 'AFN', account: x.account === 'exchange' ? 'exchange' : 'cash', payments: Array.isArray(x.payments) ? x.payments.filter((p) => p && typeof p.id === 'string' && Number(p.amount) > 0 && !!parseJ(p.date)).map((p) => ({ ...p, date: parseJ(p.date), amount: Number(p.amount), account: p.account === 'exchange' ? 'exchange' : 'cash' })) : [] })) : [];
   d.managerLoans = Array.isArray(d.managerLoans) ? d.managerLoans.filter((x) => x && typeof x.id === 'string' && ['given', 'taken'].includes(x.kind) && Number(x.amount) > 0 && !!parseJ(x.date)).map((x) => ({ ...x, date: parseJ(x.date), amount: Number(x.amount), currency: x.currency || 'AFN', account: 'personal', payments: Array.isArray(x.payments) ? x.payments.filter((p) => p && typeof p.id === 'string' && Number(p.amount) > 0 && !!parseJ(p.date)).map((p) => ({ ...p, date: parseJ(p.date), amount: Number(p.amount), account: 'personal' })) : [] })) : [];
   d.managerEntries = Array.isArray(d.managerEntries) ? d.managerEntries.filter((x) => x && typeof x.id === 'string' && ['income','expense'].includes(x.type) && Number(x.amount) > 0 && !!parseJ(x.date)).map((x) => ({ ...x, amount: Number(x.amount), date: parseJ(x.date), note: String(x.note || ''), currency: x.currency || 'AFN' })) : [];
