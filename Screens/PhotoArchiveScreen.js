@@ -43,6 +43,25 @@ function PhotoArchive({ data, setData, onBack, notify }) {
       notify(records.length + ' تصویر اضافه شد.');
     } catch (e) { notify('افزودن تصویر ناموفق بود: ' + (e.message || 'خطا'), 'error'); }
   };
+  const replacePhoto = async (photo) => {
+    try {
+      const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
+      if (!permission.granted) { notify('اجازهٔ دسترسی به گالری داده نشد.', 'error'); return; }
+      const result = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], quality: 0.82, base64: true, allowsEditing: true });
+      if (result.canceled || !result.assets?.[0]) return;
+      const asset = result.assets[0];
+      let uri = asset.uri, base64 = null;
+      if (Platform.OS === 'web') { base64 = asset.base64 || null; if (base64) uri = 'data:image/jpeg;base64,' + base64; }
+      else {
+        const target = (FileSystem.documentDirectory || '') + 'accounting-photo-' + photo.id + '-replacement.jpg';
+        await FileSystem.copyAsync({ from: asset.uri, to: target });
+        uri = target;
+      }
+      if (photo.uri && !/^data:|^https?:/.test(photo.uri)) { try { await FileSystem.deleteAsync(photo.uri, { idempotent: true }); } catch (_) {} }
+      update(photo.id, { uri, base64 });
+      notify('تصویر جایگزین شد.');
+    } catch (e) { notify('جایگزینی تصویر ناموفق بود: ' + (e.message || 'خطا'), 'error'); }
+  };
   const saveEdit = () => {
     const parsed = new Date(stamp.replace(' ', 'T') + (stamp.length === 16 ? ':00' : ''));
     if (!title.trim() || Number.isNaN(parsed.getTime())) { notify('عنوان و تاریخ/ساعت معتبر وارد کنید.', 'error'); return; }
@@ -136,6 +155,7 @@ function PhotoArchive({ data, setData, onBack, notify }) {
           <View style={{ flexDirection: ROW, gap: 7, marginTop: 9 }}>
             <TouchableOpacity onPress={() => downloadPhoto(p)} style={{ flex: 1, padding: 9, borderRadius: 8, backgroundColor: C.primarySoft, alignItems: 'center' }}><T style={{ color: C.primary, fontWeight: '800', fontSize: 12 }}>دریافت</T></TouchableOpacity>
             <TouchableOpacity onPress={() => { setEditing(p); setTitle(p.title || ''); setStamp(inputDate(p.createdAt)); setEditingType(p.type); }} style={{ flex: 1, padding: 9, borderRadius: 8, backgroundColor: C.primarySoft, alignItems: 'center' }}><T style={{ color: C.primary, fontWeight: '800', fontSize: 12 }}>ویرایش</T></TouchableOpacity>
+            <TouchableOpacity onPress={() => replacePhoto(p)} style={{ flex: 1, padding: 9, borderRadius: 8, backgroundColor: C.primarySoft, alignItems: 'center' }}><T style={{ color: C.primary, fontWeight: '800', fontSize: 12 }}>تعویض عکس</T></TouchableOpacity>
             <TouchableOpacity onPress={() => removePhoto(p)} style={{ flex: 1, padding: 9, borderRadius: 8, backgroundColor: C.redSoft, alignItems: 'center' }}><T style={{ color: C.red, fontWeight: '800', fontSize: 12 }}>حذف</T></TouchableOpacity>
           </View>
         </Card>) : <Empty icon="images-outline" text="هنوز تصویری ثبت نشده است."/>}
