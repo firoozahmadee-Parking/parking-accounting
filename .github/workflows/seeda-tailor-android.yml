@@ -39,6 +39,9 @@ jobs:
       - name: Bundle native printer bridge
         working-directory: seeda-tailor
         run: npx --yes esbuild printer-bridge.js --bundle --format=iife --outfile=www/print-bridge.js
+      - name: Bundle native phone backup bridge
+        working-directory: seeda-tailor
+        run: npx --yes esbuild backup-bridge.js --bundle --format=iife --outfile=www/backup-bridge.js
       - name: Add Android platform
         working-directory: seeda-tailor
         run: npx cap add android
