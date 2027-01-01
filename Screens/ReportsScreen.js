@@ -7,6 +7,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { C, ROW, PERIODS, rangeFor, parseJ, todayJ, displayJ, toFa, toEn, fmt, faDate, longDate, txInfo, TYPE_META, buildReport, buildHtml, useCur, MONTHS, j2g } from '../constants';
 import { S } from '../styles';
 import { BackButton, T, Card, Btn, Chips, Field, Input, SectionTitle, PdfNameDialog } from '../components';
+import { PhotoArchive } from './PhotoArchiveScreen';
 
 function Bars({ obj, color, total }) {
   const entries = Object.entries(obj).filter(([, value]) => Number(value) > 0).sort((a, b) => b[1] - a[1]);
@@ -26,7 +27,7 @@ function Bars({ obj, color, total }) {
   ));
 }
 
-function Reports({ showBismillah = true, companyName = 'پارکینگ', data, balances, notify, onBack, onOpenLoans }) {
+function Reports({ showBismillah = true, companyName = 'پارکینگ', data, setData, balances, notify, onBack, onOpenLoans }) {
   const cn = useCur();
   const insets = useSafeAreaInsets();
   const t = todayJ();
@@ -74,6 +75,7 @@ function Reports({ showBismillah = true, companyName = 'پارکینگ', data, b
   const [pdfNameOpen, setPdfNameOpen] = useState(false);
   const [pdfName, setPdfName] = useState('');
   const [pendingPdf, setPendingPdf] = useState(null);
+  const [showPhotoArchive, setShowPhotoArchive] = useState(false);
 
   const curValid = data.mainCurrency || 'AFN';
   const customErr = period === 'custom' && (!parseJ(cf) || !parseJ(ct) || parseJ(cf) > parseJ(ct));
@@ -184,6 +186,8 @@ function Reports({ showBismillah = true, companyName = 'پارکینگ', data, b
     setBusy(false);
   };
 
+  if (showPhotoArchive) return <PhotoArchive data={data} setData={setData} notify={notify} onBack={() => setShowPhotoArchive(false)} />;
+
   return (
     <View style={{ flex: 1 }}>
       <View style={[S.pageHead, { paddingTop: insets.top + 7, paddingBottom: 13, gap: 0 }]}>
@@ -206,6 +210,10 @@ function Reports({ showBismillah = true, companyName = 'پارکینگ', data, b
         </View>
       </View>
       <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 30 }} keyboardShouldPersistTaps="handled" decelerationRate="normal" nestedScrollEnabled overScrollMode="never" removeClippedSubviews={false}>
+        <TouchableOpacity onPress={() => setShowPhotoArchive(true)} activeOpacity={0.82} style={{ flexDirection: ROW, alignItems: 'center', justifyContent: 'space-between', padding: 14, borderRadius: 12, backgroundColor: C.primarySoft, borderWidth: 1, borderColor: C.border, marginBottom: 12 }}>
+          <View style={{ flexDirection: ROW, alignItems: 'center', gap: 9 }}><Ionicons name="images-outline" size={23} color={C.primary}/><View><T style={{ color: C.text, fontWeight: '900' }}>دفترچهٔ تصاویر روزانه</T><T style={{ color: C.muted, fontSize: 11, marginTop: 2 }}>{toFa((data.photos || []).length)} تصویر ذخیره‌شده</T></View></View>
+          <Ionicons name="chevron-back" size={20} color={C.primary}/>
+        </TouchableOpacity>
         <Card style={{ padding: 14 }}>
           <Field label="بازه زمانی">
             <Chips options={PERIODS} value={period} onChange={(v) => { setPeriod(v); setRangePicking(v === 'custom' ? 'from' : null); if (v === 'custom') setCalendarMonth((parseJ(cf) || t).slice(0, 7)); }} />
