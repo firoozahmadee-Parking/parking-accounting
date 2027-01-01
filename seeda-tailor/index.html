@@ -1018,7 +1018,55 @@ button{font-size:15px}
     clone.querySelectorAll('.reportPreviewActions,.reportPreviewTop button,button').forEach(function(el){el.remove()});
     var css=Array.from(document.querySelectorAll('style')).map(function(st){return st.textContent||''}).join('\n');
     var printCss='@page{size:A4 portrait;margin:12mm}*{box-sizing:border-box}html,body{margin:0!important;padding:0!important;width:100%!important;background:#fff!important;color:#17243b!important;font-family:Tahoma,Arial,sans-serif!important;direction:rtl!important;unicode-bidi:plaintext!important}body{font-size:11pt!important;line-height:1.9!important;text-align:right!important}body *{direction:rtl!important;unicode-bidi:plaintext!important;text-align:right!important;word-break:normal!important;overflow-wrap:break-word!important;white-space:normal!important;letter-spacing:normal!important;line-height:1.8!important}.reportPreviewPage{display:block!important;width:100%!important;max-width:none!important;margin:0!important;padding:0!important;gap:0!important;background:#fff!important;box-shadow:none!important}.reportPreviewTop{display:block!important;width:100%!important;margin:0 0 14px!important;padding:0 0 8px!important;border-bottom:1px solid #cbd5e1!important}.reportPreviewTop h2{text-align:center!important;font-size:17pt!important;line-height:1.7!important;margin:0 0 8px!important}.reportPreviewSummary{display:grid!important;width:100%!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important;margin:12px 0 16px!important}.reportPreviewStat{min-width:0!important;break-inside:avoid!important;background:#f7f9fc!important;padding:9px!important;border:1px solid #d7dee8!important;border-radius:7px!important}.reportPreviewList{display:block!important;width:100%!important}.reportPreviewItem{display:block!important;width:100%!important;max-width:none!important;min-width:0!important;margin:0 0 12px!important;padding:12px!important;border:1px solid #cbd5e1!important;border-radius:8px!important;break-inside:avoid!important;page-break-inside:avoid!important;overflow:visible!important}.reportPreviewItemMain{display:block!important;width:100%!important;min-width:0!important;max-width:none!important}.reportMoneyLine{font-size:12pt!important;font-weight:700!important;line-height:2!important;color:#17243b!important}.reportPreviewItem b{display:block!important;width:100%!important;font-size:13pt!important;line-height:1.8!important;margin:0 0 5px!important}.reportPreviewItem small{display:block!important;width:100%!important;font-size:10pt!important;color:#27364b!important;line-height:1.9!important;margin:3px 0!important}.reportPreviewMeasure{display:inline-block!important;font-size:9pt!important;line-height:1.7!important;margin:2px 4px!important;padding:3px 6px!important;border:1px solid #d5dce5!important;border-radius:4px!important}.reportCreatedAt{font-size:9pt!important;line-height:1.8!important}.reportPreviewCustomer{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;grid-template-rows:auto auto auto!important;column-gap:10px!important;row-gap:7px!important;align-items:start!important;direction:rtl!important;width:100%!important}.reportPreviewPhotos{grid-column:1!important;grid-row:1!important;width:100%!important;height:132mm!important;min-height:95mm!important;max-height:145mm!important;display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;grid-auto-rows:minmax(0,1fr)!important;gap:5px!important;overflow:hidden!important;align-content:stretch!important}.reportPreviewPhotos.singlePhoto{display:block!important}.reportPreviewPhotos img{display:block!important;width:100%!important;height:100%!important;min-width:0!important;min-height:0!important;max-height:none!important;object-fit:contain!important;object-position:center!important;border:1px solid #aeb9c8!important;border-radius:5px!important;margin:0!important;background:#f7f9fc!important}.reportPreviewPhotos.multiPhoto img{object-fit:cover!important}.reportPreviewNoPhoto{display:flex!important;align-items:center!important;justify-content:center!important;border:1px dashed #aeb9c8!important;border-radius:5px!important;color:#667085!important;font-size:11pt!important}.reportPreviewCustomer .reportPreviewItemMain{grid-column:2!important;grid-row:1!important;min-width:0!important;width:100%!important}.reportPreviewMeasures{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;grid-auto-flow:row!important;gap:6px 8px!important;width:100%!important;margin:8px 0!important}.reportPreviewMeasure{display:flex!important;justify-content:space-between!important;gap:4px!important;min-width:0!important;margin:0!important;padding:5px 6px!important;font-size:10pt!important}.reportPreviewCustomer>.reportMoneyLine{grid-column:1/-1!important;grid-row:2!important;display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:6px!important;width:100%!important;margin:8px 0!important;text-align:center!important;font-size:10pt!important;line-height:1.8!important}.reportMoneyLine span{display:block!important;min-width:0!important;text-align:center!important;white-space:normal!important}.reportPreviewCustomer>.reportCreatedAt{grid-column:1/-1!important;grid-row:3!important;margin-top:2px!important}.reportPreviewActions,.reportPreviewTop button,button{display:none!important}';
-    return '<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>گزارش خیاطی سیدا</title><style>'+css+'\n'+printCss+'</style></head><body>'+clone.outerHTML+'</body></html>';
+    return '<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>گزارش خیاطی سیدا</title><style>'+css+'\n'+printCss+'</style></head><body>'+clone.outerHTML+'
+<script>
+/* فقط نمایش آخرین ثبت‌شده‌ها و خلاصه قرض‌دارها؛ منطق و دکمه‌های PDF تغییر نمی‌کند. */
+window.renderLatestCustomers=function(){
+ var target=$('latestCustomers');if(!target)return;
+ var latest=customers.filter(function(c){return !c.deletedAt&&!c.excludeFromLatest&&c.serviceType!=='نگین‌کاری'})
+  .map(function(c,i){return {c:c,i:i,time:Date.parse(c.created||'')||0}})
+  .sort(function(a,b){return b.time-a.time||a.i-b.i}).slice(0,10).map(function(x){return x.c});
+ var rows=latest.map(function(c){
+  var first=(c.images||[])[0];
+  var photo=first?'<img class="customerCardPhoto" src="'+first+'" alt="تصویر '+esc(c.name)+'" onclick="openCustomerImage(event,this)">':'<div class="customerCardNoPhoto">بدون عکس</div>';
+  var total=Math.max(0,Number(c.amount||0)),paid=Math.max(0,Number(c.paid||0)),remaining=Math.max(0,Number(c.remaining??(total-paid)));
+  var financial='<div class="customerCardFinancial"><div><span>قیمت دوخت</span><b>'+fa(total)+'</b></div><div><span>پرداخت مشتری</span><b>'+fa(paid)+'</b></div><div><span>باقی‌مانده</span><b>'+fa(remaining)+'</b></div></div>';
+  var measureRows=(settings.fields||[]).map(function(f){return '<span class="measureChip"><b>'+esc(f)+'</b><small>'+esc(c.measure&&c.measure[f]?c.measure[f]:'—')+'</small></span>'}).join('');
+  var ph=c.phone||(c.details&&c.details['شماره تلفن']),phone=ph?'<div class="customerCardPhone">☎ '+esc(ph)+'</div>':'';
+  var description=String((c.details&&c.details['توضیحات'])??c.description??'').trim();
+  var descriptionHtml=description?'<div class="customerCardDescription">'+esc(description)+'</div>':'';
+  return '<article class="customerCard customerCardModern latestCustomerCard" data-customer-id="'+esc(c.id)+'"><div class="customerCardMain" role="button" tabindex="0" onclick="editCustomer(this.parentElement.dataset.customerId)" onkeydown="if(event.keyCode===13||event.keyCode===32){event.preventDefault();editCustomer(this.parentElement.dataset.customerId)}"><div class="customerCardPhotos">'+photo+financial+'</div><div class="customerCardInfo"><b class="customerCardName">'+esc(c.name)+'</b>'+phone+descriptionHtml+'<div class="customerCardMeasures">'+measureRows+'</div></div></div></article>';
+ }).join('');
+ target.innerHTML=rows||'<div class="panel"><p class="muted">هنوز مشتری ثبت نشده است.</p></div>';
+};
+window.showDebtors=function(){
+ var debtors=customers.filter(function(c){
+  if(c.deletedAt)return false;
+  var debt=c.serviceType==='نگین‌کاری'?Math.max(0,Number(c.amount||0)-Number(c.paid||0)):Math.max(0,Number(c.debt??c.remaining??(Number(c.amount||0)-Number(c.paid||0))));
+  return debt>0;
+ });
+ var total=debtors.reduce(function(sum,c){
+  return sum+(c.serviceType==='نگین‌کاری'?Math.max(0,Number(c.amount||0)-Number(c.paid||0)):Math.max(0,Number(c.debt??c.remaining??(Number(c.amount||0)-Number(c.paid||0)))));
+ },0);
+ openScreen('<div class="top"><h2>لیست قرض‌دارها</h2></div><div class="panel debtorSummary"><div><span>تعداد قرض‌دارها</span><b>'+fa(debtors.length)+' نفر</b></div><div><span>مجموع قرض‌ها</span><b>'+fa(total)+'</b></div></div>','debts');
+};
+</script>
+<style>
+#home .latestCustomerCard .customerCardMain{align-items:stretch}
+#home .latestCustomerCard .customerCardPhotos{display:flex;flex-direction:column;gap:6px;flex:0 0 116px;width:116px}
+#home .latestCustomerCard .customerCardFinancial{width:100%;margin:0}
+#home .latestCustomerCard .customerCardInfo{flex:1;min-width:0}
+#home .latestCustomerCard .customerCardMeasures{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+#home .latestCustomerCard .customerCardPhotos .customerCardPhoto,
+#home .latestCustomerCard .customerCardPhotos .customerCardNoPhoto{width:116px;height:146px;object-fit:cover;border-radius:13px}
+#home .debtorSummary{display:grid;gap:12px}
+#home .debtorSummary>div{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--accent2)}
+#home .debtorSummary span{color:var(--muted);font-size:13px}
+#home .debtorSummary b{font-size:17px;font-weight:900}
+@media(max-width:390px){#home .latestCustomerCard .customerCardMain{gap:9px;padding:9px}#home .latestCustomerCard .customerCardPhotos{flex-basis:104px;width:104px}#home .latestCustomerCard .customerCardPhotos .customerCardPhoto,#home .latestCustomerCard .customerCardPhotos .customerCardNoPhoto{width:104px;height:132px}}
+</style>
+
+</body></html>';
   }
   window.printSidaReport=async function(kind){
     try{
