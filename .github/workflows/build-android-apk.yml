@@ -47,6 +47,50 @@ jobs:
       - name: Generate native Android project
         run: CI=1 npx expo prebuild --platform android --clean
 
+      - name: Configure permanent Android release signing
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          test -n "$ANDROID_KEYSTORE_BASE64" || { echo "Missing GitHub Actions secret: ANDROID_KEYSTORE_BASE64"; exit 1; }
+          test -n "$ANDROID_KEYSTORE_PASSWORD" || { echo "Missing GitHub Actions secret: ANDROID_KEYSTORE_PASSWORD"; exit 1; }
+          test -n "$ANDROID_KEY_ALIAS" || { echo "Missing GitHub Actions secret: ANDROID_KEY_ALIAS"; exit 1; }
+          test -n "$ANDROID_KEY_PASSWORD" || { echo "Missing GitHub Actions secret: ANDROID_KEY_PASSWORD"; exit 1; }
+          printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > android/app/easy-accounting-release.jks
+          test -s android/app/easy-accounting-release.jks
+          chmod 600 android/app/easy-accounting-release.jks
+          cat >> android/gradle.properties <<EOF
+          MYAPP_UPLOAD_STORE_FILE=easy-accounting-release.jks
+          MYAPP_UPLOAD_STORE_PASSWORD=$ANDROID_KEYSTORE_PASSWORD
+          MYAPP_UPLOAD_KEY_ALIAS=$ANDROID_KEY_ALIAS
+          MYAPP_UPLOAD_KEY_PASSWORD=$ANDROID_KEY_PASSWORD
+          EOF
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("android/app/build.gradle")
+          s = p.read_text()
+          marker = "    signingConfigs {"
+          if marker not in s:
+              raise SystemExit("Could not locate Android signingConfigs block")
+          release_config = """    signingConfigs {
+                  release {
+                      storeFile file(MYAPP_UPLOAD_STORE_FILE)
+                      storePassword MYAPP_UPLOAD_STORE_PASSWORD
+                      keyAlias MYAPP_UPLOAD_KEY_ALIAS
+                      keyPassword MYAPP_UPLOAD_KEY_PASSWORD
+                  }"""
+          s = s.replace(marker, release_config, 1)
+          needle = "signingConfig signingConfigs.debug"
+          pos = s.rfind(needle)
+          if pos < 0:
+              raise SystemExit("Could not locate release signing configuration")
+          s = s[:pos] + "signingConfig signingConfigs.release" + s[pos + len(needle):]
+          p.write_text(s)
+          PY
+
       - name: Inspect native module configuration
         run: npx expo-modules-autolinking resolve --platform android --json
 
@@ -64,7 +108,7 @@ jobs:
       - name: Upload standalone APK
         uses: actions/upload-artifact@v4
         with:
-          name: parking-accounting-android-release-apk
+          name: easy-accounting-android-release-apk
           path: android/app/build/outputs/apk/release/app-release.apk
           if-no-files-found: error
           retention-days: 30
