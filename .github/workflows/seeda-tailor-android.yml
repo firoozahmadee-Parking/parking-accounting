@@ -53,32 +53,24 @@ jobs:
         run: |
           python3 - <<'PY'
           from pathlib import Path
+          import re
           p = Path('android/app/src/main/AndroidManifest.xml')
           s = p.read_text()
-          marker = '<application'
-          pos = s.find(marker)
-          if pos < 0:
+          required = ['android.permission.READ_EXTERNAL_STORAGE', 'android.permission.WRITE_EXTERNAL_STORAGE']
+          app = re.search(r'<application\\b', s)
+          if not app:
               raise SystemExit('AndroidManifest.xml application element not found')
-          line_start = s.rfind('\\n', 0, pos) + 1
-          indent = s[line_start:pos]
-          if not indent.strip():
-              pass
-          else:
-              indent = '    '
-          required = [
-              'android.permission.READ_EXTERNAL_STORAGE',
-              'android.permission.WRITE_EXTERNAL_STORAGE',
-          ]
-          missing = [name for name in required if name not in s]
-          if missing:
-              permissions = ''.join(f'{indent}<uses-permission android:name="{name}" />\\n' for name in missing)
-              s = s[:line_start] + permissions + s[line_start:]
-              p.write_text(s)
-          verified = p.read_text()
+          insert_at = s.rfind('\n', 0, app.start()) + 1
+          indent = re.match(r'\\s*', s[insert_at:app.start()]).group(0)
           for name in required:
-              if name not in verified:
-                  raise SystemExit(f'Missing required manifest permission: {name}')
-          print('Verified Android storage permissions for Android 9.')
+              if name not in s:
+                  s = s[:insert_at] + f'{indent}<uses-permission android:name="{name}" />\n' + s[insert_at:]
+                  insert_at += len(f'{indent}<uses-permission android:name="{name}" />\n')
+          p.write_text(s)
+          for name in required:
+              if name not in p.read_text():
+                  raise SystemExit(f'Missing permission: {name}')
+          print('Verified Android storage permissions.')
           PY
       - name: Install simple needle and thread launcher icon
         working-directory: seeda-tailor
