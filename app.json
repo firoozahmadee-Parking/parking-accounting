@@ -8,7 +8,7 @@
     "newArchEnabled": true,
     "android": {
       "package": "com.firoozahmadee.parkingaccounting",
-      "versionCode": 11,
+      "versionCode": 12,
       "edgeToEdgeEnabled": true,
       "adaptiveIcon": {
         "foregroundImage": "./assets/app-icon.png",
@@ -30,7 +30,15 @@
     "plugins": [
       "@config-plugins/react-native-blob-util",
       "@config-plugins/react-native-pdf",
-      "expo-secure-store"
+      "expo-secure-store",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "برای انتخاب تصاویر دفترچهٔ درآمد و مصارف به دسترسی گالری نیاز است.",
+          "cameraPermission": "برای ثبت تصویر دفترچهٔ درآمد و مصارف به دوربین نیاز است.",
+          "microphonePermission": false
+        }
+      ]
     ],
     "icon": "./assets/app-icon.png"
   }
