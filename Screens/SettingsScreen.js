@@ -268,13 +268,17 @@ function Settings(props) {
   const updateProfile = (patch) => onProfileChange && onProfileChange({ ...profile, ...patch });
   // Android image-picker URIs point to cache storage; copy selected images into
   // the app's persistent documents directory before saving their URI in settings.
-  const persistPickedImage = async (uri, prefix) => {
+  const persistPickedImage = async (uri, prefix, mimeType) => {
     if (Platform.OS === 'web') return uri;
-    const sourcePath = String(uri || '').split('?')[0];
+    if (!uri) throw new Error('تصویر انتخاب‌شده مسیر معتبری ندارد.');
+    const sourcePath = String(uri).split('?')[0];
     const extensionMatch = sourcePath.match(/\.(jpe?g|png|webp|heic)$/i);
-    const extension = extensionMatch ? '.' + extensionMatch[1].toLowerCase() : '.jpg';
+    const mimeExtension = ({ 'image/jpeg': '.jpg', 'image/jpg': '.jpg', 'image/png': '.png', 'image/webp': '.webp', 'image/heic': '.heic', 'image/heif': '.heic' })[String(mimeType || '').toLowerCase()];
+    const extension = mimeExtension || (extensionMatch ? '.' + extensionMatch[1].toLowerCase() : '.jpg');
     const targetUri = FileSystem.documentDirectory + prefix + '-' + Date.now() + extension;
     await FileSystem.copyAsync({ from: uri, to: targetUri });
+    const savedFile = await FileSystem.getInfoAsync(targetUri);
+    if (!savedFile.exists || !savedFile.size) throw new Error('ذخیره فایل تصویر کامل نشد.');
     return targetUri;
   };
   const chooseHomeBackground = async () => {
@@ -283,10 +287,11 @@ function Settings(props) {
       if (!permission.granted) { notify((language === 'en' ? "Please allow access to your photo library to choose an image." : (language === 'en' ? "Please allow access to your photo library to choose an image." : "برای انتخاب تصویر، اجازه دسترسی به گالری را فعال کنید.")), 'error'); return; }
       const result = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], allowsEditing: Platform.OS !== 'web', aspect: [16, 9], quality: 0.9 });
       if (!result.canceled && result.assets && result.assets[0]) {
-        const imageUri = result.assets[0].uri;
+        const imageAsset = result.assets[0];
+        const imageUri = imageAsset.uri;
         if (Platform.OS === 'web') setCropRequest({ uri: imageUri, aspect: 16 / 9, kind: 'background' });
         else {
-          const persistentUri = await persistPickedImage(imageUri, 'home-background');
+          const persistentUri = await persistPickedImage(imageUri, 'home-background', imageAsset.mimeType);
           setHomeBackground(persistentUri);
           notify(language === 'en' ? "Image selected. Press Save to apply it." : "تصویر انتخاب شد؛ برای ثبت نهایی دکمه ذخیره را بزنید.");
         }
@@ -301,7 +306,7 @@ function Settings(props) {
       if (!result.canceled && result.assets && result.assets[0]) {
         const photoUri = result.assets[0].uri;
         if (Platform.OS === 'web') setCropRequest({ uri: photoUri, aspect: 1, kind: 'profile' });
-        else updateProfile({ photo: await persistPickedImage(photoUri, 'manager-profile') });
+        else updateProfile({ photo: await persistPickedImage(photoUri, 'manager-profile', result.assets[0].mimeType) });
       }
     } catch (e) { notify((language === 'en' ? "Could not select the image." : (language === 'en' ? "Could not select the image." : "انتخاب تصویر انجام نشد.")), 'error'); }
   };
