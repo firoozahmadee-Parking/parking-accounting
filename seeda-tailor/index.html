@@ -567,7 +567,7 @@ window.printSidaReport=async function(kind){
   openScreen('<div class="reportPreviewPage"><div class="reportPreviewTop"><h2>پیش‌نمایش '+title+'</h2><button class="secondary" onclick="showReports()">بازگشت</button></div><div class="panel muted">در حال آماده‌سازی پیش‌نمایش…</div></div>','reportPreview');
   try{
    var rows=await reportData(kind),total=rows.reduce(function(sum,x){return sum+Number(x.amount||0)},0);
-   var totals=rows.reduce(function(t,x){t.received+=Number(x.received||0);t.paid+=Number(x.paid||0);t.left+=Number(x.left||0);return t},{received:0,paid:0,left:0});var summary='<div class="reportPreviewSummary"><div class="reportPreviewStat"><small>تعداد اشخاص</small><b>'+fa(rows.length)+'</b></div><div class="reportPreviewStat"><small>قیمت کل</small><b>'+fa(rows.reduce(function(t,x){return t+Number(x.amount||0)},0))+' افغانی</b></div><div class="reportPreviewStat"><small>پرداخت مشتری</small><b>'+fa(totals.received+totals.paid)+' افغانی</b></div><div class="reportPreviewStat"><small>باقی‌مانده</small><b>'+fa(totals.left)+' افغانی</b></div></div>';
+   var totals=rows.reduce(function(t,x){t.received+=Number(x.received||0);t.paid+=Number(x.paid||0);t.left+=Number(x.left||0);return t},{received:0,paid:0,left:0});var summary=kind==='debtors'?'<div class="reportPreviewSummary"><div class="reportPreviewStat"><small>تعداد قرض‌دارها</small><b>'+fa(rows.length)+'</b></div><div class="reportPreviewStat"><small>مجموع قرض‌ها</small><b>'+fa(totals.left)+' افغانی</b></div></div>':kind==='creditors'?'<div class="reportPreviewSummary"><div class="reportPreviewStat"><small>تعداد طلبکارها</small><b>'+fa(rows.length)+'</b></div><div class="reportPreviewStat"><small>مقدار پرداخت‌شده</small><b>'+fa(totals.paid)+' افغانی</b></div></div>':'<div class="reportPreviewSummary"><div class="reportPreviewStat"><small>تعداد اشخاص</small><b>'+fa(rows.length)+'</b></div><div class="reportPreviewStat"><small>قیمت کل</small><b>'+fa(rows.reduce(function(t,x){return t+Number(x.amount||0)},0))+' افغانی</b></div><div class="reportPreviewStat"><small>پرداخت مشتری</small><b>'+fa(totals.received+totals.paid)+' افغانی</b></div><div class="reportPreviewStat"><small>باقی‌مانده</small><b>'+fa(totals.left)+' افغانی</b></div></div>';
    var html=rows.map(function(x){
     if(kind==='tailoringCustomers'||kind==='neginCustomers'){
      var photos=(x.images||[]).map(function(src,i){return '<img src="'+src+'" alt="تصویر '+esc(x.name)+' '+fa(i+1)+'">' }).join('');
@@ -1065,17 +1065,7 @@ window.renderLatestCustomers=function(){
  }).join('');
  target.innerHTML=rows||'<div class="panel"><p class="muted">هنوز مشتری ثبت نشده است.</p></div>';
 };
-window.showDebtors=function(){
- var debtors=customers.filter(function(c){
-  if(c.deletedAt)return false;
-  var debt=c.serviceType==='نگین‌کاری'?Math.max(0,Number(c.amount||0)-Number(c.paid||0)):Math.max(0,Number(c.debt??c.remaining??(Number(c.amount||0)-Number(c.paid||0))));
-  return debt>0;
- });
- var total=debtors.reduce(function(sum,c){
-  return sum+(c.serviceType==='نگین‌کاری'?Math.max(0,Number(c.amount||0)-Number(c.paid||0)):Math.max(0,Number(c.debt??c.remaining??(Number(c.amount||0)-Number(c.paid||0)))));
- },0);
- openScreen('<div class="top"><h2>لیست قرض‌دارها</h2></div><div class="panel debtorSummary"><div><span>تعداد قرض‌دارها</span><b>'+fa(debtors.length)+' نفر</b></div><div><span>مجموع قرض‌ها</span><b>'+fa(total)+'</b></div></div>','debts');
-};
+
 </script>
 <style>
 #home .latestCustomerCard .customerCardMain{align-items:stretch}
@@ -1085,10 +1075,6 @@ window.showDebtors=function(){
 #home .latestCustomerCard .customerCardMeasures{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
 #home .latestCustomerCard .customerCardPhotos .customerCardPhoto,
 #home .latestCustomerCard .customerCardPhotos .customerCardNoPhoto{width:116px;height:146px;object-fit:cover;border-radius:13px}
-#screen .debtorSummary{display:grid;gap:12px}
-#screen .debtorSummary>div{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--accent2)}
-#screen .debtorSummary span{color:var(--muted);font-size:13px}
-#screen .debtorSummary b{font-size:17px;font-weight:900}
 @media(max-width:390px){#home .latestCustomerCard .customerCardMain{gap:9px;padding:9px}#home .latestCustomerCard .customerCardPhotos{flex-basis:104px;width:104px}#home .latestCustomerCard .customerCardPhotos .customerCardPhoto,#home .latestCustomerCard .customerCardPhotos .customerCardNoPhoto{width:104px;height:132px}}
 </style>
 </body>
