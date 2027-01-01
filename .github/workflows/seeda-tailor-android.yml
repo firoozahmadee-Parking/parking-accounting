@@ -48,6 +48,19 @@ jobs:
       - name: Sync Android project
         working-directory: seeda-tailor
         run: npx cap sync android
+      - name: Add Android 9 storage permissions for phone backup
+        working-directory: seeda-tailor
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p=Path('android/app/src/main/AndroidManifest.xml')
+          s=p.read_text()
+          marker='    <application'
+          permissions='    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="28" />\\n    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="28" />\\n'
+          if 'android.permission.WRITE_EXTERNAL_STORAGE' not in s:
+              s=s.replace(marker, permissions+marker, 1)
+          p.write_text(s)
+          PY
       - name: Install simple needle and thread launcher icon
         working-directory: seeda-tailor
         run: |
