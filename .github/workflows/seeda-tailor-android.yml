@@ -48,18 +48,34 @@ jobs:
       - name: Sync Android project
         working-directory: seeda-tailor
         run: npx cap sync android
-      - name: Add Android 9 storage permissions for phone backup
+      - name: Add and verify Android 9 storage permissions for phone backup
         working-directory: seeda-tailor
         run: |
           python3 - <<'PY'
           from pathlib import Path
-          p=Path('android/app/src/main/AndroidManifest.xml')
-          s=p.read_text()
-          marker='    <application'
-          permissions='    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="28" />\n    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="28" />\n'
-          if 'android.permission.WRITE_EXTERNAL_STORAGE' not in s:
-              s=s.replace(marker, permissions+marker, 1)
-          p.write_text(s)
+          import re
+          p = Path('android/app/src/main/AndroidManifest.xml')
+          s = p.read_text()
+          required = [
+              'android.permission.READ_EXTERNAL_STORAGE',
+              'android.permission.WRITE_EXTERNAL_STORAGE',
+          ]
+          match = re.search(r'(?m)^(\\s*)<application\\b', s)
+          if not match:
+              raise SystemExit('AndroidManifest.xml application element not found')
+          indent = match.group(1)
+          missing = [name for name in required if name not in s]
+          if missing:
+              lines = ''.join(f'{indent}<uses-permission android:name="{name}" />\\n' for name in missing)
+              s = s[:match.start()] + lines + s[match.start():]
+              p.write_text(s)
+          check = p.read_text()
+          for name in required:
+              if name not in check:
+                  raise SystemExit(f'Missing required manifest permission: {name}')
+          print('Verified Android manifest permissions:')
+          for name in required:
+              print(name)
           PY
       - name: Install simple needle and thread launcher icon
         working-directory: seeda-tailor
