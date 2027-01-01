@@ -8,7 +8,7 @@
     "newArchEnabled": true,
     "android": {
       "package": "com.firoozahmadee.parkingaccounting",
-      "versionCode": 12,
+      "versionCode": 13,
       "edgeToEdgeEnabled": true,
       "adaptiveIcon": {
         "foregroundImage": "./assets/app-icon.png",
@@ -35,8 +35,7 @@
         "expo-image-picker",
         {
           "photosPermission": "برای انتخاب تصاویر دفترچهٔ درآمد و مصارف به دسترسی گالری نیاز است.",
-          "cameraPermission": "برای ثبت تصویر دفترچهٔ درآمد و مصارف به دوربین نیاز است.",
-          "microphonePermission": false
+          "cameraPermission": "برای ثبت تصویر دفترچهٔ درآمد و مصارف به دوربین نیاز است."
         }
       ]
     ],
