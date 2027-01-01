@@ -56,13 +56,13 @@ jobs:
           printf '%s' "$ANDROID_SIGNING_BUNDLE" | tr -d '\r\n\t ' | base64 --decode > /tmp/easy-accounting-signing.zip
           mkdir -p android/app/signing
           unzip -q /tmp/easy-accounting-signing.zip -d android/app/signing
-          cp android/app/signing/easy-accounting-release.jks android/app/easy-accounting-release.jks
-          chmod 600 android/app/easy-accounting-release.jks
+          cp android/app/signing/easy-accounting-release.jks android/easy-accounting-release.jks
+          chmod 600 android/easy-accounting-release.jks
           STORE_PASSWORD="$(sed -n 's/^storePassword=//p' android/app/signing/signing.properties)"
           KEY_ALIAS="$(sed -n 's/^keyAlias=//p' android/app/signing/signing.properties)"
           KEY_PASSWORD="$(sed -n 's/^keyPassword=//p' android/app/signing/signing.properties)"
           test -n "$STORE_PASSWORD" && test -n "$KEY_ALIAS" && test -n "$KEY_PASSWORD"
-          keytool -list -keystore android/app/easy-accounting-release.jks -storepass "$STORE_PASSWORD" -alias "$KEY_ALIAS" >/dev/null
+          keytool -list -keystore android/easy-accounting-release.jks -storepass "$STORE_PASSWORD" -alias "$KEY_ALIAS" >/dev/null
           {
             echo "MYAPP_UPLOAD_STORE_FILE=easy-accounting-release.jks"
             echo "MYAPP_UPLOAD_STORE_PASSWORD=$STORE_PASSWORD"
