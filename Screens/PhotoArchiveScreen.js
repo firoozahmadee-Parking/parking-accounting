@@ -91,8 +91,6 @@ function PhotoArchive({ data, setData, onBack, notify }) {
     if (!photos.length) { notify('تصویری برای گزارش وجود ندارد.', 'error'); return; }
     setBusy(true);
     try {
-      const income = photos.filter((p) => p.type === 'income');
-      const expense = photos.filter((p) => p.type === 'expense');
       const imageHtml = async (p) => {
         if (!p) return '<div class="empty">تصویری ثبت نشده است</div>';
         let src = p.base64 ? 'data:image/jpeg;base64,' + p.base64 : p.uri;
@@ -101,12 +99,34 @@ function PhotoArchive({ data, setData, onBack, notify }) {
         }
         return '<div class="photo"><img src="' + src + '"/><div class="caption"><b>' + String(p.type === 'income' ? 'درآمد' : 'مصارف') + '</b><br/>' + String(p.title || '') + '<br/>' + dateText(p.createdAt) + '</div></div>';
       };
-      const pages = Math.max(Math.ceil(income.length / 2), Math.ceil(expense.length / 2));
+      // Group by calendar date first. Never pair photos from different dates.
+      const dayKey = (p) => {
+        const d = new Date(p.createdAt);
+        return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+      };
+      const groups = new Map();
+      [...photos].sort((a,b) => Number(a.createdAt)-Number(b.createdAt)).forEach((p) => {
+        const key = dayKey(p);
+        if (!groups.has(key)) groups.set(key, { income: [], expense: [] });
+        groups.get(key)[p.type === 'expense' ? 'expense' : 'income'].push(p);
+      });
+      const pages = [];
+      for (const [date, group] of groups) {
+        const count = Math.max(1, Math.ceil(group.income.length / 2), Math.ceil(group.expense.length / 2));
+        for (let part = 0; part < count; part++) {
+          pages.push({
+            date,
+            income: group.income.slice(part*2, part*2+2),
+            expense: group.expense.slice(part*2, part*2+2),
+          });
+        }
+      }
       let body = '';
-      for (let i = 0; i < pages; i++) {
-        const inc1 = await imageHtml(income[i*2]), exp1 = await imageHtml(expense[i*2]);
-        const inc2 = await imageHtml(income[i*2+1]), exp2 = await imageHtml(expense[i*2+1]);
-        body += '<section class="page"><div class="head"><h2>گزارش دفترچهٔ تصاویر</h2><span>صفحه ' + toFa(i+1) + '</span></div><div class="columns"><div class="col income"><h3>درآمد</h3>' + inc1 + inc2 + '</div><div class="col expense"><h3>مصارف</h3>' + exp1 + exp2 + '</div></div></section>';
+      for (let i = 0; i < pages.length; i++) {
+        const page = pages[i];
+        const inc1 = await imageHtml(page.income[0]), exp1 = await imageHtml(page.expense[0]);
+        const inc2 = await imageHtml(page.income[1]), exp2 = await imageHtml(page.expense[1]);
+        body += '<section class="page"><div class="head"><h2>گزارش دفترچهٔ تصاویر</h2><span>تاریخ: ' + dateText(page.date + 'T12:00:00') + ' | صفحه ' + toFa(i+1) + '</span></div><div class="columns"><div class="col income"><h3>درآمد</h3>' + inc1 + inc2 + '</div><div class="col expense"><h3>مصارف</h3>' + exp1 + exp2 + '</div></div></section>';
       }
       const html = '<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><style>@page{size:A4 portrait;margin:9mm}*{box-sizing:border-box}body{font-family:Tahoma,Arial,sans-serif;margin:0;color:#172033}.page{height:279mm;page-break-after:always;overflow:hidden}.page:last-child{page-break-after:auto}.head{height:12mm;border-bottom:1px solid #94a3b8;display:flex;justify-content:space-between;align-items:center}.head h2{font-size:15px;margin:0}.columns{height:264mm;display:grid;grid-template-columns:1fr 1fr;gap:5mm;direction:rtl}.col{height:100%;display:flex;flex-direction:column;gap:4mm}.col h3{text-align:center;margin:3mm 0 0;padding:2mm;border:1px solid #94a3b8;border-radius:5px;font-size:13px}.photo{height:119mm;border:1.2px solid #64748b;border-radius:5px;padding:3mm;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden}.photo img{max-width:100%;max-height:94mm;object-fit:contain}.caption{text-align:center;font-size:9px;line-height:1.7;margin-top:2mm;overflow-wrap:anywhere}.empty{height:119mm;border:1px dashed #cbd5e1;border-radius:5px;display:flex;align-items:center;justify-content:center;color:#94a3b8;font-size:10px}</style></head><body>' + body + '</body></html>';
       if (Platform.OS === 'web') {
