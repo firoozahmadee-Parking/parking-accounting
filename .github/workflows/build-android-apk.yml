@@ -101,7 +101,7 @@ jobs:
 
       - name: Build standalone release APK
         working-directory: android
-        run: ./gradlew assembleRelease --stacktrace
+        run: ./gradlew assembleRelease -PreactNativeArchitectures=arm64-v8a --stacktrace
 
       - name: Verify standalone APK exists
         run: test -f android/app/build/outputs/apk/release/app-release.apk
