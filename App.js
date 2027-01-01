@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useMemo, useRef, useContext } from 'react';
 import { AuthGate, AuthContext } from './auth/AuthGate';
 import { supabase } from './auth/supabaseClient';
-import { View, StatusBar, ActivityIndicator, TouchableOpacity, StyleSheet, AppState } from 'react-native';
+import { View, StatusBar, ActivityIndicator, TouchableOpacity, StyleSheet, AppState, Platform } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as FileSystem from 'expo-file-system/legacy';
 import { Ionicons } from '@expo/vector-icons';
@@ -15,7 +15,6 @@ import { Home } from './Screens/HomeScreen';
 import { Transactions } from './Screens/TransactionsScreen';
 import { TxForm } from './Screens/TransactionForm';
 import { Reports } from './Screens/ReportsScreen';
-import { PhotoArchive } from './Screens/PhotoArchiveScreen';
 import { Settings, BackupScreen, PasswordSettings } from './Screens/SettingsScreen';
 import { Loans } from './Screens/LoansScreen';
 import { ManagerLedger } from './Screens/ManagerLedgerScreen';
